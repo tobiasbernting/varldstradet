@@ -196,8 +196,8 @@ describe('the packs of a run', () => {
       const party = makeParty(['krigare', 'helare'], { style: 'careful', seed: 3, level: 3 });
       const r = playRun(party, { seed: 3, level: 1, dungeon: 'draug' }, 150_000);
       const hp = party.players.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(';');
-      // (the run's id counts up through the test file: it is not part of the fight)
-      return { ms: r.ms, outcome: r.outcome, log: hp + JSON.stringify(r.changes.filter((c) => c.t === 'hit' || c.t === 'run' || c.t === 'spell')).replace(/run\d+/g, 'run') };
+      // (run and invitation counters identify sessions, not combat events)
+      return { ms: r.ms, outcome: r.outcome, log: hp + JSON.stringify(r.changes.filter((c) => c.t === 'hit' || c.t === 'run' || c.t === 'spell')).replace(/(run|invite)\d+/g, '$1') };
     };
     const skinned = play();
     MOB_SKINNING.on = false;

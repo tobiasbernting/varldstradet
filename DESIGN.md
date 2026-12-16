@@ -233,10 +233,11 @@ been reset by a Sagoande comes again when a hero is on their feet. The run snaps
 
 - At the arch every hero also chooses what they bring (stored on the player, `runPrefs`; the messages `run power` and `run dish`): ONE
   boss power among the bosses whose trophy they own (left alone: the latest; 5.9) and ONE dish of the run's three (left alone: the first).
-- A hero with a class stands at the färdport (the lobby's arch) and opens its window ("Färdporten"): dungeon (a ◀ ▶ row), level
-  (five buttons; levels above a party member's cap are marked with a lock and who is capped), the Hirdmannen toggle when one
-  would come, and the pet. **Starta!** takes everyone with a class within 6 tiles of the arch (`RUN_JOIN_RADIUS`), up to the
-  party size (4.3). A start message with no level is Medel. There is one run at a time per server.
+- A hero with a class opens the färdport to choose dungeon, difficulty, Hirdmannen and pet. A new hero starts with Lätt selected;
+  the starter's last deliberately launched level is saved on that hero. A start message with no level remains Medel.
+  The starter may invite heroes within `RUN_JOIN_RADIUS`; each chooses Redo or Stanna här. The invitation expires after 60 seconds,
+  and Starta takes only accepted, still eligible heroes, up to four humans. The server checks every participant's parent cap at
+  launch. A solo start needs no invitation. There is one run at a time per server.
 - Someone who arrives later can join a running run from the lobby (a free seat, a class, a level under their cap): they are put
   at the last lit rest stone of the stop, and a Hirdmannen steps aside for a real friend. Someone who joins while cards are out
   enters the next stop. Anyone can leave (they are sent home and the run goes on); the run ends when the last human leaves, or

@@ -6,10 +6,12 @@
 
 The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby heroes before applying difficulty caps. Someone browsing the lobby can join unintentionally or prevent a party from leaving.
 
-- [ ] Keep proximity as the invitation rule. Show portrait, selected dungeon, difficulty and “Redo” or “Stanna här” to each eligible player. Let a solo starter depart immediately.
-- [ ] Add a server-owned, short-lived invitation ID and readiness messages to the [protocol](../packages/shared/src/protocol.ts). Authenticate each response as that connection's hero. Broadcast accepted seats to the [arch](../packages/client/src/ui/run.ts).
-- [ ] Clear readiness on departure, disconnect or material changes to dungeon or difficulty. Reject stale replies. On Start, revalidate eligibility, parent limits and capacity atomically. Use the existing four-human limit. Update the three-hero wording in the README when implementing.
+- [x] Keep proximity as the invitation rule. Show portrait, selected dungeon, difficulty and “Redo” or “Stanna här” to each eligible player. Let a solo starter depart immediately.
+- [x] Add a server-owned, short-lived invitation ID and readiness messages to the [protocol](../packages/shared/src/protocol.ts). Authenticate each response as that connection's hero. Broadcast accepted seats to the [arch](../packages/client/src/ui/run.ts).
+- [x] Clear readiness on departure, disconnect or material changes to dungeon or difficulty. Reject stale replies. On Start, revalidate eligibility, parent limits and capacity atomically. Use the existing four-human limit. Update the three-hero wording in the README when implementing.
 - [ ] Verify a nearby capped bystander can stay home, a capped participant cannot bypass limits, simultaneous starts create one run, and a fifth player cannot displace a ready hero. Preserve late join, companion replacement and Gå hem. Update [bot setup](../packages/shared/src/runplay.ts) to exercise actual readiness.
+
+> Implementation: invitations, accepted seats and launch validation are in place; browser and full-CI checks remain.
 
 ## 2.2 Resolve equal votes consistently
 

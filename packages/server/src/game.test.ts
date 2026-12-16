@@ -429,6 +429,15 @@ describe('the parent page: difficulty caps and characters', () => {
     return { game, a, b, la, lb, ha, hb };
   };
 
+  const inviteBo = (s: Awaited<ReturnType<typeof setup>>, level: 1 | 2 | 3) => {
+    s.ha({ t: 'run', a: 'invite', level, dungeon: 'draug' });
+    const change = [...changesOf(s.lb)].reverse().find((c) => c.t === 'run' && c.ev === 'invitation');
+    if (!change || change.t !== 'run' || change.ev !== 'invitation' || !change.invitation) throw Error('missing invitation');
+    const invitation = change.invitation.id;
+    s.hb({ t: 'run', a: 'ready', invitation, ready: true });
+    return invitation;
+  };
+
   it('refuses to start a run above the cap of the starter, and allows a lower level', async () => {
     const caps: Record<string, number> = {};
     const s = await setup(caps);
@@ -446,7 +455,8 @@ describe('the parent page: difficulty caps and characters', () => {
     const s = await setup(caps);
     caps[s.a.id] = 2;
     caps[s.b.id] = 0;
-    s.ha({ t: 'run', a: 'start', level: 3 });
+    const invitation = inviteBo(s, 3);
+    s.ha({ t: 'run', a: 'start', level: 3, dungeon: 'draug', invitation });
     expect(runOf(s.game.world)).toBeUndefined();
     const text = toasts(s.la).join(' ');
     expect(text).toContain('Astrid');
@@ -476,7 +486,8 @@ describe('the parent page: difficulty caps and characters', () => {
     expect(s.game.renamePlayer(s.a.id, '  Astrid   Ek ')).toBe(true);
     expect(s.game.world.players[s.a.id]!.name).toBe('Astrid Ek');
     expect(s.game.renamePlayer(s.a.id, '   ')).toBe(false);
-    s.ha({ t: 'run', a: 'start', level: 1, companion: false });
+    const invitation = inviteBo(s, 1);
+    s.ha({ t: 'run', a: 'start', level: 1, dungeon: 'draug', invitation, companion: false });
     expect(s.game.runStatus()).toMatchObject([{ level: 1, party: ['Astrid Ek', 'Bo'] }]);
     expect(s.game.deletePlayer(s.a.id)).toBe(true);
     expect(s.la.closed).toBe(true);

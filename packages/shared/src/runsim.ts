@@ -523,12 +523,14 @@ export interface StartOptions {
   seed?: number;
   replay?: boolean;
   companion?: boolean;
-  /** 0 Lätt or 1 Vanlig (the default). */
+  /** Difficulty, 0 to 4; omitted defaults to Medel. */
   level?: RunLevel;
   /** The dungeon (chapter) to run: the one the starter has cleared or the next one; left out, the next one (DESIGN.md section 2). */
   dungeon?: DungeonId;
   /** Tuning and tests only: every hero eats this dish, whatever the run's three are (never set by a message). */
   dish?: string;
+  /** Explicit accepted seats for client starts; omitted by simulation callers. */
+  participants?: string[];
 }
 
 /** Which dungeons a player may run: the ones they have cleared and the next one in the saga's order. */
@@ -640,9 +642,8 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
   if (!p.saga?.cls) return [toast(p.id, T.sagaNeedClass)];
   const max = RUN_PARTY_MAX;
   const near = Object.values(farm.players)
-    .filter((q) => q.id !== p.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && distTo(q, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS)
-    .slice(0, max - 1);
-  const party = [p, ...near];
+    .filter((q) => q.id !== p.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && distTo(q, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS);
+  const party = [p, ...(opts.participants === undefined ? near.slice(0, max - 1) : opts.participants.map((id) => near.find((q) => q.id === id)).filter((q): q is PlayerState => !!q))];
   // a parent may cap the highest level a character plays: the arch refuses to start and says who is capped
   const wanted = opts.level ?? RUN_LEVEL_DEFAULT;
   const capped = party.filter((q) => wanted > (ctx.levelCap?.(q.id) ?? RUN_LEVEL_EXTREM));
@@ -712,6 +713,7 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
     statePing: 0,
   };
   const out: Change[] = [];
+  if (opts.level !== undefined) (p.runPrefs ??= {}).level = opts.level;
   for (const q of party) {
     bring(farm, run, q, out);
     runSaveOf(q).runs++;
@@ -1424,7 +1426,7 @@ let placesAcc = 0;
 /** Runs the run (and, now and then, puts the farm's arch and shoot back if they are missing). Called every tick by `tick`. */
 export function tickRuns(world: WorldState, dtMs: number, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const out: Change[] = [];
+  const out: Change[] = pruneInvitation(farm, ctx.now);
   placesAcc += dtMs;
   if (placesAcc >= 20_000) {
     placesAcc = 0;
@@ -1751,6 +1753,37 @@ export function plantNode(world: WorldState, playerId: string, nodeId: string): 
   return out;
 }
 
+type Invitation = { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number };
+const invitations = new WeakMap<WorldState, Invitation>();
+let invitationCounter = 0;
+const invitationChange = (invitation: Invitation | null): Change => ({ t: 'run', ev: 'invitation', to: null, invitation: invitation ? { ...invitation, eligible: [...invitation.eligible], ready: [...invitation.ready] } : null });
+function eligibleAtArch(farm: WorldState, p: PlayerState | undefined): boolean {
+  const arch = fardportOf(farm);
+  return !!p && !!arch && p.online && !p.bot && p.area === 'farm' && !!p.saga?.cls && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
+}
+/** Disconnect invalidates a seat immediately, even if a player reconnects before the next tick. */
+export function clearInvitationFor(world: WorldState, playerId: string): Change[] {
+  const farm = farmOf(world);
+  const i = invitations.get(farm);
+  if (!i || !i.eligible.includes(playerId)) return [];
+  if (i.starter === playerId) { invitations.delete(farm); return [invitationChange(null)]; }
+  i.eligible = i.eligible.filter((id) => id !== playerId);
+  i.ready = i.ready.filter((id) => id !== playerId);
+  return [invitationChange(i)];
+}
+function pruneInvitation(farm: WorldState, now: number): Change[] {
+  const i = invitations.get(farm);
+  if (!i) return [];
+  if (now >= i.expires || !eligibleAtArch(farm, farm.players[i.starter]) || RUNS.get(farm)) {
+    invitations.delete(farm);
+    return [invitationChange(null)];
+  }
+  const before = i.eligible.length;
+  i.eligible = i.eligible.filter((id) => eligibleAtArch(farm, farm.players[id]));
+  i.ready = i.ready.filter((id) => i.eligible.includes(id));
+  return before === i.eligible.length ? [] : [invitationChange(i)];
+}
+
 /** Everything the three client messages of a run do (the server calls this). */
 export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' | 'seed'; [k: string]: unknown }, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
@@ -1761,12 +1794,44 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
     return [treeChange(farm, p)];
   }
   switch (msg.a) {
+    case 'invite': {
+      const level = parseRunLevel(msg.level);
+      if (level === null || msg.level === undefined || typeof msg.dungeon !== 'string' || !(DUNGEON_IDS as readonly string[]).includes(msg.dungeon) || !eligibleAtArch(farm, p) || RUNS.get(farm)) return [];
+      if (!runnableDungeons(p.saga!.cleared).includes(msg.dungeon as DungeonId)) return [];
+      const i: Invitation = { id: `invite${++invitationCounter}`, starter: p.id, dungeon: msg.dungeon as DungeonId, level, eligible: Object.values(farm.players).filter((q) => eligibleAtArch(farm, q)).map((q) => q.id), ready: [], expires: ctx.now + 60000 };
+      invitations.set(farm, i);
+      return [invitationChange(i)];
+    }
+    case 'cancelInvite': {
+      const i = invitations.get(farm);
+      if (!i || i.starter !== p.id || msg.invitation !== i.id) return [];
+      invitations.delete(farm);
+      return [invitationChange(null)];
+    }
+    case 'ready': {
+      const updates = pruneInvitation(farm, ctx.now);
+      const i = invitations.get(farm);
+      if (!i || msg.invitation !== i.id || !i.eligible.includes(p.id) || p.id === i.starter || typeof msg.ready !== 'boolean') return updates;
+      if (msg.ready && !i.ready.includes(p.id)) {
+        if (i.ready.length >= RUN_PARTY_MAX - 1) return [...updates, toast(p.id, RUN_UI.full)];
+        i.ready.push(p.id);
+      } else if (!msg.ready) i.ready = i.ready.filter((id) => id !== p.id);
+      return [...updates, invitationChange(i)];
+    }
     case 'start': {
+      // A repeated Start from the same touch must not invite a participant to join their own run.
+      if (RUNS.get(farm)?.party.includes(playerId)) return [];
       const level = parseRunLevel(msg.level);
       if (level === null) return [toast(playerId, RUN_T.badLevel)];
       // a dungeon: left out is the chapter's own; anything that is not a dungeon's id is refused (startRun refuses one not yet reached)
       if (msg.dungeon !== undefined && !(typeof msg.dungeon === 'string' && (DUNGEON_IDS as readonly string[]).includes(msg.dungeon))) return [toast(playerId, RUN_T.badDungeon)];
-      return startRun(farm, playerId, { level, ...(msg.dungeon !== undefined ? { dungeon: msg.dungeon as DungeonId } : {}), replay: msg.replay === true, ...(msg.companion === false ? { companion: false } : {}) }, ctx);
+      const updates = pruneInvitation(farm, ctx.now);
+      const i = invitations.get(farm);
+      if (msg.invitation !== undefined && (!i || i.id !== msg.invitation || i.starter !== playerId || i.level !== level || i.dungeon !== msg.dungeon)) return updates;
+      const participants = msg.invitation === undefined ? [] : i!.ready;
+      const result = startRun(farm, playerId, { ...(msg.level === undefined ? {} : { level }), participants, ...(msg.dungeon !== undefined ? { dungeon: msg.dungeon as DungeonId } : {}), replay: msg.replay === true, ...(msg.companion === false ? { companion: false } : {}) }, ctx);
+      if (RUNS.get(farm)) { invitations.delete(farm); updates.push(invitationChange(null)); }
+      return [...updates, ...result];
     }
     case 'join':
       return joinRun(farm, playerId, ctx);

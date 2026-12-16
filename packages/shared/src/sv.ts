@@ -412,7 +412,7 @@ export const T = {
   trackerOpen: 'Visa sagans uppdrag',
   runLevelName: ['Mycket lätt', 'Lätt', 'Medel', 'Svår', 'Extrem'] as readonly string[],
   runLevelBlurb: [
-    'För de minsta. Svaga monster, lång tid att hinna undan, och ni reser er alltid igen.',
+    'Mest förlåtande: svaga monster, lång tid att hinna undan och ni reser er alltid igen.',
     'Snällare monster. Alla reser sig igen om ni faller.',
     'Som vanligt. En Sagoande hjälper er en gång.',
     'Starkare monster och ett särdrag. Mer sagafrön och bättre fynd.',
@@ -1106,6 +1106,14 @@ export const treeName = (id: string): string => TREE_NAMES[id] ?? id;
 export const RUN_UI = {
   fardport: 'Färdporten',
   whereTo: 'Vart ska ni?',
+  gentlest: 'Mest förlåtande',
+  showSaga: 'Visa hela sagan',
+  invite: 'Bjud in nära hjältar',
+  invited: 'Inbjudan till färden',
+  ready: 'Redo',
+  stay: 'Stanna här',
+  readyList: 'Redo att följa med',
+  inviteAgain: 'Bjud in igen efter att valet ändrats.',
   howHard: 'Hur svårt?',
   whoComes: 'Vilka följer med?',
   whoToday: 'Vem är du i dag?',

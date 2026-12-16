@@ -5,7 +5,7 @@ import { ACHIEVEMENTS, ANIMALS, ITEMS, NPCS, item, objectDef } from './data.ts';
 
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
-import { openFardport, openYggdrasil, tickRuns } from './runsim.ts';
+import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
 import { generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { isHomeKey, ownerOfHome } from './homekeys.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
@@ -659,7 +659,7 @@ export function setOnline(world: WorldState, playerId: string, online: boolean):
   if (!p) return [];
   p.online = online;
   p.moving = false;
-  const out = [playerChange(p)];
+  const out = [playerChange(p), ...(!online ? clearInvitationFor(world, playerId) : [])];
   syncPet(world, p, out); // the pet is with its owner while they are in the game, and nowhere else
   return out;
 }
