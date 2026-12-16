@@ -1814,6 +1814,8 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
       return [...updates, invitationChange(i)];
     }
     case 'start': {
+      // A repeated Start from the same touch must not invite a participant to join their own run.
+      if (RUNS.get(farm)?.party.includes(playerId)) return [];
       const level = parseRunLevel(msg.level);
       if (level === null) return [toast(playerId, RUN_T.badLevel)];
       // a dungeon: left out is the chapter's own; anything that is not a dungeon's id is refused (startRun refuses one not yet reached)

@@ -21,6 +21,8 @@ describe('arch invitations', () => {
     runMessage(party.world, a!.id, { t: 'run', a: 'start', invitation: id, level: 2, dungeon: 'draug' }, ctx);
     expect(runOf(party.world)?.party).toEqual([a!.id]);
     expect(a!.runPrefs?.level).toBe(2);
+    expect(runMessage(party.world, a!.id, { t: 'run', a: 'start', level: 2 }, ctx)).toEqual([]);
+    expect(runMessage(party.world, b!.id, { t: 'run', a: 'start', level: 2 }, ctx).some((c) => c.t === 'toast')).toBe(true);
   });
 
   it('retains the first three seats, rejects stale replies and permits only one launch', () => {
