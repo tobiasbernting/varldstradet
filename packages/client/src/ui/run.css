@@ -1593,3 +1593,9 @@ html body.in-run .minimap:not([hidden]) ~ .saga-party {
     width: min(150px, 30vw);
   }
 }
+
+/* Keep scrolled tiles clear of the header and the fixed launch controls. */
+.run-panel.fard .body {
+  margin-block: 8px;
+  scroll-padding-block: 8px;
+}
