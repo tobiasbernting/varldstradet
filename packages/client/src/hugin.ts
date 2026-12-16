@@ -41,6 +41,7 @@ export const TIPS: readonly TipDef[] = [
   { id: 'ring', pic: fixed('star'), text: fixed(FIGHT_UI.ringText) },
   { id: 'samslag', pic: fixed('🤝'), text: fixed(HUGIN_T.tips.samslag!) },
   { id: 'medal', pic: fixed(RUN_T.medalIcons[3] ?? '🥇'), text: fixed(HUGIN_T.tips.medal!) },
+  { id: 'fallMark', pic: fixed('🔴'), text: fixed(HUGIN_T.tips.fallMark!) },
   { id: 'wipe', pic: fixed('💀'), text: fixed(HUGIN_T.tips.wipe!) },
   // Stjärnmonster, Hornet, Gillet, Svagheter, Perfekt block, Nära ögat, Skogen rör sig
   { id: 'star', pic: fixed('star'), text: fixed(HUGIN_T.tips.star!) },

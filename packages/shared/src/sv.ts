@@ -1865,6 +1865,7 @@ export const HUGIN_T = {
     skull: 'Märk 1 monster med dödskallen, så slår alla på samma monster.',
     orb: 'Ett Kraftklot! Spring över det inom 5 sekunder, så får du 3 {pips} direkt.',
     medal: 'Ett Runmärke! Guld får ni med högst 1 märkesträff var och 0 monster som läker sig.',
+    fallMark: 'Du träffades av ett märke nyss. Prova att springa ut ur det nästa gång!',
     wipe: 'På Medel klarar Hirdmannen inte färden ensam: faller alla hjältar går 1 Sagoande åt.',
     samslag: '{a} och {b} slog ihop: ett Samslag slår 50 % hårdare!',
     star: 'Ett stjärnmonster! Det tål mer och slår hårdare, men ger extra silver och 1 kraftklot.',
