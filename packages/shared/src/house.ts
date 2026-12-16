@@ -237,7 +237,7 @@ export function setStandLook(world: WorldState, playerId: string, objId: number,
 export interface TrophyAward {
   item: string;
   level: number;
-  where: 'bag' | 'home' | 'up';
+  where: 'bag' | 'home' | 'bag_up' | 'home_up';
 }
 
 /**
@@ -258,7 +258,7 @@ export function awardTrophy(world: WorldState, p: PlayerState, bossOrDungeon: st
   let upgraded = false;
   let where: TrophyAward['where'] = 'bag';
   if (best !== undefined) {
-    for (const s of p.inventory) if (s?.item === kind) { s.data = String(lv); upgraded = true; }
+    for (const s of p.inventory) if (s?.item === kind) { s.data = String(lv); upgraded = true; where = 'bag_up'; }
     const farm = farmOf(world);
     const key = homeKey(p.id);
     const house = farm.areas?.[key];
@@ -269,6 +269,7 @@ export function awardTrophy(world: WorldState, p: PlayerState, bossOrDungeon: st
           o.variant = lv;
           out.push({ t: 'object', id: o.id, obj: o, area: key });
           upgraded = true;
+          where = 'home_up';
         }
   }
   if (upgraded) out.push(toast(p.id, fmt(HOUSE_T.trophyUp, { boss: bossName, level: TROPHY_LEVEL_NAMES[lv]! })));
@@ -281,7 +282,7 @@ export function awardTrophy(world: WorldState, p: PlayerState, bossOrDungeon: st
     out.push(toast(p.id, fmt(HOUSE_T.trophyNew, { boss: bossName })));
   }
   out.push(playerChange(p));
-  return { item: kind, level: lv, where: upgraded ? 'up' : where };
+  return { item: kind, level: lv, where };
 }
 
 /** A trophy with nowhere to go (a full bag) stands in the owner's house instead: along the back wall, the first free spot. */

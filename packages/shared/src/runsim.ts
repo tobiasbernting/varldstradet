@@ -1703,8 +1703,9 @@ export function endRun(farm: WorldState, run: RunState, outcome: RunOutcome, ctx
       s.seeds += bonus;
       s.earned += bonus;
       run.earned[p.id] = (run.earned[p.id] ?? 0) + bonus;
-      if (p.id !== except) out.push(toast(p.id, fmt(RUN_UI.convert, { n: bonus })), treeChange(farm, p));
+      if (p.id !== except) out.push(toast(p.id, fmt(RUN_UI.convert, { n: bonus })));
     }
+    if (p.id !== except) out.push(treeChange(farm, p));
     if (result === 'wipe') s.wipes++;
     sendHome(farm, p, out);
     if (p.id !== except)
@@ -1778,6 +1779,12 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
     case 'sharpen':
       return sharpenRuna(farm, playerId, String(msg.id ?? ''), ctx);
     case 'buy':
+      {
+        const run = RUNS.get(farm);
+        if (!run || !shopOpen(run, p)) return [toast(playerId, RUN_T.shopNone)];
+        if (msg.runId !== run.id || msg.node !== run.node || msg.purse !== run.purse)
+          return [toast(playerId, RUN_UI.shopChanged), stateChange(farm, run)];
+      }
       return buyItem(farm, playerId, msg, ctx);
     case 'event':
       return voteEvent(farm, playerId, Math.floor(Number(msg.choice)), ctx);

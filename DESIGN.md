@@ -311,6 +311,8 @@ Gamla smedjan, and the Köpman (50 hacksilver).
 
 ### 3.4 Hacksilver and the Köpman
 
+The Köpman shows each affordable purchase's recipient, remaining shared purse and projected per-hero silver conversion before purchase. The end summary separates run-earned seeds from the silver conversion already included in the total; a hero who left early receives no projected payout in their summary. A witnessed Samslag with a human teammate can earn a personal mention.
+
 **Hacksilver** is the run's currency: one purse for the whole party ("Färdkassan"), shown to all. It exists only in the run.
 
 | Source | Hacksilver |

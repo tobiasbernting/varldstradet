@@ -23,6 +23,7 @@ import {
   EVENT_NAMES,
   RUN_T,
   RUN_UI,
+  seedsFromSilver,
   LOG_T,
   SEED_TREE,
   STOP_NAMES,
@@ -38,6 +39,7 @@ import {
   fmt,
   fmtDuration,
   itemName,
+  newRunSave,
   parseRunLevel,
   plantError,
   runa,
@@ -697,7 +699,7 @@ export class RunUi {
         break;
       case 'shop': {
         const run = myRun();
-        if (run) renderShopWindow({ tap: (el, fn) => this.tap(el, fn), info: (el, i, n, t) => this.info(el, i, n, t) }, body, run, client.me, { buy: (item, slot, id) => this.buy(item, slot, id) });
+        if (run) renderShopWindow({ tap: (el, fn) => this.tap(el, fn), info: (el, i, n, t) => this.info(el, i, n, t) }, body, run, client.me, { buy: (item, slot, id) => this.buy(item, slot, id, run) });
         break;
       }
       case 'event': {
@@ -1033,8 +1035,9 @@ export class RunUi {
     SFX.talk();
   }
 
-  private buy(item: 'runa' | 'party' | 'potion' | 'spirit' | 'sharpen', slot?: number, id?: string): void {
-    net.send({ t: 'run', a: 'buy', item, ...(slot !== undefined ? { slot } : {}), ...(id !== undefined ? { id } : {}) });
+  private buy(item: 'runa' | 'party' | 'potion' | 'spirit' | 'sharpen', slot?: number, id?: string, run = myRun()): void {
+    if (!run) return;
+    net.send({ t: 'run', a: 'buy', item, runId: run.id, node: run.node, purse: run.purse, ...(slot !== undefined ? { slot } : {}), ...(id !== undefined ? { id } : {}) });
     SFX.talk();
   }
 
@@ -1191,6 +1194,7 @@ export class RunUi {
         stat('👣', RUN_UI.steps, `${e.path?.length ?? 0}`),
         stat('🎴', RUN_UI.runor, e.runor.length ? `${e.runor.length}` : '–'),
         stat('🌱', RUN_UI.seeds, `+${e.seeds}`),
+        ...(e.silver === undefined ? [] : [stat('🌱', RUN_UI.seedRun, `+${e.seeds - seedsFromSilver(e.silver)}`), stat('🪙', RUN_UI.seedSilver, `+${seedsFromSilver(e.silver)} (${e.silver})`)]),
         stat(lvl.icon, RUN_UI.level, lvl.name),
         stat('🌟', RUN_UI.spiritsUsed, `${e.spiritUsed ?? 0}`),
         // Runmärken: how many of each the party won (never who was hit)
@@ -1198,6 +1202,13 @@ export class RunUi {
       ),
     );
     if (e.trophy) body.append(h('div', { class: 'stat trophy' }, h('span', { class: 'ic' }, itemIcon(e.trophy, '🏆')), h('span', { class: 'lb' }, RUN_UI.trophy), h('b', { class: 'val' }, `${itemName(e.trophy)} (${RUN_UI.trophyWhere[e.trophyWhere ?? 'bag'] ?? ''})`)));
+    if (e.comboFriend) body.append(h('p', { class: 'intro' }, fmt(RUN_UI.comboThanks, { name: e.comboFriend })));
+    const treeSave = runClient.tree ?? myPlayer()?.run;
+    if (treeSave) {
+      const save = { ...newRunSave(), ...treeSave };
+      const suggestion = SEED_TREE.find((n) => plantError(save, n.id) === null);
+      if (suggestion) body.append(h('p', { class: 'intro' }, fmt(RUN_UI.treeSuggestion, { name: treeName(suggestion.id), cost: suggestion.cost })));
+    }
     if (e.path?.length) body.append(h('div', { class: 'trail' }, h('span', null, '👣'), path));
     if (e.runor.length) body.append(h('div', { class: 'trail' }, h('span', null, '🎴'), runor));
     const lookRow = e.outcome === 'win' ? lookSummary() : null;

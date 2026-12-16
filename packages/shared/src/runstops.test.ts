@@ -18,6 +18,8 @@ import {
   buyItem,
   defaultChoice,
   endRun,
+  leaveRun,
+  runMessage,
   enterStop,
   eventDef,
   generateRun,
@@ -101,7 +103,7 @@ describe('Hacksilver (Färdkassan)', () => {
 
   it('leftover silver turns into sagafrön when the run ends (one for every 12, rounded down), whatever the end', () => {
     expect(SILVER_PER_SEED).toBe(12);
-    expect([0, 11, 12, 25, 120].map(seedsFromSilver)).toEqual([0, 0, 1, 2, 10]);
+    expect([0, 11, 12, 13, 25, 30, 120].map(seedsFromSilver)).toEqual([0, 0, 1, 1, 2, 2, 10]);
     const party = makeParty(['krigare', 'magiker'], { seed: 6 });
     startRun(party.world, party.players[0]!.id, { seed: 6, companion: false }, party.ctx());
     const run = runOf(party.world)!;
@@ -112,9 +114,63 @@ describe('Hacksilver (Färdkassan)', () => {
     expect(out.some((c) => c.t === 'run' && c.ev === 'ended' && c.silver === 61)).toBe(true);
     expect(run.purse).toBe(0);
   });
+
+  it.each((['win', 'wipe'] as const).flatMap((outcome) => [11, 12, 13, 30, 120].map((silver) => ({ outcome, silver }))))('pays remaining heroes once on $outcome with $silver silver', ({ outcome, silver }) => {
+      const { party, run } = atKind('shop');
+      const before = party.players.map((p) => readRun(p).seeds);
+      run.purse = silver;
+      const out = endRun(party.world, run, outcome, party.ctx());
+      for (const [i, p] of party.players.entries()) {
+        const ended = out.find((c) => c.t === 'run' && c.ev === 'ended' && c.to === p.id);
+        expect(ended).toMatchObject({ outcome, silver, seeds: seedsFromSilver(silver) });
+        expect(readRun(p).seeds).toBe(before[i]! + seedsFromSilver(silver));
+      }
+  });
+
+  it('does not pay a hero who left before the party goes home', () => {
+    const { party, run } = atKind('shop');
+    const [a, b] = party.players as [PlayerState, PlayerState];
+    const before = party.players.map((p) => readRun(p).seeds);
+    leaveRun(party.world, a.id, party.ctx());
+    run.purse = 120;
+    const out = endRun(party.world, run, 'wipe', party.ctx());
+    expect(readRun(a).seeds).toBe(before[0]);
+    expect(readRun(b).seeds).toBe(before[1]! + 10);
+    expect(out.some((c) => c.t === 'run' && c.ev === 'ended' && c.to === a.id)).toBe(false);
+  });
 });
 
 describe('the Köpman', () => {
+  it('rejects stale purchases and duplicate consumable requests even when funds remain', () => {
+    const { party, run } = atKind('shop');
+    const [a, b] = party.players as [PlayerState, PlayerState];
+    const bPotions = potions(b);
+    run.purse = 120;
+    const buy = { t: 'run' as const, a: 'buy', item: 'potion', runId: run.id, node: run.node, purse: 120 };
+    runMessage(party.world, a.id, buy, party.ctx());
+    const after = run.purse;
+    const stock = run.shop!.potions;
+    const out = runMessage(party.world, b.id, buy, party.ctx());
+    runMessage(party.world, a.id, buy, party.ctx());
+    expect(run.purse).toBe(after);
+    expect(run.shop!.potions).toBe(stock);
+    expect(potions(b)).toBe(bPotions);
+    expect(out.some((c) => c.t === 'run' && c.ev === 'state')).toBe(true);
+    runMessage(party.world, b.id, { ...buy, purse: after }, party.ctx());
+    expect(run.purse).toBe(after - SHOP_PRICE.potion);
+  });
+
+  it('a 90 silver rune leaves 30 and changes the bonus from ten to two', () => {
+    const { party, run } = atKind('shop', { minRow: 6 });
+    const a = party.players[0]!;
+    const i = run.shop!.slots[a.id]!.findIndex((slot) => SHOP_PRICE.runa[slot.rarity] === 90);
+    expect(i).toBeGreaterThanOrEqual(0);
+    run.purse = 120;
+    expect(seedsFromSilver(run.purse)).toBe(10);
+    runMessage(party.world, a.id, { t: 'run', a: 'buy', item: 'runa', slot: i, runId: run.id, node: run.node, purse: 120 }, party.ctx());
+    expect(run.purse).toBe(30);
+    expect(seedsFromSilver(run.purse)).toBe(2);
+  });
   it('is a camp with no monsters; he sells each hero three runor of their own class (the legendary one only past row 4), a gemensam runa, potions', () => {
     const { party, run, row } = atKind('shop', { level: 2, minRow: 6 });
     expect(party.world.areas![run.key]!.saga!.packs.every((pk) => pk.members.length === 0 || pk.dead)).toBe(true);
