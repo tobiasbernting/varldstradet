@@ -1215,6 +1215,7 @@ export const RUN_UI = {
   eventNeeds: 'Behöver {n} silver',
   eventFree: 'Gratis',
   eventDefault: 'Ingen fara: har ni inte valt tar vi det gratis valet.',
+  eventFinder: ' Stigfinnare: {name} avgör vid lika röster.',
   eventResult: 'Ni valde: {choice}',
   restIntro: 'Här kan du vila ut eller göra en runa bättre. Du väljer en av dem.',
   restMore: 'Vila lite extra',

@@ -355,7 +355,48 @@ describe('the Händelser', () => {
     expect(run.purse).toBe(5 + 5);
   });
 
-  it('the party votes: the strict majority ends it, and a tie goes to the first voter', () => {
+  it('alternates the deciding hero even when the same hero always answers first', () => {
+    const { party, run } = atEvent('brunn', 100);
+    const [a, b] = party.players as [PlayerState, PlayerState];
+    run.turn = 0;
+    for (const [turn, balance] of [[1, 90], [2, 60]] as const) {
+      run.phase = 'event';
+      run.event = { id: 'brunn', votes: {}, until: run.elapsed + 1000 };
+      voteEvent(party.world, b.id, 1, party.ctx());
+      expect(run.turn).toBe(turn - 1);
+      voteEvent(party.world, a.id, 0, party.ctx());
+      expect(run.purse).toBe(balance);
+      expect(run.turn).toBe(turn);
+    }
+  });
+
+  it('uses the deciding hero in a three-way split and ignores a disconnected vote', () => {
+    for (const disconnect of [false, true]) {
+      const { party, run } = atKind('event', { classes: ['krigare', 'magiker', 'vaktare'] });
+      const [a, b, c] = party.players as [PlayerState, PlayerState, PlayerState];
+      run.event!.id = 'brunn';
+      run.turn = 0;
+      run.purse = 100;
+      voteEvent(party.world, b.id, 1, party.ctx());
+      voteEvent(party.world, a.id, 0, party.ctx());
+      if (disconnect) a.online = false;
+      voteEvent(party.world, c.id, 2, party.ctx());
+      expect(run.purse).toBe(disconnect ? 70 : 90);
+      expect(run.turn).toBe(1);
+    }
+  });
+
+  it('falls back to the free choice if the winning price is no longer affordable', () => {
+    const { party, run } = atEvent('brunn', 30);
+    run.turn = 0;
+    voteEvent(party.world, party.players[0]!.id, 1, party.ctx());
+    run.purse = 1;
+    voteEvent(party.world, party.players[1]!.id, 2, party.ctx());
+    expect(run.purse).toBe(6);
+    expect(run.turn).toBe(1);
+  });
+
+  it('a strict majority ends the vote even against the deciding hero', () => {
     const at = atKind('event', { level: 1, classes: ['krigare', 'magiker', 'vaktare'] });
     at.run.event!.id = 'ande';
     const [a, b, c] = at.party.players as [PlayerState, PlayerState, PlayerState];

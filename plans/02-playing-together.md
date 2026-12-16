@@ -13,9 +13,9 @@ The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby her
 
 ## 2.2 Resolve equal votes consistently
 
-- [ ] Reuse the rotating Stigfinnare portrait and [route tie rule](../packages/shared/src/runsim.ts#L1299) for [events](../packages/shared/src/runsim.ts#L1116). Keep personal rune picks independent.
-- [ ] Advance the deciding turn once per resolved group vote. Preserve strict majorities, timeout, affordable fallback and no-vote behavior. Recheck funds before paying for the chosen outcome.
-- [ ] Test two successive splits with the same fast voter, a three-way tie, missing Stigfinnare, disconnect during voting and no votes. Show the deciding portrait before votes start and the winning choice after resolution.
+- [x] Reuse the rotating Stigfinnare portrait and [route tie rule](../packages/shared/src/runsim.ts#L1299) for [events](../packages/shared/src/runsim.ts#L1116). Keep personal rune picks independent.
+- [x] Advance the deciding turn once per resolved group vote. Preserve strict majorities, timeout, affordable fallback and no-vote behavior. Recheck funds before paying for the chosen outcome.
+- [x] Test two successive splits with the same fast voter, a three-way tie, missing Stigfinnare, disconnect during voting and no votes. Show the deciding portrait before votes start and the winning choice after resolution.
 
 ## 2.3 Explain shared spending and the trip home
 
