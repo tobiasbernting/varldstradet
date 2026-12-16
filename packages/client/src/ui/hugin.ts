@@ -6,9 +6,9 @@
 import { ELEMENT_NAMES, FIGHT_UI, HUGIN_T, MOB_FLAG, POWER_NAMES, PIP_MAX, SAGA_BOSSES, TILE, fmt, isHomeKey, isSagaKey } from '@varldstradet/shared';
 import { huginCanvas, type HuginPose } from '@art/hugin.ts';
 import { calm, prefs } from '../a11y.ts';
-import { HUGIN, TIPS, TipQueue, lessonKey, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, recoveryTip, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
 import { myRun } from '../run.ts';
-import { FLAG, inSaga, myClass, pipsOf, sagaSnap } from '../saga.ts';
+import { FLAG, inSaga, myClass, pipsOf, potionCount, sagaSnap } from '../saga.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { tone } from '../sound.ts';
 import { announce } from './access.ts';
@@ -94,6 +94,7 @@ const FLY_OUT = 700;
 class Hugin {
   private lastMarkHit = -Infinity;
   private wasDown = false;
+  private bossNearlyDefeated = false;
   readonly queue = new TipQueue(tipStore, () => prefs().hugin);
   private root = h('div', { class: 'hugin', hidden: true });
   private bird = h('div', { class: 'hugin-bird', 'aria-hidden': 'true' });
@@ -130,8 +131,9 @@ class Hugin {
     document.addEventListener('vt:prefs', () => {
       if (!prefs().hugin) {
         this.queue.clear();
-      this.lastMarkHit = -Infinity;
-      this.wasDown = false;
+        this.lastMarkHit = -Infinity;
+        this.wasDown = false;
+        this.bossNearlyDefeated = false;
         this.thank();
       }
     });
@@ -198,6 +200,7 @@ class Hugin {
       this.queue.clear();
       this.lastMarkHit = -Infinity;
       this.wasDown = false;
+      this.bossNearlyDefeated = false;
       this.thank();
     }
     if (this.up) {
@@ -332,6 +335,7 @@ class Hugin {
       this.queue.clear();
       this.lastMarkHit = -Infinity;
       this.wasDown = false;
+      this.bossNearlyDefeated = false;
       lobby();
     });
     bus.on('medal', () => this.offer('medal'));
@@ -372,11 +376,15 @@ class Hugin {
         if (z.kind === 'orb') this.offer('orb');
         else if (z.kind === 'gold') this.offer('ring');
       }
+      const boss = snap.b && snap.m[snap.b.id];
+      if (boss && boss[1] > 0 && boss[0] > 0 && boss[0] / boss[1] <= 0.2) this.bossNearlyDefeated = true;
       const down = !!((snap.f[client.me]?.[2] ?? 0) & FLAG.down);
       if (down && !this.wasDown) {
-        if (performance.now() - this.lastMarkHit < 15000) this.offer('fallMark');
+        const tip = recoveryTip({ bossNearlyDefeated: !!snap.b && this.bossNearlyDefeated, recentMark: performance.now() - this.lastMarkHit < 15000, potionAvailable: potionCount() > 0 });
+        if (tip) this.offer(tip);
         else if ((myRun()?.level ?? 0) >= 2) this.offer('wipe');
         this.lastMarkHit = -Infinity;
+        this.bossNearlyDefeated = false;
       }
       this.wasDown = down;
       // Stjärnmonster, Hornet, Gillet, Skogen rör sig

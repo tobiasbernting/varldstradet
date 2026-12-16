@@ -41,6 +41,8 @@ export const TIPS: readonly TipDef[] = [
   { id: 'ring', pic: fixed('star'), text: fixed(FIGHT_UI.ringText) },
   { id: 'samslag', pic: fixed('🤝'), text: fixed(HUGIN_T.tips.samslag!) },
   { id: 'medal', pic: fixed(RUN_T.medalIcons[3] ?? '🥇'), text: fixed(HUGIN_T.tips.medal!) },
+  { id: 'fallBoss', pic: fixed('💪'), text: fixed(HUGIN_T.tips.fallBoss!) },
+  { id: 'fallPotion', pic: fixed('🧪'), text: fixed(HUGIN_T.tips.fallPotion!) },
   { id: 'fallMark', pic: fixed('🔴'), text: fixed(HUGIN_T.tips.fallMark!) },
   { id: 'wipe', pic: fixed('💀'), text: fixed(HUGIN_T.tips.wipe!) },
   // Stjärnmonster, Hornet, Gillet, Svagheter, Perfekt block, Nära ögat, Skogen rör sig
@@ -53,6 +55,14 @@ export const TIPS: readonly TipDef[] = [
   { id: 'ambush', pic: fixed('🌲'), text: fixed(HUGIN_T.tips.ambush!) },
 ];
 export const tipDef = (id: string): TipDef | undefined => TIPS.find((t) => t.id === id);
+
+/** Choose one lesson from observations made during the attempt. */
+export function recoveryTip(e: { bossNearlyDefeated: boolean; recentMark: boolean; potionAvailable: boolean }): string | null {
+  if (e.bossNearlyDefeated) return 'fallBoss';
+  if (e.recentMark) return 'fallMark';
+  if (e.potionAvailable) return 'fallPotion';
+  return null;
+}
 
 /** A tip as it is shown: its picture and its sentence, with the moment's own words filled in (a number, two names). */
 export interface Tip {
