@@ -12,6 +12,7 @@ import {
   RUN_LEVEL_DEFAULT,
   AFFIX_IDS,
   MODIFIER_ICON,
+  MODIFIER_SEEDS,
   MODIFIER_NAMES,
   MODIFIER_TEXT,
   SPELLS,
@@ -338,6 +339,11 @@ export class RunUi {
         if (this.win === 'fard') this.close(true);
         this.gotEnded = false;
         this.leaving = false;
+        const replayModifiers = run.modifiers.filter((m) => !AFFIX_IDS.includes(m));
+        if (replayModifiers.length) {
+          const rules = replayModifiers.map((m) => `${MODIFIER_NAMES[m] ?? m}: ${MODIFIER_TEXT[m] ?? ''}`).join(' · ');
+          say(fmt(RUN_UI.replayActive, { rules, bonus: Math.round(replayModifiers.length * MODIFIER_SEEDS * 100) }), { kind: 'run', icon: '🎲' });
+        }
       }
       if (!run && was && !this.gotEnded && this.leaving) setTimeout(() => this.leaveSummary(), 600);
       if (!run && this.win && ['offer', 'path', 'rest', 'shop', 'event', 'map', 'runor', 'leave'].includes(this.win)) this.close(true);
@@ -875,7 +881,7 @@ export class RunUi {
       });
       lv.append(t);
     }
-    body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb));
+    body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb), h('p', { class: 'intro' }, RUN_UI.replayRoad), h('p', { class: 'intro' }, RUN_UI.replayRules));
 
     // who comes
     body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
@@ -1164,7 +1170,9 @@ export class RunUi {
       s.append(g);
     }
     for (let r = 1; r <= ROWS; r++) s.append(svg('text', { x: 20 + (r - 1) * colW, y: 14, 'text-anchor': 'middle', class: 'rownum' }, String(r)));
-    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint), h('div', { class: 'route-wrap' }, s));
+    const replayModifiers = run.modifiers.filter((m) => !AFFIX_IDS.includes(m));
+    const rules = replayModifiers.map((m) => `${MODIFIER_NAMES[m] ?? m}: ${MODIFIER_TEXT[m] ?? ''}`).join(' · ');
+    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint), h('p', { class: 'intro' }, RUN_UI.replayRoad), h('p', { class: 'intro' }, replayModifiers.length ? fmt(RUN_UI.replayActive, { rules, bonus: Math.round(replayModifiers.length * MODIFIER_SEEDS * 100) }) : RUN_UI.replayNone), h('div', { class: 'route-wrap' }, s));
     const legend = h('div', { class: 'legend' });
     for (const k of ['flock', 'elite', 'treasure', 'event', 'shop', 'rest', 'mini', 'boss'] as NodeKind[]) {
       const b = h('button', { class: 'alt legend-btn' }, `${KIND_ICON[k]} ${STOP_WORDS[k]}`);
