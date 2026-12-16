@@ -13,6 +13,7 @@ import { LOG_T } from '@varldstradet/shared';
 import { bus, client } from '../state.ts';
 import { announce } from './access.ts';
 import { h } from './dom.ts';
+import { insertByPriority, yieldsTo, type LanePriority } from '../lane-priority.ts';
 import './lane.css';
 
 // ---------------------------------------------------------------------------------------------------------------- the log
@@ -134,6 +135,7 @@ export function readMs(...texts: (string | undefined)[]): number {
 
 export interface LaneItem {
   el: HTMLElement;
+  priority?: LanePriority;
   /** How long it stays once it is up (ms). */
   ms: number;
   /** Called when it comes up (a sound, confetti). */
@@ -165,12 +167,26 @@ class Lane {
   show(item: LaneItem): void {
     item.queuedAt = Date.now();
     if (item.key && (this.shown.some((s) => s.item.key === item.key) || this.pending.some((p) => p.key === item.key))) return;
-    // a title card goes before the hints and notes that are waiting: it says what is happening now
-    const card = item.el.classList.contains('saga-banner');
-    const at = card ? this.pending.findIndex((p) => !p.el.classList.contains('saga-banner')) : -1;
-    if (at >= 0) this.pending.splice(at, 0, item);
-    else this.pending.push(item);
+    const priority = item.priority ?? 'objective';
+    // Urgent information must not wait behind lower-priority cards, including a persistent cue.
+    for (const shown of [...this.shown]) {
+      if (!yieldsTo(shown.item.priority, priority)) continue;
+      window.clearTimeout(shown.timer);
+      this.shown.splice(this.shown.indexOf(shown), 1);
+      shown.item.el.remove();
+      shown.item.el.classList.remove('in');
+      // Do not play sounds or effects a second time when the card returns.
+      shown.item.onShow = undefined;
+      insertByPriority(this.pending, shown.item);
+    }
+    insertByPriority(this.pending, item);
+    this.onCount(this.shown.length);
     this.pump();
+  }
+
+  /** Advice waits until messages and queued objectives have cleared. */
+  busy(): boolean {
+    return this.shown.length > 0 || this.pending.length > 0;
   }
 
   count(): number {
@@ -181,7 +197,7 @@ class Lane {
   pump(): void {
     // what has waited too long is no news any more (the log has it)
     const now = Date.now();
-    this.pending = this.pending.filter((p) => now - (p.queuedAt ?? now) < 20000);
+    this.pending = this.pending.filter((p) => !Number.isFinite(p.ms) || now - (p.queuedAt ?? now) < 20000);
     while (this.pending.length && this.shown.length < this.maxShown) {
       const item = this.pending[0]!;
       item.el.classList.add('measuring');
@@ -202,7 +218,7 @@ class Lane {
       item.el.classList.remove('measuring');
       item.el.classList.add('in');
       this.shown.push({ item, timer: 0 });
-      this.arm(item, item.ms);
+      if (Number.isFinite(item.ms)) this.arm(item, item.ms);
       this.onCount(this.shown.length);
       try {
         item.onShow?.();
@@ -232,6 +248,19 @@ class Lane {
       this.onCount(this.shown.length);
       this.pump();
     }, 450);
+  }
+
+  /** Remove a resolved cue whether it is visible or still waiting. */
+  dismiss(key: string): void {
+    this.pending = this.pending.filter((item) => item.key !== key);
+    const shown = this.shown.find((entry) => entry.item.key === key);
+    if (shown) {
+      window.clearTimeout(shown.timer);
+      this.shown.splice(this.shown.indexOf(shown), 1);
+      shown.item.el.remove();
+      this.onCount(this.shown.length);
+    }
+    this.pump();
   }
 
   /** At the end of a run or a change of map the waiting messages of the old place are dropped; what is up stays its time. */
@@ -376,6 +405,7 @@ export interface SayOpts {
   /** Replaces the plain box (a banner with a picture in it). */
   el?: HTMLElement;
   onShow?: () => void;
+  priority?: LanePriority;
 }
 
 /** What a toast is about, from its words (the server sends only text): a reward, a thing about the run, or just a message. */
@@ -394,7 +424,7 @@ export function say(text: string, o: SayOpts = {}): LogLine | null {
   if (o.show !== false) {
     const el = o.el ?? h('div', { class: `toast ${o.cls ?? ''}`.trim() }, h('span', { class: 'ic', 'aria-hidden': 'true' }, icon), h('span', { class: 'tx' }, text));
     if (!el.classList.contains('lane-item')) el.classList.add('lane-item');
-    lane.show({ el, ms: o.ms ?? readMs(text, o.sub), key: `${kind}:${text}`, onShow: o.onShow });
+    lane.show({ el, ms: o.ms ?? readMs(text, o.sub), key: `${kind}:${text}`, onShow: o.onShow, priority: o.priority ?? (kind === 'yell' ? 'danger' : kind === 'loot' || kind === 'level' ? 'reward' : 'objective') });
   }
   if (o.announce !== false && o.show !== false) announce(o.sub ? `${text}. ${o.sub}` : text);
   return line;

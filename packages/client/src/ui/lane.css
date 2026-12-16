@@ -294,3 +294,6 @@ html body.in-run.touch .saga-units {
     padding: 5px 14px 7px;
   }
 }
+
+/* The cue's close control is interactive even though the lane is transparent to world input. */
+.msg-lane .target-cue button { pointer-events: auto; }

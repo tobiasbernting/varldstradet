@@ -1017,6 +1017,9 @@ describe('what the clients are told', () => {
     expect(snap.o).toBeUndefined();
     expect(T.sagaOpen).toBe('Öppning!');
     expect(T.sagaOpenText).toMatch(/4/);
-    expect(T.sagaTargetHint).toContain('av dig själv');
+    expect(T.sagaAutoText).toContain('av dig själv');
+    expect(T.sagaTargetHint).toContain('Tab');
+    expect(T.sagaTargetHintTouch).toContain('Tryck på ett monster');
+    expect(T.sagaTargetHintPad).toContain('styrkorset');
   });
 });

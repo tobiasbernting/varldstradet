@@ -2,7 +2,7 @@
 // each, held back by a mark about to land, a boss that has just woken and an open window, with a breath between two).
 import { describe, expect, it } from 'vitest';
 import { CLASS_IDS } from '@varldstradet/shared';
-import { HUGIN, TIPS, TipQueue, tipFor, type Guards, type TipStore } from './hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, tipFor, type Guards, type TipStore } from './hugin.ts';
 
 const free: Guards = { markSoon: false, bossYoung: false, windowOpen: false };
 const store = (): TipStore & { ids: Set<string> } => {
@@ -116,5 +116,14 @@ describe('the queue', () => {
     expect(s.ids.size).toBe(0);
     q.clear();
     expect(q.pending).toBe(0);
+  });
+});
+
+
+describe('lesson ownership', () => {
+  it('separates siblings and scopes class lessons to their class', () => {
+    expect(lessonKey('Ada', 'krigare', 'menu')).not.toBe(lessonKey('Bo', 'krigare', 'menu'));
+    expect(lessonKey('Ada', 'krigare', 'menu')).toBe(lessonKey('Ada', 'magiker', 'menu'));
+    expect(lessonKey('Ada', 'krigare', 'pips3')).not.toBe(lessonKey('Ada', 'magiker', 'pips3'));
   });
 });

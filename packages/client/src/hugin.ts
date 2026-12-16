@@ -73,6 +73,12 @@ export function tipFor(id: string, cls: ClassId | null, vars?: Record<string, st
   return { id, pic: d.pic(cls), text: fmt(d.text(cls), { ...(LATER[id] ?? {}), ...(vars ?? {}) }) };
 }
 
+/** Class-dependent lessons are learned separately for each hero's class. */
+export const CLASS_TIPS = new Set(['auto', 'pips3', 'combo', 'interrupt', 'orb']);
+export function lessonKey(hero: string, cls: ClassId | null, id: string): string {
+  return `varldstradet.hugin.hero.${encodeURIComponent(hero)}.${CLASS_TIPS.has(id) ? `${cls ?? 'none'}.` : ''}${id}`;
+}
+
 /** Where the "seen" flags live (the device's storage in the game, a map in the tests). */
 export interface TipStore {
   seen(id: string): boolean;

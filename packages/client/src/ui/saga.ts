@@ -22,6 +22,8 @@ import {
   POWER_NAMES,
   POWER_TEXT,
   dishDef,
+  DISH_NAMES,
+  DISH_TEXT,
   heroElement,
   MOB_FLAG,
   MOB_ROLES,
@@ -122,7 +124,7 @@ import { PRIMER, isInterrupt, isReaction, newPips, primerHint, type SpendView } 
 import { boltBadge, fightExplain, fightStrip, pipRow, roleLine, roleMarker, setPips, skullMark, starBadge } from './fightcard.ts';
 import { myRun, pathOf } from '../run.ts';
 import { TIPS } from '../hugin.ts';
-import { seenTips, tipPic } from './hugin.ts';
+import { seenTips, tipPic, tipStore } from './hugin.ts';
 import { huginCanvas } from '@art/hugin.ts';
 import { pathIcon } from './runpick.ts';
 import { SAGA_SFX } from '../sagasfx.ts';
@@ -132,7 +134,8 @@ import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
 import { announce } from './access.ts';
 import { cards } from './info.ts';
-import { centerColumn, readMs, say, type LogKind } from './lane.ts';
+import { centerColumn, lane, readMs, say, type LogKind } from './lane.ts';
+import { targetCueContext, targetCueText } from '../lane-priority.ts';
 import { calm, currentDevice } from '../a11y.ts';
 import type { Menus } from './menus.ts';
 import './saga.css';
@@ -227,9 +230,20 @@ class UnitView {
   }
   private br = h('span', { class: 'br' });
   /** What the hero brought on the run (small pictures after the name: a dish, a boss power, an element). */
-  bring(icons: string): void {
+  bring(icons: string, dish?: { icon: string; name: string; text: string }): void {
     if (!this.br.isConnected) this.fl.after(this.br);
-    if (this.br.textContent !== icons) this.br.textContent = icons;
+    const key = `${icons}|${dish?.name ?? ''}|${dish?.text ?? ''}`;
+    if (this.br.dataset.content === key) return;
+    this.br.dataset.content = key;
+    this.br.replaceChildren();
+    this.el.querySelector('.dish-info')?.remove();
+    if (dish) {
+      const icon = h('button', { type: 'button', class: 'dish-info', 'aria-label': dish.name }, dish.icon);
+      cards.info(icon, dish.icon, dish.name, dish.text);
+      onTap(icon, (event) => { event.stopPropagation(); cards.show(icon); });
+      this.el.append(icon);
+    }
+    this.br.append(document.createTextNode(icons));
   }
   private roleFor = '';
   set(emoji: string, name: string, f: [number, number, number, ...number[]] | null, color: string, numbers = true, mob?: { role?: (typeof MOB_ROLES)[number]; flags: number; extra?: string }): void {
@@ -451,7 +465,8 @@ export class SagaUi {
   private tracker = h('div', { class: 'saga-tracker' });
   private trackerOpen = true;
   /** The dungeon the aiming hint was shown for (it shows once when you come in). */
-  private hintFor = '';
+  private hintFor: string | null = null;
+  private hintText: HTMLElement | null = null;
 
   constructor(
     private ui: HTMLElement,
@@ -520,14 +535,23 @@ export class SagaUi {
       this.renderUnits();
     });
     bus.on('area', () => this.sync());
+    document.addEventListener('vt:replay-tips', () => { this.hintFor = null; this.sync(); });
+    document.addEventListener('vt:device', () => this.updateHintText());
     bus.on('welcome', () => {
+      lane.dismiss('target-cue');
+      this.hintFor = null;
       this.sync();
       this.renderTracker();
     });
     bus.on('state', () => this.onState());
     bus.on('target', () => {
       this.renderUnits();
-      if (liveTarget() !== null) SAGA_SFX.target();
+      if (liveTarget() !== null) {
+        tipStore.mark('target');
+        lane.dismiss('target-cue');
+        this.hintText = null;
+        SAGA_SFX.target();
+      }
     });
     bus.on('connection', (s) => {
       if (s !== 'open') this.close();
@@ -596,6 +620,7 @@ export class SagaUi {
   // ---- reacting to the server ----
 
   private fromServer(c: Change): void {
+    if (c.t === 'run') this.syncHint();
     if (c.t === 'hit') {
       if (c.mark && c.on === client.me && (c.kind === 'dmg' || c.kind === 'block')) this.markHit(c.n);
       return;
@@ -634,27 +659,42 @@ export class SagaUi {
       this.castBar.hidden = true;
       this.down.hidden = true;
       this.wasDown = false;
-      // out in the world: the aiming hint once when hero mode goes on
-      if (!fight) {
-        this.hintFor = '';
-      } else if (this.hintFor !== 'hero') {
-        this.hintFor = 'hero';
-        this.showHint();
-      }
       // out of a boss fight too (the tracker shows again)
       if (document.body.classList.contains('saga-bossfight')) {
         document.body.classList.remove('saga-bossfight');
         this.renderTracker();
       }
-    } else if (this.hintFor !== myPlayer()?.area) {
-      // a hint about aiming when you come in, fading after a while
-      this.hintFor = myPlayer()?.area ?? '';
-      this.showHint();
     }
+    this.syncHint();
+  }
+
+  private syncHint(): void {
+    const run = myRun();
+    const me = myPlayer();
+    const now = serverNow();
+    const danger = !!sagaSnap()?.b?.cast || (!!me && (activeWorld()?.saga?.zones ?? []).some((z) => z.dmg > 0 && z.at > now && z.at - now < 1500 && Math.hypot(me.x - z.x, me.y - z.y) <= z.r * TILE + 8));
+    const context = targetCueContext(client.me, fightMode() && !danger, me?.area ?? '', run?.node, run?.phase);
+    if (context === this.hintFor) return;
+    lane.dismiss('target-cue');
+    this.hintText = null;
+    this.hintFor = context;
+    if (context) this.showHint();
+  }
+
+  private updateHintText(): void {
+    if (!this.hintText) return;
+    const device = currentDevice();
+    this.hintText.textContent = targetCueText(document.body.classList.contains('touch') && device !== 'pad' ? 'touch' : device);
   }
 
   private showHint(): void {
-    say(document.body.classList.contains('touch') ? T.sagaTargetHintTouch : T.sagaTargetHint, { kind: 'system', icon: '🎯', cls: 'hint', log: false, announce: false, ms: 9000 });
+    if (!client.me || tipStore.seen('target') || liveTarget() !== null) return;
+    const close = h('button', { type: 'button', 'aria-label': HUGIN_T.dismissTarget }, '✕');
+    this.hintText = h('span', { class: 'tx' });
+    this.updateHintText();
+    const el = h('div', { class: 'toast hint lane-item target-cue' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🎯'), this.hintText, close);
+    onTap(close, () => { tipStore.mark('target'); lane.dismiss('target-cue'); this.hintText = null; });
+    lane.show({ el, ms: Infinity, key: 'target-cue', priority: 'tip' });
   }
 
   // ---- the spell bar ----
@@ -907,10 +947,9 @@ export class SagaUi {
   private bringsOf(id: string): string {
     const run = myRun();
     if (!run) return '';
-    const dish = dishDef(run.dishes?.[id])?.icon ?? '';
     const power = run.powers?.[id] ? BOSS_POWERS[run.powers[id]!].icon : '';
     const el = run.party.find((p) => p.id === id)?.bot ? undefined : heroElement(run.hold[id] ?? [], run.runor);
-    return `${dish}${power}${el ? (ELEMENT_ICONS[el] ?? '') : ''}`;
+    return `${power}${el ? (ELEMENT_ICONS[el] ?? '') : ''}`;
   }
 
   /** Hornet: full or blown, with my power's picture; grey when I brought none. Only in a run's fight. */
@@ -1031,7 +1070,9 @@ export class SagaUi {
       if (this.party.children[i] !== row.el) this.party.insertBefore(row.el, this.party.children[i] ?? null);
       const c = classOf(client.world?.players[id]);
       row.set(pathOf(id) ? `${c?.emoji ?? ''}${pathIcon(pathOf(id))}` : (c?.emoji ?? '🙂'), name(id), snap!.f[id]!, c?.color ?? '#cccccc', false);
-      row.bring(this.bringsOf(id));
+      const dishId = myRun()?.dishes?.[id];
+      const dish = dishId ? dishDef(dishId) : undefined;
+      row.bring(this.bringsOf(id), dish && dishId ? { icon: dish.icon, name: DISH_NAMES[dishId] ?? '', text: DISH_TEXT[dishId] ?? '' } : undefined);
       row.el.classList.toggle('sel', t === id);
     });
     this.renderPets(ids);
@@ -1121,6 +1162,7 @@ export class SagaUi {
   }
 
   private onState(): void {
+    this.syncHint();
     if (!fightMode()) return;
     this.renderUnits();
     if (!inSaga()) return;
@@ -1148,6 +1190,7 @@ export class SagaUi {
     const icon = { enter: '🏰', chapter: '📜', boss: '👑', cleared: '🏆', reward: '🎁', rest: '💚', wipe: '💀', level: '⭐' }[kind];
     say(c.text, {
       kind: logKind,
+      priority: kind === 'reward' || kind === 'level' || kind === 'cleared' ? 'reward' : kind === 'wipe' ? 'danger' : 'objective',
       icon,
       ...(c.sub ? { sub: c.sub } : {}),
       log: !prompt,
