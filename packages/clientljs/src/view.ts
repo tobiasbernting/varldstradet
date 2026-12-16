@@ -61,6 +61,8 @@ import { underHud } from '@v1/ui/lane.ts';
 import { SFX } from '@v1/sound.ts';
 import { activeWorld, bus, client, furnish, inOwnHouse, myArea, myPlayer, serverNow } from '@v1/state.ts';
 import { prefs } from '@v1/a11y.ts';
+import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
+import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
 import { attackTarget, heroOn, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
 import { KIND_ICON, runClient } from '@v1/run.ts';
@@ -303,32 +305,30 @@ export class View implements HudTarget {
     bus.on('season', () => this.applySeason());
     bus.on('state', () => this.onState());
 
-    // clicks and taps on the world (the HUD sits above and keeps its own)
-    // Märke: a right click on a monster, or a finger held on it, marks it with the skull for the whole party
-    let hold = 0;
-    const endHold = (): void => window.clearTimeout(hold);
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'pointermove']) gameEl.addEventListener(ev, (e) => (ev !== 'pointermove' || (e as PointerEvent).pointerType === 'mouse' ? endHold() : undefined));
+    // Touch selection waits for release; a hold marks without choosing or waking a target.
+    const select = (x: number, y: number): void => {
+      if (this.uiOpen) return;
+      const w = this.screenToWorld(x, y);
+      if (this.sagaFx?.pick(w.x, w.y)) attackTarget();
+      else this.actAt(tileOf(w.x), tileOf(w.y), true);
+    };
+    const presses = new TouchPress(select, (x, y) => this.hold(x, y, Infinity), touchFeedback());
     gameEl.addEventListener('pointerdown', (e) => {
       if (this.uiOpen) return;
-      const at = this.screenToWorld(e.clientX, e.clientY);
-      const mob = this.sagaFx?.mobAt(at.x, at.y) ?? null;
-      if (mob === null) return;
-      if (e.pointerType === 'mouse' && e.button === 2) toggleMark(mob);
-      else if (e.pointerType !== 'mouse') {
-        endHold();
-        hold = window.setTimeout(() => toggleMark(mob), prefs().hold);
+      if (e.pointerType !== 'mouse') {
+        presses.down(e.pointerId, e.clientX, e.clientY, prefs().hold, 3 * zoomPx());
+        gameEl.setPointerCapture(e.pointerId);
+      } else if (e.button === 0) select(e.clientX, e.clientY);
+      else if (e.button === 2) {
+        const at = this.screenToWorld(e.clientX, e.clientY);
+        const mob = this.sagaFx?.mobAt(at.x, at.y) ?? null;
+        if (mob !== null) toggleMark(mob);
       }
     });
-    gameEl.addEventListener('pointerdown', (e) => {
-      if (this.uiOpen || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      const w = this.screenToWorld(e.clientX, e.clientY);
-      // in a dungeon a click on a monster (or a friend) chooses it (the hero swings by themselves); a waiting one in reach is woken
-      if (this.sagaFx?.pick(w.x, w.y)) {
-        attackTarget();
-        return;
-      }
-      this.actAt(tileOf(w.x), tileOf(w.y), true);
-    });
+    gameEl.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') presses.move(e.pointerId, e.clientX, e.clientY); });
+    gameEl.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') presses.up(e.pointerId, e.clientX, e.clientY); });
+    gameEl.addEventListener('pointercancel', (e) => presses.cancel(e.pointerId));
+    gameEl.addEventListener('lostpointercapture', (e) => presses.cancel(e.pointerId));
     gameEl.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       this.hoverTile = this.screenToTile(e.clientX, e.clientY);
@@ -811,7 +811,7 @@ export class View implements HudTarget {
     return null;
   }
 
-  /** A finger held still on the joystick's side of a touch screen and let go: Märke on the monster under it. */
+  /** Mark the monster under a stationary touch without selecting it. */
   hold(clientX: number, clientY: number, ms: number): void {
     if (this.uiOpen || ms < prefs().hold) return;
     const w = this.screenToWorld(clientX, clientY);

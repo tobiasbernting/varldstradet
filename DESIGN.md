@@ -641,7 +641,7 @@ snapshot (`c`, kind `slam`, stoppable) with an ordinary red circle, and counts i
 
 **Märke.** Any hero marks one monster with a skull (the `mark` intent, `markMob`, `inst.skull`, `k` in the snapshot): everyone's
 auto-attack and spells without a target go for it while it lives and is in reach; a hero's own explicit target still wins for their
-own targeted casts. The newest mark wins, but another player cannot replace one for 2 s (`MARK_LOCK_MS`).
+own targeted casts. The newest mark wins, but another player cannot replace one for 2 s (`MARK_LOCK_MS`). Marking never wakes an idle pack. On touch, a stationary press shows a contact ring; release before the configured hold time selects, while holding marks once without selecting. Moving beyond the tolerance or cancelling suppresses the gesture. Each finger is tracked independently, including on the joystick side.
 
 **Samslag.** A spender on a monster that ANOTHER hero dazed or slowed (the Hirdmannen and pets count as others) does 50 % more
 (`SAMSLAG`); with the class's own combo at most 3 times the pip-scaled blow (`COMBO_CAP`). The `hit` change of kind `combo` carries both

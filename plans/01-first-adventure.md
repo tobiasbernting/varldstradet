@@ -22,9 +22,9 @@ The clumsy bot won 18/18 matched runs on Lätt and 1/18 on Medel. The [arch](../
 
 ## 1.3 Make marking safe on either side of the screen
 
-- [ ] Share touch classification between [LittleJS](../packages/clientljs/src/view.ts) and the [joystick](../packages/client/src/ui/hud.ts). Use the configured hold threshold and track each pointer separately.
-- [ ] Give immediate visual feedback. Release before threshold selects once. Holding marks once and consumes the tap. Movement beyond tolerance or cancellation suppresses both and preserves joystick movement.
-- [ ] At the 450 ms default, exercise 349, 400, 449, 450 and 451 ms presses. Repeat around every selectable threshold with either handedness and simultaneous movement. A mark must leave an idle group asleep. Mouse and gamepad behavior stays unchanged.
+- [x] Share touch classification between [LittleJS](../packages/clientljs/src/view.ts) and the [joystick](../packages/client/src/ui/hud.ts). Use the configured hold threshold and track each pointer separately.
+- [x] Give immediate visual feedback. Release before threshold selects once. Holding marks once and consumes the tap. Movement beyond tolerance or cancellation suppresses both and preserves joystick movement.
+- [ ] Playtest on devices: at the 450 ms default, exercise 349, 400, 449, 450 and 451 ms presses. Repeat around every selectable threshold with either handedness and simultaneous movement. A mark must leave an idle group asleep. Mouse and gamepad behavior stays unchanged. Automated boundary and independent-pointer tests cover all configured thresholds; the simulation test checks an idle pack stays asleep.
 
 ## 1.4 Close the tablet audit findings
 

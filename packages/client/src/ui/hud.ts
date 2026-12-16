@@ -10,6 +10,8 @@ import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
 import { createLogButton } from './log.ts';
 import { myRun } from '../run.ts';
+import { prefs } from '../a11y.ts';
+import { TouchPress, touchFeedback } from './touch-press.ts';
 
 /** What the HUD drives on the game view (the 2D scene or the 3D view). */
 export interface HudTarget {
@@ -206,12 +208,21 @@ export class Hud {
     /** When and where the finger came down, to tell a tap from a push of the stick. */
     let downAt = 0;
     let moved = 0;
+    const presses = new TouchPress(
+      (x, y) => this.scene()?.tap?.(x, y),
+      (x, y) => this.scene()?.hold?.(x, y, Infinity),
+      touchFeedback(),
+    );
     const radius = () => 14 * zoomPx();
     const set = (dx: number, dy: number) => {
       const s = this.scene();
       if (s) s.joystick = { dx, dy };
     };
     zone.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') {
+        presses.down(e.pointerId, e.clientX, e.clientY, prefs().hold, 3 * zoomPx());
+        zone.setPointerCapture(e.pointerId);
+      }
       if (active) return;
       active = true;
       id = e.pointerId;
@@ -227,6 +238,7 @@ export class Hud {
       zone.setPointerCapture(e.pointerId);
     });
     zone.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') presses.move(e.pointerId, e.clientX, e.clientY);
       if (!active || e.pointerId !== id) return;
       const r = zone.getBoundingClientRect();
       let dx = e.clientX - r.left - ox;
@@ -244,16 +256,21 @@ export class Hud {
       else set(dx / rad, dy / rad);
     });
     const end = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') {
+        if (e.type === 'pointerup') presses.up(e.pointerId, e.clientX, e.clientY);
+        else presses.cancel(e.pointerId);
+      }
       if (e.pointerId !== id) return;
       active = false;
       this.joy.style.display = 'none';
       set(0, 0);
-      if (e.type === 'pointerup' && moved < 3 * zoomPx() && performance.now() - downAt < 350) this.scene()?.tap?.(e.clientX, e.clientY);
+      if (e.pointerType === 'mouse' && e.type === 'pointerup' && moved < 3 * zoomPx() && performance.now() - downAt < 350) this.scene()?.tap?.(e.clientX, e.clientY);
       // a finger held still on the stick's side: a long press there (Märke: mark the monster under it)
-      else if (e.type === 'pointerup' && moved < 3 * zoomPx()) this.scene()?.hold?.(e.clientX, e.clientY, performance.now() - downAt);
+      else if (e.pointerType === 'mouse' && e.type === 'pointerup' && moved < 3 * zoomPx()) this.scene()?.hold?.(e.clientX, e.clientY, performance.now() - downAt);
     };
     zone.addEventListener('pointerup', end);
     zone.addEventListener('pointercancel', end);
+    zone.addEventListener('lostpointercapture', end);
   }
 }
 
