@@ -1,0 +1,28 @@
+# 2 · Playing together
+
+[Roadmap](../PLAN.md) · [Baseline](../GAMEPLAY-MAP.md#shared-money-and-rewards)
+
+## 2.1 Make joining voluntary
+
+The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby heroes before applying difficulty caps. Someone browsing the lobby can join unintentionally or prevent a party from leaving.
+
+- [ ] Keep proximity as the invitation rule. Show portrait, selected dungeon, difficulty and “Redo” or “Stanna här” to each eligible player. Let a solo starter depart immediately.
+- [ ] Add a server-owned, short-lived invitation ID and readiness messages to the [protocol](../packages/shared/src/protocol.ts). Authenticate each response as that connection's hero. Broadcast accepted seats to the [arch](../packages/client/src/ui/run.ts).
+- [ ] Clear readiness on departure, disconnect or material changes to dungeon or difficulty. Reject stale replies. On Start, revalidate eligibility, parent limits and capacity atomically. Use the existing four-human limit. Update the three-hero wording in the README when implementing.
+- [ ] Verify a nearby capped bystander can stay home, a capped participant cannot bypass limits, simultaneous starts create one run, and a fifth player cannot displace a ready hero. Preserve late join, companion replacement and Gå hem. Update [bot setup](../packages/shared/src/runplay.ts) to exercise actual readiness.
+
+## 2.2 Resolve equal votes consistently
+
+- [ ] Reuse the rotating Stigfinnare portrait and [route tie rule](../packages/shared/src/runsim.ts#L1299) for [events](../packages/shared/src/runsim.ts#L1116). Keep personal rune picks independent.
+- [ ] Advance the deciding turn once per resolved group vote. Preserve strict majorities, timeout, affordable fallback and no-vote behavior. Recheck funds before paying for the chosen outcome.
+- [ ] Test two successive splits with the same fast voter, a three-way tie, missing Stigfinnare, disconnect during voting and no votes. Show the deciding portrait before votes start and the winning choice after resolution.
+
+## 2.3 Explain shared spending and the trip home
+
+- [ ] At Bram, show recipient, current and remaining purse, and estimated bonus per hero if the run ended now. Use [seedsFromSilver](../packages/shared/src/events.ts#L112) and live prices. Show this on focus or selection before a touch purchase as well as with mouse and gamepad.
+- [ ] Refresh previews after another purchase. Reject stale or unaffordable purchases without charging twice. Keep one shared purse and instant solo shopping.
+- [ ] Carry the existing end message's silver through the [client](../packages/client/src/run.ts) to the summary. Break earned seeds into run rewards and conversion bonus without counting the bonus twice. Show trophy destination and one affordable tree upgrade, if any.
+- [ ] Test 11, 12 and 13 silver. At 120 silver a 90-silver rune leaves 30 and changes the projected bonus from ten to two per hero. Check victory and wipe, two buyers racing for the same funds, and a player who left before payout.
+- [ ] After the accounting is clear, trial one personal recognition per hero using already recorded actions. Prefer concrete contributions such as helping a friend. Avoid rankings and omit recognition when evidence is unavailable.
+
+**Playtest exit criterion.** Both players can identify who receives an item, point to what remains in the purse and explain the seeds awarded at home. If spending still causes disputes, test a teammate confirmation for large personal purchases separately.
