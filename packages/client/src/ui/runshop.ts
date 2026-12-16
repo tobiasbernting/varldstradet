@@ -1,8 +1,8 @@
 // The Köpman's window and the Händelse window of a run (DESIGN.md 3.4 and 2.5), next to ui/run.ts so that file stays what it was.
 // Every ware is a card with a picture, a name, one sentence and a price in silver coins; a price is never only a colour (a card you cannot
 // afford says so in words); a Händelse is a story and two or three big choices, everyone votes, nobody is punished for a choice.
-import { FIGHT_UI } from '@varldstradet/shared';
-import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, seedsFromSilver, SHOP_PRICE, type RunSnap } from '@varldstradet/shared';
+import { FIGHT_UI, seedsFromSilver, SHOP_PRICE } from '@varldstradet/shared';
+import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, type RunSnap } from '@varldstradet/shared';
 import { h } from './dom.ts';
 import { runaCard, type PickHost } from './runpick.ts';
 
