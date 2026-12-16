@@ -1756,6 +1756,16 @@ function eligibleAtArch(farm: WorldState, p: PlayerState | undefined): boolean {
   const arch = fardportOf(farm);
   return !!p && !!arch && p.online && !p.bot && p.area === 'farm' && !!p.saga?.cls && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
 }
+/** Disconnect invalidates a seat immediately, even if a player reconnects before the next tick. */
+export function clearInvitationFor(world: WorldState, playerId: string): Change[] {
+  const farm = farmOf(world);
+  const i = invitations.get(farm);
+  if (!i || !i.eligible.includes(playerId)) return [];
+  if (i.starter === playerId) { invitations.delete(farm); return [invitationChange(null)]; }
+  i.eligible = i.eligible.filter((id) => id !== playerId);
+  i.ready = i.ready.filter((id) => id !== playerId);
+  return [invitationChange(i)];
+}
 function pruneInvitation(farm: WorldState, now: number): Change[] {
   const i = invitations.get(farm);
   if (!i) return [];

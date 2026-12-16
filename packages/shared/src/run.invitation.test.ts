@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeParty } from './runplay.ts';
 import { runMessage, runOf, tickRuns } from './runsim.ts';
+import { setOnline } from './sim.ts';
 
 const setup = () => makeParty(['krigare', 'vaktare', 'helare', 'magiker', 'krigare']);
 
@@ -46,9 +47,8 @@ describe('arch invitations', () => {
     if (!change || change.t !== 'run' || change.ev !== 'invitation' || !change.invitation) throw Error('missing invitation');
     const id = change.invitation.id;
     runMessage(party.world, b!.id, { t: 'run', a: 'ready', invitation: id, ready: true }, party.ctx());
-    b!.online = false;
-    tickRuns(party.world, 50, party.ctx());
-    b!.online = true;
+    setOnline(party.world, b!.id, false);
+    setOnline(party.world, b!.id, true);
     expect(runMessage(party.world, b!.id, { t: 'run', a: 'ready', invitation: id, ready: true }, party.ctx())).toEqual([]);
     party.now += 60_000;
     tickRuns(party.world, 50, party.ctx());
