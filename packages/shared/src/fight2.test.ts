@@ -102,6 +102,17 @@ const press = (l: Lab, who: 'p' | 'q', spell: string, target?: number, pips?: nu
 };
 
 describe('Märke: the skull', () => {
+  it('marks an idle pack without waking it', () => {
+    const l = lab(['krigare']);
+    const a = l.place('skelett', 2);
+    const b = l.place('skelett', 3);
+    a.state = b.state = 'idle';
+    a.pack = b.pack = 42;
+    markMob(l.party.world, l.p.id, a.id, l.ctx());
+    expect(l.inst.skull?.id).toBe(a.id);
+    expect([a.state, b.state]).toEqual(['idle', 'idle']);
+  });
+
   it('everyone’s auto-attack and untargeted spells go for the marked monster; an explicit target still wins; it is in the snapshot and goes when the monster falls', () => {
     const l = lab(['magiker', 'helare']);
     const near = l.place('skelett', 2, { still: true });
