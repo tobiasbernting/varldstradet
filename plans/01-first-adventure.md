@@ -6,9 +6,9 @@
 
 The clumsy bot won 18/18 matched runs on Lätt and 1/18 on Medel. The [arch](../packages/client/src/ui/run.ts) currently selects Medel.
 
-- [ ] Preselect Lätt for a new hero. Keep Mycket lätt adjacent and clearly identify it as the most forgiving option. Preserve the existing server fallback for omitted levels.
-- [ ] Remember the last deliberately started difficulty by hero. Recheck parent limits on open and launch. A temporary party cap must never overwrite a saved preference.
-- [ ] For a hero with only one available dungeon, show that dungeon and a “Visa hela sagan” disclosure. Keep party, difficulty and Start visible at 1024 × 768. Reserve space for [readiness](02-playing-together.md).
+- [x] Preselect Lätt for a new hero. Keep Mycket lätt adjacent and clearly identify it as the most forgiving option. Preserve the existing server fallback for omitted levels.
+- [x] Remember the last deliberately started difficulty by hero. Recheck parent limits on open and launch. A temporary party cap must never overwrite a saved preference.
+- [x] For a hero with only one available dungeon, show that dungeon and a “Visa hela sagan” disclosure. Keep party, difficulty and Start visible at 1024 × 768. Reserve space for [readiness](02-playing-together.md).
 - [ ] Test fresh hero, returning hero, sibling switch, reduced cap and unlocked second chapter. Verify all five levels remain discoverable and a capped request still fails server-side.
 
 > Implementation: Lätt is selected for new heroes, the starter’s launched difficulty is saved per hero, and a single available chapter has a disclosure. Viewport and family playtesting remain.
