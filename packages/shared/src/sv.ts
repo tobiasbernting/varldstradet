@@ -1620,7 +1620,11 @@ export const LOG_T = {
   lootPet: 'grejer till djuret',
   // the way-on vote (ui/run.ts)
   voteSame: 'Samma synliga information: välj vilken ni vill.',
-  voteGroups: '{n} grupper att besegra',
+  voteGroups: 'Grupper att besegra: {n}. Monster: {m}',
+  voteMonsters: '{n} monster',
+  branchProgress: 'Vägar: {a} och {b}',
+  branchOpen: 'klar',
+  branchPending: 'återstår',
   voteSameShort: '= Samma information',
   voteStand: 'Ingen här än',
   voteStandInfo: 'Den här vägen. Ingen står på runan än.',

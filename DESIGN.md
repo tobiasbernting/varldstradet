@@ -1035,3 +1035,5 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 - **Voice** needs `https` for the microphone, and a TURN relay for mobile data and strict networks.
 
 Route vote cards show the number of required enemy groups for a generated destination, alongside the existing destination and Stigfinnare information. The count describes groups, not difficulty. Vulkan's two pack rooms are connected directly.
+
+In Vulkan encounters, triangle and circle markers identify the two pack rooms. Filled symbols mean all required groups in that room are defeated; the fork and gate repeat both states. The server derives these states from the current packs so a returning player receives the current progress.

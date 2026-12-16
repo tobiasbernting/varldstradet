@@ -47,3 +47,4 @@ Keep an ordinary escape route from prototypes. Retire a mechanic if players repe
 
 - Seed 1, Draugkryptan, Mycket lätt: the generated destinations 4 and 5 require five and four groups respectively; a focused shared test pins these counts. Vote cards show repeated group symbols and an accessible Swedish count. The comparison for `=` includes the count.
 - Vulkan's template now links pack rooms A and B. Branch completion indicators, traversal and gate checks, broad seed sweeps, and player-facing review remain open; the two sections above are not complete.
+- Branch indicators now derive from live required packs and are sent again when a required group falls. Focused simulation tests cover both clear orders and verify that the gate stays closed until both are clear. Spatial readability, split-party travel, reconnect and tile-level bypass checks remain to be reviewed.

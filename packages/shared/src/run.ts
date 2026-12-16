@@ -635,6 +635,7 @@ export interface RouteChoiceSnap {
   kind: NodeKind;
   /** Required groups in the already generated destination. */
   groups?: number;
+  monsters?: number;
   x: number;
   y: number;
   /** The humans standing on it (player ids). */
@@ -658,6 +659,8 @@ export interface RunSnap {
   /** The chapter's dungeon (its boss, its look). */
   boss: DungeonId;
   weather: WeatherKind;
+  /** Vulkan branch completion and marker positions in tiles. */
+  branches?: { done: [boolean, boolean]; markers: { x: number; y: number }[] };
   modifiers: string[];
   /** Run time so far and the longest it may be (ms). */
   elapsed: number;

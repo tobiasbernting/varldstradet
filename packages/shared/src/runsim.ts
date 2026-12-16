@@ -89,7 +89,7 @@ import {
 } from './run.ts';
 import { defaultPath, pathDef, pathsOf } from './paths.ts';
 import { canSharpen, heldEffect, offerFor, partyRuna, runa, runaOfRarity, setEffect, tagCounts, type OfferSource, type RunRarity, type RunTag, type RunaHeld } from './runor.ts';
-import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routeSnap, type RunPlan } from './runmap.ts';
+import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routePreview, routeSnap, type RunPlan } from './runmap.ts';
 import { SHOP_LEGENDARY_ROW, SHOP_PRICE, SHOP_POTIONS, SHOP_SLOTS, SILVER, defaultChoice, eventDef, packSilver, pickEvent, seedsFromSilver, AMBUSH, type EventOutcome } from './events.ts';
 import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
 import {
@@ -429,6 +429,19 @@ const voters = (farm: WorldState, run: RunState): PlayerState[] => humans(farm, 
 
 function snap(farm: WorldState, run: RunState): RunSnap {
   const z = run.plan.stops[run.node]!;
+  const inst = farm.areas?.[run.key]?.saga;
+  const rooms = z.def.rooms;
+  const branches = z.layout === 'vulkan' && inst ? (() => {
+    let offset = 0;
+    const done = rooms.slice(1, 3).map((room) => {
+      const indices = (room.packs ?? []).map(() => offset++);
+      return indices.length > 0 && indices.every((i) => z.required.includes(i) && inst.packs[i]?.dead);
+    }) as [boolean, boolean];
+    const center = (room: typeof rooms[number]) => ({ x: room.x + room.w / 2, y: room.y + room.h / 2 });
+    const gate = inst.gate.length ? { x: inst.gate.reduce((n, p) => n + p.x + 0.5, 0) / inst.gate.length, y: inst.gate.reduce((n, p) => n + p.y + 0.5, 0) / inst.gate.length } : center(rooms[z.endRoom]!);
+    const markers = [center(rooms[0]!), gate, center(rooms[1]!), center(rooms[2]!)];
+    return { done, markers };
+  })() : undefined;
   const vote = run.phase === 'route' ? run.vote : undefined;
   return {
     id: run.id,
@@ -441,6 +454,7 @@ function snap(farm: WorldState, run: RunState): RunSnap {
     area: run.key,
     boss: run.plan.boss,
     weather: z.weather,
+    ...(branches ? { branches } : {}),
     modifiers: run.plan.modifiers,
     elapsed: Math.round(run.elapsed),
     max: RUN_MAX_MS,
@@ -448,7 +462,7 @@ function snap(farm: WorldState, run: RunState): RunSnap {
     finder: finderOf(farm, run),
     ...(vote
       ? {
-          choices: vote.runes.map((r, c) => ({ node: r.node, kind: r.kind, groups: run.plan.stops.find((s) => s.node === r.node)?.required.length, x: r.x, y: r.y, on: Object.entries(vote.on).filter(([, v]) => v.c === c).map(([id]) => id) })),
+          choices: vote.runes.map((r, c) => ({ node: r.node, kind: r.kind, ...routePreview(run.plan.stops[r.node]!), x: r.x, y: r.y, on: Object.entries(vote.on).filter(([, v]) => v.c === c).map(([id]) => id) })),
           routeLeft: vote.first === undefined ? -1 : Math.max(0, Math.round(vote.first + ROUTE_VOTE_MS - run.elapsed)),
         }
       : {}),
@@ -1516,14 +1530,17 @@ function watchStop(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
     out.push(stateChange(farm, run));
   });
   if (run.ambush) return [...out, ...tickAmbush(farm, run, area, inst, ctx)];
+  let branchChanged = false;
   inst.packs.forEach((pk, i) => {
     const k = `${run.node}:pack:${i}`;
     if (pk.dead && !run.paid.has(k)) {
       run.paid.add(k);
+      if (z.layout === 'vulkan' && z.required.includes(i)) branchChanged = true;
       pay(farm, run, RUN_SEEDS.pack, out);
       run.purse += silverFor(run, packSilver(pk.members.length));
     }
   });
+  if (branchChanged) out.push(stateChange(farm, run));
   for (const [id, who] of Object.entries(inst.looted)) {
     const k = `${run.node}:chest:${id}`;
     const chest = area.objects[Number(id)];

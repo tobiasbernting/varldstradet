@@ -92,6 +92,7 @@ import {
   ensureRunPlaces,
   fardportOf,
   generateRun,
+  routePreview,
   getArea,
   isSolidForPlayer,
   joinRun,
@@ -280,8 +281,37 @@ describe('the route generator (generateRoute)', () => {
     const plan = generateRun(1, { boss: 'draug', level: 0 });
     const from = plan.route.nodes.find((n) => n.id === 2)!;
     expect(from.next).toEqual(expect.arrayContaining([4, 5]));
-    expect(plan.stops.find((s) => s.node === 4)!.required).toHaveLength(5);
-    expect(plan.stops.find((s) => s.node === 5)!.required).toHaveLength(4);
+    expect(routePreview(plan.stops[4]!)).toEqual({ groups: 5, monsters: 19 });
+    expect(routePreview(plan.stops[5]!)).toEqual({ groups: 4, monsters: 14 });
+    for (const id of [4, 5]) expect(plan.route.nodes[id]!.next).toEqual([6, 7]);
+  });
+
+  it('reports Vulkan branch progress in both clear orders', () => {
+    for (const first of [0, 1]) {
+      const party = makeParty(['krigare'], { seed: 1 });
+      startRun(party.world, party.players[0]!.id, { seed: 1, level: RUN_LEVEL_MEDEL, companion: false }, party.ctx());
+      const run = runOf(party.world)!;
+      const changes = enterStop(party.world, run, 7, party.ctx());
+      const state = (out: Change[]) => out.filter((c) => c.t === 'run' && c.ev === 'state' && c.run).map((c) => c.t === 'run' && c.ev === 'state' ? c.run : null).at(-1)!;
+      expect(state(changes).branches?.done).toEqual([false, false]);
+      const area = party.world.areas![run.key]!;
+      const inst = area.saga!;
+      const counts = run.plan.stops[7]!.def.rooms.slice(1, 3).map((r) => r.packs!.length);
+      const clear = (branch: number) => {
+        const offset = branch === 0 ? 0 : counts[0]!;
+        for (const pk of inst.packs.slice(offset, offset + counts[branch]!)) {
+          pk.dead = true;
+          for (const id of pk.members) { delete inst.mobs[id]; delete area.animals[id]; }
+        }
+        const out: Change[] = [];
+        step(party, false, out);
+        return state(out);
+      };
+      expect(clear(first).branches?.done).toEqual(first === 0 ? [true, false] : [false, true]);
+      expect(inst.gateOpen).toBe(false);
+      expect(clear(1 - first).branches?.done).toEqual([true, true]);
+      expect(inst.gateOpen).toBe(true);
+    }
   });
 
   it('connects Vulkan pack rooms in all four mirrored fixtures', () => {
