@@ -1,0 +1,13 @@
+seed,node,encounter,nextPhase,elapsedMs,silver
+1,11,ordinary,route,39500,38
+1,11,rescue,route,35000,50
+5,10,ordinary,route,44750,46
+5,10,rescue,route,30300,50
+6,10,ordinary,route,40800,39
+6,10,rescue,route,28950,50
+7,10,ordinary,route,51550,46
+7,10,rescue,route,31900,50
+8,10,ordinary,route,50000,39
+8,10,rescue,route,30950,50
+9,10,ordinary,route,32800,44
+9,10,rescue,route,30150,50

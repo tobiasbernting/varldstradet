@@ -32,6 +32,8 @@ Hugin waits for the message lane and dismisses advice when danger or a new stop 
 
 ## 1.4 Close the tablet audit findings
 
-- [ ] Check the four arch overlap flags by scrolling pets and classes behind the sticky controls. Verify hit targets at both boundaries. Fix clipping or pointer interception where reproduced.
-- [ ] Improve contrast of kennel help, loot names and “Ta på nu” to at least 4.5:1 for normal text. Preserve rarity cues with icons or text.
-- [ ] Repeat the [audit](../packages/client/scripts/a11y-audit.cjs) at 1024 × 768, portrait tablet and compact landscape. Capture actual hit-test results for any remaining geometry flags. Confirm the combat HUD is measured both with Hugin visible and after dismissal.
+- [x] Check the four arch overlap flags by scrolling pets and classes behind the sticky controls. Verify hit targets at both boundaries. Fix clipping or pointer interception where reproduced.
+- [x] Improve contrast of kennel help, loot names and “Ta på nu” to at least 4.5:1 for normal text. Preserve rarity cues with icons or text.
+- [x] Repeat the [audit](../packages/client/scripts/a11y-audit.cjs) at 1024 × 768, portrait tablet and compact landscape. Capture actual hit-test results for any remaining geometry flags. Confirm the combat HUD is measured both with Hugin visible and after dismissal.
+
+[Tablet review](../gameplay-review/implementation.md) includes the three audit reports, hit tests at both boundaries, remaining warnings and captures of Hugin before and after dismissal.
