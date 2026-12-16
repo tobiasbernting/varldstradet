@@ -1599,3 +1599,8 @@ html body.in-run .minimap:not([hidden]) ~ .saga-party {
   margin-block: 8px;
   scroll-padding-block: 8px;
 }
+
+.run-panel.fard .classcard .role {
+  color: #fff;
+  background: #332a24;
+}

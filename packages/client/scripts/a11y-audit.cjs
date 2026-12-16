@@ -104,7 +104,14 @@ async function measure(page, v, label, res) {
 }
 
 async function scenarios(browser, v, res) {
-  const tag = async (page, label) => { try { await measure(page, v, label, res); } catch (e) { console.log('measure failed', label, e.message); } };
+  const tag = async (page, label) => {
+    if (SCENES.length && !SCENES.includes(label)) return;
+    const required = { kennel: '.kennel-row', arch: '.run-panel.fard', 'run-shop': '.run-panel.shop .shop-slot', 'run-shop-wares': '.run-panel.shop .wares', 'run-event': '.run-panel.event .event-choice', 'run-loot': '.saga-panel.loot', 'run-hud': 'body.in-run .saga-member', 'run-dismissed': 'body.in-run .saga-member' };
+    try {
+      if (required[label]) await page.waitForSelector(required[label], { timeout: 5000 });
+      await measure(page, v, label, res);
+    } catch (e) { console.log('measure failed', label, e.message); process.exitCode = 1; }
+  };
   // picker
   let page = await newPage(browser, v);
   await join(page);
@@ -223,8 +230,10 @@ async function scenarios(browser, v, res) {
       await page.context().close();
       return;
     }
-    await tag(page, 'run-offer');
-    await page.evaluate(() => document.querySelector('.run-panel .runa-card')?.click());
+    if (await page.locator('.run-panel.offer .runa-card').count()) {
+      await tag(page, 'run-offer');
+      await page.evaluate(() => document.querySelector('.run-panel.offer .runa-card').click());
+    }
     await page.waitForTimeout(5000);
     await tag(page, 'run-hud');
     // Teaching and targeting are mutually exclusive. Dismiss targeting before offering the lesson.
@@ -234,7 +243,7 @@ async function scenarios(browser, v, res) {
     try {
       await page.waitForSelector('.hugin:not([hidden]) .hugin-bubble:not([hidden])', { timeout: 20000 });
       await tag(page, 'run-hugin');
-    } catch { console.log('No active combat lesson'); }
+    } catch { console.log('No active combat lesson'); if (SCENES.includes('run-hugin')) process.exitCode = 1; }
     // the party's horn beside the hero's frame (and its info card)
     await page.evaluate(() => window.varldstradet.hugin?.thank());
     await page.waitForTimeout(900);
@@ -286,7 +295,7 @@ async function scenarios(browser, v, res) {
   const all = {};
   for (const v of VIEWPORTS) {
     const res = {};
-    try { await scenarios(browser, v, res); } catch (e) { console.log('scenario failed', v, e.message); }
+    try { await scenarios(browser, v, res); } catch (e) { console.log('scenario failed', v, e.message); process.exitCode = 1; }
     all[`${v.w}x${v.h}`] = res;
   }
   const sum = { small: 0, gap: 0, tiny: 0, noName: 0, contrast: 0 };
