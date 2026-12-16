@@ -139,7 +139,7 @@ const px = (t: number): number => t * TILE + TILE / 2;
 // Maps
 // ---------------------------------------------------------------------------
 
-function reach(w: WorldState, from: { x: number; y: number }): Set<string> {
+function reach(w: WorldState, from: { x: number; y: number }, avoid?: { x: number; y: number; w: number; h: number }): Set<string> {
   const seen = new Set([`${from.x},${from.y}`]);
   const q = [from];
   while (q.length) {
@@ -147,6 +147,7 @@ function reach(w: WorldState, from: { x: number; y: number }): Set<string> {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const n = { x: c.x + dx, y: c.y + dy };
       const k = `${n.x},${n.y}`;
+      if (avoid && n.x >= avoid.x && n.y >= avoid.y && n.x < avoid.x + avoid.w && n.y < avoid.y + avoid.h) continue;
       if (seen.has(k) || isSolidForPlayer(w, n.x, n.y)) continue;
       seen.add(k);
       q.push(n);
@@ -317,7 +318,15 @@ describe('the route generator (generateRoute)', () => {
   it('connects Vulkan pack rooms in all four mirrored fixtures', () => {
     const mirrors = new Set<string>();
     for (const [seed, node] of [[1, 7], [2, 1], [3, 10], [6, 16]] as const) {
-      const stop = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL }).stops[node]!;
+      const plan = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL });
+      const stop = plan.stops[node]!;
+      const area = buildStop(plan, node, 'saga:test-vulkan');
+      const [start, a, b] = stop.def.rooms;
+      const center = (r: typeof stop.def.rooms[number]) => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
+      const across = reach(area, center(a!), start);
+      expect(near(across, center(b!))).toBe(true);
+      expect(near(across, area.saga!.exit)).toBe(false);
+      checkStop(plan, node, 'saga:test-gate');
       expect(stop.layout).toBe('vulkan');
       mirrors.add(`${stop.flipX}:${stop.flipY}`);
       expect(stop.def.links).toContainEqual([1, 2]);

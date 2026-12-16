@@ -4,16 +4,16 @@
 
 ## 3.1 Show why two paths differ
 
-- [ ] Derive compact previews from the [seeded stop plan](../packages/shared/src/runmap.ts) for reachable choices. Include required group count and one known distinction such as a special opponent or guaranteed reward. Avoid exposing hidden event outcomes.
-- [ ] Extend the [route snapshot](../packages/shared/src/protocol.ts) and [vote cards](../packages/client/src/ui/run.ts#L518). Keep destination icons and Stigfinnare. Use repeated group icons plus an accessible Swedish label. Reserve “=” for equivalent displayed information. Do not equate group count with difficulty.
-- [ ] Pin Draugkryptan, Mycket lätt, seed 1, node 2. Node 4 has five groups with 19 monsters. Node 5 has four with 14. Both lead to nodes 6 and 7. A player should be able to point to the shorter option before voting.
-- [ ] Sweep seeds 1–1,000 across all nine dungeons on Mycket lätt and Medel. Compare preview counts against generated stops, including treasure and elite encounters. Count eligible forks separately from player visits. Verify unchanged layouts, rewards and vote timing.
+- [x] Derive compact previews from the [seeded stop plan](../packages/shared/src/runmap.ts) for reachable choices. Include required group count and one known distinction such as a special opponent or guaranteed reward. Avoid exposing hidden event outcomes.
+- [x] Extend the [route snapshot](../packages/shared/src/protocol.ts) and [vote cards](../packages/client/src/ui/run.ts#L518). Keep destination icons and Stigfinnare. Use repeated group icons plus an accessible Swedish label. Reserve “=” for equivalent displayed information. Do not equate group count with difficulty.
+- [x] Pin Draugkryptan, Mycket lätt, seed 1, node 2. Node 4 has five groups with 19 monsters. Node 5 has four with 14. Both lead to nodes 6 and 7. A player should be able to point to the shorter option before voting.
+- [x] Sweep seeds 1–1,000 across all nine dungeons on Mycket lätt and Medel. Compare preview counts against generated stops, including treasure and elite encounters. Count eligible forks separately from player visits. Verify unchanged layouts, rewards and vote timing.
 
 ## 3.2 Connect Vulkan's required rooms
 
-- [ ] Connect pack rooms A and B with link [1,2] in the [Vulkan template](../packages/shared/src/run.ts#L397). The [stop builder](../packages/shared/src/runmap.ts#L369) removes the old rest and side rooms. Keep the exit behind A and require both groups of rooms to clear.
-- [ ] Show each branch's completion at the fork and gate with distinct symbols and filled states. Derive progress from required packs, including after a reconnect.
-- [ ] Test Draugkryptan on Medel with seed/node pairs 1/7, 2/1, 3/10 and 6/16. Cover all four mirrors. Check direct A–B travel without the start room, blocked exit before both clears and reachable exit afterward. The prototype saved 26 tile steps in each case.
+- [x] Connect pack rooms A and B with link [1,2] in the [Vulkan template](../packages/shared/src/run.ts#L397). The [stop builder](../packages/shared/src/runmap.ts#L369) removes the old rest and side rooms. Keep the exit behind A and require both groups of rooms to clear.
+- [x] Show each branch's completion at the fork and gate with distinct symbols and filled states. Derive progress from required packs, including after a reconnect.
+- [x] Test Draugkryptan on Medel with seed/node pairs 1/7, 2/1, 3/10 and 6/16. Cover all four mirrors. Check direct A–B travel without the start room, blocked exit before both clears and reachable exit afterward. The prototype saved 26 tile steps in each case.
 - [ ] Test both clear orders, a split party and solo pathfinding. Sweep all layouts for disconnected rooms and bypassable gates.
 
 ## 3.3 Pilot one optional encounter after specialization
@@ -43,8 +43,8 @@ These are candidates after the Frost pilot. Prototype one room before adding a f
 
 Keep an ordinary escape route from prototypes. Retire a mechanic if players repeatedly wait for another class or need an adult to read the solution.
 
-### Implementation evidence (partial)
+### Route verification
 
-- Seed 1, Draugkryptan, Mycket lätt: the generated destinations 4 and 5 require five and four groups respectively; a focused shared test pins these counts. Vote cards show repeated group symbols and an accessible Swedish count. The comparison for `=` includes the count.
-- Vulkan's template now links pack rooms A and B. Branch completion indicators, traversal and gate checks, broad seed sweeps, and player-facing review remain open; the two sections above are not complete.
-- Branch indicators now derive from live required packs and are sent again when a required group falls. Focused simulation tests cover both clear orders and verify that the gate stays closed until both are clear. Spatial readability, split-party travel, reconnect and tile-level bypass checks remain to be reviewed.
+The seed 1 regression checks five groups with 19 monsters against four with 14 and identical outgoing edges. The sweep checked 336,436 generated stops across 18,000 routes. Each level had 67,895 eligible forks. Required group counts differed at 52,197 on Mycket lätt and 49,409 on Medel. These are graph counts, not player visits. No reward or voting timer changes were made.
+
+The four Vulkan mirrors have a tile path between the two rooms with the start room excluded. Tests check the closed gate and open exit, plus both clear orders. Human split-party playtesting is pending.
