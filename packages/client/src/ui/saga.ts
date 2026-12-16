@@ -236,11 +236,12 @@ class UnitView {
     if (this.br.dataset.content === key) return;
     this.br.dataset.content = key;
     this.br.replaceChildren();
+    this.el.querySelector('.dish-info')?.remove();
     if (dish) {
       const icon = h('button', { type: 'button', class: 'dish-info', 'aria-label': dish.name }, dish.icon);
       cards.info(icon, dish.icon, dish.name, dish.text);
       onTap(icon, (event) => { event.stopPropagation(); cards.show(icon); });
-      this.br.append(icon);
+      this.el.append(icon);
     }
     this.br.append(document.createTextNode(icons));
   }
@@ -682,7 +683,8 @@ export class SagaUi {
 
   private updateHintText(): void {
     if (!this.hintText) return;
-    this.hintText.textContent = targetCueText(currentDevice());
+    const device = currentDevice();
+    this.hintText.textContent = targetCueText(document.body.classList.contains('touch') && device !== 'pad' ? 'touch' : device);
   }
 
   private showHint(): void {
