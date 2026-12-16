@@ -64,6 +64,14 @@ function place(box: HTMLElement, el: HTMLElement, anchor: DOMRect, pointer: { x:
     [anchor.left - gap - b.width, clampY(cy)],
   ];
   const others: DOMRect[] = [];
+  // Keep the meal explanation beside the party and clear of the current objective.
+  if (el.classList.contains('dish-info')) {
+    const lane = document.querySelector<HTMLElement>('.msg-lane')?.getBoundingClientRect();
+    if (lane?.height) {
+      others.push(lane);
+      cands.unshift([clampX(anchor.right + gap), lane.bottom + gap]);
+    }
+  }
   for (const o of document.querySelectorAll<HTMLElement>('[data-info-name]')) {
     if (o === el || o.contains(el) || el.contains(o) || !visible(o)) continue;
     const r = o.getBoundingClientRect();
