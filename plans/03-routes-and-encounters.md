@@ -25,7 +25,7 @@ Use the first stop after the miniboss to practise a new ability. Preserve ten ro
 - [ ] Add deterministic fixtures, a development jump and bot handling. Test every class solo, mixed parties, disconnected participants, timeout, wipe and re-entry. Confirm no duplicate rewards or stranded players. Compare duration and route choice with the normal lane.
 - [ ] Watch a first-time pair encounter the boss. Expand only if players recognize the cue and attempt the rescue without coaching. If successful, trial one unusual encounter opportunity per run with a regular bypass.
 
-Implementation note: `frostPilotLane` selects a reachable row 6 candidate only when a normal bypass and a shop remain. It does not enable or implement the encounter; some routes have no eligible lane. The NPC, rescue lifecycle, development switch, jump, bot handling and playtests remain open.
+Implementation note: the development-only `runnext` jump `frost-rescue` uses `frostPilotLane` to select a reachable row 6 candidate when a normal bypass and a shop remain. Some routes have no eligible lane. The prototype includes a safe rescue, timed repeat with waves, free skip and bot ice targeting; it is not part of normal route generation. First-time player observation, route-choice comparison and broader lifecycle coverage remain open.
 
 ## 3.4 Expand one dungeon at a time
 

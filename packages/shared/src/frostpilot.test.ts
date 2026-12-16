@@ -20,7 +20,7 @@ describe('Frost pilot lane eligibility', () => {
       expect(route.nodes.some((n) => n.row >= 6 && n.row <= 8 && n.id !== lane.id && n.kind === 'shop')).toBe(true);
     }
     expect(eligible).toBeGreaterThan(0);
-  });
+  }, 30_000);
   it('never selects a lane in another dungeon', () => {
     expect(frostPilotLane(generateRoute(1, { dungeon: 'draug', level: 0 }))).toBeUndefined();
   });

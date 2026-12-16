@@ -337,7 +337,7 @@ function dropRooms(rooms: ZoneRoom[], links: [number, number][], drop: number[])
 }
 
 /** The plan of one stop. */
-function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel): StopPlan {
+export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel): StopPlan {
   const rnd = mulberry32(hashInts(seed, node.id, 0x20ae));
   const fx = rnd() < 0.5;
   const fy = rnd() < 0.5;
