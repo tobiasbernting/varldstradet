@@ -354,8 +354,9 @@ export const T = {
   sagaFrozenTitle: 'Du är infrusen!',
   sagaFrozenSub: 'Vänta! Dina vänner slår sönder isen.',
   sagaPotionKey: 'Läkedryck (5)',
-  sagaTargetHint: 'Du slår av dig själv när ett monster är nära! Klicka på ett monster för att välja det. När Slå lyser trycker du E eller mellanslag för ditt stora slag. 1–4 är dina besvärjelser och Tab byter mål.',
-  sagaTargetHintTouch: 'Du slår av dig själv när ett monster är nära! Tryck på ett monster för att välja det. När Slå lyser trycker du på den för ditt stora slag.',
+  sagaTargetHint: 'Klicka på ett monster eller tryck Tab för att välja mål.',
+  sagaTargetHintPad: 'Välj ett mål med styrkorset.',
+  sagaTargetHintTouch: 'Tryck på ett monster för att välja mål.',
   sagaAimName: 'Nästa monster',
   sagaAimText: 'Siktar på nästa monster nära dig.',
   familyTitle: 'Familjen',
@@ -1809,6 +1810,9 @@ export const MOB_TEXT: Record<string, string> = {
 // ---------------------------------------------------------------------------
 export const HUGIN_T = {
   name: 'Hugin',
+  dismissTarget: 'Stäng måltipset',
+  replay: 'Visa Hugins tips igen',
+  replayReady: 'Hugins tips visas igen när de behövs',
   /** The setting in Inställningar. */
   setting: 'Hugin tipsar',
   settingText: 'Korpen Hugin flyger in och visar ett tips första gången något nytt händer.',

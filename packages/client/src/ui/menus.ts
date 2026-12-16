@@ -1,3 +1,5 @@
+import { replayTips } from './hugin.ts';
+import { HUGIN_T } from '@varldstradet/shared';
 // All in-game menus as HTML overlays: ryggsäck, kista, gårdsbutik, sälj, snickra, garderob, emotes, namn.
 import {
   A11Y_T,
@@ -640,6 +642,9 @@ export class Menus {
       list.append(h('li', null, this.helpIcon(step.icon), h('span', null, this.helpText(step.text))));
     }
     body.append(list);
+    const replay = h('button', { type: 'button', class: 'alt' }, HUGIN_T.replay);
+    onTap(replay, () => { replayTips(); replay.disabled = true; replay.textContent = HUGIN_T.replayReady; });
+    body.append(replay);
   }
 
   // ---- animal name ----

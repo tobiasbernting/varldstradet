@@ -22,6 +22,8 @@ import {
   POWER_NAMES,
   POWER_TEXT,
   dishDef,
+  DISH_NAMES,
+  DISH_TEXT,
   heroElement,
   MOB_FLAG,
   MOB_ROLES,
@@ -122,7 +124,7 @@ import { PRIMER, isInterrupt, isReaction, newPips, primerHint, type SpendView } 
 import { boltBadge, fightExplain, fightStrip, pipRow, roleLine, roleMarker, setPips, skullMark, starBadge } from './fightcard.ts';
 import { myRun, pathOf } from '../run.ts';
 import { TIPS } from '../hugin.ts';
-import { seenTips, tipPic } from './hugin.ts';
+import { seenTips, tipPic, tipStore } from './hugin.ts';
 import { huginCanvas } from '@art/hugin.ts';
 import { pathIcon } from './runpick.ts';
 import { SAGA_SFX } from '../sagasfx.ts';
@@ -132,7 +134,7 @@ import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
 import { announce } from './access.ts';
 import { cards } from './info.ts';
-import { centerColumn, readMs, say, type LogKind } from './lane.ts';
+import { centerColumn, lane, readMs, say, type LogKind } from './lane.ts';
 import { calm, currentDevice } from '../a11y.ts';
 import type { Menus } from './menus.ts';
 import './saga.css';
@@ -227,9 +229,19 @@ class UnitView {
   }
   private br = h('span', { class: 'br' });
   /** What the hero brought on the run (small pictures after the name: a dish, a boss power, an element). */
-  bring(icons: string): void {
+  bring(icons: string, dish?: { icon: string; name: string; text: string }): void {
     if (!this.br.isConnected) this.fl.after(this.br);
-    if (this.br.textContent !== icons) this.br.textContent = icons;
+    const key = `${icons}|${dish?.name ?? ''}|${dish?.text ?? ''}`;
+    if (this.br.dataset.content === key) return;
+    this.br.dataset.content = key;
+    this.br.replaceChildren();
+    if (dish) {
+      const icon = h('button', { type: 'button', class: 'dish-info', 'aria-label': dish.name }, dish.icon);
+      cards.info(icon, dish.icon, dish.name, dish.text);
+      onTap(icon, (event) => { event.stopPropagation(); cards.show(icon); });
+      this.br.append(icon);
+    }
+    this.br.append(document.createTextNode(icons));
   }
   private roleFor = '';
   set(emoji: string, name: string, f: [number, number, number, ...number[]] | null, color: string, numbers = true, mob?: { role?: (typeof MOB_ROLES)[number]; flags: number; extra?: string }): void {
@@ -519,15 +531,28 @@ export class SagaUi {
       if (this.modal && this.win !== 'loot') this.render();
       this.renderUnits();
     });
-    bus.on('area', () => this.sync());
+    bus.on('area', () => {
+      lane.dismiss('target-cue');
+      this.sync();
+    });
+    document.addEventListener('vt:replay-tips', () => {
+      this.hintFor = '';
+      this.sync();
+    });
     bus.on('welcome', () => {
+      lane.dismiss('target-cue');
+      this.hintFor = '';
       this.sync();
       this.renderTracker();
     });
     bus.on('state', () => this.onState());
     bus.on('target', () => {
       this.renderUnits();
-      if (liveTarget() !== null) SAGA_SFX.target();
+      if (liveTarget() !== null) {
+        tipStore.mark('target');
+        lane.dismiss('target-cue');
+        SAGA_SFX.target();
+      }
     });
     bus.on('connection', (s) => {
       if (s !== 'open') this.close();
@@ -654,7 +679,12 @@ export class SagaUi {
   }
 
   private showHint(): void {
-    say(document.body.classList.contains('touch') ? T.sagaTargetHintTouch : T.sagaTargetHint, { kind: 'system', icon: '🎯', cls: 'hint', log: false, announce: false, ms: 9000 });
+    if (!client.me || tipStore.seen('target') || liveTarget() !== null) return;
+    const text = document.body.classList.contains('touch') ? T.sagaTargetHintTouch : document.body.classList.contains('dev-pad') ? T.sagaTargetHintPad : T.sagaTargetHint;
+    const close = h('button', { type: 'button', 'aria-label': HUGIN_T.dismissTarget }, '✕');
+    const el = h('div', { class: 'toast hint lane-item' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🎯'), h('span', { class: 'tx' }, text), close);
+    onTap(close, () => { tipStore.mark('target'); lane.dismiss('target-cue'); });
+    lane.show({ el, ms: Infinity, key: 'target-cue' });
   }
 
   // ---- the spell bar ----
@@ -907,10 +937,9 @@ export class SagaUi {
   private bringsOf(id: string): string {
     const run = myRun();
     if (!run) return '';
-    const dish = dishDef(run.dishes?.[id])?.icon ?? '';
     const power = run.powers?.[id] ? BOSS_POWERS[run.powers[id]!].icon : '';
     const el = run.party.find((p) => p.id === id)?.bot ? undefined : heroElement(run.hold[id] ?? [], run.runor);
-    return `${dish}${power}${el ? (ELEMENT_ICONS[el] ?? '') : ''}`;
+    return `${power}${el ? (ELEMENT_ICONS[el] ?? '') : ''}`;
   }
 
   /** Hornet: full or blown, with my power's picture; grey when I brought none. Only in a run's fight. */
@@ -1031,7 +1060,9 @@ export class SagaUi {
       if (this.party.children[i] !== row.el) this.party.insertBefore(row.el, this.party.children[i] ?? null);
       const c = classOf(client.world?.players[id]);
       row.set(pathOf(id) ? `${c?.emoji ?? ''}${pathIcon(pathOf(id))}` : (c?.emoji ?? '🙂'), name(id), snap!.f[id]!, c?.color ?? '#cccccc', false);
-      row.bring(this.bringsOf(id));
+      const dishId = myRun()?.dishes?.[id];
+      const dish = dishId ? dishDef(dishId) : undefined;
+      row.bring(this.bringsOf(id), dish && dishId ? { icon: dish.icon, name: DISH_NAMES[dishId] ?? '', text: DISH_TEXT[dishId] ?? '' } : undefined);
       row.el.classList.toggle('sel', t === id);
     });
     this.renderPets(ids);

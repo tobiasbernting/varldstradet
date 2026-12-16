@@ -3,10 +3,10 @@
 // party's frames), caws once, and says ONE thing: a picture and a short sentence in a speech bubble. He stays until he is
 // thanked (a tap, Escape, the gamepad's B) or 8 seconds, then flies off. Calm screen: he simply appears and disappears.
 // The tips and their order are in ../hugin.ts; this file watches the game for their moments and puts him on the screen.
-import { DISH_NAMES, DISH_TEXT, ELEMENT_NAMES, FIGHT_UI, HUGIN_T, MOB_FLAG, POWER_NAMES, PIP_MAX, SAGA_BOSSES, TILE, fmt, isHomeKey, isSagaKey } from '@varldstradet/shared';
+import { ELEMENT_NAMES, FIGHT_UI, HUGIN_T, MOB_FLAG, POWER_NAMES, PIP_MAX, SAGA_BOSSES, TILE, fmt, isHomeKey, isSagaKey } from '@varldstradet/shared';
 import { huginCanvas, type HuginPose } from '@art/hugin.ts';
 import { calm, prefs } from '../a11y.ts';
-import { HUGIN, TIPS, TipQueue, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
 import { myRun } from '../run.ts';
 import { FLAG, inSaga, myClass, pipsOf, sagaSnap } from '../saga.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
@@ -15,16 +15,18 @@ import { announce } from './access.ts';
 import { h, onTap } from './dom.ts';
 import { boltBadge, roleMarker, skullMark, starBadge } from './fightcard.ts';
 import { speak } from './speech.ts';
+import { lane } from './lane.ts';
 import './hugin.css';
 
 // ---------------------------------------------------------------------------------------------------------------- seen flags
 
-const key = (id: string): string => `varldstradet.hugin.${id}`;
+const key = (id: string): string => lessonKey(client.me, myClass()?.id ?? null, id);
 const memory = new Set<string>();
 /** The device's storage (and this visit's memory where there is none). */
 export const tipStore: TipStore = {
   seen(id) {
-    if (memory.has(id)) return true;
+    if (!client.me) return false;
+    if (memory.has(key(id))) return true;
     try {
       return localStorage.getItem(key(id)) === '1';
     } catch {
@@ -32,7 +34,8 @@ export const tipStore: TipStore = {
     }
   },
   mark(id) {
-    memory.add(id);
+    if (!client.me) return;
+    memory.add(key(id));
     try {
       localStorage.setItem(key(id), '1');
     } catch {
@@ -40,6 +43,16 @@ export const tipStore: TipStore = {
     }
   },
 };
+/** Let this hero encounter their lessons again. Preferences remain untouched. */
+export function replayTips(): void {
+  if (!client.me) return;
+  for (const id of [...TIPS.map((t) => t.id), 'target']) {
+    const k = key(id);
+    memory.delete(k);
+    try { localStorage.removeItem(k); } catch { /* memory-only session */ }
+  }
+  document.dispatchEvent(new Event('vt:replay-tips'));
+}
 /** The tips already shown on this device, in the registry's order (the journal's "Hugins tips"). */
 export const seenTips = (): Tip[] => TIPS.filter((t) => tipStore.seen(t.id)).map((t) => tipFor(t.id, myClass()?.id ?? null)!);
 
@@ -92,6 +105,7 @@ class Hugin {
   private bossSince = 0;
   private bossId = -1;
   private started = false;
+  private context = '';
 
   /** Puts him in the page and starts watching (once, when the game's UI is up). */
   start(ui: HTMLElement): void {
@@ -166,13 +180,24 @@ class Hugin {
       this.bossId = b?.id ?? -1;
       this.bossSince = performance.now();
     }
-    return { markSoon, bossYoung: !!b && performance.now() - this.bossSince < HUGIN.bossYoungMs, windowOpen: !!document.querySelector('.modal') };
+    return { markSoon, bossYoung: !!b && performance.now() - this.bossSince < HUGIN.bossYoungMs, windowOpen: !!document.querySelector('.modal') || lane.busy() };
   }
 
   // ---- every frame ----
 
   private frame(): void {
     const now = performance.now();
+    const run = myRun();
+    const context = `${client.me}|${myClass()?.id ?? ''}|${myPlayer()?.area ?? ''}|${run?.node ?? ''}|${run?.phase ?? ''}`;
+    if (context !== this.context) {
+      this.context = context;
+      this.queue.clear();
+      this.thank();
+    }
+    if (this.up) {
+      const guards = this.guards();
+      if (guards.markSoon || guards.bossYoung || guards.windowOpen) this.thank();
+    }
     if (this.phase === 'idle') {
       if (!this.queue.pending || !myPlayer()) return;
       const next = this.queue.next(now, this.guards());
@@ -344,8 +369,6 @@ class Hugin {
       if (run) {
         const power = run.powers?.[client.me];
         if (power && run.horn && fighting >= 2 && tipStore.seen('pips3')) this.offer('horn', { power: POWER_NAMES[power] ?? '' });
-        const dish = run.dishes?.[client.me];
-        if (dish && !fighting) this.offer('dish', { dish: DISH_NAMES[dish] ?? '', text: DISH_TEXT[dish] ?? '' });
         if (run.ambush) this.offer('ambush');
       }
     });

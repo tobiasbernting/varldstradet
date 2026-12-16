@@ -20,6 +20,8 @@ The clumsy bot won 18/18 matched runs on Lätt and 1/18 on Medel. The [arch](../
 - [ ] Scope completed lessons to the hero and class-specific lessons to hero plus class. Keep accessibility preferences device-wide. Let players replay lessons through help.
 - [ ] Reproduce the [five-second screenshot](../gameplay-review/run-1024x768-run-hud.png) with companion, pet and dish. Verify no obscured text at default and largest text sizes. A sibling on the same tablet must see their own introduction.
 
+Implementation in progress: Hugin waits for the message lane and dismisses advice when danger or a new stop takes precedence. Lesson history is scoped to the hero, and class-specific lessons to the hero and class; Help can reset those lessons. The target cue stays until selection or dismissal, and dish details are on the party-frame icon. The requested screenshot and large-text review remain open; lane ordering and replay behavior need playtesting.
+
 ## 1.3 Make marking safe on either side of the screen
 
 - [ ] Share touch classification between [LittleJS](../packages/clientljs/src/view.ts) and the [joystick](../packages/client/src/ui/hud.ts). Use the configured hold threshold and track each pointer separately.

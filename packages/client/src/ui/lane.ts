@@ -173,6 +173,11 @@ class Lane {
     this.pump();
   }
 
+  /** Advice waits until messages and queued objectives have cleared. */
+  busy(): boolean {
+    return this.shown.length > 0 || this.pending.length > 0;
+  }
+
   count(): number {
     return this.shown.length;
   }
@@ -181,7 +186,7 @@ class Lane {
   pump(): void {
     // what has waited too long is no news any more (the log has it)
     const now = Date.now();
-    this.pending = this.pending.filter((p) => now - (p.queuedAt ?? now) < 20000);
+    this.pending = this.pending.filter((p) => !Number.isFinite(p.ms) || now - (p.queuedAt ?? now) < 20000);
     while (this.pending.length && this.shown.length < this.maxShown) {
       const item = this.pending[0]!;
       item.el.classList.add('measuring');
@@ -202,7 +207,7 @@ class Lane {
       item.el.classList.remove('measuring');
       item.el.classList.add('in');
       this.shown.push({ item, timer: 0 });
-      this.arm(item, item.ms);
+      if (Number.isFinite(item.ms)) this.arm(item, item.ms);
       this.onCount(this.shown.length);
       try {
         item.onShow?.();
@@ -232,6 +237,16 @@ class Lane {
       this.onCount(this.shown.length);
       this.pump();
     }, 450);
+  }
+
+  /** Remove a resolved cue whether it is visible or still waiting. */
+  dismiss(key: string): void {
+    this.pending = this.pending.filter((item) => item.key !== key);
+    const shown = this.shown.find((entry) => entry.item.key === key);
+    if (shown) {
+      window.clearTimeout(shown.timer);
+      this.hide(shown.item);
+    }
   }
 
   /** At the end of a run or a change of map the waiting messages of the old place are dropped; what is up stays its time. */
