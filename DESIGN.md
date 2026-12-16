@@ -520,7 +520,7 @@ the averages at the time of writing.
 | Krigare + Hirdmannen / Väktare + Helare / three / four heroes | Medel | careful | all 3 won; 8 to 16 / 12 to 23 / 9 to 17 / 8 to 15 min (`run.bots.test.ts`) | 10.4 / 15.5 / 12.3 / 10.5 |
 | same four parties | Lätt | clumsy | all 3 won; 13 to 26 / 17 to 33 / 14 to 27 / 15 to 29 min | 19.4 / 22.3 / 23.5 / 19.7 |
 | Krigare + Magiker | Svår | careful | 8 to 12 of 16 won (`run.hard.test.ts`) | 11 |
-| Krigare + Magiker | Extrem | careful | 3 to 6 of 16 won | in the band (3 with a little more monster health; near its lower edge) |
+| Krigare + Magiker | Extrem | careful | 3 to 7 of 16 won | 7 after rotating event ties. The upper limit increased by one win for seeds 1–16 because the deciding hero now affects purchases and route choices. Extrem still requires a losing majority. Combat values are unchanged. |
 | Any chapter, one Krigare | Medel | careful | no stall: every dungeon ends in a win or a wipe inside 60 min | passes |
 
 **The skill gap** (`run.skill.test.ts`: Medel, one Krigare or one Magiker with the Hirdmannen, six seeds, everyone on the safe lane):
