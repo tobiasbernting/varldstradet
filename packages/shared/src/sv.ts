@@ -1522,6 +1522,10 @@ export const LOOK_SLOT_EMOJI: Record<string, string> = { hat: '🪖', shoulders:
 
 export const LOOK_T = {
   title: 'Garderoben',
+  treasurePin: '📌 Gör till min skattjakt',
+  treasureRemove: 'Ta bort skattjakten',
+  treasureGoal: '📌 Min skattjakt: {piece}',
+  treasureWhere: 'Leta i {dungeon}',
   stinaLine: 'Samla hela uppsättningar! Varje färd ger dig något nytt ur dungeonens set, och det du har lyser starkare.',
   tabWear: 'Ta på',
   tabSet: 'Samling',

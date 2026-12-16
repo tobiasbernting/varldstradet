@@ -59,6 +59,7 @@ import { SFX } from '../sound.ts';
 import { myPlayer } from '../state.ts';
 import { h, onTap } from './dom.ts';
 import { lookPreview } from './looksfx2d.ts';
+import { setTreasureGoal, treasureGoal } from './treasure.ts';
 import './looks.css';
 
 /** What the window remembers between openings. */
@@ -205,6 +206,12 @@ function detail(host: LooksHost, cls: ClassId | undefined): HTMLElement {
       ways.append(own ? mk(`${name} (${WAY_LEVEL[w]})`, w, way === w, false, lookPalOf(id, w)) : mk(fmt(LOOK_T.wayLocked, { dungeon: d?.name ?? '', level: WAY_LEVEL[w] }), w, false, true));
     }
     box.append(ways);
+  }
+  if (tier === 0 && dungeon && !host.stand) {
+    const pinned = treasureGoal(myPlayer()) === id;
+    const b = h('button', { class: 'wear-btn', type: 'button', 'aria-pressed': pinned ? 'true' : 'false' }, pinned ? LOOK_T.treasureRemove : LOOK_T.treasurePin);
+    onTap(b, () => { setTreasureGoal(myPlayer(), pinned ? null : id); host.rerender(); });
+    box.append(b);
   }
   // wear or take off
   if (tier > 0 && !host.stand && wearableBy(id, cls)) {

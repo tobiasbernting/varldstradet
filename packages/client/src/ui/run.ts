@@ -74,6 +74,8 @@ import type { Info } from './info.ts';
 import { itemIcon } from './saga.ts';
 
 export type { Info } from './info.ts';
+import { treasureGoal } from './treasure.ts';
+import { dungeonOfPiece, lookPiece } from '@varldstradet/shared';
 import './run.css';
 
 /** One picture for each chapter's dungeon. */
@@ -812,6 +814,9 @@ export class RunUi {
 
     // where to
     body.append(h('div', { class: 'sect' }, `🧭 ${RUN_UI.whereTo}`));
+    const goal = treasureGoal(me);
+    const goalDungeon = goal ? dungeonOfPiece(goal) : undefined;
+    if (goal && goalDungeon) body.append(h('p', { class: 'hint' }, `${fmt(LOOK_T.treasureGoal, { piece: lookPiece(goal)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[goalDungeon].name })}`));
     const grid = h('div', { class: 'tiles dungeons' });
     for (const id of DUNGEON_IDS) {
       if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
@@ -822,7 +827,7 @@ export class RunUi {
         unlocked ? 'button' : 'div',
         { class: `tile${this.dungeon === id ? ' sel' : ''}${unlocked ? '' : ' locked'}`, title: DUNGEONS[id].name, 'aria-disabled': unlocked ? undefined : 'true' },
         h('span', { class: 'ic' }, unlocked ? DUNGEON_ICON[id] : '🔒'),
-        h('span', { class: 'nm' }, DUNGEONS[id].name),
+        h('span', { class: 'nm' }, `${goalDungeon === id ? '📌 ' : ''}${DUNGEONS[id].name}`),
         h('span', { class: 'st' }, !unlocked ? `🔒 ${RUN_UI.locked}` : this.dungeon === id ? `✔ ${RUN_UI.chosen}` : done ? `✔ ${RUN_UI.cleared}` : '⭐'),
       );
       // Svagheter: the element the dungeon's monsters are weak to, as a picture on the card and a sentence in its info
