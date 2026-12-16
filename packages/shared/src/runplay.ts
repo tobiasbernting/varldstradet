@@ -87,6 +87,7 @@ export function step(party: Party, bots: boolean, out: Change[]): void {
         if (ev && run.event && !(p.id in run.event.votes)) {
           const ok = ev.choices.map((c, i) => ({ c, i })).filter((x) => (x.c.cost ?? 0) <= run.purse);
           let pick = ok[Math.floor(party.rnd() * ok.length)]?.i ?? 0;
+          if (ev.id === 'israddning') pick = 1;
           if (ev.id === 'bakhall') {
             // Skogen rör sig: the masher fights, the careful and the adult when everyone is above 70 % health, the clumsy by luck
             const style = party.minds.get(p.id)!.style;

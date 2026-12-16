@@ -20,10 +20,12 @@
 
 Use the first stop after the miniboss to practise a new ability. Preserve ten rows, both guaranteed rest opportunities in the wings, row 9 rest and access to shops.
 
-- [ ] Prototype Frost's rescue in one reachable row 6 lane while retaining an ordinary alternative. Show a frozen friendly NPC and a safe demonstration. Let any class free the ally. Repeat with a familiar group, then under light time pressure. Reuse the visual cue for Rimtursen.
-- [ ] Reuse the [Skogen rör sig wave lifecycle](../packages/shared/src/runsim.ts#L1613) and [event authoring rules](../CONTRIBUTING.md). Include a free fallback, a clear finish and a single payout. Fall back safely if the target disappears. Keep skipped lessons and failed attempts free of permanent penalties.
+- [x] Prototype Frost's rescue in one reachable row 6 lane while retaining an ordinary alternative. Show a frozen friendly NPC and a safe demonstration. Let any class free the ally. Repeat with a familiar group, then under light time pressure. Reuse the visual cue for Rimtursen.
+- [x] Reuse the [Skogen rör sig wave lifecycle](../packages/shared/src/runsim.ts#L1613) and [event authoring rules](../CONTRIBUTING.md). Include a free fallback, a clear finish and a single payout. Fall back safely if the target disappears. Keep skipped lessons and failed attempts free of permanent penalties.
 - [ ] Add deterministic fixtures, a development jump and bot handling. Test every class solo, mixed parties, disconnected participants, timeout, wipe and re-entry. Confirm no duplicate rewards or stranded players. Compare duration and route choice with the normal lane.
 - [ ] Watch a first-time pair encounter the boss. Expand only if players recognize the cue and attempt the rescue without coaching. If successful, trial one unusual encounter opportunity per run with a regular bypass.
+
+Implementation note: the development-only `runnext` jump `frost-rescue` uses `frostPilotLane` to select a reachable row 6 candidate when a normal bypass and a shop remain. Some routes have no eligible lane. The prototype includes a safe rescue, timed repeat with waves, free skip and bot ice targeting; it is not part of normal route generation. First-time player observation, route-choice comparison and broader lifecycle coverage remain open.
 
 ## 3.4 Expand one dungeon at a time
 

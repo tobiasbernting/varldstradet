@@ -18,7 +18,9 @@ export type EventOutcome =
   | { cards: OfferSource }
   | { spirit: number }
   /** Skogen rör sig: the party defends the stone against waves of the dungeon's monsters (the one outcome that is a fight). */
-  | { ambush: true };
+  | { ambush: true }
+  /** Development-only Frost rescue. */
+  | { frostRescue: true };
 
 export interface EventChoice {
   id: string;
@@ -39,6 +41,11 @@ export const AMBUSH = { waves: 3, everyMs: 20_000, silver: 25, chance: 1 / 11 } 
 export const AMBUSH_EVENT: EventDef = { id: 'bakhall', icon: '🌲', choices: [
   { id: 'forsvara', icon: '⚔️', outcome: [{ ambush: true }] },
   { id: 'gom', icon: '🤫', outcome: [{ silver: 5 }] },
+] };
+
+export const FROST_RESCUE_EVENT: EventDef = { id: 'israddning', icon: '🧊', choices: [
+  { id: 'forbi', icon: '🚶', outcome: [] },
+  { id: 'radda', icon: '🧊', outcome: [{ frostRescue: true }] },
 ] };
 
 export const EVENTS: EventDef[] = [
@@ -85,7 +92,7 @@ export const EVENTS: EventDef[] = [
     { id: 'bjorn', icon: '🐻', outcome: [{ heal: 1 }] },
   ] },
 ];
-export const eventDef = (id: string): EventDef | undefined => EVENTS.find((e) => e.id === id) ?? (id === AMBUSH_EVENT.id ? AMBUSH_EVENT : undefined);
+export const eventDef = (id: string): EventDef | undefined => EVENTS.find((e) => e.id === id) ?? (id === AMBUSH_EVENT.id ? AMBUSH_EVENT : id === FROST_RESCUE_EVENT.id ? FROST_RESCUE_EVENT : undefined);
 
 /** Which event a stop holds: by the seed and the stop, never one the run has met already (until all ten have been). */
 export function pickEvent(seed: number, node: number, met: readonly string[]): string {

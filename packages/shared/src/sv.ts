@@ -895,8 +895,9 @@ export const COMPANION_NAME = 'Hirdmannen';
 
 /** Händelser: the name, the story line, and for each choice a name and one sentence of what it gives. */
 export const EVENT_NAMES: Record<string, string> = {
-  bakhall: 'Skogen rör sig', trollunge: 'Den hungriga trollungen', brunn: 'Önskebrunnen', kraka: 'Den vilsna kråkan', runsten: 'Runstenen som viskar', spoke: 'Spökets skatt', smedja: 'Gamla smedjan', lasning: 'Kistan med lås', skald: 'Den vandrande skalden', ande: 'Sagoanden', honung: 'Honungsträdet' };
+  israddning: 'En vän i isen', bakhall: 'Skogen rör sig', trollunge: 'Den hungriga trollungen', brunn: 'Önskebrunnen', kraka: 'Den vilsna kråkan', runsten: 'Runstenen som viskar', spoke: 'Spökets skatt', smedja: 'Gamla smedjan', lasning: 'Kistan med lås', skald: 'Den vandrande skalden', ande: 'Sagoanden', honung: 'Honungsträdet' };
 export const EVENT_TEXT: Record<string, string> = {
+  israddning: 'En vän har frusit fast! Slå sönder isen för att hjälpa. Vill ni öva?',
   bakhall: 'Det prasslar i buskarna runt gläntan. Monster kommer i 3 vågor! Vill ni slåss, eller gömma er?',
   trollunge: 'En liten trollunge ser hungrig ut. Han tittar på er matsäck.',
   brunn: 'En gammal brunn glittrar. Kasta ett mynt och önska!',
@@ -910,6 +911,7 @@ export const EVENT_TEXT: Record<string, string> = {
   honung: 'Ett stort träd är fullt av honung. En björn sover under det.',
 };
 export const EVENT_CHOICES: Record<string, Record<string, [string, string]>> = {
+  israddning: { forbi: ['Gå vidare', 'Hoppa över övningen.'], radda: ['Rädda vännen', 'Slå sönder isen och möt monster.'] },
   bakhall: { forsvara: ['Försvara gläntan', 'En strid i 3 vågor! Ni får en sällsynt runa och 25 silver.'], gom: ['Göm er', 'Ingen strid. Ni hittar 5 silver.'] },
   trollunge: { brod: ['Ge bröd', 'Hela laget får en sällsynt runa.'], smyg: ['Smyg förbi', 'Ni hittar 10 silver på marken.'] },
   brunn: { mynt1: ['Kasta 10 silver', 'Hela laget får en vanlig runa.'], mynt3: ['Kasta 30 silver', 'Hela laget får en sällsynt runa.'], gavidare: ['Gå vidare', 'Ni hittar 5 silver vid brunnen.'] },
@@ -950,6 +952,11 @@ export const RUN_T = {
   parryText: 'Res Sköldmur precis innan slaget träffar (0,6 sekunder). Då tar du ingen skada och får 3 Sköldkraft!',
   near: 'Nära ögat!',
   nearText: 'Kliv ur ett märke i sista stund (0,5 sekunder innan det smäller), så får du 1 prick.',
+  frostFirst: '🧊 Slå sönder isen och befria vännen!',
+  frostAgain: '🧊 Igen! Befria vännen medan monstren kommer!',
+  frostWon: 'Vännen är fri!',
+  frostWonSub: 'Ni får en runa och 25 silver.',
+  frostFallback: 'Övningen är slut. Vägen vidare är öppen.',
   ambushWave: '🌲 Våg {n} av {count}!',
   ambushWon: 'Ni försvarade gläntan!',
   ambushWonSub: 'Skogen är lugn igen. Ni får en runa och 25 silver.',

@@ -81,6 +81,8 @@ of the first two wings gets a Köpman, so one is reachable on every route.
 | `event` | Händelse | A glade with a picture, a story line and two or three choices (2.5). Never costs health. |
 | `boss` | Boss | The dungeon's boss with all its telegraphs (2.4). |
 
+The experimental Frost rescue is enabled only in development. Use `runnext` with `frost-pilot` before the miniboss to play the fork or `frost-rescue` to jump directly to the lesson. It chooses a reachable row 6 lane while preserving an ordinary bypass and a shop in the second wing; routes without a suitable lane have no candidate. A free choice skips the lesson. The safe first rescue teaches the same ice cue as Rimtursen; the second adds a time limit and monster waves. An interrupted attempt opens the route without the reward. This prototype still needs player observation before expansion.
+
 ### 2.2 Choosing the way on
 
 When a stop is cleared and the cards are taken, one **väg-runa** (a glowing disc, `run_exit`) appears on the floor of the exit

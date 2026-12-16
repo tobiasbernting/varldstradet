@@ -280,6 +280,7 @@ export const SAGA_MOBS: Record<string, SagaMobDef> = {
   lavagolem: { species: 'lavagolem', name: 'Lavagolem', hp: 360, dmg: 13, atkMs: 2200, reach: 1.6, speed: 1.8, aggro: 4 },
   eldhund: { species: 'eldhund', name: 'Eldhund', hp: 190, dmg: 8, atkMs: 1300, reach: 1.3, speed: 3.4, aggro: 5 },
   // the ice that holds a frozen friend (break it to free them)
+  frusen_van: { species: 'frusen_van', name: 'Infrusen vän', hp: 45, dmg: 0, atkMs: 999999, reach: 0, speed: 0, aggro: 0 },
   isblock: { species: 'isblock', name: 'Isblock', hp: 60, dmg: 0, atkMs: 999999, reach: 0, speed: 0, aggro: 0 },
   // Act II, Lokes list. Helheim: a sheet ghost with a lantern, a two-headed hound, a bone spider that spits webs
   gengangare: { species: 'gengangare', name: 'Gengångare', hp: 190, dmg: 8, atkMs: 1600, reach: 1.4, speed: 2.4, aggro: 4.5 },
@@ -308,7 +309,7 @@ export const SAGA_MOBS: Record<string, SagaMobDef> = {
 };
 
 /** What holds a frozen (or webbed) friend: their fight record's `frozen` is one of these. */
-export const BLOCK_SPECIES: ReadonlySet<string> = new Set(['isblock', 'spindelnat']);
+export const BLOCK_SPECIES: ReadonlySet<string> = new Set(['isblock', 'spindelnat', 'frusen_van']);
 
 /** A boss's big attacks. Every one is telegraphed on the ground (warn ms) before it lands. */
 export type BossMove = 'cleave' | 'slam' | 'rain' | 'charge' | 'freeze' | 'pools' | 'nova' | 'summon' | 'line' | 'pull' | 'mend' | 'ring';
@@ -2072,6 +2073,8 @@ export interface SagaMob {
   /** Stärkande: how many of its pack have fallen. */
   fallen?: number;
   atkAt: number;
+  /** Development rescue target: report a successful break to its encounter. */
+  rescueTarget?: boolean;
   /** An ice block: the player frozen inside, and when it melts by itself. */
   holds?: string;
   meltAt?: number;
@@ -2200,6 +2203,8 @@ export interface SagaInstance {
   puzzleOpen: boolean;
   /** Everyone has fallen: the party gets up at the last rest stone at this time. */
   wipeAt?: number;
+  /** Last development rescue target broken by a player. */
+  rescueBroken?: number;
   /** When the last player left (the dungeon starts over after SAGA_RESET_MS). */
   emptySince?: number;
   /** When the first fighter came into this (fresh) instance: the clock of the family's best time. */

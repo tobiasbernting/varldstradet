@@ -87,6 +87,8 @@ import {
   medalFor,
   type Medal,
 } from './run.ts';
+import { planStop } from './runmap.ts';
+import { frostPilotLane } from './frostpilot.ts';
 import { defaultPath, pathDef, pathsOf } from './paths.ts';
 import { canSharpen, heldEffect, offerFor, partyRuna, runa, runaOfRarity, setEffect, tagCounts, type OfferSource, type RunRarity, type RunTag, type RunaHeld } from './runor.ts';
 import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routePreview, routeSnap, type RunPlan } from './runmap.ts';
@@ -155,8 +157,11 @@ export interface RunState {
   forceDish?: string;
   /** Skogen rör sig: the waves so far, when the next comes (run time), and the monsters of the wave now. */
   ambush?: { wave: number; count: number; nextAt: number; mobs: number[] };
+  /** Development-only rescue lesson, kept separate from normal events. */
+  frostRescue?: { stage: 1 | 2; ice: number; until: number; saved: boolean };
   /** Development only (the dev message `runnext` with kind `ambush`): the next Händelse is this one. */
   forceEvent?: string;
+  frostLane?: number;
   metEvents: string[];
   /** Blessings from events for the rest of the run (for everyone). */
   blessed: RunEffect;
@@ -829,6 +834,7 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
   // the party's horn is charged again in every stop with a fight
   run.horn = isFlockLike(z.kind) || z.kind === 'mini' || z.kind === 'boss';
   delete run.ambush;
+  delete run.frostRescue;
   run.phase = 'stop';
   run.offers = {};
   delete run.offerUntil;
@@ -1091,7 +1097,7 @@ export function buyItem(world: WorldState, playerId: string, msg: Record<string,
 
 /** The Händelse's glade: a picture, a story and two or three choices; everyone votes (the same rule as every vote of a run). */
 function startEvent(farm: WorldState, run: RunState): Change[] {
-  const id = run.forceEvent ?? pickEvent(run.seed, run.node, run.metEvents);
+  const id = run.frostLane === run.node ? 'israddning' : run.forceEvent ?? pickEvent(run.seed, run.node, run.metEvents);
   delete run.forceEvent;
   run.metEvents.push(id);
   run.phase = 'event';
@@ -1176,6 +1182,9 @@ function resolveEvent(farm: WorldState, run: RunState, ctx: SimCtx, index: numbe
       run.horn = true;
       run.stopAt = run.elapsed;
       if (inst) inst.markHits = inst.mobHeals = 0;
+    } else if ('frostRescue' in o && inst && farm.areas?.[run.key]) {
+      run.frostRescue = { stage: 1, ice: spawnRescueIce(farm, run, inst, out), until: run.elapsed + 120_000, saved: false };
+      for (const q of humans(farm, run)) out.push(toast(q.id, RUN_T.frostFirst));
     } else if ('spirit' in o) {
       run.spirit = Math.min(5, run.spirit + o.spirit);
       if (inst?.run) inst.run.spirit = run.spirit;
@@ -1186,7 +1195,7 @@ function resolveEvent(farm: WorldState, run: RunState, ctx: SimCtx, index: numbe
   refresh(farm, run);
   out.push(stateChange(farm, run));
   if (cards) out.push(...openCards(farm, run, ctx, cards));
-  else if (!run.ambush) out.push(...startRoute(farm, run));
+  else if (!run.ambush && !run.frostRescue) out.push(...startRoute(farm, run));
   return out;
 }
 
@@ -1526,6 +1535,7 @@ function watchStop(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
     out.push(stateChange(farm, run));
   }
   if (z.kind === 'rest') restHeal(farm, run, inst, out);
+  if (run.frostRescue) return [...out, ...tickFrostRescue(farm, run, area, inst, ctx)];
   // Stjärnmonster that fell: hacksilver and sagafrön
   (inst.starsDown ?? []).forEach((stars, i) => {
     const k = `${run.node}:star:${i}`;
@@ -1632,6 +1642,67 @@ function victory(farm: WorldState, run: RunState): Change[] {
   return out;
 }
 
+/** An ice target uses the boss's breakable-ice rules and a friendly silhouette. */
+function spawnRescueIce(farm: WorldState, run: RunState, inst: SagaInstance, out: Change[]): number {
+  const area = farm.areas![run.key]!;
+  const room = run.plan.stops[run.node]!.def.rooms[1]!;
+  const ice = spawnSagaMob(area, inst, 'frusen_van', (room.x + Math.floor(room.w / 2)) * TILE + TILE / 2, (room.y + Math.floor(room.h / 2)) * TILE + TILE / 2, 'ice', -1);
+  inst.mobs[ice.id]!.state = 'fight';
+  inst.mobs[ice.id]!.rescueTarget = true;
+  out.push({ t: 'animal', id: ice.id, animal: ice, area: run.key });
+  return ice.id;
+}
+
+/** An interrupted lesson always opens the route without a payout or a spent spirit. */
+function endFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance): Change[] {
+  const out: Change[] = [];
+  const ice = run.frostRescue?.ice;
+  if (ice !== undefined && area.animals[ice] && !inst.mobs[ice]) {
+    delete area.animals[ice];
+    out.push({ t: 'animal', id: ice, animal: null, area: run.key });
+  }
+  for (const m of Object.values(inst.mobs)) {
+    delete inst.mobs[m.id];
+    delete area.animals[m.id];
+    out.push({ t: 'animal', id: m.id, animal: null, area: run.key });
+  }
+  inst.packs.length = 0; // Lesson waves never pay separate pack rewards.
+  delete inst.starsDown;
+  for (const z of inst.zones) out.push({ t: 'zone', area: run.key, id: z.id, zone: null });
+  inst.zones.length = 0;
+  delete inst.wipeAt;
+  if (inst.run) delete inst.run.revive;
+  for (const q of members(farm, run)) {
+    const f = inst.fighters[q.id];
+    if (f && f.down !== undefined) { delete f.down; f.hp = f.max; out.push(playerChange(q)); }
+  }
+  delete run.frostRescue;
+  delete run.ambush;
+  for (const q of humans(farm, run)) out.push(toast(q.id, RUN_T.frostFallback));
+  return [...out, ...startRoute(farm, run)];
+}
+
+function tickFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance, ctx: SimCtx): Change[] {
+  const lesson = run.frostRescue!;
+  if (inst.wipeAt !== undefined || (!lesson.saved && run.elapsed >= lesson.until)) return endFrostRescue(farm, run, area, inst);
+  if (!lesson.saved && !inst.mobs[lesson.ice]) {
+    if (inst.rescueBroken !== lesson.ice) return endFrostRescue(farm, run, area, inst);
+    delete inst.rescueBroken;
+    if (lesson.stage === 1) {
+      const out: Change[] = [];
+      lesson.stage = 2;
+      lesson.ice = spawnRescueIce(farm, run, inst, out);
+      lesson.until = run.elapsed + 45_000;
+      run.ambush = { wave: 0, count: 2, nextAt: run.elapsed + 3000, mobs: [] };
+      run.horn = true;
+      for (const q of humans(farm, run)) out.push(toast(q.id, RUN_T.frostAgain));
+      return out;
+    }
+    lesson.saved = true;
+  }
+  return run.ambush ? tickAmbush(farm, run, area, inst, ctx) : [];
+}
+
 /**
  * Skogen rör sig: the waves of an ambush the party chose to fight. A wave of the dungeon's monsters walks in from the edge of the
  * glade every AMBUSH.everyMs, or as soon as the one before is down; when the last is down the party is paid and the way on opens.
@@ -1640,13 +1711,19 @@ function tickAmbush(farm: WorldState, run: RunState, area: WorldState, inst: Sag
   const out: Change[] = [];
   const amb = run.ambush!;
   const alive = amb.mobs.some((id) => inst.mobs[id]);
-  if (amb.wave >= amb.count && !alive) {
+  if (amb.wave >= amb.count && !alive && (!run.frostRescue || run.frostRescue.saved)) {
     // won: a sällsynt runa for the party, hacksilver, and the stop counts for a Runmärke
+    const frost = !!run.frostRescue;
     delete run.ambush;
+    delete run.frostRescue;
+    if (frost) {
+      inst.packs.length = 0;
+      delete inst.starsDown;
+    }
     run.purse += silverFor(run, AMBUSH.silver);
     out.push(...giveParty(farm, run, ctx.rnd, 'sallsynt'));
     awardMedal(farm, run, inst, out, 'treasure');
-    for (const q of humans(farm, run)) out.push(banner(q.id, run.key, RUN_T.ambushWon, RUN_T.ambushWonSub, 'cleared'));
+    for (const q of humans(farm, run)) out.push(banner(q.id, run.key, frost ? RUN_T.frostWon : RUN_T.ambushWon, frost ? RUN_T.frostWonSub : RUN_T.ambushWonSub, 'cleared'));
     refresh(farm, run);
     out.push(stateChange(farm, run), ...startRoute(farm, run));
     return out;
@@ -1654,7 +1731,7 @@ function tickAmbush(farm: WorldState, run: RunState, area: WorldState, inst: Sag
   // (after a wipe the wave has gone back to the edge and waits: it comes again as soon as a hero is on their feet)
   const up = humans(farm, run).find((q) => q.area === run.key && inst.fighters[q.id]?.down === undefined);
   if (up && !inst.wipeAt) for (const id of amb.mobs) if (inst.mobs[id]?.state === 'idle') wakeMob(farm, run.key, id, up.id, ctx.now, out);
-  if (amb.wave >= amb.count || (alive && run.elapsed < amb.nextAt)) return out;
+  if (amb.wave >= amb.count || (run.frostRescue ? alive || run.elapsed < amb.nextAt : alive && run.elapsed < amb.nextAt)) return out;
   // the next wave: three or four of the dungeon's monsters (two on Mycket lätt), one of the big ones in the last, a special or a starred one from the second
   amb.wave++;
   amb.nextAt = run.elapsed + AMBUSH.everyMs;
@@ -1913,6 +1990,17 @@ export function devRunNext(world: WorldState, playerId: string, kind: string, pu
   const farm = farmOf(world);
   const run = RUNS.get(farm);
   if (!run || !run.party.includes(playerId)) return [];
+  if (kind === 'frost-rescue' || kind === 'frost-pilot') {
+    if (run.frostLane !== undefined) return [];
+    const lane = frostPilotLane(run.plan.route);
+    if (!lane || run.path.includes(lane.id)) return [];
+    lane.kind = 'event';
+    run.plan.stops[lane.id] = planStop(run.seed, lane, run.plan.boss, run.plan.modifiers, run.level);
+    run.frostLane = lane.id;
+    if (kind === 'frost-pilot') return [stateChange(farm, run)];
+    for (const p of members(farm, run)) if (!run.paths[p.id]) assignPath(run, p, ctx);
+    return enterStop(farm, run, lane.id, ctx);
+  }
   // `ambush`: a Händelse that is Skogen rör sig (it is a rare roll otherwise)
   if (kind === 'ambush') {
     run.forceEvent = 'bakhall';

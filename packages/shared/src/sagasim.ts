@@ -1387,6 +1387,7 @@ function mobDown(h: Here, m: SagaMob, ctx: SimCtx, out: Change[]): void {
   if ((m.role || m.stars) && m.kind === 'mob') addZone(h, m, { shape: 'circle', x: at.x, y: at.y, r: ORB.radius, at: ctx.now, until: ctx.now + (h.inst.run?.easy ? ORB.easyMs : ORB.ms), dmg: 0, kind: 'orb' }, out);
   out.push({ t: 'animal', id: m.id, animal: null, area: h.key }, fxOn(h.key, tileOf(at.x), tileOf(at.y), 'poof'));
   if (m.kind === 'ice') {
+    if (m.rescueTarget) h.inst.rescueBroken = m.id;
     freeFrom(h, m, out);
     return;
   }

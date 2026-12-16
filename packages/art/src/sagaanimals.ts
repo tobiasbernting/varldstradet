@@ -320,6 +320,13 @@ function isblock(p: Px, f: number): void {
   p.px(f ? 4 : 17, f ? 8 : 5, '#ffffff');
 }
 
+// The same ice cue as Isfängelse, with a friendly traveller visible inside.
+function frusenVan(p: Px, f: number): void {
+  p.rect(7, 7, 8, 8, '#d7a278').rect(8, 8, 2, 2, '#302d38').rect(12, 8, 2, 2, '#302d38');
+  p.rect(6, 15, 10, 9, '#b4534e').rect(7, 24, 3, 3, '#604b45').rect(12, 24, 3, 3, '#604b45');
+  isblock(p, f);
+}
+
 function isbjorn(p: Px, f: number): void {
   // Isbjörnen Kall: a polar bear as big as a barn, fur of hoar frost, ice crystals on his back
   const fur = pal('#8aa0b4', '#b8c8d8', '#e2eaf2', '#f4f8fb', '#ffffff');
@@ -2343,6 +2350,7 @@ export const SAGA_ANIMAL_SIZE: Record<string, { w: number; h: number }> = {
   lavagolem: { w: 24, h: 26 },
   eldhund: { w: 22, h: 16 },
   isblock: { w: 22, h: 28 },
+  frusen_van: { w: 22, h: 28 },
   // the bosses: about twice as big, the frost giant the biggest
   gravvaktare: { w: 32, h: 40 },
   draugkung: { w: 34, h: 44 },
@@ -2421,6 +2429,7 @@ export const SAGA_DRAW: Record<string, Draw> = {
   lavagolem,
   eldhund,
   isblock,
+  frusen_van: frusenVan,
   gravvaktare,
   draugkung,
   isbjorn,
@@ -2567,6 +2576,7 @@ export const SAGA_HAT_POS: Record<string, [number, number]> = {
 export const SAGA_OUTLINE: Record<string, string> = {
   isande: '#3a6a96',
   isblock: '#3a6a96',
+  frusen_van: '#3a6a96',
   gengangare: '#4a4a66',
   manet: '#6a3a8a',
   manet_tam: '#6a3a8a',
