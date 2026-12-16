@@ -92,6 +92,7 @@ import {
   ensureRunPlaces,
   fardportOf,
   generateRun,
+  routePreview,
   getArea,
   isSolidForPlayer,
   joinRun,
@@ -138,7 +139,7 @@ const px = (t: number): number => t * TILE + TILE / 2;
 // Maps
 // ---------------------------------------------------------------------------
 
-function reach(w: WorldState, from: { x: number; y: number }): Set<string> {
+function reach(w: WorldState, from: { x: number; y: number }, avoid?: { x: number; y: number; w: number; h: number }): Set<string> {
   const seen = new Set([`${from.x},${from.y}`]);
   const q = [from];
   while (q.length) {
@@ -146,6 +147,7 @@ function reach(w: WorldState, from: { x: number; y: number }): Set<string> {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const n = { x: c.x + dx, y: c.y + dy };
       const k = `${n.x},${n.y}`;
+      if (avoid && n.x >= avoid.x && n.y >= avoid.y && n.x < avoid.x + avoid.w && n.y < avoid.y + avoid.h) continue;
       if (seen.has(k) || isSolidForPlayer(w, n.x, n.y)) continue;
       seen.add(k);
       q.push(n);
@@ -274,6 +276,65 @@ describe('the route generator (generateRoute)', () => {
     expect(JSON.stringify(planA)).toBe(JSON.stringify(planB));
     expect(JSON.stringify(buildStop(planA, 1, 'saga:x').terrain)).toBe(JSON.stringify(buildStop(planB, 1, 'saga:x').terrain));
     expect(routeSnap(a)).toHaveLength(a.nodes.length);
+  });
+
+  it('pins the two seed 1 route choices and their required groups', () => {
+    const plan = generateRun(1, { boss: 'draug', level: 0 });
+    const from = plan.route.nodes.find((n) => n.id === 2)!;
+    expect(from.next).toEqual(expect.arrayContaining([4, 5]));
+    expect(routePreview(plan.stops[4]!)).toEqual({ groups: 5, monsters: 19 });
+    expect(routePreview(plan.stops[5]!)).toEqual({ groups: 4, monsters: 14 });
+    for (const id of [4, 5]) expect(plan.route.nodes[id]!.next).toEqual([6, 7]);
+  });
+
+  it('reports Vulkan branch progress in both clear orders', () => {
+    for (const first of [0, 1]) {
+      const party = makeParty(['krigare'], { seed: 1 });
+      startRun(party.world, party.players[0]!.id, { seed: 1, level: RUN_LEVEL_MEDEL, companion: false }, party.ctx());
+      const run = runOf(party.world)!;
+      const changes = enterStop(party.world, run, 7, party.ctx());
+      const state = (out: Change[]) => out.filter((c) => c.t === 'run' && c.ev === 'state' && c.run).map((c) => c.t === 'run' && c.ev === 'state' ? c.run : null).at(-1)!;
+      expect(state(changes).branches?.done).toEqual([false, false]);
+      const area = party.world.areas![run.key]!;
+      const inst = area.saga!;
+      const counts = run.plan.stops[7]!.def.rooms.slice(1, 3).map((r) => r.packs!.length);
+      const clear = (branch: number) => {
+        const offset = branch === 0 ? 0 : counts[0]!;
+        for (const pk of inst.packs.slice(offset, offset + counts[branch]!)) {
+          pk.dead = true;
+          for (const id of pk.members) { delete inst.mobs[id]; delete area.animals[id]; }
+        }
+        const out: Change[] = [];
+        step(party, false, out);
+        return state(out);
+      };
+      expect(clear(first).branches?.done).toEqual(first === 0 ? [true, false] : [false, true]);
+      expect(inst.gateOpen).toBe(false);
+      expect(clear(1 - first).branches?.done).toEqual([true, true]);
+      expect(inst.gateOpen).toBe(true);
+    }
+  });
+
+  it('connects Vulkan pack rooms in all four mirrored fixtures', () => {
+    const mirrors = new Set<string>();
+    for (const [seed, node] of [[1, 7], [2, 1], [3, 10], [6, 16]] as const) {
+      const plan = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL });
+      const stop = plan.stops[node]!;
+      const area = buildStop(plan, node, 'saga:test-vulkan');
+      const [start, a, b] = stop.def.rooms;
+      const center = (r: typeof stop.def.rooms[number]) => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
+      const across = reach(area, center(a!), start);
+      expect(near(across, center(b!))).toBe(true);
+      expect(near(across, area.saga!.exit)).toBe(false);
+      checkStop(plan, node, 'saga:test-gate');
+      expect(stop.layout).toBe('vulkan');
+      mirrors.add(`${stop.flipX}:${stop.flipY}`);
+      expect(stop.def.links).toContainEqual([1, 2]);
+      expect(stop.def.links).toContainEqual([1, stop.endRoom]);
+      expect(stop.def.rooms[stop.endRoom]!.gated).toBe(true);
+      expect(stop.required.length).toBe(stop.def.rooms.slice(1, 3).flatMap((room) => room.packs ?? []).length);
+    }
+    expect(mirrors.size).toBe(4);
   });
 
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {

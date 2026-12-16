@@ -536,7 +536,7 @@ the averages at the time of writing.
 | masher with a boss power (Kungens rop, Drakfjäll, Ulvatjut) | wins at most 1 of 6 | 0/6 with each | 0/6 (Kungens rop) |
 | careful with Ulvatjut | wins all in 9 to 20 min | 6/6, 12.0 min | not pinned |
 | careful, never leaves a mark (`noDodge`) | wins at most 2 of 6 | 0/6 | 0/6 |
-| careful, button 1 only (`slots: [0]`) | at least 35 % slower than careful, gold on at most 30 % | 6/6, 19.8 min (+74 %), 24 % | 6/6, 22.8 min (+64 %), 16 % |
+| careful, button 1 only (`slots: [0]`) | at least 35 % slower than careful, gold on at most 30 % across seeds 1–12 | 6/6, 20.1 min, 33 % gold on seeds 1–6, 7/46 stops on seeds 7–12 | 6/6, 22.5 min, 14 % on seeds 1–6 |
 | masher on Lätt | wins at least 5 of 6 | 6/6 | 6/6 |
 | seven-year-old masher on Mycket lätt (`kid`) | wins every run | 6/6 | 6/6 |
 
@@ -1036,3 +1036,9 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 - **Cosmetic breadth.** Pet sets exist for six of nine dungeons (not Svartalfheims gruvor, Havsormens tempel, Bifrost). Pet gear and looks
   have no trading or gifting.
 - **Voice** needs `https` for the microphone, and a TURN relay for mobile data and strict networks.
+
+The Vulkan shortcut reduces walking time, which counts toward medals. The single-button gold check now includes the six additional review seeds for each class. The speed comparison retains its original paired seeds.
+
+Route vote cards show the number of required enemy groups and monsters for a generated destination, alongside the existing destination and Stigfinnare information. The count describes groups, not difficulty. Vulkan's two pack rooms are connected directly.
+
+In Vulkan encounters, triangle and circle markers identify the two pack rooms. Filled symbols mean all required groups in that room are defeated; the fork and gate repeat both states. The server derives these states from the current packs so a returning player receives the current progress.

@@ -13,6 +13,8 @@ import {
   DAY_LENGTH_MS,
   dungeonOfKey,
   NODE_KIND_CODE,
+  LOG_T,
+  fmt,
   STOP_WORDS,
   PETS,
   type LookSlot,
@@ -421,6 +423,7 @@ export class View implements HudTarget {
     this.talk.clear();
     this.labels.innerHTML = '';
     this.runeLabels.clear();
+    this.branchLabels = [];
     this.fx?.clear();
     this.sagaFx?.clear();
     this.weather?.reset();
@@ -2065,6 +2068,26 @@ export class View implements HudTarget {
     }
   }
 
+  private branchLabels: HTMLDivElement[] = [];
+  private placeBranchLabels(place: (el: HTMLElement, x: number, y: number) => void): void {
+    const run = runClient.run;
+    const branches = run?.area === myArea() ? run.branches : undefined;
+    if (!branches) {
+      for (const el of this.branchLabels) el.remove();
+      this.branchLabels = [];
+      return;
+    }
+    const label = (done: boolean, empty: string, filled: string) => `${done ? filled : empty} ${done ? LOG_T.branchOpen : LOG_T.branchPending}`;
+    const text = fmt(LOG_T.branchProgress, { a: label(branches.done[0], '△', '▲'), b: label(branches.done[1], '○', '●') });
+    branches.markers.forEach((marker, i) => {
+      const el = this.branchLabels[i] ?? (this.branchLabels[i] = this.makeLabel('', 'rune'));
+      const markerText = i < 2 ? text : i === 2 ? label(branches.done[0], '△', '▲') : label(branches.done[1], '○', '●');
+      if (el.textContent !== markerText) el.textContent = markerText;
+      place(el, marker.x * TILE, marker.y * TILE);
+      el.style.visibility = underHud(el.getBoundingClientRect()) ? 'hidden' : '';
+    });
+  }
+
   /** Names and bubbles follow their owners on screen. Called after the camera moved. */
   placeLabels(): void {
     const world = this.world;
@@ -2081,6 +2104,7 @@ export class View implements HudTarget {
     // the dungeons' floating numbers and health bars
     this.sagaFx.placeLabels(place, (y) => (y - cy) * z + offY);
     this.placeRuneLabels(place);
+    this.placeBranchLabels(place);
     for (const [id, a] of this.players) {
       // a fallen friend lies down: the name comes down too
       const low = this.sagaFx.pose(id) === 'down' ? 12 : 0;

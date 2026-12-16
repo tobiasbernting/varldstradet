@@ -545,7 +545,7 @@ export class RunUi {
     };
     const sig = (id: number): string => `${nodeOf(id)?.kind}|${nextKinds(id).sort().join(',')}|${reach(id).sort().join(',')}`;
     const choices = run.choices!;
-    const same = choices.length > 1 && choices.every((c) => sig(c.node) === sig(choices[0]!.node));
+    const same = choices.length > 1 && choices.every((c) => sig(c.node) === sig(choices[0]!.node) && c.groups === choices[0]!.groups && c.monsters === choices[0]!.monsters);
     const list = (ks: NodeKind[]): string => ks.map((k) => STOP_NAMES[k] ?? '').join(', ');
     if (same) head.append(h('span', { class: 'same-note' }, LOG_T.voteSameShort));
     for (const c of choices) {
@@ -557,12 +557,14 @@ export class RunUi {
       const card = h('div', { class: `choice${c.on.length ? ' on' : ''}${same ? ' same' : ''}` });
       card.style.setProperty('--c', KIND_COLOR[c.kind]);
       card.append(h('span', { class: 'ic' }, KIND_ICON[c.kind]), h('span', { class: 'nm' }, STOP_WORDS[c.kind]));
+      if (c.groups) card.append(h('span', { class: 'groups', 'aria-hidden': 'true' }, '⚔️'.repeat(c.groups)), h('span', { class: 'monsters' }, fmt(LOG_T.voteMonsters, { n: c.monsters ?? 0 })));
       if (nx.length) card.append(h('span', { class: 'next', 'aria-hidden': 'true' }, `→ ${nx.map((k) => KIND_ICON[k]).join(' ')}`));
       card.append(h('span', { class: `who${who.length ? '' : ' empty'}` }, who.length ? `🧍 ${who.join(', ')}` : `🧍 ${LOG_T.voteStand}`));
       if (same) card.append(h('span', { class: 'why' }, '='));
       else if (only.length) card.append(h('span', { class: 'why', 'aria-hidden': 'true' }, `★ ${only.map((k) => KIND_ICON[k]).join(' ')}`));
       const text = [
         RUN_UI.kinds[c.kind] ?? '',
+        c.groups ? fmt(LOG_T.voteGroups, { n: c.groups, m: c.monsters ?? 0 }) + '.' : '',
         nx.length ? fmt(LOG_T.voteAfter, { stops: list(nx) }) + '.' : LOG_T.voteAfterNone,
         only.length ? fmt(LOG_T.voteOnly, { stop: list(only) }) : '',
         same ? LOG_T.voteSameInfo : '',

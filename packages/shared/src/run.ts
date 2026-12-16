@@ -398,7 +398,7 @@ export const ZONE_TEMPLATES: Record<RunBiome, ZoneTemplate> = {
     biome: 'vulkan',
     // two roads round a lava lake that meet at the rest stone
     rooms: [room(4, 26, 10, 11, 'start'), room(20, 10, 12, 11, 'pack'), room(20, 40, 12, 12, 'pack'), room(38, 26, 9, 10, 'rest'), room(50, 8, 11, 12, 'exit'), room(50, 42, 11, 11, 'side')],
-    links: [[0, 1], [0, 2], [1, 3], [3, 4], [2, 5]],
+    links: [[0, 1], [0, 2], [1, 2], [1, 3], [3, 4], [2, 5]],
   },
 };
 
@@ -633,6 +633,9 @@ export interface RouteNodeSnap {
 export interface RouteChoiceSnap {
   node: number;
   kind: NodeKind;
+  /** Required groups in the already generated destination. */
+  groups?: number;
+  monsters?: number;
   x: number;
   y: number;
   /** The humans standing on it (player ids). */
@@ -656,6 +659,8 @@ export interface RunSnap {
   /** The chapter's dungeon (its boss, its look). */
   boss: DungeonId;
   weather: WeatherKind;
+  /** Vulkan branch completion and marker positions in tiles. */
+  branches?: { done: [boolean, boolean]; markers: { x: number; y: number }[] };
   modifiers: string[];
   /** Run time so far and the longest it may be (ms). */
   elapsed: number;

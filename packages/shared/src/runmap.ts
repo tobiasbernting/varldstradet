@@ -533,3 +533,9 @@ export function placeRunes(world: WorldState, z: StopPlan, route: RoutePlan, nex
 
 /** The variant of a väg-runa object: which stop's picture it carries. */
 export const NODE_KIND_CODE: Record<NodeKind, number> = { flock: 0, rest: 1, mini: 2, boss: 3, shop: 4, event: 5, treasure: 6, elite: 7 };
+
+/** Public information about mandatory packs only. Never roll or inspect event outcomes. */
+export function routePreview(stop: StopPlan): { groups: number; monsters: number } {
+  const packs = stop.def.rooms.flatMap((room) => room.packs ?? []);
+  return { groups: stop.required.length, monsters: stop.required.reduce((sum, i) => sum + packs[i]!.length, 0) };
+}
