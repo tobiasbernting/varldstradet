@@ -135,6 +135,7 @@ import { clear, h, onTap } from './dom.ts';
 import { announce } from './access.ts';
 import { cards } from './info.ts';
 import { centerColumn, lane, readMs, say, type LogKind } from './lane.ts';
+import { targetCueContext, targetCueText } from '../lane-priority.ts';
 import { calm, currentDevice } from '../a11y.ts';
 import type { Menus } from './menus.ts';
 import './saga.css';
@@ -463,7 +464,8 @@ export class SagaUi {
   private tracker = h('div', { class: 'saga-tracker' });
   private trackerOpen = true;
   /** The dungeon the aiming hint was shown for (it shows once when you come in). */
-  private hintFor = '';
+  private hintFor: string | null = null;
+  private hintText: HTMLElement | null = null;
 
   constructor(
     private ui: HTMLElement,
@@ -531,17 +533,12 @@ export class SagaUi {
       if (this.modal && this.win !== 'loot') this.render();
       this.renderUnits();
     });
-    bus.on('area', () => {
-      lane.dismiss('target-cue');
-      this.sync();
-    });
-    document.addEventListener('vt:replay-tips', () => {
-      this.hintFor = '';
-      this.sync();
-    });
+    bus.on('area', () => this.sync());
+    document.addEventListener('vt:replay-tips', () => { this.hintFor = null; this.sync(); });
+    document.addEventListener('vt:device', () => this.updateHintText());
     bus.on('welcome', () => {
       lane.dismiss('target-cue');
-      this.hintFor = '';
+      this.hintFor = null;
       this.sync();
       this.renderTracker();
     });
@@ -551,6 +548,7 @@ export class SagaUi {
       if (liveTarget() !== null) {
         tipStore.mark('target');
         lane.dismiss('target-cue');
+        this.hintText = null;
         SAGA_SFX.target();
       }
     });
@@ -621,6 +619,7 @@ export class SagaUi {
   // ---- reacting to the server ----
 
   private fromServer(c: Change): void {
+    if (c.t === 'run') this.syncHint();
     if (c.t === 'hit') {
       if (c.mark && c.on === client.me && (c.kind === 'dmg' || c.kind === 'block')) this.markHit(c.n);
       return;
@@ -659,32 +658,41 @@ export class SagaUi {
       this.castBar.hidden = true;
       this.down.hidden = true;
       this.wasDown = false;
-      // out in the world: the aiming hint once when hero mode goes on
-      if (!fight) {
-        this.hintFor = '';
-      } else if (this.hintFor !== 'hero') {
-        this.hintFor = 'hero';
-        this.showHint();
-      }
       // out of a boss fight too (the tracker shows again)
       if (document.body.classList.contains('saga-bossfight')) {
         document.body.classList.remove('saga-bossfight');
         this.renderTracker();
       }
-    } else if (this.hintFor !== myPlayer()?.area) {
-      // a hint about aiming when you come in, fading after a while
-      this.hintFor = myPlayer()?.area ?? '';
-      this.showHint();
     }
+    this.syncHint();
+  }
+
+  private syncHint(): void {
+    const run = myRun();
+    const me = myPlayer();
+    const now = serverNow();
+    const danger = !!sagaSnap()?.b?.cast || (!!me && (activeWorld()?.saga?.zones ?? []).some((z) => z.dmg > 0 && z.at > now && z.at - now < 1500 && Math.hypot(me.x - z.x, me.y - z.y) <= z.r * TILE + 8));
+    const context = targetCueContext(client.me, fightMode() && !danger, me?.area ?? '', run?.node, run?.phase);
+    if (context === this.hintFor) return;
+    lane.dismiss('target-cue');
+    this.hintText = null;
+    this.hintFor = context;
+    if (context) this.showHint();
+  }
+
+  private updateHintText(): void {
+    if (!this.hintText) return;
+    this.hintText.textContent = targetCueText(currentDevice());
   }
 
   private showHint(): void {
     if (!client.me || tipStore.seen('target') || liveTarget() !== null) return;
-    const text = document.body.classList.contains('touch') ? T.sagaTargetHintTouch : document.body.classList.contains('dev-pad') ? T.sagaTargetHintPad : T.sagaTargetHint;
     const close = h('button', { type: 'button', 'aria-label': HUGIN_T.dismissTarget }, '✕');
-    const el = h('div', { class: 'toast hint lane-item' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🎯'), h('span', { class: 'tx' }, text), close);
-    onTap(close, () => { tipStore.mark('target'); lane.dismiss('target-cue'); });
-    lane.show({ el, ms: Infinity, key: 'target-cue' });
+    this.hintText = h('span', { class: 'tx' });
+    this.updateHintText();
+    const el = h('div', { class: 'toast hint lane-item target-cue' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🎯'), this.hintText, close);
+    onTap(close, () => { tipStore.mark('target'); lane.dismiss('target-cue'); this.hintText = null; });
+    lane.show({ el, ms: Infinity, key: 'target-cue', priority: 'tip' });
   }
 
   // ---- the spell bar ----
@@ -1152,6 +1160,7 @@ export class SagaUi {
   }
 
   private onState(): void {
+    this.syncHint();
     if (!fightMode()) return;
     this.renderUnits();
     if (!inSaga()) return;
@@ -1179,6 +1188,7 @@ export class SagaUi {
     const icon = { enter: '🏰', chapter: '📜', boss: '👑', cleared: '🏆', reward: '🎁', rest: '💚', wipe: '💀', level: '⭐' }[kind];
     say(c.text, {
       kind: logKind,
+      priority: kind === 'reward' || kind === 'level' || kind === 'cleared' ? 'reward' : kind === 'wipe' ? 'danger' : 'objective',
       icon,
       ...(c.sub ? { sub: c.sub } : {}),
       log: !prompt,
