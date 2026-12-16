@@ -839,9 +839,9 @@ export class RunUi {
     }
     body.append(grid);
     if (open.length === 1 && !this.showSaga) {
-      const show = h('button', { class: 'alt' }, RUN_UI.showSaga);
+      const show = h('button', { class: 'alt show-saga' }, RUN_UI.showSaga);
       this.tap(show, () => { this.showSaga = true; this.render(); });
-      body.append(show);
+      grid.append(show);
     }
 
     // how hard
