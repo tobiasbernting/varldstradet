@@ -71,6 +71,7 @@ export type Change =
    * Runs (DESIGN.md section 2): the run as it is now (`run` null: none), the three cards being voted on (`offer` null: the vote is
    * over), and how a run ended for one player. `to` null is everyone.
    */
+  | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number } | null }
   | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null }
   | { t: 'run'; ev: 'offer'; to: string | null; offer: RunOfferSnap | null }
   /** Gillet: the three dishes the arch offers for the next run (ids of `DISHES`); sent with the answer to `run state` and when a hero chooses. */
@@ -147,7 +148,10 @@ export type ClientMsg =
    * chapter's; `companion: false` goes without the hired Hirdmannen; `level`: 0 Mycket lätt, 1 Lätt, 2 Medel (which is also what a message without one means), 3 Svår or 4 Extrem), anyone joins or
    * leaves, the party votes on a card of the offer (`card` is its index 0..2) and may ask for a new offer once.
    */
-  | { t: 'run'; a: 'start'; replay?: boolean; companion?: boolean; level?: RunLevel; dungeon?: string }
+  | { t: 'run'; a: 'start'; replay?: boolean; companion?: boolean; level?: RunLevel; dungeon?: string; invitation?: string }
+  | { t: 'run'; a: 'invite'; level: RunLevel; dungeon: DungeonId }
+  | { t: 'run'; a: 'cancelInvite'; invitation: string }
+  | { t: 'run'; a: 'ready'; invitation: string; ready: boolean }
   | { t: 'run'; a: 'join' }
   | { t: 'run'; a: 'pick'; card: number }
   | { t: 'run'; a: 'reroll' }

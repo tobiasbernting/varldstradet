@@ -254,7 +254,7 @@ export interface PlayerState {
   /** A run's dish (Rökt fisk): walks this much faster for the whole run (a fraction; the client's own step uses it too). */
   runSpeed?: number;
   /** What this hero brings to their next run, chosen at the arch: a boss power (a dungeon id; null: none; left out: the latest trophy's) and a dish (left out: the first offered). */
-  runPrefs?: { power?: string | null; dish?: string };
+  runPrefs?: { power?: string | null; dish?: string; level?: 0 | 1 | 2 | 3 | 4 };
   /** Standing in a pool (set by the server tick, drives the splash and the Gårdsbok). */
   swimming?: boolean;
   /** In bed: the night passes once every online player sleeps. */

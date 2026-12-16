@@ -128,7 +128,10 @@ export class RunUi {
   private win: Win | null = null;
   // the arch window's choices
   private dungeon: DungeonId | null = null;
-  private level: number = RUN_LEVEL_DEFAULT;
+  private level: number = 1;
+  private showSaga = false;
+  private dismissedInvitation = '';
+  private invitation: Extract<import('@varldstradet/shared').Change, { t: 'run'; ev: 'invitation' }>['invitation'] = null;
   private lookCls: ClassId | null = null;
   private companion = true;
   private fardSig = '';
@@ -312,6 +315,12 @@ export class RunUi {
   // ---- reacting to the server ----
 
   private fromRun(c: Extract<import('@varldstradet/shared').Change, { t: 'run' }>): void {
+    if (c.ev === 'invitation') {
+      this.invitation = c.invitation;
+      if (c.invitation?.eligible.includes(client.me) && c.invitation.starter !== client.me && c.invitation.id !== this.dismissedInvitation && !this.win && !myRun()) this.open('fard');
+      else if (this.win === 'fard') this.render();
+      return;
+    }
     if (c.ev === 'gillet') {
       // the dishes of the next run are known (or my choice was taken): the arch window shows them
       if (this.win === 'fard') this.render();
@@ -607,6 +616,8 @@ export class RunUi {
     this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.fresh = true;
     if (win === 'fard') {
+      this.level = Math.min(myPlayer()?.runPrefs?.level ?? 1, myPlayer()?.levelCap ?? 4);
+      this.showSaga = false;
       net.send({ t: 'run', a: 'state' });
       net.send({ t: 'seed', a: 'state' });
     }
@@ -759,8 +770,8 @@ export class RunUi {
     const levels = RUN_LEVEL_IDS.filter((l) => parseRunLevel(l) !== null).map(levelInfo);
     if (!levels.some((l) => l.level === this.level)) this.level = RUN_LEVEL_DEFAULT;
     // the level you stand on is never one a party member is capped below
-    const lowCap = Math.min(4, ...arch.party.map((p) => p.levelCap ?? 4));
-    if (this.level > lowCap) this.level = lowCap as RunLevel;
+    const lowCap = me.levelCap ?? 4;
+    if (this.level > lowCap) { this.cancelInvitation(); this.level = lowCap as RunLevel; }
     const tree = runClient.tree;
     const running = runClient.run && runClient.run.phase !== 'ended' ? runClient.run : null;
 
@@ -784,10 +795,22 @@ export class RunUi {
       return;
     }
 
+    const invitation = this.invitation;
+    if (invitation && invitation.starter !== client.me && invitation.eligible.includes(client.me)) {
+      const starter = client.world?.players[invitation.starter];
+      const ready = h('button', { class: 'go' }, `✔ ${RUN_UI.ready}`);
+      const stay = h('button', { class: 'alt' }, RUN_UI.stay);
+      this.tap(ready, () => net.send({ t: 'run', a: 'ready', invitation: invitation.id, ready: true }));
+      this.tap(stay, () => { this.dismissedInvitation = invitation.id; net.send({ t: 'run', a: 'ready', invitation: invitation.id, ready: false }); this.close(); });
+      body.append(h('div', { class: 'sect' }, RUN_UI.invited), this.face(starter, starter?.name ?? '', false), h('p', { class: 'intro' }, `${dungeonName(invitation.dungeon)} · ${levelInfo(invitation.level).name}`), h('p', null, invitation.ready.includes(client.me) ? RUN_UI.ready : ''), h('div', { class: 'actions sticky' }, stay, ready));
+      return;
+    }
+
     // where to
     body.append(h('div', { class: 'sect' }, `🧭 ${RUN_UI.whereTo}`));
     const grid = h('div', { class: 'tiles dungeons' });
     for (const id of DUNGEON_IDS) {
+      if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
       const unlocked = open.includes(id);
       const done = cleared.includes(id);
       // a locked one is no button (the gamepad skips it) but a tap still says why
@@ -807,6 +830,7 @@ export class RunUi {
           this.hint(RUN_UI.lockedHint);
           return;
         }
+        if (this.dungeon !== id) this.cancelInvitation();
         this.dungeon = id;
         SFX.talk();
         this.render();
@@ -814,13 +838,18 @@ export class RunUi {
       grid.append(t);
     }
     body.append(grid);
+    if (open.length === 1 && !this.showSaga) {
+      const show = h('button', { class: 'alt' }, RUN_UI.showSaga);
+      this.tap(show, () => { this.showSaga = true; this.render(); });
+      body.append(show);
+    }
 
     // how hard
     body.append(h('div', { class: 'sect' }, `💪 ${RUN_UI.howHard}`));
     const lv = h('div', { class: 'tiles levels' });
     for (const l of levels) {
       // a level above a party member's cap (set by a parent) is marked before Starta is pressed; a tap says why
-      const names = arch.party.filter((p) => p.levelCap !== undefined && l.level > p.levelCap).map((p) => (p.id === client.me ? RUN_UI.cappedMe : p.name)).join(', ');
+      const names = [me].filter((p) => p.levelCap !== undefined && l.level > p.levelCap).map((p) => (p.id === client.me ? RUN_UI.cappedMe : p.name)).join(', ');
       const t = h(
         'button',
         { class: `tile level${this.level === l.level ? ' sel' : ''}${names ? ' capped' : ''}`, 'aria-pressed': String(this.level === l.level), 'aria-disabled': names ? 'true' : undefined },
@@ -835,6 +864,7 @@ export class RunUi {
           this.hint(fmt(RUN_UI.cappedHint, { names }));
           return;
         }
+        if (this.level !== l.level) this.cancelInvitation();
         this.level = l.level;
         SFX.talk();
         this.render();
@@ -892,12 +922,13 @@ export class RunUi {
 
     // who comes
     body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
-    const classes = arch.party.map((p) => p.saga?.cls).filter((c): c is ClassId => !!c);
+    const accepted = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation.ready : [];
+    const selectedParty = [me, ...accepted.map((id) => client.world?.players[id]).filter((p): p is PlayerState => !!p)];
+    const classes = selectedParty.map((p) => p.saga?.cls).filter((c): c is ClassId => !!c);
     const help = companionClass(classes);
-    const faces = h('div', { class: 'faces' }, arch.party.map((p) => this.face(p, p.id === client.me ? RUN_UI.me : p.name, false)));
+    const faces = h('div', { class: 'faces' }, selectedParty.map((p) => this.face(p, p.id === client.me ? RUN_UI.me : p.name, false)));
     if (help && this.companion) faces.append(this.face(undefined, `${RUN_UI.helper}: ${CLASSES[help].name}`, true, CLASSES[help].emoji));
     body.append(faces);
-    if (arch.extra.length) body.append(h('div', { class: 'hint' }, `+${arch.extra.length}: ${RUN_UI.full}`));
     if (help) {
       const t = h('button', { class: `alt toggle${this.companion ? ' on' : ''}` }, this.companion ? `✔ 🤝 ${RUN_UI.helperOn}` : `✖ ${RUN_UI.helperOff}`);
       this.tap(t, () => {
@@ -907,10 +938,16 @@ export class RunUi {
       body.append(h('div', { class: 'actions' }, t));
     }
 
+    const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
+    const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
+    this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
+    body.append(invite);
+    if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
+    else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
     const go = h('button', { class: 'go', disabled: !cls || !arch.near }, `▶️ ${RUN_UI.start}`);
     this.tap(go, () => {
       if (!cls || !arch.near || !this.dungeon) return;
-      net.send({ t: 'run', a: 'start', level: this.level as RunLevel, dungeon: this.dungeon, ...(help && !this.companion ? { companion: false } : {}) });
+      net.send({ t: 'run', a: 'start', level: this.level as RunLevel, dungeon: this.dungeon, ...(ownInvite ? { invitation: ownInvite.id } : {}), ...(help && !this.companion ? { companion: false } : {}) });
     });
     // Garderoben (the looks of the class chosen above): a shortcut, since the looks are worn per class
     const wardrobe = h('button', { class: 'alt wardrobe-btn', type: 'button' }, `👕 ${LOOK_T.title}`);
@@ -918,6 +955,13 @@ export class RunUi {
     body.append(h('div', { class: 'actions sticky' }, wardrobe, go));
     if (!cls) body.append(h('div', { class: 'hint' }, RUN_UI.noClass));
     else if (!arch.near) body.append(h('div', { class: 'hint' }, RUN_UI.nearGate));
+  }
+
+  private cancelInvitation(): void {
+    if (this.invitation?.starter === client.me) {
+      net.send({ t: 'run', a: 'cancelInvite', invitation: this.invitation.id });
+      this.invitation = null;
+    }
   }
 
   /** Bosskrafter: the powers of the bosses whose trophy the hero owns, one chosen for the horn ("Ingen" is a choice too). */

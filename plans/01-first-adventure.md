@@ -11,6 +11,8 @@ The clumsy bot won 18/18 matched runs on Lätt and 1/18 on Medel. The [arch](../
 - [ ] For a hero with only one available dungeon, show that dungeon and a “Visa hela sagan” disclosure. Keep party, difficulty and Start visible at 1024 × 768. Reserve space for [readiness](02-playing-together.md).
 - [ ] Test fresh hero, returning hero, sibling switch, reduced cap and unlocked second chapter. Verify all five levels remain discoverable and a capped request still fails server-side.
 
+> Implementation: Lätt is selected for new heroes, the starter’s launched difficulty is saved per hero, and a single available chapter has a disclosure. Viewport and family playtesting remain.
+
 **Experiment after playtesting.** After a successful run, offer a one-tap difficulty suggestion with an explicit choice to stay. If families still struggle between Lätt and Medel, trial an optional assist separately. Compare warning duration alone, marked-area damage alone and both together using [the tuning harness](../packages/shared/src/runtune.ts). The combined 20% damage and 1.4× warning trial won 17/18 but took 26.5–34.2 minutes. Keep live Medel unchanged until families can identify warnings, recover and finish comfortably. Check party size and class separately.
 
 ## 1.2 Let players see the current objective

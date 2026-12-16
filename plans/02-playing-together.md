@@ -11,6 +11,8 @@ The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby her
 - [ ] Clear readiness on departure, disconnect or material changes to dungeon or difficulty. Reject stale replies. On Start, revalidate eligibility, parent limits and capacity atomically. Use the existing four-human limit. Update the three-hero wording in the README when implementing.
 - [ ] Verify a nearby capped bystander can stay home, a capped participant cannot bypass limits, simultaneous starts create one run, and a fifth player cannot displace a ready hero. Preserve late join, companion replacement and Gå hem. Update [bot setup](../packages/shared/src/runplay.ts) to exercise actual readiness.
 
+> Implementation: invitations, accepted seats and launch validation are in place; browser and full-CI checks remain.
+
 ## 2.2 Resolve equal votes consistently
 
 - [ ] Reuse the rotating Stigfinnare portrait and [route tie rule](../packages/shared/src/runsim.ts#L1299) for [events](../packages/shared/src/runsim.ts#L1116). Keep personal rune picks independent.

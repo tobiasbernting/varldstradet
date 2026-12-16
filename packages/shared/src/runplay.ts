@@ -5,10 +5,11 @@ import { addItem } from './inventory.ts';
 import { mulberry32 } from './rng.ts';
 import { CLASSES, XP_LEVELS, newSagaProgress, type ClassId } from './saga.ts';
 import { DISHES } from './run.ts';
+import { chapterBoss } from './runmap.ts';
 import { newMind, botStep, type BotMind, type BotStyle } from './runbot.ts';
 import { eventDef } from './events.ts';
 import { pathsOf } from './paths.ts';
-import { ensureRunPlaces, fardportOf, archFrontOf, buyItem, choosePath, pickRuna, runOf, startRun, voteEvent, type StartOptions } from './runsim.ts';
+import { ensureRunPlaces, fardportOf, archFrontOf, buyItem, choosePath, pickRuna, runOf, runMessage, startRun, voteEvent, type StartOptions } from './runsim.ts';
 import { grantPet } from './petsim.ts';
 import { createPlayer, setOnline, tick, type SimCtx } from './sim.ts';
 import { generateWorld } from './map.ts';
@@ -117,7 +118,18 @@ export function playRun(party: Party, start: StartOptions = {}, limitMs = 40 * 6
   const starter = party.players[0]!;
   const arch = fardportOf(party.world)!;
   void arch;
-  out.push(...startRun(party.world, starter.id, start, party.ctx()));
+  const dungeon = start.dungeon ?? chapterBoss(starter.saga!.cleared);
+  if (dungeon && !start.dish && !start.replay) {
+    party.world.nextRunSeed = start.seed;
+    const level = start.level ?? 2;
+    const invitation = runMessage(party.world, starter.id, { t: 'run', a: 'invite', dungeon, level }, party.ctx());
+    out.push(...invitation);
+    const id = invitation.find((c) => c.t === 'run' && c.ev === 'invitation')?.invitation?.id;
+    if (id) {
+      for (const p of party.players.slice(1)) out.push(...runMessage(party.world, p.id, { t: 'run', a: 'ready', invitation: id, ready: true }, party.ctx()));
+      out.push(...runMessage(party.world, starter.id, { t: 'run', a: 'start', dungeon, level, invitation: id, companion: start.companion }, party.ctx()));
+    }
+  } else out.push(...startRun(party.world, starter.id, start, party.ctx()));
   const run = runOf(party.world);
   if (!run) return { outcome: 'none', ms: 0, changes: out, zoneMs: [], stops: [] };
   const zoneMs: number[] = [];
