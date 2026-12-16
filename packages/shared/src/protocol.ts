@@ -154,7 +154,7 @@ export type ClientMsg =
   | { t: 'run'; a: 'path'; id: string }
   | { t: 'run'; a: 'sharpen'; id: string }
   | { t: 'run'; a: 'rest' }
-  | { t: 'run'; a: 'buy'; item: 'runa' | 'party' | 'potion' | 'spirit' | 'sharpen'; slot?: number; id?: string }
+  | { t: 'run'; a: 'buy'; item: 'runa' | 'party' | 'potion' | 'spirit' | 'sharpen'; runId: string; node: number; purse: number; slot?: number; id?: string }
   | { t: 'run'; a: 'event'; choice: number }
   | { t: 'run'; a: 'leave' }
   /** At the arch, for MY next run: the boss power I bring (a dungeon id whose boss I have a trophy of; null: none) and the dish I eat (one of the three offered). Stored on my player (`runPrefs`). */

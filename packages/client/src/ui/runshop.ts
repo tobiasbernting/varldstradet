@@ -35,7 +35,7 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
     const poor = !bought && price > run.purse;
     const el = h(
       'button',
-      { class: `ware${bought ? ' sold' : ''}${poor ? ' poor' : ''}`, 'aria-label': `${name}. ${text}. ${bought ? RUN_UI.bought : fmt(RUN_UI.silver, { n: price })}${poor ? `. ${RUN_UI.tooPoor}` : ''}` },
+      { class: `ware${bought ? ' sold' : ''}${poor ? ' poor' : ''}`, 'aria-label': `${name}. ${text}. ${bought ? RUN_UI.bought : fmt(RUN_UI.silver, { n: price })}${poor ? `. ${RUN_UI.tooPoor}` : !bought ? `. ${recipient}. ${fmt(RUN_UI.shopProjection, { silver: run.purse - price, seeds: seedsFromSilver(run.purse - price) })}` : ''}` },
       h('span', { class: 'ic' }, icon),
       h('span', { class: 'nm' }, name),
       h('span', { class: 'tx' }, text),
@@ -74,6 +74,7 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
   mine.forEach((s, i) => {
     const wrap = h('div', { class: 'shop-slot' });
     const card = runaCard(host, 'button', { id: s.id, key: i + 1, path: run.paths[me], chosen: s.bought }, () => act.buy('runa', i));
+    if (!s.bought && s.price <= run.purse) card.setAttribute('aria-description', `${fmt(RUN_UI.silver, { n: s.price })}. ${RUN_UI.shopPersonal}. ${fmt(RUN_UI.shopProjection, { silver: run.purse - s.price, seeds: seedsFromSilver(run.purse - s.price) })}`);
     if (s.bought) card.setAttribute('aria-disabled', 'true');
     wrap.append(card, priceTag(s.price, run.purse, s.bought));
     if (!s.bought && s.price <= run.purse) wrap.append(projection(s.price, RUN_UI.shopPersonal));
@@ -82,7 +83,9 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
   const party = shop.party;
   if (party) {
     const wrap = h('div', { class: 'shop-slot' });
-    wrap.append(runaCard(host, 'button', { id: party.id, party: true }, () => act.buy('party')), priceTag(party.price, run.purse, party.bought));
+    const card = runaCard(host, 'button', { id: party.id, party: true }, () => act.buy('party'));
+    if (!party.bought && party.price <= run.purse) card.setAttribute('aria-description', `${fmt(RUN_UI.silver, { n: party.price })}. ${RUN_UI.shopShared}. ${fmt(RUN_UI.shopProjection, { silver: run.purse - party.price, seeds: seedsFromSilver(run.purse - party.price) })}`);
+    wrap.append(card, priceTag(party.price, run.purse, party.bought));
     if (!party.bought && party.price <= run.purse) wrap.append(projection(party.price, RUN_UI.shopShared));
     cards.append(wrap);
   }
@@ -98,7 +101,9 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
     const row = h('div', { class: 'runa-cards shop-cards' });
     for (const x of mineHeld) {
       const wrap = h('div', { class: 'shop-slot' });
-      wrap.append(runaCard(host, 'button', { id: x.id, up: x.up, held: true }, () => act.buy('sharpen', undefined, x.id)), priceTag(SHOP_PRICE.sharpen, run.purse, false));
+      const card = runaCard(host, 'button', { id: x.id, up: x.up, held: true }, () => act.buy('sharpen', undefined, x.id));
+      if (SHOP_PRICE.sharpen <= run.purse) card.setAttribute('aria-description', `${fmt(RUN_UI.silver, { n: SHOP_PRICE.sharpen })}. ${RUN_UI.shopPersonal}. ${fmt(RUN_UI.shopProjection, { silver: run.purse - SHOP_PRICE.sharpen, seeds: seedsFromSilver(run.purse - SHOP_PRICE.sharpen) })}`);
+      wrap.append(card, priceTag(SHOP_PRICE.sharpen, run.purse, false));
       if (SHOP_PRICE.sharpen <= run.purse) wrap.append(projection(SHOP_PRICE.sharpen, RUN_UI.shopPersonal));
       row.append(wrap);
     }

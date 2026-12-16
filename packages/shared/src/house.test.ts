@@ -176,7 +176,7 @@ describe('boss trophies', () => {
     expect(held[0]!.data).toBe('1');
     awardTrophy(farm, a, boss, 0, out);
     expect(held[0]!.data).toBe('1');
-    awardTrophy(farm, a, boss, 3, out);
+    expect(awardTrophy(farm, a, boss, 3, out)?.where).toBe('bag_up');
     expect(a.inventory.filter((s) => s?.item === `trophy_${boss}`)).toHaveLength(1);
     expect(held[0]!.data).toBe('3');
     expect(a.trophies![boss]).toBe(3);
@@ -197,7 +197,7 @@ describe('boss trophies', () => {
     expect(t.kind).toBe(`trophy_${boss}`);
     expect(t.variant).toBe(2);
     const out: Change[] = [];
-    awardTrophy(farm, a, boss, 4, out);
+    expect(awardTrophy(farm, a, boss, 4, out)?.where).toBe('home_up');
     expect(a.inventory.some((s) => s?.item === `trophy_${boss}`)).toBe(false); // (no second one)
     expect(t.variant).toBe(4);
     expect(out.some((c) => c.t === 'object' && c.area === homeKey(a.id))).toBe(true);

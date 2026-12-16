@@ -19,12 +19,14 @@ The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby her
 
 ## 2.3 Explain shared spending and the trip home
 
-- [ ] At Bram, show recipient, current and remaining purse, and estimated bonus per hero if the run ended now. Use [seedsFromSilver](../packages/shared/src/events.ts#L112) and live prices. Show this on focus or selection before a touch purchase as well as with mouse and gamepad.
-- [ ] Refresh previews after another purchase. Reject stale or unaffordable purchases without charging twice. Keep one shared purse and instant solo shopping.
-- [ ] Carry the existing end message's silver through the [client](../packages/client/src/run.ts) to the summary. Break earned seeds into run rewards and conversion bonus without counting the bonus twice. Show trophy destination and one affordable tree upgrade, if any.
-- [ ] Test 11, 12 and 13 silver. At 120 silver a 90-silver rune leaves 30 and changes the projected bonus from ten to two per hero. Check victory and wipe, two buyers racing for the same funds, and a player who left before payout.
-- [ ] After the accounting is clear, trial one personal recognition per hero using already recorded actions. Prefer concrete contributions such as helping a friend. Avoid rankings and omit recognition when evidence is unavailable.
+- [x] At Bram, show recipient, current and remaining purse, and estimated bonus per hero if the run ended now. Use [seedsFromSilver](../packages/shared/src/events.ts#L112) and live prices. Show this on focus or selection before a touch purchase as well as with mouse and gamepad.
+- [x] Refresh previews after another purchase. Reject stale or unaffordable purchases without charging twice. Keep one shared purse and instant solo shopping.
+- [x] Carry the existing end message's silver through the [client](../packages/client/src/run.ts) to the summary. Break earned seeds into run rewards and conversion bonus without counting the bonus twice. Show trophy destination and one affordable tree upgrade, if any.
+- [x] Test 11, 12 and 13 silver. At 120 silver a 90-silver rune leaves 30 and changes the projected bonus from ten to two per hero. Check victory and wipe, two buyers racing for the same funds, and a player who left before payout.
+- [x] After the accounting is clear, trial one personal recognition per hero using already recorded actions. Prefer concrete contributions such as helping a friend. Avoid rankings and omit recognition when evidence is unavailable.
 
 **Playtest exit criterion.** Both players can identify who receives an item, point to what remains in the purse and explain the seeds awarded at home. If spending still causes disputes, test a teammate confirmation for large personal purchases separately.
 
-Implementation review (shop accounting): Prices and purse conversion are shown on affordable wares before purchase; the summary separates the included conversion from total seeds. Code review confirmed the server checks stock and funds before deducting and broadcasts updated state. Conversion boundary coverage includes 11, 12, 13, 30 and 120 silver. This does not complete the section: race/payout integration tests, an affordable tree suggestion, personal recognition, accessibility audit and the playtest remain open.
+Implementation review (shop accounting): Prices and purse conversion are shown on affordable wares before purchase; the summary separates the included conversion from total seeds. Code review confirmed the server checks stock and funds before deducting and broadcasts updated state. Conversion boundary coverage includes 11, 12, 13, 30 and 120 silver.
+
+Follow-up: purchases include the displayed run, stop and purse; stale requests are rejected and refreshed. The summary suggests an affordable tree node and identifies where an upgraded trophy is. Integration tests cover purchase races, repeated potion requests, victory and wipe payouts, and a hero leaving before payout. First tap still buys: previews are rendered on the cards beforehand. A witnessed Samslag with another human earns a personal mention. Family playtesting remains open.

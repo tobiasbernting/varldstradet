@@ -8,6 +8,7 @@ export const KIND_ICON: Record<NodeKind, string> = { flock: '⚔️', mini: '�
 export const KIND_COLOR: Record<NodeKind, string> = { flock: '#ff9a3c', mini: '#c07cff', rest: '#4fe39a', boss: '#ffd23f', shop: '#ffd86b', event: '#6ec6ff', treasure: '#5ce0d8', elite: '#ff6a5a' };
 
 export interface RunEnded {
+  comboFriend?: string;
   outcome: RunOutcome;
   ms: number;
   seeds: number;
@@ -67,7 +68,14 @@ export const pathOf = (id: string): string | undefined => myRun()?.paths[id];
 /** Time left of the vote on a runa (ms). */
 export const offerLeft = (): number => (runClient.offer ? Math.max(0, runClient.offer.left - (performance.now() - runClient.offerAt)) : 0);
 
+// Only credit a real, observed collaboration in this run. No rankings or inferred effort.
+let combo: { run: string; hero: string; friend: string } | undefined;
 bus.on('change', (c: Change) => {
+  if (c.t === 'hit' && c.kind === 'combo' && c.by?.includes(client.me)) {
+    const run = myRun();
+    const friend = run?.party.find((p) => !p.bot && p.id !== client.me && c.by!.includes(p.id));
+    if (run && run.area === c.area && friend) combo = { run: run.id, hero: client.me, friend: friend.name };
+  }
   if (c.t === 'run') {
     if (c.ev === 'state') {
       // Runmärken: a stop's medal that was not there before (shown big for a moment: ui/run.ts)
@@ -83,6 +91,6 @@ bus.on('change', (c: Change) => {
     } else if (c.ev === 'offer') {
       runClient.offer = c.offer;
       runClient.offerAt = performance.now();
-    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { outcome: c.outcome, ms: c.ms, seeds: c.seeds, silver: c.silver, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals };
+    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { comboFriend: combo && combo.hero === client.me && combo.run === runClient.last?.id ? combo.friend : undefined, outcome: c.outcome, ms: c.ms, seeds: c.seeds, silver: c.silver, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals };
   } else if (c.t === 'seed' && c.ev === 'tree' && c.to === client.me) runClient.tree = { seeds: c.seeds, earned: c.earned, tree: c.tree, stage: c.stage };
 });
