@@ -3,6 +3,8 @@
 // afford says so in words); a Händelse is a story and two or three big choices, everyone votes, nobody is punished for a choice.
 import { FIGHT_UI } from '@varldstradet/shared';
 import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, type RunSnap } from '@varldstradet/shared';
+import { portraitUrl } from '@art/textures.ts';
+import { client } from '../state.ts';
 import { h } from './dom.ts';
 import { runaCard, type PickHost } from './runpick.ts';
 
@@ -108,6 +110,13 @@ export function renderEventWindow(host: PickHost, body: HTMLElement, run: RunSna
   if (!ev || !def) return null;
   const names = new Map(run.party.map((p) => [p.id, p.name]));
   body.append(h('div', { class: 'event-pic', 'aria-hidden': 'true' }, def.icon), h('p', { class: 'intro' }, EVENT_TEXT[ev.id] ?? ''), h('div', { class: 'purse-line' }, h('b', null, coin(run.purse)), ` ${RUN_UI.purse}`));
+  if (run.finder && run.party.filter((p) => !p.bot).length > 1) {
+    const player = client.world?.players[run.finder];
+    const name = names.get(run.finder);
+    if (name) body.append(h('div', { class: 'purse-line' },
+      player ? h('img', { src: portraitUrl(player.appearance, player.outfit, 3), alt: '', style: { height: '36px', verticalAlign: 'middle' } }) : '🧭',
+      fmt(RUN_UI.eventFinder, { name })));
+  }
   const mine = ev.votes[me];
   const list = h('div', { class: 'event-choices' });
   def.choices.forEach((c, i) => {

@@ -130,7 +130,7 @@ export interface RunState {
   node: number;
   path: number[];
   key: string;
-  /** How many times the way on has been chosen: the Stigfinnare is the party member whose turn it is, rotating. */
+  /** Number of settled route and event votes: the Stigfinnare is the party member whose turn it is, rotating. */
   turn: number;
   /** The vote on the way on (phase `route`). */
   vote?: RouteVote;
@@ -418,7 +418,7 @@ function pay(farm: WorldState, run: RunState, base: number | ((p: PlayerState) =
 // Messages for the clients
 // ---------------------------------------------------------------------------
 
-/** Who has the turn to break a tie on the way on (a human of the party, rotating each row; null with nobody in it). */
+/** Who has the turn to break a tie on the way on (a human of the party, rotating each group vote; null with nobody in it). */
 export function finderOf(farm: WorldState, run: RunState): string | null {
   const people = humans(farm, run);
   return people.length ? people[run.turn % people.length]!.id : null;
@@ -1103,7 +1103,7 @@ export function voteEvent(world: WorldState, playerId: string, choice: number, c
   return out;
 }
 
-/** The vote ends when everyone online has voted (the strict majority ends it at once) or on the clock (the most votes; a tie to the first voted; nobody voting: the first free choice). */
+/** The vote ends when everyone online has voted (the strict majority ends it at once) or on the clock (the most votes; ties go to the Stigfinnare, then the first vote; nobody voting: the first free choice). */
 function settleEvent(farm: WorldState, run: RunState, ctx: SimCtx, late: boolean): Change[] {
   const ev = run.event;
   const def = ev ? eventDef(ev.id) : undefined;
@@ -1113,8 +1113,11 @@ function settleEvent(farm: WorldState, run: RunState, ctx: SimCtx, late: boolean
   for (const [id, c] of Object.entries(ev.votes)) if (online.some((q) => q.id === id)) counts[c]!++;
   const done = tally(counts, online.length, { late, majority: true });
   if (!done) return [];
-  const firstVoted = Object.keys(ev.votes).map((id) => ev.votes[id]!).find((c) => done.includes(c));
-  const winner = done.length === 0 ? defaultChoice(def) : (firstVoted ?? done[0]!);
+  const firstVoted = Object.keys(ev.votes).filter((id) => online.some((q) => q.id === id)).map((id) => ev.votes[id]!).find((c) => done.includes(c));
+  const finder = finderOf(farm, run);
+  const mine = finder !== null && online.some((q) => q.id === finder) ? ev.votes[finder] : undefined;
+  const winner = done.length === 0 ? defaultChoice(def) : mine !== undefined && done.includes(mine) ? mine : (firstVoted ?? done[0]!);
+  run.turn++;
   return resolveEvent(farm, run, ctx, winner);
 }
 
@@ -1122,7 +1125,8 @@ function settleEvent(farm: WorldState, run: RunState, ctx: SimCtx, late: boolean
 function resolveEvent(farm: WorldState, run: RunState, ctx: SimCtx, index: number): Change[] {
   const ev = run.event!;
   const def = eventDef(ev.id)!;
-  const choice = def.choices[index] ?? def.choices[defaultChoice(def)]!;
+  const selected = def.choices[index];
+  const choice = selected && (selected.cost ?? 0) <= run.purse ? selected : def.choices[defaultChoice(def)]!;
   const out: Change[] = [];
   delete run.event;
   run.phase = 'stop';

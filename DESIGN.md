@@ -204,7 +204,7 @@ Chest items that are gear do nothing in a fight.
 ### 2.5 Events (Händelser)
 
 Ten quiet events and one ambush, in `events.ts`; the stop picks one by the seed, never one already met in the run. The party votes
-(same rule as elsewhere). **No choice takes health, a runa you hold, or progress, EXCEPT a fight the party chooses**, which is always
+with the same rotating Stigfinnare as route votes. Each resolved event or route advances the turn once. A tied event follows the Stigfinnare’s vote if eligible, then the earliest tied online vote. A missing vote on timeout or an unaffordable winner uses the first free option when no payable winner remains. **No choice takes health, a runa you hold, or progress, EXCEPT a fight the party chooses**, which is always
 drawn with crossed swords (⚔️; there is one: Skogen rör sig, below); a choice may cost hacksilver, and every event has a free
 choice, which is also what the clock picks.
 
