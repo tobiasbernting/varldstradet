@@ -81,6 +81,8 @@ of the first two wings gets a Köpman, so one is reachable on every route.
 | `event` | Händelse | A glade with a picture, a story line and two or three choices (2.5). Never costs health. |
 | `boss` | Boss | The dungeon's boss with all its telegraphs (2.4). |
 
+The experimental Frost rescue is not enabled. Its route eligibility helper preserves a reachable ordinary bypass and a shop in the second wing; routes without a suitable lane have no candidate. The encounter still needs implementation and playtesting.
+
 ### 2.2 Choosing the way on
 
 When a stop is cleared and the cards are taken, one **väg-runa** (a glowing disc, `run_exit`) appears on the floor of the exit

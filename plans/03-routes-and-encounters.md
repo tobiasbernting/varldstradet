@@ -25,6 +25,8 @@ Use the first stop after the miniboss to practise a new ability. Preserve ten ro
 - [ ] Add deterministic fixtures, a development jump and bot handling. Test every class solo, mixed parties, disconnected participants, timeout, wipe and re-entry. Confirm no duplicate rewards or stranded players. Compare duration and route choice with the normal lane.
 - [ ] Watch a first-time pair encounter the boss. Expand only if players recognize the cue and attempt the rescue without coaching. If successful, trial one unusual encounter opportunity per run with a regular bypass.
 
+Implementation note: `frostPilotLane` selects a reachable row 6 candidate only when a normal bypass and a shop remain. It does not enable or implement the encounter; some routes have no eligible lane. The NPC, rescue lifecycle, development switch, jump, bot handling and playtests remain open.
+
 ## 3.4 Expand one dungeon at a time
 
 These are candidates after the Frost pilot. Prototype one room before adding a full dungeon rule. Each must work solo, communicate without color alone and leave a path forward after mistakes.
