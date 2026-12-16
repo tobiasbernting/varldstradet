@@ -87,10 +87,11 @@ import {
   medalFor,
   type Medal,
 } from './run.ts';
+import { planStop } from './runmap.ts';
+import { frostPilotLane } from './frostpilot.ts';
 import { defaultPath, pathDef, pathsOf } from './paths.ts';
 import { canSharpen, heldEffect, offerFor, partyRuna, runa, runaOfRarity, setEffect, tagCounts, type OfferSource, type RunRarity, type RunTag, type RunaHeld } from './runor.ts';
-import { buildStop, chapterBoss, dungeonMobs, generateRun, planStop, placeRunes, routeSnap, type RunPlan } from './runmap.ts';
-import { frostPilotLane } from './frostpilot.ts';
+import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routeSnap, type RunPlan } from './runmap.ts';
 import { SHOP_LEGENDARY_ROW, SHOP_PRICE, SHOP_POTIONS, SHOP_SLOTS, SILVER, defaultChoice, eventDef, packSilver, pickEvent, seedsFromSilver, AMBUSH, type EventOutcome } from './events.ts';
 import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
 import {
