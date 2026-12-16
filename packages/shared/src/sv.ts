@@ -1106,6 +1106,7 @@ export const treeName = (id: string): string => TREE_NAMES[id] ?? id;
 export const RUN_UI = {
   fardport: 'Färdporten',
   whereTo: 'Vart ska ni?',
+  gentlest: 'Mest förlåtande',
   showSaga: 'Visa hela sagan',
   invite: 'Bjud in nära hjältar',
   invited: 'Inbjudan till färden',

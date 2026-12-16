@@ -769,7 +769,7 @@ export class RunUi {
     if (!this.dungeon || !open.includes(this.dungeon)) this.dungeon = next ?? open[0] ?? DUNGEON_IDS[0]!;
     const levels = RUN_LEVEL_IDS.filter((l) => parseRunLevel(l) !== null).map(levelInfo);
     if (!levels.some((l) => l.level === this.level)) this.level = RUN_LEVEL_DEFAULT;
-    // the level you stand on is never one a party member is capped below
+    // A bystander never changes the starter’s difficulty.
     const lowCap = me.levelCap ?? 4;
     if (this.level > lowCap) { this.cancelInvitation(); this.level = lowCap as RunLevel; }
     const tree = runClient.tree;
@@ -855,7 +855,7 @@ export class RunUi {
         { class: `tile level${this.level === l.level ? ' sel' : ''}${names ? ' capped' : ''}`, 'aria-pressed': String(this.level === l.level), 'aria-disabled': names ? 'true' : undefined },
         h('span', { class: 'ic' }, names ? '🔒' : l.icon),
         h('span', { class: 'nm' }, this.level === l.level ? `✔ ${l.name}` : l.name),
-        names ? h('span', { class: 'st' }, fmt(RUN_UI.cappedFor, { names })) : null,
+        names ? h('span', { class: 'st' }, fmt(RUN_UI.cappedFor, { names })) : l.level === 0 ? h('span', { class: 'st' }, RUN_UI.gentlest) : null,
       );
       // (from Medel up everyone falling ends the stop even if the Hirdmannen stands: the level's card says so)
       this.info(t, names ? '🔒' : l.icon, l.name, names ? fmt(RUN_UI.cappedHint, { names }) : l.level >= 2 ? `${l.blurb} ${RUN_T.wipeRule}` : l.blurb);
@@ -872,6 +872,31 @@ export class RunUi {
       lv.append(t);
     }
     body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb));
+
+    // who comes
+    body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
+    const accepted = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation.ready : [];
+    const selectedParty = [me, ...accepted.map((id) => client.world?.players[id]).filter((p): p is PlayerState => !!p)];
+    const classes = selectedParty.map((p) => p.saga?.cls).filter((c): c is ClassId => !!c);
+    const help = companionClass(classes);
+    const faces = h('div', { class: 'faces' }, selectedParty.map((p) => this.face(p, p.id === client.me ? RUN_UI.me : p.name, false)));
+    if (help && this.companion) faces.append(this.face(undefined, `${RUN_UI.helper}: ${CLASSES[help].name}`, true, CLASSES[help].emoji));
+    body.append(faces);
+    if (help) {
+      const t = h('button', { class: `alt toggle${this.companion ? ' on' : ''}` }, this.companion ? `✔ 🤝 ${RUN_UI.helperOn}` : `✖ ${RUN_UI.helperOff}`);
+      this.tap(t, () => {
+        this.companion = !this.companion;
+        this.render();
+      });
+      body.append(h('div', { class: 'actions' }, t));
+    }
+
+    const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
+    const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
+    this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
+
+    if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
+    else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
 
     // who am I today: the four classes, and what each spell does
     body.append(h('div', { class: 'sect' }, `🎭 ${RUN_UI.whoToday}`));
@@ -920,30 +945,6 @@ export class RunUi {
     this.powerRow(body, me);
     this.dishRow(body, me);
 
-    // who comes
-    body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
-    const accepted = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation.ready : [];
-    const selectedParty = [me, ...accepted.map((id) => client.world?.players[id]).filter((p): p is PlayerState => !!p)];
-    const classes = selectedParty.map((p) => p.saga?.cls).filter((c): c is ClassId => !!c);
-    const help = companionClass(classes);
-    const faces = h('div', { class: 'faces' }, selectedParty.map((p) => this.face(p, p.id === client.me ? RUN_UI.me : p.name, false)));
-    if (help && this.companion) faces.append(this.face(undefined, `${RUN_UI.helper}: ${CLASSES[help].name}`, true, CLASSES[help].emoji));
-    body.append(faces);
-    if (help) {
-      const t = h('button', { class: `alt toggle${this.companion ? ' on' : ''}` }, this.companion ? `✔ 🤝 ${RUN_UI.helperOn}` : `✖ ${RUN_UI.helperOff}`);
-      this.tap(t, () => {
-        this.companion = !this.companion;
-        this.render();
-      });
-      body.append(h('div', { class: 'actions' }, t));
-    }
-
-    const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
-    const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
-    this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
-    body.append(invite);
-    if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
-    else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
     const go = h('button', { class: 'go', disabled: !cls || !arch.near }, `▶️ ${RUN_UI.start}`);
     this.tap(go, () => {
       if (!cls || !arch.near || !this.dungeon) return;
@@ -952,7 +953,7 @@ export class RunUi {
     // Garderoben (the looks of the class chosen above): a shortcut, since the looks are worn per class
     const wardrobe = h('button', { class: 'alt wardrobe-btn', type: 'button' }, `👕 ${LOOK_T.title}`);
     this.tap(wardrobe, () => document.dispatchEvent(new Event('vt:looks-arch')));
-    body.append(h('div', { class: 'actions sticky' }, wardrobe, go));
+    body.append(h('div', { class: 'actions sticky' }, wardrobe, invite, go));
     if (!cls) body.append(h('div', { class: 'hint' }, RUN_UI.noClass));
     else if (!arch.near) body.append(h('div', { class: 'hint' }, RUN_UI.nearGate));
   }
