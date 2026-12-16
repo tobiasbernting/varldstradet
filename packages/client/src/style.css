@@ -1186,6 +1186,14 @@ body.touch .round.pet-btn i {
 }
 
 /* the kennel: two big cards, a dog and a cat */
+/* Keep kennel instructions on their own opaque backing above the pet grid. */
+.kennel-row + .help-intro {
+  margin-top: 12px;
+  padding: 4px;
+  color: #322617;
+  background: #fff6db;
+}
+
 .kennel-row {
   display: flex;
   gap: calc(6 * var(--u));

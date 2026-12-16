@@ -34,7 +34,7 @@ async function newPage(browser, v, storage) {
   page.on('pageerror', (e) => page.errs.push('PAGEERROR: ' + e.message));
   await page.addInitScript(() => { const W = window.WebSocket; window.WebSocket = function (...a) { const w = new W(...a); window.__ws = w; return w; }; window.WebSocket.prototype = W.prototype; for (const k of ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED']) window.WebSocket[k] = W[k]; });
   await page.addInitScript((s) => { try { localStorage.setItem('varldstradet.helpSeen', '1'); for (const [k, x] of Object.entries(s || {})) localStorage.setItem(k, x); } catch {} }, storage || {});
-  page.send = (o) => page.evaluate((o) => window.__ws.send(JSON.stringify(o)), o);
+  page.send = async (o) => { await page.waitForFunction(() => window.__ws?.readyState === WebSocket.OPEN); await page.evaluate((o) => window.__ws.send(JSON.stringify(o)), o); };
   return page;
 }
 async function join(page, name, cls) {
@@ -45,23 +45,12 @@ async function create(page, name, cls) {
   await page.evaluate(() => document.querySelector('.card.new').click());
   await page.fill('.opts input', name);
   await page.evaluate(() => document.querySelector('.opts .tabs button:not(.alt):not([data-style])').click());
-  await page.waitForTimeout(3000);
+  await page.waitForFunction(() => window.varldstradet?.client?.world?.players?.[window.varldstradet.client.me], undefined, {timeout: 60000});
+  await page.waitForTimeout(800);
   for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
   if (cls) { await page.send({ t: 'saga', a: 'class', cls }); await page.waitForTimeout(500); }
 }
 const me = (page) => page.evaluate(() => { const c = window.varldstradet.client; const p = c.world.players[c.me]; return { x: p.x, y: p.y, area: p.area }; });
-async function walkTo(page, tx, ty) {
-  const m = await me(page);
-  let x = m.x, y = m.y; const gx = (tx + 0.5) * 16, gy = (ty + 0.5) * 16;
-  while (Math.hypot(gx - x, gy - y) > 3) {
-    const d = Math.hypot(gx - x, gy - y); const s = Math.min(6, d);
-    x += (gx - x) / d * s; y += (gy - y) / d * s;
-    await page.send({ t: 'move', x, y, facing: 'down', moving: true });
-    await page.waitForTimeout(30);
-  }
-  await page.send({ t: 'move', x, y, facing: 'down', moving: false });
-}
-
 // pixels behind each text: a screenshot with the text hidden, sampled inside the text's box
 async function sampleBackings(page, items) {
   await page.addStyleTag({ content: '*{color:transparent !important;text-shadow:none !important;-webkit-text-fill-color:transparent !important}' }).then(async (h) => {
@@ -115,7 +104,14 @@ async function measure(page, v, label, res) {
 }
 
 async function scenarios(browser, v, res) {
-  const tag = async (page, label) => { try { await measure(page, v, label, res); } catch (e) { console.log('measure failed', label, e.message); } };
+  const tag = async (page, label) => {
+    if (SCENES.length && !SCENES.includes(label)) return;
+    const required = { kennel: '.kennel-row', arch: '.run-panel.fard', 'run-shop': '.run-panel.shop .shop-slot', 'run-shop-wares': '.run-panel.shop .wares', 'run-event': '.run-panel.event .event-choice', 'run-loot': '.saga-panel.loot', 'run-hud': 'body.in-run .saga-member', 'run-dismissed': 'body.in-run .saga-member' };
+    try {
+      if (required[label]) await page.waitForSelector(required[label], { timeout: 5000 });
+      await measure(page, v, label, res);
+    } catch (e) { console.log('measure failed', label, e.message); process.exitCode = 1; }
+  };
   // picker
   let page = await newPage(browser, v);
   await join(page);
@@ -185,11 +181,38 @@ async function scenarios(browser, v, res) {
   // the arch window and a run (with trophies, so the boss power picker has tiles and the run has a horn)
   for (const id of ['draugkung', 'rimturs', 'surt']) await page.send({ t: 'dev', a: 'trophy', id, level: 2 });
   await page.waitForTimeout(400);
-  await walkTo(page, 26, 13);
+  await page.send({ t: 'dev', a: 'warp', x: 26, y: 13 });
+  await page.waitForTimeout(500);
   await page.send({ t: 'act', tx: 26, ty: 12 });
   await page.waitForTimeout(900);
   if (await page.$('.run-panel')) {
     await tag(page, 'arch');
+    // Scroll each class/pet to both clipping boundaries and test the visible part and fixed controls.
+    res.archHits = await page.evaluate(() => {
+      const panel = document.querySelector('.run-panel');
+      const body = panel.querySelector('.body');
+      const saved = body.scrollTop;
+      const checks = [];
+      const hit = (el, y) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, y ?? r.top + r.height / 2));
+      };
+      for (const tile of panel.querySelectorAll('.classcard, .tile.pet')) {
+        for (const side of ['top', 'bottom']) {
+          const clip = body.getBoundingClientRect();
+          const r = tile.getBoundingClientRect();
+          body.scrollTop += r[side] - clip[side] + (side === 'top' ? 12 : -12);
+          const box = tile.getBoundingClientRect();
+          const y = (Math.max(box.top, clip.top) + Math.min(box.bottom, clip.bottom)) / 2;
+          const controls = [...panel.querySelectorAll('h2 button, .foot button')].filter(el => el.getClientRects().length);
+          checks.push({ tile: tile.innerText.split('\n').join(' '), side, tileHit: hit(tile, y), controlsHit: controls.every(el => hit(el)) });
+        }
+      }
+      body.scrollTop = saved;
+      return { checks, failures: checks.filter(x => !x.tileHit || !x.controlsHit).length };
+    });
+    console.log('Arch hit tests', JSON.stringify(res.archHits));
+    if (res.archHits.failures || !res.archHits.checks.length) process.exitCode = 1;
     // the two pickers of the arch: the boss power for the horn and the dish of the feast
     await page.evaluate(() => (document.querySelector('.run-panel .tiles.powers') || document.querySelector('.run-panel .power-none'))?.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(300);
@@ -207,13 +230,24 @@ async function scenarios(browser, v, res) {
       await page.context().close();
       return;
     }
-    await tag(page, 'run-offer');
-    await page.evaluate(() => document.querySelector('.run-panel .runa-card')?.click());
-    await page.waitForTimeout(800);
+    if (await page.locator('.run-panel.offer .runa-card').count()) {
+      await tag(page, 'run-offer');
+      await page.evaluate(() => document.querySelector('.run-panel.offer .runa-card').click());
+    }
+    await page.waitForTimeout(5000);
     await tag(page, 'run-hud');
+    // Teaching and targeting are mutually exclusive. Dismiss targeting before offering the lesson.
+    await page.evaluate(() => document.querySelector('.target-cue button')?.click());
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.varldstradet.hugin?.offer('skull'));
+    try {
+      await page.waitForSelector('.hugin:not([hidden]) .hugin-bubble:not([hidden])', { timeout: 20000 });
+      await tag(page, 'run-hugin');
+    } catch { console.log('No active combat lesson'); if (SCENES.includes('run-hugin')) process.exitCode = 1; }
     // the party's horn beside the hero's frame (and its info card)
     await page.evaluate(() => window.varldstradet.hugin?.thank());
     await page.waitForTimeout(900);
+    await tag(page, 'run-dismissed');
     if (await page.evaluate(() => { const b = document.querySelector('.saga-horn'); return !!b && !b.hidden; })) {
       await page.evaluate(() => document.querySelector('.saga-horn').focus());
       await page.waitForTimeout(400);
@@ -225,8 +259,8 @@ async function scenarios(browser, v, res) {
     // the windows of the roguelike's depth, reached with the dev jump (DEV_TELEPORT): cards, the Köpman, a Händelse, a Vilosten, the path pick, the loot
     const jump = async (label, msg, wait = 3500, after) => { await page.send(msg); await page.waitForTimeout(wait); if (after) await after(); await tag(page, label); };
     await jump('run-cards', { t: 'dev', a: 'runclear' }, 7000);
-    await jump('run-shop', { t: 'dev', a: 'runnext', kind: 'shop', purse: 60 }, 7000);
-    await jump('run-shop-wares', { t: 'dev', a: 'runnext', kind: 'shop', purse: 60 }, 200, async () => { await page.evaluate(() => [...document.querySelectorAll('.shop-tabs button')][1]?.click()); await page.waitForTimeout(300); });
+    await jump('run-shop', { t: 'dev', a: 'runnext', kind: 'shop', purse: 120 }, 7000);
+    await jump('run-shop-wares', { t: 'dev', a: 'runnext', kind: 'shop', purse: 120 }, 200, async () => { await page.evaluate(() => [...document.querySelectorAll('.shop-tabs button')][1]?.click()); await page.waitForTimeout(300); });
     await jump('run-event', { t: 'dev', a: 'runnext', kind: 'event', purse: 20 });
     await jump('run-rest', { t: 'dev', a: 'runnext', kind: 'rest' });
     await page.send({ t: 'dev', a: 'runnext', kind: 'mini' });
@@ -261,11 +295,11 @@ async function scenarios(browser, v, res) {
   const all = {};
   for (const v of VIEWPORTS) {
     const res = {};
-    try { await scenarios(browser, v, res); } catch (e) { console.log('scenario failed', v, e.message); }
+    try { await scenarios(browser, v, res); } catch (e) { console.log('scenario failed', v, e.message); process.exitCode = 1; }
     all[`${v.w}x${v.h}`] = res;
   }
   const sum = { small: 0, gap: 0, tiny: 0, noName: 0, contrast: 0 };
-  for (const vp of Object.values(all)) for (const r of Object.values(vp)) for (const k of Object.keys(sum)) sum[k] += r[k];
+  for (const vp of Object.values(all)) for (const r of Object.values(vp)) for (const k of Object.keys(sum)) sum[k] += r[k] ?? 0;
   const aborted = Object.entries(all).filter(([, vp]) => vp.__aborted).map(([k]) => k);
   console.log('TOTAL', JSON.stringify(sum), aborted.length ? `INCOMPLETE: the run did not start at ${aborted.join(', ')}` : '');
   if (aborted.length) process.exitCode = 1;

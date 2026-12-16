@@ -321,14 +321,17 @@
   flex-direction: column;
   gap: 3px;
 }
-.loot-look .nm {
+.saga-loot .loot-look .nm {
+  color: #fff2bd;
   font-size: calc(20px * var(--txt));
 }
 .loot-look .stars {
   color: #ffe9a8;
   font-weight: 800;
 }
-.loot-look .wear-btn {
+.saga-loot .loot-look .wear-btn {
+  color: white;
+  background: #206237;
   min-height: 48px;
   font-size: calc(16px * var(--txt));
   width: auto;
