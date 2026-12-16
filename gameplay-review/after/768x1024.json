@@ -1,0 +1,262 @@
+{
+ "sum": {
+  "small": 0,
+  "gap": 1,
+  "tiny": 0,
+  "noName": 0,
+  "contrast": 4
+ },
+ "all": {
+  "768x1024": {
+   "kennel": {
+    "targets": 4,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 9,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "arch": {
+    "targets": 22,
+    "small": 0,
+    "gap": 1,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 2,
+    "texts": 38,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [
+      "button.tile.sel Draugkryptan | button.alt Visa hela sagan gap 0"
+     ],
+     "noName": [],
+     "contrast": [
+      "span.role \"Skada\" 3.5:1 need 4.5 (16px)",
+      "span.role \"Skada\" 3.5:1 need 4.5 (16px)"
+     ]
+    }
+   },
+   "archHits": {
+    "checks": [
+     {
+      "tile": "🛡️ Väktare Tank",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🛡️ Väktare Tank",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🌿 Helare Helare",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🌿 Helare Helare",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🪓 ✔ Krigare Skada",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🪓 ✔ Krigare Skada",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "⚡ Magiker Skada",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "⚡ Magiker Skada",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🐶 ✔ Hund Följer med",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🐶 ✔ Hund Följer med",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     }
+    ],
+    "failures": 0
+   },
+   "arch-pickers": {
+    "targets": 23,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 2,
+    "texts": 40,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": [
+      "span.role \"Skada\" 3.5:1 need 4.5 (16px)",
+      "span.role \"Skada\" 3.5:1 need 4.5 (16px)"
+     ]
+    }
+   },
+   "run-offer": {
+    "targets": 25,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 14,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-hud": {
+    "targets": 26,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 15,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-hugin": {
+    "targets": 1,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 3,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-dismissed": {
+    "targets": 25,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 14,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-shop": {
+    "targets": 7,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 27,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-shop-wares": {
+    "targets": 5,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 13,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-event": {
+    "targets": 3,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 14,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-loot": {
+    "targets": 3,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 18,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   }
+  }
+ }
+}

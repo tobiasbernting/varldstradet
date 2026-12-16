@@ -1,0 +1,259 @@
+{
+ "sum": {
+  "small": 0,
+  "gap": 1,
+  "tiny": 0,
+  "noName": 0,
+  "contrast": 2
+ },
+ "all": {
+  "640x360": {
+   "kennel": {
+    "targets": 4,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 8,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "arch": {
+    "targets": 8,
+    "small": 0,
+    "gap": 1,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 12,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [
+      "button.tile.sel Draugkryptan | button.alt Visa hela sagan gap 0"
+     ],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "archHits": {
+    "checks": [
+     {
+      "tile": "🛡️ Väktare Tank",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🛡️ Väktare Tank",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🌿 Helare Helare",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🌿 Helare Helare",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🪓 ✔ Krigare Skada",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🪓 ✔ Krigare Skada",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "⚡ Magiker Skada",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "⚡ Magiker Skada",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🐶 ✔ Hund Följer med",
+      "side": "top",
+      "tileHit": true,
+      "controlsHit": true
+     },
+     {
+      "tile": "🐶 ✔ Hund Följer med",
+      "side": "bottom",
+      "tileHit": true,
+      "controlsHit": true
+     }
+    ],
+    "failures": 0
+   },
+   "arch-pickers": {
+    "targets": 10,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 13,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-offer": {
+    "targets": 24,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 11,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-hud": {
+    "targets": 24,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 11,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-hugin": {
+    "targets": 1,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 3,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-dismissed": {
+    "targets": 24,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 11,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-shop": {
+    "targets": 5,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 2,
+    "texts": 14,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": [
+      "span.tag \"🍀 Tur 1/2\" 1.0:1 need 4.5 (16px)",
+      "span.for \"🪓 Krigare\" 1.1:1 need 4.5 (16px)"
+     ]
+    }
+   },
+   "run-shop-wares": {
+    "targets": 5,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 11,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-event": {
+    "targets": 2,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 7,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   },
+   "run-loot": {
+    "targets": 1,
+    "small": 0,
+    "gap": 0,
+    "tiny": 0,
+    "noName": 0,
+    "contrast": 0,
+    "texts": 8,
+    "detail": {
+     "small": [],
+     "tiny": [],
+     "gap": [],
+     "noName": [],
+     "contrast": []
+    }
+   }
+  }
+ }
+}

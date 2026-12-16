@@ -1,6 +1,6 @@
 # Browser gameplay implementation plan
 
-**Status — proposed.** Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
+**Status — implementation in review.** See the [combined UX review and seed results](gameplay-review/implementation.md). Family and hardware playtests remain open. Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
 
 | Order | Plan | First playable result | Depends on |
 |---|---|---|---|
@@ -14,6 +14,6 @@ Start with the difficulty selector and first combat lesson. Each numbered sectio
 
 - [ ] Follow [CONTRIBUTING.md](CONTRIBUTING.md). Keep Swedish copy in `sv.ts`, gameplay decisions on the server and random choices reproducible from seeds.
 - [ ] Run `pnpm typecheck`, affected package tests and the [browser build and accessibility audit](README.md#testing) for UI changes. Check touch, keyboard and gamepad. Verify actual scenes opened before trusting audit totals.
-- [ ] Replay Draugkryptan seeds 7–12 using the [review's bot setups](GAMEPLAY-MAP.md#evidence-and-limits) after changes to pacing or party composition. Record wins, time to boss and stalls. Keep existing balance bands unless a deliberate change is documented.
+- [x] Replay Draugkryptan seeds 7–12 using the [review's bot setups](GAMEPLAY-MAP.md#evidence-and-limits) after changes to pacing or party composition. Record wins, time to boss and stalls. Keep existing balance bands unless a deliberate change is documented.
 - [ ] Play with a new solo player and a mixed-experience pair on separate devices. Then switch heroes on the same tablet. Record where an adult intervenes, accidental actions, total time and whether players can point out their next objective and explain their rewards.
 - [ ] Attach before/after screenshots or seed reproductions to the relevant change. Mark completed items and update the shipped design.
