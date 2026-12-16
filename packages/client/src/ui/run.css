@@ -295,6 +295,18 @@ body.saga-bossfight .run-vote {
 .run-panel .tiles.dungeons {
   grid-template-columns: repeat(3, 1fr);
 }
+.run-panel.fard .tiles.dungeons:has(.show-saga) {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.run-panel.fard .tiles.dungeons .tile:has(.weak) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'ic nm weak' 'ic st weak';
+}
+.run-panel.fard .tiles.dungeons .tile .weak { position: static; grid-area: weak; }
+.run-panel.fard .tiles.dungeons .nm { overflow-wrap: anywhere; }
+.a11y-big .run-panel.fard .tiles.dungeons:not(:has(.show-saga)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
 .run-panel .tiles.pets {
   grid-template-columns: repeat(auto-fit, minmax(calc(36 * var(--u)), 1fr));
 }
