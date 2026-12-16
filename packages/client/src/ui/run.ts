@@ -23,6 +23,7 @@ import {
   EVENT_NAMES,
   RUN_T,
   RUN_UI,
+  seedsFromSilver,
   LOG_T,
   SEED_TREE,
   STOP_NAMES,
@@ -1191,6 +1192,7 @@ export class RunUi {
         stat('👣', RUN_UI.steps, `${e.path?.length ?? 0}`),
         stat('🎴', RUN_UI.runor, e.runor.length ? `${e.runor.length}` : '–'),
         stat('🌱', RUN_UI.seeds, `+${e.seeds}`),
+        ...(e.silver === undefined ? [] : [stat('🌱', RUN_UI.seedRun, `+${e.seeds - seedsFromSilver(e.silver)}`), stat('🪙', RUN_UI.seedSilver, `+${seedsFromSilver(e.silver)} (${e.silver})`)]),
         stat(lvl.icon, RUN_UI.level, lvl.name),
         stat('🌟', RUN_UI.spiritsUsed, `${e.spiritUsed ?? 0}`),
         // Runmärken: how many of each the party won (never who was hit)

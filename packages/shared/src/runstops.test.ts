@@ -101,7 +101,7 @@ describe('Hacksilver (Färdkassan)', () => {
 
   it('leftover silver turns into sagafrön when the run ends (one for every 12, rounded down), whatever the end', () => {
     expect(SILVER_PER_SEED).toBe(12);
-    expect([0, 11, 12, 25, 120].map(seedsFromSilver)).toEqual([0, 0, 1, 2, 10]);
+    expect([0, 11, 12, 13, 25, 30, 120].map(seedsFromSilver)).toEqual([0, 0, 1, 1, 2, 2, 10]);
     const party = makeParty(['krigare', 'magiker'], { seed: 6 });
     startRun(party.world, party.players[0]!.id, { seed: 6, companion: false }, party.ctx());
     const run = runOf(party.world)!;

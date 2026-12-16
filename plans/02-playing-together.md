@@ -26,3 +26,5 @@ The [server](../packages/shared/src/runsim.ts#L640) currently selects nearby her
 - [ ] After the accounting is clear, trial one personal recognition per hero using already recorded actions. Prefer concrete contributions such as helping a friend. Avoid rankings and omit recognition when evidence is unavailable.
 
 **Playtest exit criterion.** Both players can identify who receives an item, point to what remains in the purse and explain the seeds awarded at home. If spending still causes disputes, test a teammate confirmation for large personal purchases separately.
+
+Implementation review (shop accounting): Prices and purse conversion are shown on affordable wares before purchase; the summary separates the included conversion from total seeds. Code review confirmed the server checks stock and funds before deducting and broadcasts updated state. Conversion boundary coverage includes 11, 12, 13, 30 and 120 silver. This does not complete the section: race/payout integration tests, an affordable tree suggestion, personal recognition, accessibility audit and the playtest remain open.

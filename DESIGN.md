@@ -1033,3 +1033,5 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 - **Cosmetic breadth.** Pet sets exist for six of nine dungeons (not Svartalfheims gruvor, Havsormens tempel, Bifrost). Pet gear and looks
   have no trading or gifting.
 - **Voice** needs `https` for the microphone, and a TURN relay for mobile data and strict networks.
+
+The Köpman shows each affordable purchase's recipient, remaining shared purse and projected per-hero silver conversion before purchase. The end summary separates run-earned seeds from the silver conversion already included in the total; a hero who left early receives no projected payout in their summary.

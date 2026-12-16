@@ -11,6 +11,7 @@ export interface RunEnded {
   outcome: RunOutcome;
   ms: number;
   seeds: number;
+  silver?: number;
   zones: number;
   runor: string[];
   level?: number;
@@ -82,6 +83,6 @@ bus.on('change', (c: Change) => {
     } else if (c.ev === 'offer') {
       runClient.offer = c.offer;
       runClient.offerAt = performance.now();
-    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { outcome: c.outcome, ms: c.ms, seeds: c.seeds, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals };
+    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { outcome: c.outcome, ms: c.ms, seeds: c.seeds, silver: c.silver, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals };
   } else if (c.t === 'seed' && c.ev === 'tree' && c.to === client.me) runClient.tree = { seeds: c.seeds, earned: c.earned, tree: c.tree, stage: c.stage };
 });

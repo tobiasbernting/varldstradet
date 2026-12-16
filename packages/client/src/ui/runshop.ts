@@ -2,7 +2,7 @@
 // Every ware is a card with a picture, a name, one sentence and a price in silver coins; a price is never only a colour (a card you cannot
 // afford says so in words); a Händelse is a story and two or three big choices, everyone votes, nobody is punished for a choice.
 import { FIGHT_UI } from '@varldstradet/shared';
-import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, type RunSnap } from '@varldstradet/shared';
+import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, seedsFromSilver, SHOP_PRICE, type RunSnap } from '@varldstradet/shared';
 import { h } from './dom.ts';
 import { runaCard, type PickHost } from './runpick.ts';
 
@@ -25,11 +25,13 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
   const shop = run.shop;
   body.append(h('p', { class: 'intro' }, RUN_UI.shopIntro));
   body.append(h('div', { class: 'purse-line', role: 'status' }, h('b', null, `${coin(run.purse)}`), ` ${RUN_UI.purse}`));
+  body.append(h('p', { class: 'intro' }, fmt(RUN_UI.shopCurrent, { seeds: seedsFromSilver(run.purse) })));
+  const projection = (price: number, recipient: string): HTMLElement => h('span', { class: 'tx' }, `${recipient} · ${fmt(RUN_UI.shopProjection, { silver: Math.max(0, run.purse - price), seeds: seedsFromSilver(run.purse - price) })}`);
   if (!shop) {
     body.append(h('p', { class: 'intro' }, RUN_T.shopNone));
     return;
   }
-  const ware = (icon: string, name: string, text: string, price: number, bought: boolean, onBuy: () => void, extra?: string): HTMLElement => {
+  const ware = (icon: string, name: string, text: string, price: number, bought: boolean, onBuy: () => void, extra?: string, recipient = RUN_UI.shopShared): HTMLElement => {
     const poor = !bought && price > run.purse;
     const el = h(
       'button',
@@ -39,6 +41,7 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
       h('span', { class: 'tx' }, text),
       extra ? h('span', { class: 'tx' }, extra) : null,
       priceTag(price, run.purse, bought),
+      !bought && !poor ? projection(price, recipient) : null,
     );
     host.tap(el, onBuy);
     host.info(el, icon, name, `${text} ${fmt(RUN_UI.silver, { n: price })}.`);
@@ -73,18 +76,20 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
     const card = runaCard(host, 'button', { id: s.id, key: i + 1, path: run.paths[me], chosen: s.bought }, () => act.buy('runa', i));
     if (s.bought) card.setAttribute('aria-disabled', 'true');
     wrap.append(card, priceTag(s.price, run.purse, s.bought));
+    if (!s.bought && s.price <= run.purse) wrap.append(projection(s.price, RUN_UI.shopPersonal));
     cards.append(wrap);
   });
   const party = shop.party;
   if (party) {
     const wrap = h('div', { class: 'shop-slot' });
     wrap.append(runaCard(host, 'button', { id: party.id, party: true }, () => act.buy('party')), priceTag(party.price, run.purse, party.bought));
+    if (!party.bought && party.price <= run.purse) wrap.append(projection(party.price, RUN_UI.shopShared));
     cards.append(wrap);
   }
   runorPane.append(h('div', { class: 'sect' }, `🎴 ${RUN_UI.yourRunor} · 👪 ${RUN_UI.forParty}`), cards);
   const items = h('div', { class: 'wares' });
-  items.append(ware('🧪', RUN_UI.itemPotion, RUN_UI.itemPotionText, 25, shop.potions <= 0, () => act.buy('potion'), shop.potions > 0 ? `× ${shop.potions}` : RUN_UI.leftSale));
-  if (shop.spirit !== null) items.append(ware('🌟', RUN_UI.itemSpirit, RUN_UI.itemSpiritText, 150, shop.spirit === false, () => act.buy('spirit')));
+  items.append(ware('🧪', RUN_UI.itemPotion, RUN_UI.itemPotionText, SHOP_PRICE.potion, shop.potions <= 0, () => act.buy('potion'), shop.potions > 0 ? `× ${shop.potions}` : RUN_UI.leftSale, RUN_UI.shopPersonal));
+  if (shop.spirit !== null) items.append(ware('🌟', RUN_UI.itemSpirit, RUN_UI.itemSpiritText, SHOP_PRICE.spirit, shop.spirit === false, () => act.buy('spirit')));
   waresPane.append(h('div', { class: 'sect' }, `🪙 ${RUN_UI.shopOpen}`), items);
   // skärpa: one of my runor a step better
   const mineHeld = (run.hold[me] ?? []).filter((x) => canSharpen(x));
@@ -93,7 +98,8 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
     const row = h('div', { class: 'runa-cards shop-cards' });
     for (const x of mineHeld) {
       const wrap = h('div', { class: 'shop-slot' });
-      wrap.append(runaCard(host, 'button', { id: x.id, up: x.up, held: true }, () => act.buy('sharpen', undefined, x.id)), priceTag(50, run.purse, false));
+      wrap.append(runaCard(host, 'button', { id: x.id, up: x.up, held: true }, () => act.buy('sharpen', undefined, x.id)), priceTag(SHOP_PRICE.sharpen, run.purse, false));
+      if (SHOP_PRICE.sharpen <= run.purse) wrap.append(projection(SHOP_PRICE.sharpen, RUN_UI.shopPersonal));
       row.append(wrap);
     }
     waresPane.append(row);
