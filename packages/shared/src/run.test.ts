@@ -276,6 +276,14 @@ describe('the route generator (generateRoute)', () => {
     expect(routeSnap(a)).toHaveLength(a.nodes.length);
   });
 
+  it('pins the two seed 1 route choices and their required groups', () => {
+    const plan = generateRun(1, { boss: 'draug', level: 0 });
+    const from = plan.route.nodes.find((n) => n.id === 2)!;
+    expect(from.next).toEqual(expect.arrayContaining([4, 5]));
+    expect(plan.stops.find((s) => s.node === 4)!.required).toHaveLength(5);
+    expect(plan.stops.find((s) => s.node === 5)!.required).toHaveLength(4);
+  });
+
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {
     for (let seed = 1; seed <= 100; seed++) {
       // (let the test runner report in now and then: a worker that never does gets a timeout from the runner on a busy machine)

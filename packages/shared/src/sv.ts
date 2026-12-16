@@ -1619,8 +1619,9 @@ export const LOG_T = {
   lootLook: 'ett nytt utseende',
   lootPet: 'grejer till djuret',
   // the way-on vote (ui/run.ts)
-  voteSame: 'Samma väg: välj vilken ni vill.',
-  voteSameShort: '= Samma väg',
+  voteSame: 'Samma synliga information: välj vilken ni vill.',
+  voteGroups: '{n} grupper att besegra',
+  voteSameShort: '= Samma information',
   voteStand: 'Ingen här än',
   voteStandInfo: 'Den här vägen. Ingen står på runan än.',
   voteOn: 'Står här: {names}',
@@ -1628,7 +1629,7 @@ export const LOG_T = {
   voteAfterNone: 'Sen är det slut på vägen.',
   voteLater: 'Längre fram kan ni möta: {stops}',
   voteOnly: 'Bara den här vägen leder till {stop}.',
-  voteSameInfo: 'De två vägarna ser likadana ut hela vägen. Välj vilken ni vill.',
+  voteSameInfo: 'Vägarna visar samma information. Välj vilken ni vill.',
   voteDiffInfo: 'Titta på bilderna efter pilen: de visar vad som kommer efter.',
 };
 

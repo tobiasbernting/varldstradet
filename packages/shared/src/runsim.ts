@@ -448,7 +448,7 @@ function snap(farm: WorldState, run: RunState): RunSnap {
     finder: finderOf(farm, run),
     ...(vote
       ? {
-          choices: vote.runes.map((r, c) => ({ node: r.node, kind: r.kind, x: r.x, y: r.y, on: Object.entries(vote.on).filter(([, v]) => v.c === c).map(([id]) => id) })),
+          choices: vote.runes.map((r, c) => ({ node: r.node, kind: r.kind, groups: run.plan.stops.find((s) => s.node === r.node)?.required.length, x: r.x, y: r.y, on: Object.entries(vote.on).filter(([, v]) => v.c === c).map(([id]) => id) })),
           routeLeft: vote.first === undefined ? -1 : Math.max(0, Math.round(vote.first + ROUTE_VOTE_MS - run.elapsed)),
         }
       : {}),

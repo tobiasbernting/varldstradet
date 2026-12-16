@@ -1033,3 +1033,5 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 - **Cosmetic breadth.** Pet sets exist for six of nine dungeons (not Svartalfheims gruvor, Havsormens tempel, Bifrost). Pet gear and looks
   have no trading or gifting.
 - **Voice** needs `https` for the microphone, and a TURN relay for mobile data and strict networks.
+
+Route vote cards show the number of required enemy groups for a generated destination, alongside the existing destination and Stigfinnare information. The count describes groups, not difficulty. Vulkan's two pack rooms are connected directly.
