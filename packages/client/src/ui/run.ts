@@ -55,7 +55,7 @@ import {
   type RunSnap,
   type TreeNode,
 } from '@varldstradet/shared';
-import { CLASS_IDS, LOOK_T, PETS, PET_T, activePet, ownedPetIds } from '@varldstradet/shared';
+import { CLASS_IDS, LOOK_T, PETS, PET_T, activePet, ownedPetIds, setsOf, signatureFor, SIGNATURE_AFTER, readProgress, ownsLook } from '@varldstradet/shared';
 import { COMBO_TEXT, FIGHT_UI, PIP_TEXT } from '@varldstradet/shared';
 import { SAGA_SFX } from '../sagasfx.ts';
 import { lookSummary } from './looks.ts';
@@ -846,6 +846,22 @@ export class RunUi {
       const show = h('button', { class: 'alt show-saga' }, RUN_UI.showSaga);
       this.tap(show, () => { this.showSaga = true; this.render(); });
       grid.append(show);
+    }
+
+    if (this.dungeon) {
+      const dungeon = this.dungeon;
+      const progress = readProgress(me);
+      const sets = setsOf(dungeon);
+      const signature = signatureFor(dungeon);
+      const wins = progress?.lookClears?.[dungeon] ?? 0;
+      const collection = h('section', { class: 'sect' }, h('b', null, `👕 ${LOOK_T.title}`), h('p', null, LOOK_T.collectionInfo), h('p', null, fmt(LOOK_T.collectionWins, { n: wins })));
+      for (const set of sets) {
+        const owned = set.pieces.filter((piece) => ownsLook(progress, piece.id)).length;
+        collection.append(h('p', null, fmt(LOOK_T.collectionSet, { set: set.name, n: owned, max: set.pieces.length }), set.cls ? ` · ${fmt(LOOK_T.classLocked, { cls: CLASSES[set.cls].name })}` : ''));
+      }
+      collection.append(h('p', null, sets.some((set) => set.pieces.some((piece) => !ownsLook(progress, piece.id))) ? LOOK_T.collectionNext : LOOK_T.collectionComplete));
+      if (signature) collection.append(h('p', null, ownsLook(progress, signature.id) ? LOOK_T.collectionSignatureOwned : fmt(LOOK_T.collectionSignature, { n: Math.max(0, SIGNATURE_AFTER - wins) })));
+      body.append(collection);
     }
 
     // how hard

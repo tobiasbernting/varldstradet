@@ -475,12 +475,15 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
       right.append(sec);
     }
   } else {
+    right.append(h('p', null, LOOK_T.collectionInfo));
     for (const set of LOOK_SETS) {
       const pr = setProgress(prog, set);
       const sec = h('section', { class: 'slot-sec set' });
       const cl = set.cls ? CLASSES[set.cls] : null;
       sec.append(h('h3', null, `${cl ? cl.emoji : '🌈'} ${set.name}`, h('small', null, ` · ${DUNGEONS[set.dungeon].name}${cl ? '' : ' · alla'}`)));
       sec.append(h('div', { class: 'meter', role: 'img', 'aria-label': fmt(LOOK_T.setProgress, { n: pr.have, max: pr.max }) }, h('i', { style: { width: `${(pr.have / pr.max) * 100}%` } }), h('span', null, pr.have >= pr.max ? `✓ ${LOOK_T.setComplete}` : fmt(LOOK_T.setProgress, { n: pr.have, max: pr.max }))));
+      if (cl) sec.append(h('p', null, fmt(LOOK_T.classLocked, { cls: cl.name })));
+      sec.append(h('p', null, LOOK_T.collectionNext));
       const row = h('div', { class: 'cards' });
       for (const p of set.pieces) row.append(card(host, p, set.cls ?? cls));
       sec.append(row);

@@ -1522,6 +1522,14 @@ export const LOOK_SLOT_EMOJI: Record<string, string> = { hat: '🪖', shoulders:
 
 export const LOOK_T = {
   title: 'Garderoben',
+  collectionInfo: 'Samlingen är din. Sakerna ändrar bara utseendet, inte styrkan.',
+  collectionWins: 'Bosssegrar: {n}',
+  collectionSet: '{set}: {n} av {max} delar ägda',
+  collectionNext: 'Nästa seger ger en ny del så länge någon saknas. Delar du redan äger får ett steg mer sken, upp till 5.',
+  collectionComplete: 'Alla delar är samlade. Ägda delar får ett steg mer sken, upp till 5.',
+  collectionSignature: 'Signaturvapnet kommer säkert efter högst {n} segrar till, men kan komma tidigare.',
+  collectionSignatureOwned: 'Signaturvapnet är samlat.',
+  classLocked: 'Endast {cls} kan bära detta set.',
   stinaLine: 'Samla hela uppsättningar! Varje färd ger dig något nytt ur dungeonens set, och det du har lyser starkare.',
   tabWear: 'Ta på',
   tabSet: 'Samling',
