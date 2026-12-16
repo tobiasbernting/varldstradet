@@ -59,7 +59,7 @@ import { SFX } from '../sound.ts';
 import { myPlayer } from '../state.ts';
 import { h, onTap } from './dom.ts';
 import { lookPreview } from './looksfx2d.ts';
-import { setTreasureGoal, treasureGoal } from './treasure.ts';
+import { treasureGoal } from './treasure.ts';
 import './looks.css';
 
 /** What the window remembers between openings. */
@@ -210,7 +210,7 @@ function detail(host: LooksHost, cls: ClassId | undefined): HTMLElement {
   if (tier === 0 && dungeon && !host.stand) {
     const pinned = treasureGoal(myPlayer()) === id;
     const b = h('button', { class: 'wear-btn', type: 'button', 'aria-pressed': pinned ? 'true' : 'false' }, pinned ? LOOK_T.treasureRemove : LOOK_T.treasurePin);
-    onTap(b, () => { setTreasureGoal(myPlayer(), pinned ? null : id); host.rerender(); });
+    onTap(b, () => { net.send({ t: 'saga', a: 'treasure', piece: pinned ? null : id }); });
     box.append(b);
   }
   // wear or take off

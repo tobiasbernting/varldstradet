@@ -123,6 +123,7 @@ export type ClientMsg =
   /** The saga: pick a class at Kämpastenen, hear or hand in Völvan's chapter, take or hand in a villager's quest. */
   | { t: 'saga'; a: 'class'; cls: string }
   | { t: 'saga'; a: 'chapter' }
+  | { t: 'saga'; a: 'treasure'; piece: string | null }
   | { t: 'saga'; a: 'quest'; id: string }
   /** Gear: put a weapon, an offhand or an amulet from the bag on (null takes it off again, back into the bag). */
   | { t: 'saga'; a: 'equip'; slot: 'weapon' | 'offhand' | 'amulet'; item: string | null }

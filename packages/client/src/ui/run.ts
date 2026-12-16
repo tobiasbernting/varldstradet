@@ -761,7 +761,7 @@ export class RunUi {
   private archSig(): string {
     const a = atArch();
     const pets = a.me?.pets;
-    return `${a.near}:${a.party.map((p) => p.id).join(',')}:${a.extra.length}:${pets?.active ?? ''}:${pets?.out ? 1 : 0}:${Object.keys(pets?.owned ?? {}).join(',')}:${a.party.map((p) => p.levelCap ?? '-').join('')}`;
+    return `${a.near}:${a.party.map((p) => `${p.id}:${treasureGoal(p) ?? ''}`).join(',')}:${a.extra.length}:${pets?.active ?? ''}:${pets?.out ? 1 : 0}:${Object.keys(pets?.owned ?? {}).join(',')}:${a.party.map((p) => p.levelCap ?? '-').join('')}`;
   }
 
   private renderFard(body: HTMLElement): void {
@@ -816,7 +816,11 @@ export class RunUi {
     body.append(h('div', { class: 'sect' }, `🧭 ${RUN_UI.whereTo}`));
     const goal = treasureGoal(me);
     const goalDungeon = goal ? dungeonOfPiece(goal) : undefined;
-    if (goal && goalDungeon) body.append(h('p', { class: 'hint' }, `${fmt(LOOK_T.treasureGoal, { piece: lookPiece(goal)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[goalDungeon].name })}`));
+    for (const member of arch.party) {
+      const target = treasureGoal(member);
+      const dungeon = target ? dungeonOfPiece(target) : undefined;
+      if (target && dungeon) body.append(h('p', { class: 'hint' }, `${member.name}: ${fmt(LOOK_T.treasureGoal, { piece: lookPiece(target)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[dungeon].name })}${open.includes(dungeon) ? '' : ` · ${RUN_UI.lockedHint}`}`));
+    }
     const grid = h('div', { class: 'tiles dungeons' });
     for (const id of DUNGEON_IDS) {
       if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
