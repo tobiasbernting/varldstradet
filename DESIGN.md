@@ -871,6 +871,8 @@ side in CI. Keep new route tests short (`it.each` over a few seeds with caps).
 
 ## 9. Accessibility standard
 
+Hugin's lesson history belongs to the current hero; class-dependent lessons are tracked separately for each class. Accessibility preferences remain device-wide. Help can reset the current hero's lesson history. Hugin yields to lane messages and immediate danger, and stop changes clear old advice. The first target cue remains until a target is selected or the cue is closed.
+
 The layer is in `packages/client/src/a11y.ts`, `a11y.css` and `ui/settings.ts`, `ui/info.ts`, `fxprefs.ts`. Preferences are stored on the
 device (`varldstradet.a11y` in local storage) and applied as classes and CSS variables on `<html>`.
 
@@ -1033,6 +1035,3 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 - **Cosmetic breadth.** Pet sets exist for six of nine dungeons (not Svartalfheims gruvor, Havsormens tempel, Bifrost). Pet gear and looks
   have no trading or gifting.
 - **Voice** needs `https` for the microphone, and a TURN relay for mobile data and strict networks.
-
-
-Hugin's lesson history belongs to the current hero; class-dependent lessons are tracked separately for each class. Accessibility preferences remain device-wide. Help can reset the current hero's lesson history. Hugin yields to lane messages and immediate danger, and stop changes clear old advice. The first target cue remains until a target is selected or the cue is closed.

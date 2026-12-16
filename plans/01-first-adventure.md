@@ -15,9 +15,9 @@ The clumsy bot won 18/18 matched runs on Lätt and 1/18 on Medel. The [arch](../
 
 ## 1.2 Let players see the current objective
 
-- [ ] Coordinate [Hugin](../packages/client/src/ui/hugin.ts) with the existing [message lane](../packages/client/src/ui/lane.ts). Prioritize danger warnings, the active objective, rewards, then optional tips. Pause or dismiss stale advice when the stop changes.
-- [ ] Keep the first targeting cue until the player selects a target or dismisses it. Put meal details on the dish icon. Use touch prompts on tablets and current bindings elsewhere.
-- [ ] Scope completed lessons to the hero and class-specific lessons to hero plus class. Keep accessibility preferences device-wide. Let players replay lessons through help.
+- [x] Coordinate [Hugin](../packages/client/src/ui/hugin.ts) with the existing [message lane](../packages/client/src/ui/lane.ts). Prioritize danger warnings, the active objective, rewards, then optional tips. Pause or dismiss stale advice when the stop changes.
+- [x] Keep the first targeting cue until the player selects a target or dismisses it. Put meal details on the dish icon. Use touch prompts on tablets and current bindings elsewhere.
+- [x] Scope completed lessons to the hero and class-specific lessons to hero plus class. Keep accessibility preferences device-wide. Let players replay lessons through help.
 - [ ] Reproduce the [five-second screenshot](../gameplay-review/run-1024x768-run-hud.png) with companion, pet and dish. Verify no obscured text at default and largest text sizes. A sibling on the same tablet must see their own introduction.
 
 Implementation in progress: Hugin waits for the message lane and dismisses advice when danger or a new stop takes precedence. Lesson history is scoped to the hero, and class-specific lessons to the hero and class; Help can reset those lessons. The target cue stays until selection or dismissal, and dish details are on the party-frame icon. The lane orders danger, objectives, rewards and tips, and temporarily yields lower-priority cards. The target cue follows input changes and is reset on hero, stop, phase or combat changes. The requested screenshot and large-text review remain open; replay and transitions still need playtesting.
