@@ -56,6 +56,11 @@ import {
   heroLevel,
   isSagaKey,
   LOOK_T,
+  LOOK_SETS,
+  PET_LOOK_SETS,
+  SIGNATURE_WEAPONS,
+  tierOf,
+  petGearTier,
   LOOK_TIER_NAMES,
   encodeLook,
   lookPiece,
@@ -128,7 +133,7 @@ import { seenTips, tipPic, tipStore } from './hugin.ts';
 import { huginCanvas } from '@art/hugin.ts';
 import { pathIcon } from './runpick.ts';
 import { SAGA_SFX } from '../sagasfx.ts';
-import { lootLookCard, rememberLooks, renderLooks, resetLooksWindow } from './looks.ts';
+import { lookIconUrl, lootLookCard, rememberLooks, renderLooks, resetLooksWindow } from './looks.ts';
 import { SFX } from '../sound.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
@@ -1525,6 +1530,26 @@ export class SagaUi {
   private renderJournal(body: HTMLElement): void {
     const prog = readProgress(myPlayer());
     this.renderLevels(body);
+    const collection = h('div', { class: 'saga-dungeon' }, h('div', { class: 'top' }, h('b', null, `✨ ${T.adventureCollection}`)));
+    const groups = [
+      [T.adventureOutfits, LOOK_SETS, false],
+      [T.adventurePets, PET_LOOK_SETS, true],
+    ] as const;
+    for (const [label, sets, pet] of groups) {
+      const entries = sets.map((set) => {
+        const owned = set.pieces.filter((piece) => pet ? petGearTier(myPlayer()!, piece.id) > 0 : tierOf(prog, piece.id) > 0).length;
+        const picture = h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(set.pieces[0]!.id, 1)), alt: '', draggable: 'false' });
+        return h('div', { class: 'row' }, picture, h('span', null, owned ? set.name : T.adventureUnknown, ` · ${owned}/${set.pieces.length}`));
+      });
+      collection.append(h('div', { class: 'saga-head' }, label), ...entries);
+    }
+    collection.append(h('div', { class: 'saga-head' }, T.adventureWeapons));
+    for (const weapon of SIGNATURE_WEAPONS) {
+      const owned = tierOf(prog, weapon.id) > 0;
+      collection.append(h('div', { class: 'row' }, h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(weapon.id, 1)), alt: '', draggable: 'false' }), h('span', null, owned ? weapon.name : T.adventureUnknown));
+    }
+    collection.append(h('div', { class: 'tx' }, T.adventureDiscoveries.replace('{n}', String(prog.discovered?.length ?? 0))));
+    body.append(collection);
     body.append(h('div', { class: 'saga-head' }, T.sagaChapters));
     const chapters = h('div', { class: 'saga-list' });
     SAGA_CHAPTERS.forEach((ch, i) => {
@@ -1533,7 +1558,8 @@ export class SagaUi {
       if (i === ACT_TWO) chapters.append(h('div', { class: 'act' }, `🌀 ${T.sagaActTwo}`));
       const done = i < prog.chapter;
       const name = i === 0 ? ch.title : fmt(T.sagaChapter, { n: i, title: ch.title });
-      const need = h('span', { class: 'need' }, done ? ch.done[0]! : prog.heard ? ch.goal : T.sagaVisitVolva);
+      const field = ch.field && prog.heard ? ` · ${Math.min(prog.quests[`field:${i}`] ?? 0, ch.field.count)}/${ch.field.count}` : '';
+      const need = h('span', { class: 'need' }, done ? ch.done[0]! : prog.heard ? ch.goal + field : T.sagaVisitVolva);
       chapters.append(
         h(
           'div',
@@ -1550,7 +1576,7 @@ export class SagaUi {
       const cleared = prog.cleared.includes(id);
       const prev = previousDungeon(id);
       const open = cleared || (!!prog.cls && (!prev || prog.cleared.includes(prev)));
-      const card = h('div', { class: `saga-dungeon${cleared ? ' cleared' : ''}${open ? '' : ' sealed'}` }, h('div', { class: 'top' }, h('b', null, `⚔️ ${d.name}`), h('span', { class: 'tag' }, cleared ? T.sagaClearedTag : open ? '' : `🔒 ${T.sagaSealed}`)));
+      const card = h('div', { class: `saga-dungeon${cleared ? ' cleared' : ''}${open ? '' : ' sealed'}` }, h('div', { class: 'top' }, h('b', null, `⚔️ ${d.name}`), h('span', { class: 'tag' }, cleared ? `${T.sagaClearedTag} · ${T.adventureWins.replace('{n}', String(prog.lookClears?.[id] ?? 0))}` : open ? '' : `🔒 ${T.sagaSealed}`)));
       if (!open) card.append(h('div', { class: 'tx' }, T.sagaUnknown));
       else {
         // today's treasure from each boss (full once a day, a smaller chest after that), and the family's best time
