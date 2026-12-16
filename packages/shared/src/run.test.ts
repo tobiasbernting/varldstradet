@@ -284,6 +284,20 @@ describe('the route generator (generateRoute)', () => {
     expect(plan.stops.find((s) => s.node === 5)!.required).toHaveLength(4);
   });
 
+  it('connects Vulkan pack rooms in all four mirrored fixtures', () => {
+    const mirrors = new Set<string>();
+    for (const [seed, node] of [[1, 7], [2, 1], [3, 10], [6, 16]] as const) {
+      const stop = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL }).stops[node]!;
+      expect(stop.layout).toBe('vulkan');
+      mirrors.add(`${stop.flipX}:${stop.flipY}`);
+      expect(stop.def.links).toContainEqual([1, 2]);
+      expect(stop.def.links).toContainEqual([1, stop.endRoom]);
+      expect(stop.def.rooms[stop.endRoom]!.gated).toBe(true);
+      expect(stop.required.length).toBe(stop.def.rooms.slice(1, 3).flatMap((room) => room.packs ?? []).length);
+    }
+    expect(mirrors.size).toBe(4);
+  });
+
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {
     for (let seed = 1; seed <= 100; seed++) {
       // (let the test runner report in now and then: a worker that never does gets a timeout from the runner on a busy machine)
