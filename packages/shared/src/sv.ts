@@ -1591,9 +1591,15 @@ export const LOOK_T = {
   // toasts
   toastStand: '{item} står på stället.',
   // the loot window
-  lootHead: 'Ett coolt utseende!',
-  lootNew: 'Ny: {name}',
-  lootMore: 'Mer sken: {name}',
+  lootHead: 'Dina upptäckter!',
+  lootPermanent: 'Utseenden, färger och titlar får du behålla.',
+  lootTemporary: 'Runor gäller bara under färden.',
+  lootShine: 'Mer sken',
+  lootNewLabel: 'Ny',
+  lootFriend: '{name} upptäckte {piece}!',
+  lootFriendShine: '{name} fick mer sken på {piece}!',
+  lootSetComplete: 'Hela serien {name} är din!',
+  lootSetShining: 'Hela serien {name} lyser som mest!',
   lootNow: 'Nu: {tier}, {n} av 5',
   lootSig: 'Ett sällsynt vapen!',
   lootWay: 'Ny färg: {name}',

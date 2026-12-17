@@ -64,6 +64,7 @@ import {
   LOOK_TIER_NAMES,
   encodeLook,
   lookPiece,
+  setOfPiece,
   setsOf,
   wearableBy,
   itemName,
@@ -1742,9 +1743,11 @@ export class SagaUi {
         if (!piece) continue;
         best = Math.max(best, dr.signature ? 4 : 3);
         const way = undefined;
-        const lines = [dr.signature ? LOOK_T.lootSig : dr.isNew ? fmt(LOOK_T.lootNew, { name: piece.name }) : fmt(LOOK_T.lootMore, { name: piece.name }), fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
+        const lines = [dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, ...(dr.signature ? [LOOK_T.lootSig] : []), fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
         const cls = prog.cls ?? prog.lookCls;
         const can = wearableBy(dr.piece, cls) && !!cls;
+        const required = setOfPiece(piece.id)?.cls;
+        if (!can && required) lines.push(fmt(LOOK_T.forClass, { cls: CLASSES[required].name }));
         rows.append(lootLookCard(encodeLook(dr.piece, dr.tier, way), dr.piece, lines, can ? () => net.send({ t: 'look', slot: piece.slot, piece: dr.piece, cls }) : null));
       }
       // pet gear from the same clear (a pet was along): each piece with its effect playing, and a button to put it on that pet
@@ -1754,11 +1757,13 @@ export class SagaUi {
           const piece = lookPiece(dr.piece);
           if (!piece?.petSlot) continue;
           best = Math.max(best, 3);
-          const lines = [fmt(PET_T.lootPet, { pet: pet.name }), dr.isNew ? fmt(LOOK_T.lootNew, { name: piece.name }) : fmt(LOOK_T.lootMore, { name: piece.name }), fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
+          const lines = [fmt(PET_T.lootPet, { pet: pet.name }), dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
           const anchor = piece.petSlot;
           rows.append(lootLookCard(encodeLook(dr.piece, dr.tier), dr.piece, lines, () => net.send({ t: 'pet', a: 'wear', anchor, piece: dr.piece, kind: pet.kind })));
         }
       }
+      for (const name of lk.completedSets ?? []) rows.append(h('p', { role: 'status' }, `🎉 ${fmt(LOOK_T.lootSetComplete, { name })}`));
+      for (const name of lk.shiningSets ?? []) rows.append(h('p', { role: 'status' }, `✨ ${fmt(LOOK_T.lootSetShining, { name })}`));
       for (const w of lk.ways) {
         const dun = DUNGEONS[lk.dungeon as keyof typeof DUNGEONS];
         const set = dun ? setsOf(dun.id)[0] : undefined;
@@ -1778,6 +1783,7 @@ export class SagaUi {
     panel.insertBefore(h('h2', null, h('span', { class: 'chest' }, replay ? '📦' : '🎁'), lk ? LOOK_T.lootHead : fmt(replay ? T.sagaReplayChest : T.sagaLootTitle, { from: c.from })), body);
     if (replay) body.prepend(h('p', { class: 'replay-note' }, T.sagaReplaySub));
     else if (rar === 'legendary') panel.prepend(h('div', { class: 'rays' }));
+    if (lk) body.append(h('p', null, LOOK_T.lootPermanent));
     body.append(rows, h('div', { class: 'q-act' }, ok));
     SAGA_SFX.loot(replay ? Math.min(best, 2) : best);
     if (best >= 4 && !replay) this.confetti(60, true);

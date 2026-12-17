@@ -1317,6 +1317,10 @@ export class RunUi {
     if (e.runor.length) body.append(h('div', { class: 'trail' }, h('span', null, '🎴'), runor));
     const lookRow = e.outcome === 'win' ? lookSummary() : null;
     if (lookRow) body.append(lookRow);
+    for (const discovery of e.discoveries ?? []) {
+      const piece = lookPiece(discovery.piece);
+      if (piece) body.append(h('p', { class: 'intro' }, `✨ ${fmt(discovery.isNew ? LOOK_T.lootFriend : LOOK_T.lootFriendShine, { name: discovery.name, piece: piece.name })}`));
+    }
     const home = h('button', { class: 'go' }, `🏠 ${RUN_UI.backHome}`);
     this.tap(home, () => this.close());
     const tree = h('button', { class: 'alt' }, `🌳 ${RUN_UI.treeBtn}`);

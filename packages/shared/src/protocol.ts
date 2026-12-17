@@ -25,6 +25,8 @@ export interface LootLooks {
   titles: string[];
   dungeon: string;
   level: number;
+  completedSets?: string[];
+  shiningSets?: string[];
   /** Pet gear this clear gave (a pet was along): which pet, and the pieces. */
   pet?: { kind: string; name: string; drops: { piece: string; tier: number; isNew: boolean }[] };
 }
@@ -76,7 +78,7 @@ export type Change =
   | { t: 'run'; ev: 'offer'; to: string | null; offer: RunOfferSnap | null }
   /** Gillet: the three dishes the arch offers for the next run (ids of `DISHES`); sent with the answer to `run state` and when a hero chooses. */
   | { t: 'run'; ev: 'gillet'; to: string | null; dishes: string[] }
-  | { t: 'run'; ev: 'ended'; to: string; outcome: RunOutcome; ms: number; seeds: number; zones: number; runor: string[]; level?: RunLevel; spiritUsed?: number; path?: NodeKind[]; trophy?: string; trophyWhere?: string; silver?: number; /** Runmärken: how many [bronze, silver, gold] the party earned. */ medals?: [number, number, number] }
+  | { t: 'run'; ev: 'ended'; to: string; outcome: RunOutcome; ms: number; seeds: number; zones: number; runor: string[]; level?: RunLevel; spiritUsed?: number; path?: NodeKind[]; trophy?: string; trophyWhere?: string; silver?: number; discoveries?: { name: string; piece: string; isNew: boolean }[]; /** Runmärken: how many [bronze, silver, gold] the party earned. */ medals?: [number, number, number] }
   /** Runs: one player's sagafrön, the nodes they have planted, and how grown the family's tree is (0..4). */
   | { t: 'seed'; ev: 'tree'; to: string; seeds: number; earned: number; tree: string[]; stage: number };
 

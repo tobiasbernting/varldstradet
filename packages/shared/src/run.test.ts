@@ -2008,7 +2008,7 @@ describe('the clock, the wipe and the end', () => {
     const [a, b] = duo.players as [import('./index.ts').PlayerState, import('./index.ts').PlayerState];
     runSaveOf(a).tree = ['f6'];
     startRun(duo.world, a.id, { seed: 6 }, duo.ctx());
-    const { inst } = atTheBoss(duo);
+    const { inst, run } = atTheBoss(duo);
     const before = [readRun(a).seeds, readRun(b).seeds];
     castSpell(duo.world, a.id, 'eldboll', inst.boss, duo.ctx());
     for (let i = 0; i < 4; i++) step(duo, false, []);
@@ -2019,6 +2019,13 @@ describe('the clock, the wipe and the end', () => {
     for (const p of [a, b]) expect(p.inventory.filter((x) => x?.item.startsWith('trophy_') && x.data === String(RUN_LEVEL_MEDEL))).toHaveLength(1);
     // ...and one look of the dungeon's set, and a loot window change that shows it
     for (const p of [a, b]) expect(Object.keys(p.saga!.looks ?? {})).toHaveLength(1);
+    const results = endRun(duo.world, run, 'win', duo.ctx());
+    for (const [hero, friend] of [[a, b], [b, a]] as const) {
+      const summary = results.find((c) => c.t === 'run' && c.ev === 'ended' && c.to === hero.id);
+      expect(summary).toMatchObject({
+        discoveries: [{ name: friend.name, piece: Object.keys(friend.saga!.looks!)[0], isNew: true }],
+      });
+    }
   });
 
   it('a win is a win once: the clock passing 30:00 or a wipe tick after the boss fell shows no nudge and counts no timeout or wipe', () => {
