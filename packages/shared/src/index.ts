@@ -33,3 +33,6 @@ export * from './runbot.ts';
 export * from './runsim.ts';
 export * from './pets.ts';
 export * from './petsim.ts';
+export * from './storyengine.ts';
+export * from './survivor.ts';
+export * from './storyspecs.ts';
