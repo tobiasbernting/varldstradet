@@ -270,6 +270,13 @@ for (const b of Object.values(DUNGEONS)) {
 
 // Farmhouse fixtures (not breakable)
 addO(O('house', { w: 5, h: 4, breakWith: undefined }));
+// The town and the holmar (DESIGN.md 7.5): the foot of Yggdrasil's trunk with its nine root doors, a hero's
+// longhouse, Sagahallen, Budkavlen (the party board) and Grinden (a holme's gate). Greybox: nothing interacts yet.
+addO(O('ask_trunk', { w: 22, h: 15, breakWith: undefined, light: true }));
+addO(O('longhouse', { w: 6, h: 2, breakWith: undefined }));
+addO(O('saga_hall', { w: 7, h: 2, breakWith: undefined }));
+addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));
+addO(O('yard_gate', { solid: false, breakWith: undefined, light: true }));
 addO(O('wardrobe', { interact: 'wardrobe', breakWith: undefined }));
 
 export const objectDef = (kind: string): ObjectDef => {

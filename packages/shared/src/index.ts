@@ -6,6 +6,7 @@ export * from './rng.ts';
 export * from './inventory.ts';
 export * from './filters.ts';
 export * from './map.ts';
+export * from './tinget.ts';
 export * from './protocol.ts';
 export * from './sim.ts';
 export * from './homekeys.ts';

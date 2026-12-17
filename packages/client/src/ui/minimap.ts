@@ -37,6 +37,7 @@ const COLORS: Record<string, string> = {
   crypt: '#6a6e62',
   forge: '#3a2226',
   bifrost: '#e8e5f4',
+  void: '#141838',
 };
 
 export class Minimap {

@@ -21,8 +21,12 @@ async function main(): Promise<void> {
     store = pg;
     console.log('database: postgres');
   } else {
-    store = new MemoryStore();
+    // LOBBY_PREVIEW=town|holme: the lobby is the greybox of the town or of a holme (DESIGN.md 7.5), to look at in the
+    // real engine. Only without a database, so no saved world is ever touched.
+    const preview = process.env.LOBBY_PREVIEW === 'town' || process.env.LOBBY_PREVIEW === 'holme' ? process.env.LOBBY_PREVIEW : undefined;
+    store = new MemoryStore(1337, preview);
     console.warn('DATABASE_URL not set – running in memory, nothing is saved!');
+    if (preview) console.warn(`LOBBY_PREVIEW=${preview} – the lobby is the ${preview} greybox.`);
   }
   // Access control: on unless explicitly turned off for a home network
   let access: Access | null = null;

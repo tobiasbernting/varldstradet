@@ -40,6 +40,8 @@ export function edgeGroup(t: Terrain): ((n: Terrain | undefined) => boolean) | n
       return (n) => n === undefined || isCliff(n);
     case 'moon':
       return (n) => n !== 'space';
+    case 'void':
+      return (n) => n === 'void' || n === undefined;
     default:
       return null;
   }
@@ -963,6 +965,113 @@ function spaceTile(v: number): Tile {
 }
 
 // ---------------------------------------------------------------------------
+// Ginnungagap: the void the town and the homes float in (DESIGN.md 7.5). Never pure black: deep blue-violet,
+// stars at two depths and slow bands of mist. Where an islet borders it the void tile draws the islet's rim:
+// a lip of root and earth along the sides, and under a south edge the islet's underside, roots hanging into
+// the mist with a faint glow below them, so the ground reads as floating.
+// ---------------------------------------------------------------------------
+
+const VOID = {
+  base: '#141838',
+  deep: '#10132e',
+  mist: '#1c2150',
+  mist2: '#232a5e',
+  violet: '#1f1a48',
+  dim: '#3c4682',
+  mid: '#7f8ccc',
+  bright: '#d6ddff',
+  white: '#ffffff',
+  gold: '#ffe6a0',
+  glow: '#2c3876',
+  earthD: '#24180f',
+  earth: '#3c2a1a',
+  earthL: '#5a4128',
+  root: '#6e5236',
+  rootL: '#8c6c48',
+  moss: '#3e6a2c',
+  mossL: '#5a8c3a',
+};
+
+/** The void, for edge mask m (1 up, 2 right, 4 down, 8 left = that side is an islet), look v, frame f. */
+function voidTile(m: number, v: number, f: number): Tile {
+  const r = rng(77, m, v);
+  const t = new Tile(VOID.base);
+  // mist: soft horizontal bands that drift one pixel between frames
+  const band = (v % 3) * 5 + 3;
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const k = Math.abs(y - band - Math.sin((x + f) * 0.4 + v) * 1.5);
+      if (k < 1.2) t.set(x, y, VOID.mist2);
+      else if (k < 3) t.set(x, y, hash2(x + v * 31, y) % 3 ? VOID.mist : VOID.base);
+      else if (v === 4 && hash2(x * 5, y * 3) % 9 === 0) t.set(x, y, VOID.violet);
+      else if (y > 12 && hash2(x, y + v) % 4 === 0) t.set(x, y, VOID.deep);
+    }
+  // stars: far ones dim, a near one now and then, one that twinkles between the frames
+  for (let i = int(r, 2, 4); i > 0; i--) t.set(int(r, 0, 15), int(r, 0, 15), VOID.dim);
+  if (r() < 0.6) t.set(int(r, 1, 14), int(r, 1, 14), pickOf(r, [VOID.mid, VOID.mid, VOID.gold]));
+  if (v === 1 || v === 3) {
+    const x = int(r, 3, 12);
+    const y = int(r, 3, 12);
+    t.set(x, y, f ? VOID.white : VOID.bright);
+    if (f) t.set(x - 1, y, VOID.mid).set(x + 1, y, VOID.mid).set(x, y - 1, VOID.mid).set(x, y + 1, VOID.mid);
+  }
+  // under an islet's sides and below it the mist is lit a little by the world above
+  const near = (x: number, y: number) => Math.min(m & 1 ? y : 99, m & 2 ? 15 - x : 99, m & 8 ? x : 99, m & 4 ? 15 - y : 99);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const d = near(x, y);
+      if (d < 6 && hash2(x * 3 + m, y * 7) % 6 < 6 - d) t.set(x, y, VOID.glow);
+    }
+  // the rim along each side that borders an islet
+  if (m & 8) side(t, (a, b) => [a, b], r);
+  if (m & 2) side(t, (a, b) => [15 - a, b], r);
+  if (m & 4) for (let x = 0; x < 16; x++) {
+    // the islet's far edge seen from above: a dark earth lip with grass curling over it
+    const h = 1 + (hash2(x, 91 + v) % 2);
+    for (let y = 16 - h; y < 16; y++) t.set(x, y, y === 16 - h ? VOID.earthL : VOID.earth);
+    if (hash2(x, 93) % 3 === 0) t.set(x, 15 - h, VOID.moss);
+  }
+  if (m & 1) {
+    // the underside: a band of earth and roots, then roots and rootlets hanging down into the mist
+    for (let x = 0; x < 16; x++) {
+      const h = 4 + (hash2(x + v * 17, 5) % 3) + (x % 7 === 3 ? 1 : 0);
+      for (let y = 0; y < h; y++) t.set(x, y, y === 0 ? VOID.earthL : y < h - 1 ? (hash2(x, y + v) % 5 ? VOID.earth : VOID.earthD) : VOID.earthD);
+      if (hash2(x, 7) % 4 === 0) t.set(x, 1, VOID.root);
+    }
+    for (let i = int(r, 3, 5); i > 0; i--) {
+      let x = int(r, 1, 14);
+      const len = int(r, 4, 10);
+      for (let y = 5; y < 5 + len && y < 16; y++) {
+        t.set(x, y, y > 5 + len - 3 ? VOID.earth : VOID.root);
+        if (y < 7) t.set(x + 1, y, VOID.rootL);
+        if (r() < 0.25) x += r() < 0.5 ? -1 : 1;
+      }
+      if (r() < 0.4) t.set(x, Math.min(15, 5 + len), VOID.mossL);
+    }
+  }
+  return t;
+}
+
+/** A side rim (mapped by `at` from the left side): a crumbling lip of earth, roots poking out. */
+function side(t: Tile, at: (a: number, b: number) => [number, number], r: Rnd): void {
+  for (let y = 0; y < 16; y++) {
+    const w = 1 + (hash2(y, 41) % 3);
+    for (let a = 0; a < w; a++) {
+      const [x, yy] = at(a, y);
+      t.set(x, yy, a === 0 ? VOID.earthL : VOID.earth);
+    }
+    if (hash2(y, 43) % 5 === 0) {
+      const [x, yy] = at(w, y);
+      t.set(x, yy, VOID.root);
+      if (r() < 0.5) {
+        const [x2, y2] = at(w + 1, y + 1);
+        t.set(x2, y2, VOID.earthD);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Registering the tiles
 // ---------------------------------------------------------------------------
 
@@ -990,6 +1099,8 @@ export function addBiomeTerrain(add: (p: Px) => number): BiomeTerrain {
   const redsand = n(3, (v) => put(redsandTile(v)));
   const candy = n(3, (v) => put(candyTile(v)));
   const space = n(6, (v) => put(spaceTile(v)));
+  // the void: five looks in the open, two along every kind of rim, two frames each (mist drifts, a star twinkles)
+  const voidT = n(16, (m) => n(m ? 2 : 5, (v) => n(2, (f) => put(voidTile(m, v, f)))));
   const crypt = cryptTiles().map(add);
   const forge = forgeTiles().map(add);
   const bifrost = bifrostTiles().map(add);
@@ -1005,6 +1116,7 @@ export function addBiomeTerrain(add: (p: Px) => number): BiomeTerrain {
     redsand: [3, 2, 1],
     candy: [2, 2, 1],
     space: [6, 2, 6, 2, 1, 1],
+    void: [6, 2, 5, 2, 1],
     crypt: [3, 2, 3, 2, 2, 3, 1, 1],
     forge: [4, 1, 3, 2, 3, 1],
     bifrost: [6, 1, 2, 2, 2, 1],
@@ -1041,6 +1153,8 @@ export function addBiomeTerrain(add: (p: Px) => number): BiomeTerrain {
           return weighted(candy, W.candy, h);
         case 'space':
           return weighted(space, W.space, h);
+        case 'void':
+          return (m ? voidT[m]![h % 2]! : weighted(voidT[0]!, W.void, h))[f]!;
         case 'crypt':
           return weighted(crypt, W.crypt, h);
         case 'forge':
