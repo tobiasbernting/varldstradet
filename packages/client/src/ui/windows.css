@@ -1,7 +1,16 @@
-/* Shared window treatment from Färdporten and the rune shop. Keep the HUD, bespoke
+/* Shared window treatment from Färdporten and the rune shop. Keep combat controls, bespoke
    card layouts and the player's high-contrast palette independent of these colours. */
 html:not(.a11y-contrast) {
-  & :is(.picker, .panel:not(.run-panel, .saga-panel), .saga-panel:is(.journal, .family, .volva),
+  & :is(.hud-right, .social) .round:not(.voice-btn, .furnishing) {
+    background: #1b2354;
+    color: #ffe9b8;
+    border-color: #c9a45a;
+  }
+  & :is(.hud-right, .social) .round:not(.voice-btn, :active, .pad-focus) { box-shadow: 0 3px 0 #090d22; }
+
+  & .social .pet-toggle.out { background: #10152e; border-color: #8f93c9; }
+
+  & :is(.picker, .chat-box, .panel:not(.run-panel, .saga-panel), .saga-panel:is(.journal, .family, .volva),
         .run-panel:is(.map, .tree, .runor, .rest, .leave, .path)) {
     --panel: #1b2354;
     --panel-dark: #232b5c;
@@ -15,7 +24,7 @@ html:not(.a11y-contrast) {
     border-color: #c9a45a;
     box-shadow: inset 0 0 0 2px var(--depth), 0 5px 0 var(--depth);
 
-    & :is(h1, h2, h3, .saga-head, .saga-chapter, .sect) {
+    & :is(h1, h2, h3, .voice-head, .saga-head, .saga-chapter, .sect) {
       font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
       color: var(--title);
       text-shadow: 0 2px 0 #3a2a10;
@@ -46,11 +55,12 @@ html:not(.a11y-contrast) {
       border-color: #ffcf5a;
       color: var(--title);
       outline: 2px solid #ffcf5a;
-      outline-offset: -5px;
+      outline-offset: -7px;
     }
-    & :is(.menu-tile[aria-pressed='true'])::after { color: #ffcf5a; }
-    & :is(button.gold, button.go, .q-act button:not(.alt, .danger), .npc-actions button:not(.alt),
-          .tabs button:not([class]), .help-steps li::before) {
+    & .menu-tile[aria-pressed='true']::after { color: #ffcf5a; }
+    & .menu-tile[data-key="voice"] .ic { filter: brightness(2.5); }
+    & :is(button.gold, button.go, .q-act button:not(.alt, .danger), .voice-row button:not(.alt), .chat-row button:not(.close)),
+    & .help-steps li::before {
       background: linear-gradient(#ffc65a, #f2a122);
       color: #2b1a00;
       border-color: #ffe3a1;
@@ -66,13 +76,18 @@ html:not(.a11y-contrast) {
       color: var(--ink);
     }
     & input::placeholder { color: var(--muted); }
+    & .hint + .grid { margin-top: 8px; }
+    & .grid + .tabs { margin-top: 8px; }
+    & .voice-status { color: var(--muted); }
+    & .voice-status.connected { color: #9fffad; }
+    & .voice-status.failed { color: #ffb8a5; }
     & .swatch { border-color: var(--depth); }
     & .swatch.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #f2a122; }
     & .bubble-text::before { border-right-color: var(--rim); }
     & .kennel-row + .help-intro { background: var(--panel); }
 
     /* Journal, conversations and log. */
-    & :is(.log-list, .saga-lines) { background: var(--depth); }
+    & :is(.log-list, .saga-lines, .saga-level) { background: var(--depth); }
     & :is(.log-line.k-level, .saga-goal, .saga-quest, .saga-levels .lv, .treeinfo, .path-who .who) {
       background: var(--panel-dark);
       color: var(--ink);
@@ -92,6 +107,7 @@ html:not(.a11y-contrast) {
       color: var(--ink);
       border-color: var(--rim);
     }
+    & .tnode.locked { opacity: 0.8; }
     & .path-card.mine { border-color: #ffcf5a; }
     & :is(.path-card .tx, .path-spells li) { color: var(--muted); }
     & .path-card .for { background: var(--depth); color: var(--title); }

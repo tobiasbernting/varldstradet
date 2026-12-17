@@ -1279,3 +1279,12 @@ body.touch .round.pet-btn i {
   pointer-events: none;
 }
 .touch-press.held { background: rgba(255, 215, 90, 0.65); }
+
+/* Bifrost visitor and invitation actions sit below the hero portrait. */
+.panel .cards + .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}

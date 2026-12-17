@@ -409,7 +409,7 @@ export class Menus {
     if (!p) return;
     const face = h('div', { class: 'cards' }, h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name)));
     const button = (label: string, alt: boolean, go: () => void) => {
-      const b = h('button', { type: 'button', class: alt ? 'alt' : '' }, label);
+      const b = h('button', { type: 'button', class: alt ? 'alt' : 'gold' }, label);
       onTap(b, () => {
         go();
         this.close();
@@ -525,7 +525,7 @@ export class Menus {
     if (this.picked && picked) {
       const slot = this.picked.slot;
       const s = picked;
-      const useBtn = h('button', null, fmt(T.hold, { item: itemName(s.item) }));
+      const useBtn = h('button', { class: 'gold' }, fmt(T.hold, { item: itemName(s.item) }));
       onTap(useBtn, () => {
         me.selected = slot;
         net.send({ t: 'select', slot });
@@ -612,7 +612,7 @@ export class Menus {
     }
     const greeting = npc.greeting[(client.day + npc.name.length) % npc.greeting.length]!;
     body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) }), h('div', { class: 'bubble-text' }, greeting)));
-    const chat = h('button', null, '💬 Prata!');
+    const chat = h('button', { class: 'gold' }, '💬 Prata!');
     onTap(chat, () => this.say(npc.id, 'start', ''));
     const sets = npc.id === 'stina' ? h('button', { class: 'alt' }, `👕 ${LOOK_T.title}`) : null;
     if (sets)
@@ -733,7 +733,7 @@ export class Menus {
       return;
     }
     const input = h('input', { type: 'text', maxlength: '14', value: a.name, autocomplete: 'off' });
-    const ok = h('button', null, T.ok);
+    const ok = h('button', { class: 'gold' }, T.ok);
     const submit = () => {
       const name = input.value.trim();
       if (name && this.animalId !== null) net.send({ t: 'nameAnimal', id: this.animalId, name });
