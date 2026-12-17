@@ -149,7 +149,7 @@ export function generateTown(seed = 7): WorldState {
   add('mead_barrel', 19, 40);
   add('drinking_horn', 11, 39);
   // the way to the holmar
-  add('yard_gate', 31, 34);
+  add('yard_gate', 32, 34);
   K.dress();
   return world;
 }
@@ -161,8 +161,8 @@ export function generateHolme(seed = 11): WorldState {
   const { set, islet, box, bridge, add } = K;
   islet(32, 25, 12.5, 9.5);
   box(25, 20, 36, 24, 'path_stone');
-  box(30, 25, 33, 33, 'path_dirt');
-  bridge(31, 34, 31, 63, 'bifrost', 2);
+  box(31, 25, 33, 33, 'path_dirt');
+  bridge(31, 34, 31, 63, 'bifrost', 3);
   add('longhouse', 27, 20);
   add('wardrobe', 35, 20);
   add('kennel', 38, 22);
@@ -184,7 +184,7 @@ export function generateHolme(seed = 11): WorldState {
     if (i < 4) add(k, x, y);
     else add('saga_plate', x, y, 0);
   });
-  add('yard_gate', 31, 33);
+  add('yard_gate', 32, 33);
   // the färdport is the town's; this one only stops the run code from placing one here
   add('fardport', 0, 0);
   K.dress(0.8);
