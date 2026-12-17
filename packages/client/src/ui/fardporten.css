@@ -7,7 +7,7 @@
   background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
   color: var(--rc-ink);
   border-color: #c9a45a;
-  width: calc(300 * var(--u));
+  width: calc(326 * var(--u));
 }
 .run-panel.fard h2 {
   font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
@@ -130,7 +130,7 @@
 .run-panel.fard .fp-mate .face {
   flex-direction: row;
   width: auto;
-  gap: 6px;
+  gap: 8px;
   background: transparent;
   padding: 0;
   color: var(--rc-ink);
@@ -166,8 +166,8 @@
 /* the row of picks */
 .fp-picks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: max(8px, calc(1.5 * var(--u)));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
   margin-top: calc(2 * var(--u));
 }
 .fp-pick {
@@ -177,7 +177,7 @@
   justify-content: flex-start;
   gap: 0;
   min-height: 48px;
-  padding: 4px 4px 6px;
+  padding: 4px 0 6px;
   background: linear-gradient(180deg, #1b2354 0%, #121842 100%);
   color: var(--rc-ink);
   border: 3px solid #8f93c9;
@@ -195,14 +195,15 @@
   font-weight: 800;
 }
 .fp-pick .vl {
-  font-size: max(calc(17px * var(--txt)), calc(4 * var(--u) * var(--txt)));
+  font-size: max(var(--fs), calc(3.6 * var(--u) * var(--txt)));
   font-weight: 900;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 .fp-more {
   display: flex;
   justify-content: center;
-  margin-top: calc(1.5 * var(--u));
+  margin-top: max(10px, calc(2 * var(--u)));
 }
 .run-panel.fard .fp-more .tree-btn {
   padding-inline: 16px;
@@ -261,7 +262,7 @@
 .run-panel.fard .classcard.fp-card.sel {
   background: linear-gradient(180deg, #3a3f86 0%, #1f2a66 100%);
   border-color: #ffe08a;
-  box-shadow: 0 0 0 3px #ffe08a, 0 4px 12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 .run-panel.fard .tile.fp-card.locked {
   border-style: dashed;
@@ -301,10 +302,14 @@
 .run-panel.fard .power-none {
   color: #ffd9a0;
 }
-.run-panel.fard .fp-focus:focus-visible,
-.run-panel.fard button:focus-visible {
-  outline: 4px solid #fff;
-  outline-offset: 2px;
+/* keyboard / pad focus: a soft gold glow that follows the element's own radius, no ring (nothing shows after a tap or click).
+   a11y.css and run.css draw a ring with !important, so this has to beat them with specificity. */
+.run-panel.fard button:focus-visible,
+.run-panel.fard button.pad-focus,
+.run-panel.fard .tile.pad-focus,
+.run-panel.fard .tile:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.9), 0 0 14px 4px rgba(255, 200, 80, 0.75) !important;
 }
 .run-panel.fard .flash {
   background: #0b0f26;
@@ -320,7 +325,7 @@
 @media (max-height: 480px) {
   .fp-stage { display: none; }
   .fp-title { font-size: calc(22px * var(--txt)); }
-  .fp-picks { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .fp-picks { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
   .fp-pick .ic { font-size: calc(24px * var(--txt)); }
 }
 @media (max-width: 700px) {
