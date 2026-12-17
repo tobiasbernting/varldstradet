@@ -2,6 +2,7 @@
 import { type Terrain } from '@varldstradet/shared';
 import { Px, hash2, shade } from './px.js';
 import { drawSaga } from './saga.ts';
+import { drawDungeonKit } from './dungeonkit.ts';
 import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
 import { drawHouse } from './house.ts';
 import { addBiomeTerrain, edgeGroup } from './terrain2.ts';
@@ -729,6 +730,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   set('lantern', [lantern(0), lantern(1)], 0, -8, true);
   // Cave
   drawSaga(set);
+  drawDungeonKit(set);
   drawHouse(set);
   return art;
 }
