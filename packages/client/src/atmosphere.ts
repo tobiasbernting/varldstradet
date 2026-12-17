@@ -58,8 +58,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   alv: [
     CLEAR,
-    { ambientScale: 0.9, lampReachScale: 0.95, fog: 0.1, tint: [0.45, 0.9, 0.55, 0.06], particles: 'spores' },
-    { ambientScale: 0.85, lampReachScale: 0.85, fog: 0.5, tint: [0.7, 0.55, 0.9, 0.07], particles: 'motes' },
+    { ambientScale: 0.9, lampReachScale: 0.95, fog: 0.16, tint: [0.45, 0.9, 0.55, 0.06], particles: 'spores' },
+    { ambientScale: 0.79, lampReachScale: 0.9, fog: 0.5, tint: [0.7, 0.55, 0.9, 0.07], particles: 'motes' },
   ],
   fenrir: [
     CLEAR,
