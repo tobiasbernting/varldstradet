@@ -67,7 +67,7 @@ import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
 import { attackTarget, heroOn, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
-import { KIND_COLOR, KIND_ICON, runClient } from '@v1/run.ts';
+import { KIND_COLOR, KIND_ICON, myRun, runClient } from '@v1/run.ts';
 import { portraitUrl } from '@art/textures.ts';
 import type { HudTarget } from '@v1/ui/hud.ts';
 import { animalSprites, characterSprites, roleGearSprite, loadSprites, lookSprite, type ObjectSprites, type Sprites } from './art.ts';
@@ -89,6 +89,8 @@ import { skyLight, type SkyLight } from './sky.ts';
 import { Ground } from './terrain.ts';
 import { Water } from './water.ts';
 import { WeatherView } from './weather.ts';
+import { Atmosphere } from './atmosphere.ts';
+import { runAtmosphere, scaledAmbient } from '@v1/atmosphere.ts';
 
 export const VIEW_W = 320;
 export const VIEW_H = 180;
@@ -262,6 +264,7 @@ export class View implements HudTarget {
   private looksFx!: LooksFx;
   private fxList: FxActor[] = [];
   private weather!: WeatherView;
+  private atmo!: Atmosphere;
   private flashLamps: { lamp: Lamp; fl: { t: number; dur: number } }[] = [];
   private sky: SkyLight = skyLight(0, null, 'none');
   private outdoor: SkyLight = this.sky;
@@ -357,6 +360,7 @@ export class View implements HudTarget {
     this.looksFx = new LooksFx(this.art);
     (window as unknown as { __looksFx?: LooksFx }).__looksFx = this.looksFx; // (for the frame cost check)
     this.weather = new WeatherView(this.art);
+    this.atmo = new Atmosphere(this.art);
   }
 
   setZoom(z: number): void {
@@ -1154,11 +1158,16 @@ export class View implements HudTarget {
   }
 
   private updateWeather(dt: number): void {
-    const kind = this.mapWeather();
+    // a run stop's atmosphere (plans/06 PR 7): the snapshot's look picks it, outside a run (or a dungeon) there is none
+    const run = this.saga ? myRun() : null;
+    this.atmo.applyAtmosphere(run ? runAtmosphere(run) : null);
+    const kind = this.atmo.weatherKind ?? this.mapWeather();
     const w = client.weather;
-    this.weather.setKind(this.inside ? null : kind, w?.prev, serverNow() - (w?.since ?? 0), this.t);
+    // a weather the atmosphere asks for has no server timeline: show it from the start
+    this.weather.setKind(this.inside && !this.atmo.weatherKind ? null : kind, this.atmo.weatherKind ? undefined : w?.prev, this.atmo.weatherKind ? 1e9 : serverNow() - (w?.since ?? 0), this.t);
     const [vx, vy, vw, vh] = this.viewRect();
     this.weather.update(dt, vx, vy, vw, vh, this.t);
+    this.atmo.update(dt, vw, vh);
     const snowy = this.wantSnowGround();
     if (snowy !== this.snowGround && this.ground) {
       this.snowGround = snowy;
@@ -1177,7 +1186,7 @@ export class View implements HudTarget {
     if (this.cave) {
       // the caves out in the world are for exploring, not fighting: a little less pitch black than the troll cave;
       // a saga dungeon is as dark as a cave but in its own colour, so its torches and rest stones pool light
-      const amb: [number, number, number] = this.saga ? dungeonAmbient(this.saga) : this.area === 'dungeon' ? [0.2, 0.19, 0.27] : [0.3, 0.28, 0.37];
+      const amb: [number, number, number] = this.saga ? scaledAmbient(dungeonAmbient(this.saga), this.atmo.look) : this.area === 'dungeon' ? [0.2, 0.19, 0.27] : [0.3, 0.28, 0.37];
       sky = { ...sky, ambient: amb, dark: 1, shadowAlpha: 0, wind: 0 };
       on = 1;
     } else if (this.inside) {
@@ -1199,7 +1208,7 @@ export class View implements HudTarget {
 
     // lamps (a lantern only outdoors after dark, or in the cave; the one in bed glows softly; in a saga dungeon as
     // bright as its floor allows). Indoors, the haze of lamps outside the room would show over the dark around it.
-    const lit = this.lampsOn * (this.saga ? dungeonLamps(this.saga) : 1);
+    const lit = this.lampsOn * (this.saga ? dungeonLamps(this.saga) * this.atmo.lampReachScale : 1);
     const room = this.inside ? HOUSE_ROOM : null;
     const inRoom = (l: Lamp) => !room || (l.x >= room.x * TILE && l.x < (room.x + room.w) * TILE && l.y >= room.y * TILE && l.y < (room.y + room.h) * TILE);
     for (const ov of this.objects.values()) ov.lamp?.update(lit, this.t, inRoom(ov.lamp));
@@ -1489,6 +1498,7 @@ export class View implements HudTarget {
     }
 
     // the dungeons' marks on the ground: a boss's attacks on their way, runes, the ring under your target
+    this.atmo.drawGround(vx, vy, vw, vh, this.t);
     this.sagaFx.drawGround();
 
     // --- everything else, back to front ---
@@ -1668,6 +1678,7 @@ export class View implements HudTarget {
 
     // --- weather over everything (lit like the rest) ---
     this.weather.draw(vx, vy, vw, vh);
+    this.atmo.draw(vx, vy, this.t);
   }
 
   /** The dungeons' flames and glows: their frames hold every look, then every look again a step on (SAGA_STEPPED). */
@@ -2029,6 +2040,7 @@ export class View implements HudTarget {
       const data = ov.o.kind === 'gear_stand' ? ov.o.data : undefined;
       if (data?.startsWith(STAND_PREFIX) && ov.x > vx - 40 && ov.x < vx + vw + 40 && ov.y > vy - 40 && ov.y < vy + vh + 40) this.looksFx.drawStand(ov.x + ov.sprite.w / 2, ov.y + 17, data.slice(STAND_PREFIX.length), this.t);
     }
+    this.atmo.drawBright(vx, vy, vw, vh, this.t);
     this.sagaFx.drawBright();
     setAdditiveBlendMode(true);
     this.drawPlayerGlows();
