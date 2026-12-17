@@ -11,6 +11,7 @@ export * from './protocol.ts';
 export * from './sim.ts';
 export * from './homekeys.ts';
 export * from './house.ts';
+export * from './holme.ts';
 export * from './rooms.ts';
 export * from './weather.ts';
 export * from './chat.ts';

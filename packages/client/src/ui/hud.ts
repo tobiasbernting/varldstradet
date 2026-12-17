@@ -1,5 +1,5 @@
 // HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
-import { A11Y_T, GARDEN_T, HOTBAR_SIZE, HOUSE_T, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
+import { A11Y_T, GARDEN_T, HOTBAR_SIZE, HOUSE_T, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHolmeKey, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
 import { Minimap } from './minimap.ts';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
@@ -208,7 +208,8 @@ export class Hud {
       // whose house this is
       const owner = client.world?.players[ownerOfHome(me.area)];
       chips.append(h('div', { class: 'chip house' }, `🏠 ${owner && owner.id !== me.id ? houseTitle(owner.name) : HOUSE_T.myHouse}`));
-    } else if (me && isSagaKey(me.area)) chips.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
+    } else if (me && isHolmeKey(me.area)) chips.append(h('div', { class: 'chip house' }, `🏝️ ${areaName(me.area, client.world ?? undefined)}`));
+    else if (me && isSagaKey(me.area)) chips.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
   }
 
   /**

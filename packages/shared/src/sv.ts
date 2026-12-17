@@ -1421,6 +1421,16 @@ export const HOUSE_T = {
 };
 
 /** Possessive for a house: "Astrids hus", "Lars hus". */
+/** A hero's holme (DESIGN.md 7.5). */
+export const HOLME_T = {
+  myHolme: 'Min holme',
+  /** "Astrids holme", "Lars holme" (as houseOf). */
+  holmeOf: '{name} holme',
+  welcomeOwn: 'Din holme! Klädkistan har dina kläder, Hundkojan dina djurs.',
+  backToTown: 'Tillbaka till Tinget',
+};
+export const holmeTitle = (name: string): string => fmt(HOLME_T.holmeOf, { name: /[sxzSXZ]$/.test(name) ? name : `${name}s` });
+
 export const houseTitle = (name: string): string => fmt(HOUSE_T.houseOf, { name: /[sxzSXZ]$/.test(name) ? name : `${name}s` });
 
 /** The pets that come along on a run (pets.ts has their names and blurbs). */

@@ -542,6 +542,7 @@ export class SagaUi {
       if (c.ui === 'sagaClass') this.open('class');
       else if (c.ui === 'saga') this.open('volva');
       else if (c.ui === 'looks') this.openLooks(c.id ?? null);
+      else if (c.ui === 'petGear') this.openLooks(null, { tab: 'pet' }); // (Hundkojan on your holme)
     });
     bus.on('change', (c) => this.fromServer(c));
     bus.on('me', () => {

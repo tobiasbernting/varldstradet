@@ -891,6 +891,12 @@ runs in memory with `LOBBY_PREVIEW=town` or `LOBBY_PREVIEW=holme`; the live lobb
 world (area `farm`), so the run code needs no change; homes will be areas of their own (`home:<character>`). The plan:
 https://claude.ai/artifact/6uYQDgNvKkDrCTrVffbSTq
 
+**Your holme (phase 3).** Every hero has a holme of their own, an area keyed `holme:<player id>` (`holme.ts`), made the
+first time they go there and saved like a house. In the town, walking off the south end of Bifrost takes you to your holme;
+walking off the holme's Bifrost takes you back. Klädkistan opens your looks and Hundkojan your pets' gear; nothing on a holme
+can be changed yet, and only its owner can get there (visiting comes with the town). A lobby without void (today's Gården)
+has no Bifrost, so none of this is reachable from the live game yet.
+
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
 | Rule | What it means |
