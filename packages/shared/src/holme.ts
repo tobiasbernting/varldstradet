@@ -89,14 +89,18 @@ export function tickHolme(holme: WorldState, out: Change[]): void {
   }
 }
 
-/** What a hero can use on a holme: the longhouse (in), Klädkistan (clothes) and Hundkojan (pets). Nothing on it can be changed yet. */
+/** What a hero can use on a holme: the longhouse (in), Klädkistan (clothes) and Hundkojan (the first pet, then pets' gear). Nothing on it can be changed yet. */
 export function holmeAct(world: WorldState, p: PlayerState, tx: number, ty: number): Change[] {
   const obj = objectAt(world, tx, ty);
   if (!obj) return [];
   if (obj.kind === 'longhouse') return enterHouseFromHolme(world, p.id);
   const use = objectDef(obj.kind).interact;
   if (use === 'wardrobe') return [{ t: 'open', to: p.id, ui: 'clothes' }];
-  if (use === 'petgear') return [{ t: 'open', to: p.id, ui: 'petGear' }];
+  if (use === 'petgear') {
+    // a hero without a pet takes the first one here, free, as at the old lobby's kennel (adoptPet)
+    const firstPet = world.area === holmeKey(p.id) && !(p.stats.petAdopted ?? 0) && !Object.keys(p.pets?.owned ?? {}).length;
+    return [firstPet ? { t: 'open', to: p.id, ui: 'kennel', id: obj.id } : { t: 'open', to: p.id, ui: 'petGear' }];
+  }
   return [];
 }
 

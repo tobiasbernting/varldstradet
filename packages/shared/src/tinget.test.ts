@@ -1,15 +1,8 @@
-import { afterAll, describe, expect, it } from 'vitest';
-import { NPCS } from './data.ts';
-import { mapH, mapW, tileIndex } from './map.ts';
-import { isSolidForPlayer } from './sim.ts';
-import { generateHolme, generateTown } from './tinget.ts';
-import type { WorldState } from './types.ts';
-
-// generateTown / generateHolme move the lobby NPCs; put them back for the other test files
-const saved = Object.fromEntries(Object.entries(NPCS).map(([k, n]) => [k, { ...n }]));
-afterAll(() => {
-  for (const [k, n] of Object.entries(saved)) Object.assign((NPCS as Record<string, object>)[k]!, n);
-});
+import { describe, expect, it } from 'vitest';
+import { SPAWN, addObject, emptyWorld, mapH, mapW, tileIndex } from './map.ts';
+import { createPlayer, isSolidForPlayer } from './sim.ts';
+import { generateHolme, generateTown, generateWorld, relayLobby } from './tinget.ts';
+import { TILE, type WorldState } from './types.ts';
 
 const kinds = (w: WorldState) => Object.values(w.objects).map((o) => o.kind);
 
@@ -93,5 +86,46 @@ describe('a holme (home greybox)', () => {
     const r = reach(holme, 32, 33);
     expect(near(holme, r, 32, 1)).toBe(true);
     expect(near(holme, r, 24, 35)).toBe(true);
+  });
+});
+
+describe('the lobby saved before the town', () => {
+  /** A save of the old homestead lobby: grass, its farmhouse and kennel, a hero by the house and their dog. */
+  function oldSave(): WorldState {
+    const w = emptyWorld();
+    addObject(w, 'house', 8, 5);
+    addObject(w, 'kennel', 18, 21);
+    for (let i = 0; i < 40; i++) addObject(w, 'tree_pine', i, 60);
+    const p = createPlayer(w, 'Astrid', { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' });
+    p.x = 10.5 * TILE;
+    p.y = 9.5 * TILE;
+    w.animals[w.nextId] = { id: w.nextId++, species: 'dog', name: 'Fido', x: p.x, y: p.y + 3, facing: 'down', moving: true, hearts: 0, heartProgress: 0, fed: false, petted: true, owner: p.id } as WorldState['animals'][number];
+    return w;
+  }
+
+  it('is laid again as Tinget vid Asken once; heroes and pets stand on the square, no stored id is reused', () => {
+    const w = oldSave();
+    const oldIds = Object.keys(w.objects).map(Number);
+    const hero = Object.values(w.players)[0]!;
+    const before = { players: Object.keys(w.players), animals: Object.keys(w.animals), inv: JSON.stringify(hero.inventory) };
+    expect(relayLobby(w)).toBe(true);
+    expect(w.terrain).toEqual(generateWorld().terrain);
+    expect(kinds(w).sort()).toEqual(kinds(generateWorld()).sort());
+    for (const id of Object.keys(w.objects).map(Number)) expect(oldIds).not.toContain(id);
+    expect([Object.keys(w.players), Object.keys(w.animals), JSON.stringify(hero.inventory)]).toEqual([before.players, before.animals, before.inv]);
+    const r = reach(w, SPAWN.x, SPAWN.y);
+    const at = (o: { x: number; y: number }) => tileIndex(w, Math.floor(o.x / TILE), Math.floor(o.y / TILE));
+    expect(r.has(at(hero))).toBe(true);
+    for (const a of Object.values(w.animals)) expect(w.terrain[at(a)]).not.toBe('void');
+    // once only
+    const again = JSON.stringify(w);
+    expect(relayLobby(w)).toBe(false);
+    expect(JSON.stringify(w)).toBe(again);
+  });
+
+  it('a new server starts in the town and is never laid again', () => {
+    const w = generateWorld();
+    expect(w.terrain).toContain('void');
+    expect(relayLobby(w)).toBe(false);
   });
 });

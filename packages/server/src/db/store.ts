@@ -5,7 +5,7 @@ import { inArray, sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, generateTown, hideNpcs, useTownNpcSpots, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
+import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, hideNpcs, relayLobby, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
 import * as s from './schema.ts';
 import { PgAccessStore } from './accessStore.ts';
 
@@ -23,14 +23,10 @@ export interface Store {
 export class MemoryStore implements Store {
   constructor(
     private seed = 1337,
-    /** A greybox to show as the lobby instead (LOBBY_PREVIEW; DESIGN.md 7.5). */
-    private preview?: 'town' | 'holme',
+    /** A holme's greybox to show as the lobby instead (LOBBY_PREVIEW=holme; DESIGN.md 7.5). */
+    private preview?: 'holme',
   ) {}
   async load(): Promise<WorldState> {
-    if (this.preview === 'town') {
-      useTownNpcSpots();
-      return generateTown();
-    }
     if (this.preview === 'holme') {
       hideNpcs();
       return generateHolme();
@@ -126,7 +122,9 @@ export class PgStore implements Store {
         this.worldDirty = true;
       }
     }
-    rebuildOccupancy(world);
+    // a lobby saved before Tinget vid Asken: laid again as the town, once (its old objects leave the database below)
+    if (relayLobby(world)) console.log('laid the lobby again as Tinget vid Asken');
+    else rebuildOccupancy(world);
     world.areas = {};
     for (const row of await this.db.select().from(s.areas)) {
       // dungeons start over

@@ -382,12 +382,12 @@ export const NPCS: Record<string, NpcDef> = {};
 NPCS.stina = {
   id: 'stina',
   name: 'Smed-Stina',
-  x: 37,
-  y: 17,
+  x: 48,
+  y: 42,
   appearance: { skin: '#b97a4e', hair: '#c43a2a', hairStyle: 'ponytail' },
   outfit: { shirt: 'shirt_overalls', pants: 'pants_blue', shoes: 'shoes_boots' },
   greeting: ['Hör du hammaren? Det är jag!', 'Sten och malm, det är mina favoriter.', 'Ädelstenar från bergen är underbara.'],
-  routine: [{ at: 0, x: 37, y: 17 }],
+  routine: [{ at: 0, x: 48, y: 42 }],
 };
 
 /** Völvan Sigrun, the seeress who tells the saga, by Kämpastenen on the square. */

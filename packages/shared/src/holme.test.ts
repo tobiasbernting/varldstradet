@@ -1,12 +1,13 @@
 // A hero's own holme (DESIGN.md 7.5, phase 3): walked to over Bifrost from the town, made once, with Klädkistan and Hundkojan.
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   HOLME_DOOR,
-  NPCS,
   TILE,
   createPlayer,
   generateTown,
-  generateWorld,
+  adoptPet,
+  nameAnimal,
+  T,
   getArea,
   holmeKey,
   homeKey,
@@ -21,12 +22,6 @@ import {
   type SimCtx,
   type WorldState,
 } from './index.ts';
-
-// generateTown moves the lobby NPCs; put them back for the other test files
-const saved = Object.fromEntries(Object.entries(NPCS).map(([k, n]) => [k, { ...n }]));
-afterAll(() => {
-  for (const [k, n] of Object.entries(saved)) Object.assign((NPCS as Record<string, object>)[k]!, n);
-});
 
 const ctx = (): SimCtx => ({ season: 'none', rnd: mulberry32(7), now: 1_000_000 });
 const look = { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' as const };
@@ -105,7 +100,7 @@ describe('the holme', () => {
     for (const k of ['fardport', 'gear_stand', 'trophy_draugkung', 'solruna']) expect(kinds).not.toContain(k);
   });
 
-  it('Klädkistan opens the looks and Hundkojan the pets\' gear', () => {
+  it('Klädkistan opens the looks; Hundkojan gives the first pet, free and once, then opens the pets\' gear', () => {
     const { farm, a } = town();
     stand(a, 32, mapH(farm) - 2);
     settle(farm);
@@ -115,15 +110,19 @@ describe('the holme', () => {
     stand(a, chest.x, chest.y + 1);
     expect(performAction(holme, a.id, chest.x, chest.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'clothes' });
     stand(a, hut.x, hut.y + 1);
+    expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'kennel', id: hut.id });
+    expect(adoptPet(farm, a.id, 'cow', ctx())).toEqual([]);
+    const got = adoptPet(farm, a.id, 'cat', ctx());
+    const named = got.find((c) => c.t === 'open' && c.ui === 'nameAnimal') as { id: number } | undefined;
+    const pet = Object.values(holme.animals).find((x) => x.owner === a.id)!;
+    expect([pet.species, pet.id]).toEqual(['cat', named?.id]);
+    expect(nameAnimal(farm, a.id, pet.id, 'Misse')).toContainEqual({ t: 'animal', id: pet.id, animal: pet, area: holmeKey(a.id) });
+    expect(adoptPet(farm, a.id, 'dog', ctx()).some((c) => c.t === 'toast' && c.text === T.kennelOnce)).toBe(true);
     expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'petGear' });
-  });
-
-  it('today\'s Gården has no Bifrost to walk off: nothing changes there', () => {
-    const farm = generateWorld(1);
-    const a = createPlayer(farm, 'Bo', look);
-    setOnline(farm, a.id, true);
-    stand(a, 32, mapH(farm) - 2);
+    // it comes along to town
+    stand(a, 32, 1);
     settle(farm);
     expect(a.area).toBe('farm');
+    expect(Object.values(farm.animals).filter((x) => x.owner === a.id)).toHaveLength(1);
   });
 });

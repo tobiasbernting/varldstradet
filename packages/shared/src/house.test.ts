@@ -12,7 +12,7 @@ import {
   awardTrophy,
   createPlayer,
   enterHouse,
-  generateWorld,
+  emptyWorld,
   getArea,
   homeKey,
   isHomeKey,
@@ -35,7 +35,8 @@ const ctx = (): SimCtx => ({ season: 'none', rnd: mulberry32(7), now: 1_000_000 
 const look = { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' as const };
 
 function lobby(): { farm: WorldState; a: PlayerState; b: PlayerState } {
-  const farm = generateWorld(1);
+  // a lobby without the town (no void): its farmhouse door asks whose house (in the town, a house is on its holme)
+  const farm = emptyWorld();
   const a = createPlayer(farm, 'Astrid', look);
   const b = createPlayer(farm, 'Bo', look);
   setOnline(farm, a.id, true);
