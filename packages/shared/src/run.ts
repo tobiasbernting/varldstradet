@@ -7,6 +7,7 @@ import type { ClassId, DungeonId, PathTraits, RunBuffs, SpellMod } from './saga.
 import { noBuffs } from './saga.ts';
 import { hashInts, mulberry32 } from './rng.ts';
 import type { WeatherKind } from './types.ts';
+import type { RunLook } from './stoplayout.ts';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -307,6 +308,11 @@ export interface RunSave {
   /** The fastest win per chapter's boss (ms of run time), and how many times each was won. */
   best: Partial<Record<DungeonId, number>>;
   clears: Partial<Record<DungeonId, number>>;
+  /**
+   * The options (terrain, atmosphere, story) of this hero's last run per chapter, so the next run of it rolls three others. Left out
+   * on saves from before: no restriction. Stored in the player's JSON with the rest of this record, so no migration is needed.
+   */
+  last?: Partial<Record<DungeonId, RunLook>>;
 }
 
 export const newRunSave = (): RunSave => ({ seeds: 0, earned: 0, tree: [], runs: 0, wins: 0, wipes: 0, timeouts: 0, zones: 0, best: {}, clears: {} });
@@ -659,6 +665,8 @@ export interface RunSnap {
   /** The chapter's dungeon (its boss, its look). */
   boss: DungeonId;
   weather: WeatherKind;
+  /** The run's options of terrain, atmosphere and story (0 to 2). Nothing reads them yet. */
+  look: RunLook;
   /** Vulkan branch completion and marker positions in tiles. */
   branches?: { done: [boolean, boolean]; markers: { x: number; y: number }[] };
   modifiers: string[];

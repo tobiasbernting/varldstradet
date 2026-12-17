@@ -808,11 +808,6 @@ body.touch .saga-hint {
   bottom: auto;
   top: calc(52 * var(--u)); /* (under the run bar, not printed behind it) */
 }
-/* small screens: bigger words in the tracker */
-body.touch .saga-tracker {
-  width: calc(96 * var(--u));
-  font-size: max(var(--fs), calc(4.2 * var(--u) * var(--txt)));
-}
 .saga-hint.fade {
   animation: saga-hint 9s ease-in-out forwards;
 }
@@ -828,37 +823,6 @@ body.touch .saga-tracker {
   100% {
     opacity: 0;
   }
-}
-
-/* ---- the quest tracker ---- */
-.saga-tracker {
-  position: absolute;
-  right: calc(2 * var(--u));
-  top: calc(18 * var(--u));
-  width: calc(82 * var(--u));
-  background: rgba(24, 18, 30, 0.62);
-  border-radius: calc(2.5 * var(--u));
-  padding: calc(1 * var(--u)) calc(2 * var(--u));
-  color: #f4ead8;
-  font-size: max(var(--fs), calc(3.5 * var(--u) * var(--txt)));
-  line-height: 1.25;
-  cursor: pointer;
-}
-.saga-tracker .head {
-  font-weight: 900;
-  color: #ffd86a;
-  display: flex;
-  justify-content: space-between;
-}
-.saga-tracker .line {
-  margin-top: calc(0.8 * var(--u));
-}
-.saga-tracker .line b {
-  color: #fff;
-}
-.saga-tracker .line.done,
-.saga-tracker .line.done b {
-  color: #9fff8a;
 }
 
 /* ---- markers over villagers ---- */

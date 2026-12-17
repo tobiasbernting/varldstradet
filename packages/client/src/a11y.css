@@ -7,8 +7,6 @@
   --fs: calc(16px * var(--txt));
   --tap: 48px;
   --tap-big: 56px;
-  --ring: #fff;
-  --ring-in: #1a56a8;
 }
 
 /* ---- seeing where you are: the keyboard's focus ring and the gamepad's, the same everywhere ---- */
@@ -17,9 +15,9 @@
 }
 :focus-visible,
 .pad-focus {
-  outline: 4px solid var(--ring) !important;
-  outline-offset: 2px !important;
-  box-shadow: 0 0 0 7px var(--ring-in) !important;
+  /* a soft gold glow that follows the element's own corners, not a ring; only for the keyboard and the pad (never after a tap or click) */
+  outline: none !important;
+  box-shadow: 0 0 10px 4px rgba(255, 200, 60, 0.95) !important;
   position: relative;
   z-index: 2;
 }
@@ -285,7 +283,6 @@ body.touch:not(.saga-fight) .run-btn {
 .a11y-contrast .saga-member,
 .a11y-contrast .saga-boss,
 .a11y-contrast .saga-cast,
-.a11y-contrast .saga-tracker,
 .a11y-contrast .saga-yell,
 .a11y-contrast .saga-down .box,
 .a11y-contrast .chip,
@@ -563,10 +560,6 @@ button.chip {
   background: rgba(0, 0, 0, 0.78) !important;
   color: #fff !important;
 }
-.saga-tracker .head,
-.saga-tracker .head span {
-  color: #ffe9a8;
-}
 .run-bar {
   margin-top: 16px;
 }
@@ -735,7 +728,4 @@ button.pick:disabled {
   padding: 8px 0 0;
   margin-top: 8px;
   z-index: 2;
-}
-.saga-tracker {
-  background: rgba(24, 18, 30, 0.86);
 }

@@ -121,30 +121,3 @@
   }
 }
 
-/* the HUD's button: a scroll and the word, with a dot when something new was written */
-.round.log-btn {
-  width: auto;
-  min-width: 48px;
-  padding: 0 14px;
-  border-radius: 999px;
-  gap: 6px;
-  position: relative;
-  font-size: max(var(--fs), calc(16px * var(--txt)));
-  font-weight: 800;
-  color: var(--ink);
-}
-.round.log-btn .ic {
-  font-size: calc(22px * var(--txt));
-  line-height: 1;
-}
-.round.log-btn .dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #e8312a;
-  border: 3px solid #fff;
-  box-sizing: border-box;
-}

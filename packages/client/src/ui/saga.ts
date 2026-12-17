@@ -8,6 +8,7 @@
 import {
   RUN_T,
   LOG_T,
+  GARDEN_T,
   A11Y_T,
   ATTACK_KINDS,
   BLOCK_SPECIES,
@@ -114,6 +115,7 @@ import {
   spendCtx,
   stopTarget,
   levelOf,
+  showsLevel,
   liveTarget,
   myClass,
   posOf,
@@ -140,6 +142,7 @@ import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
 import { announce } from './access.ts';
 import { cards } from './info.ts';
+import { currentObjective } from './objective.ts';
 import { centerColumn, lane, readMs, say, type LogKind } from './lane.ts';
 import { targetCueContext, targetCueText } from '../lane-priority.ts';
 import { calm, currentDevice } from '../a11y.ts';
@@ -476,7 +479,8 @@ export class SagaUi {
   private wasDown = false;
   private wasFrozen = false;
   private tracker = h('div', { class: 'saga-tracker' });
-  private trackerOpen = true;
+  /** The chip at the top left of Gården is closed to begin with (one short line); a tap opens the details under it. */
+  private trackerOpen = false;
   /** The dungeon the aiming hint was shown for (it shows once when you come in). */
   private hintFor: string | null = null;
   private hintText: HTMLElement | null = null;
@@ -506,32 +510,23 @@ export class SagaUi {
     document.addEventListener('vt:mark', () => toggleMark());
     this.castBar.append(this.castFill, this.castName);
     this.markFlash.hidden = true;
-    hudRoot.append(this.party, this.units, this.bar, this.tracker, this.down, this.markFlash);
+    hudRoot.append(this.party, this.units, this.bar, this.down, this.markFlash);
+    // the objective chip is the first thing at the top left of the HUD (ui/hud.ts keeps a slot for it, next to the little icons)
+    (hudRoot.querySelector('.hud-obj') ?? hudRoot).append(this.tracker);
     // the spender's card (and the big button's) shows how a fight goes, in pictures
     cards.picture = (key) => (key in CLASSES ? fightStrip(key as ClassId) : null);
     // the boss bar and the cast bar hang in the column under the message lane (ui/lane.ts)
     centerColumn(hudRoot).prepend(this.boss, this.castBar, this.wave);
-    // the tracker hangs under the HUD's round buttons, wherever they wrap to (on a short screen they take two rows)
-    const place = (): void => {
-      const hr = document.querySelector<HTMLElement>('.hud-right');
-      const root = this.tracker.offsetParent as HTMLElement | null;
-      if (!hr || !root) return;
-      this.tracker.style.top = `${Math.max(0, hr.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 8)}px`;
-    };
-    window.addEventListener('resize', place);
-    window.setInterval(place, 700);
-    onTap(this.tracker, () => {
-      this.trackerOpen = !this.trackerOpen;
-      this.renderTracker();
+    // a tap anywhere else puts the details away again
+    document.addEventListener('pointerdown', (e) => {
+      if (this.trackerOpen && !(e.target as HTMLElement | null)?.closest?.('.saga-tracker')) this.setTracker(false);
     });
     // the gamepad's face buttons (ui/gamepad.ts): a spell, or its card while the explain mode is on
     document.addEventListener('vt:spell', (e) => this.padPress((e as CustomEvent<number>).detail));
     document.addEventListener('vt:explain', () => this.setExplain(!cards.mode));
     document.addEventListener('vt:device', () => this.refreshLabels());
-    // the family list sits with the chat button
-    const fam = h('div', { class: 'round small', title: T.familyBtn }, '👪');
-    onTap(fam, () => this.open('family'));
-    (social.querySelector('.social-more') ?? social).append(fam); // (behind the "more" button on a short screen)
+    // (plan 5.4: the family button is a tile in ☰ now, ui/hudmenu.ts; it asks for the window with this event)
+    document.addEventListener('vt:family', () => this.open('family'));
 
     // the gear window: the HUD's ⚔️ button and the gamepad's Select ask for it
     document.addEventListener('vt:gear', () => {
@@ -1323,31 +1318,67 @@ export class SagaUi {
     }
   }
 
-  // ---- the quest tracker ----
+  // ---- the objective chip (the quest tracker) ----
 
   private trackerHidden(): boolean {
     return !myPlayer() || document.body.classList.contains('saga-bossfight');
   }
 
+  private setTracker(open: boolean): void {
+    this.trackerOpen = open;
+    this.renderTracker();
+  }
+
+  /**
+   * Plan 5.4: out of a run ONE chip at the top left with the next step in a short line ("❗ Prata med Völvan Sigrun"). A tap opens the
+   * details under it (the whole chapter goal and the villagers' quests, as the tracker always had, and the hero level and stars that
+   * were chips of their own); a tap on the chip again, or anywhere else, puts them away. It is a button, so the keyboard and the pad's
+   * HUD ring reach it. In a run the run's own chip takes its place (ui/run.css hides this one).
+   */
   private renderTracker(): void {
     const me = myPlayer();
     this.tracker.hidden = this.trackerHidden();
     if (!me || this.tracker.hidden) return;
     const prog = readProgress(me);
+    const obj = currentObjective(me);
+    const open = this.trackerOpen;
     clear(this.tracker);
-    this.tracker.append(h('div', { class: 'head' }, T.sagaJournalTab, h('span', null, this.trackerOpen ? '▾' : '▸')));
-    if (!this.trackerOpen) return;
+    const chip = h(
+      'button',
+      { class: `obj-chip${chapterDone(prog) && prog.heard ? ' done' : ''}`, type: 'button', 'aria-expanded': String(open), 'aria-label': `${GARDEN_T.objName}: ${obj.text}. ${GARDEN_T.objOpen}` },
+      h('span', { class: 'ic', 'aria-hidden': 'true' }, obj.icon),
+      h('span', { class: 'lb' }, obj.text),
+      h('span', { class: 'ar', 'aria-hidden': 'true' }, open ? '▾' : '▸'),
+    );
+    cards.info(chip, obj.icon, GARDEN_T.objName, `${obj.text}. ${GARDEN_T.objInfo}`);
+    cards.tap(chip, () => this.setTracker(!this.trackerOpen));
+    this.tracker.append(chip);
+    if (!open) return;
+    const details = h('div', { class: 'obj-details', role: 'group', 'aria-label': GARDEN_T.objName });
+    details.append(h('div', { class: 'head' }, T.sagaJournalTab));
     const ch = SAGA_CHAPTERS[prog.chapter];
     if (ch) {
       const line = !prog.heard ? T.sagaVisitVolva : chapterDone(prog) ? T.sagaBackToVolva : ch.goal;
-      this.tracker.append(h('div', { class: `line${prog.heard && chapterDone(prog) ? ' done' : ''}` }, `${prog.heard ? '🎯' : '❗'} ${line}`));
+      details.append(h('div', { class: `line${prog.heard && chapterDone(prog) ? ' done' : ''}` }, `${prog.heard ? '🎯' : '❗'} ${line}`));
     }
     for (const q of SAGA_QUESTS) {
       const st = questState(me, q);
       if (st !== 'active' && st !== 'ready') continue;
       const npc = NPCS[q.npc]?.name ?? q.npc;
-      this.tracker.append(h('div', { class: `line${st === 'ready' ? ' done' : ''}` }, `${q.title}: `, h('b', null, st === 'ready' ? fmt(T.sagaQuestReadyAt, { npc }) : fmt(T.sagaQuestAt, { n: Math.min(q.count, questCount(me, q)), count: q.count }))));
+      details.append(h('div', { class: `line${st === 'ready' ? ' done' : ''}` }, `${q.title}: `, h('b', null, st === 'ready' ? fmt(T.sagaQuestReadyAt, { npc }) : fmt(T.sagaQuestAt, { n: Math.min(q.count, questCount(me, q)), count: q.count }))));
     }
+    // the hero level (it was a chip of its own): a tap opens the journal's level page; and the stars
+    if (showsLevel(me)) {
+      const lv = h('button', { class: 'lv', type: 'button', 'aria-label': `${fmt(T.sagaLevelChip, { n: levelOf(me) })}. ${GARDEN_T.levelLine}` }, `⭐ ${fmt(T.sagaLevelChip, { n: levelOf(me) })}`);
+      cards.info(lv, '⭐', fmt(T.sagaLevelChip, { n: levelOf(me) }), T.sagaLevelChipTip);
+      cards.tap(lv, () => {
+        this.setTracker(false);
+        this.open('journal');
+      });
+      details.append(lv);
+    }
+    if (me.stars > 0) details.append(h('div', { class: 'line' }, `⭐ ${fmt(GARDEN_T.starsLine, { n: me.stars })}`));
+    this.tracker.append(details);
   }
 
   // ---- windows ----

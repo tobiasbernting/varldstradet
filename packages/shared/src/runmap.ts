@@ -12,7 +12,6 @@ import { MOB_ARCHETYPE } from './mobs.ts';
 import { addObject, objectAt, removeObject } from './map.ts';
 import {
   BOSS_PACKS,
-  BOSS_STOP,
   FLOCK_PACKS,
   LATT_BOSS_PACKS,
   LATT_FLOCK_PACKS,
@@ -22,15 +21,12 @@ import {
   RUN_LEVELS,
   isEasy,
   MINI_PACKS,
-  MINI_STOP,
   MODIFIERS,
-  REST_STOP,
   ROUTE_MINI_ROW,
   ROUTE_REST_ROW,
   ROUTE_ROWS,
   RUN_BIOMES,
   WING_HP,
-  ZONE_TEMPLATES,
   ELITE_HP,
   ELITE_PACKS,
   TREASURE_PACKS,
@@ -45,10 +41,12 @@ import {
   type RouteNodeSnap,
   type RunBiome,
   type RunLevel,
-  type ZoneRoom,
 } from './run.ts';
+import { layoutStop, stopStreams, type Rect, type RunLook, type StopStreams } from './stoplayout.ts';
+export { stopStreams } from './stoplayout.ts';
+export type { RunLook, StopStreams } from './stoplayout.ts';
 import { STOP_INTROS, STOP_NAMES } from './sv.ts';
-import { MAP_H, MAP_W, type Terrain, type WeatherKind, type WorldState } from './types.ts';
+import { type Terrain, type WeatherKind, type WorldState } from './types.ts';
 
 // ---------------------------------------------------------------------------
 // The route: a graph of stops
@@ -168,6 +166,8 @@ export interface StopPlan {
   weather: WeatherKind;
   flipX: boolean;
   flipY: boolean;
+  /** The run's three rolls (the same on every stop of the run). Nothing reads them yet: the terrain, story and atmosphere engines will. */
+  look: RunLook;
   def: SagaDungeonDef;
   solid: Terrain;
   /** The packs (indices in the map's packs) that must fall before the gate opens; empty when the mid-boss opens it (or nothing closes it). */
@@ -198,6 +198,8 @@ export interface RunPlan {
   route: RoutePlan;
   /** The plan of every stop, by the stop's id. */
   stops: StopPlan[];
+  /** The run blueprint's rolls: the option (0 to 2) of terrain, atmosphere and story, copied to every stop. */
+  look: RunLook;
 }
 
 export interface RunOptions {
@@ -210,14 +212,11 @@ export interface RunOptions {
   modifiers?: string[];
   /** 0 Lätt or 1 Vanlig (the default). The route is the same for both. */
   level?: RunLevel;
+  /** The options of the starting hero's last run of this chapter: each roll is made among the two others (left out: no restriction). */
+  last?: Partial<RunLook>;
 }
 
 const pick = <T>(rnd: () => number, xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
-
-/** Mirrors a room left-right and/or top-bottom on the 64 × 64 map. */
-function flip(r: { x: number; y: number; w: number; h: number }, fx: boolean, fy: boolean): { x: number; y: number; w: number; h: number } {
-  return { x: fx ? MAP_W - r.x - r.w : r.x, y: fy ? MAP_H - r.y - r.h : r.y, w: r.w, h: r.h };
-}
 
 /** The dungeon's monsters in three strengths (by health): the weakest, those between, the strongest. */
 export function dungeonMobs(d: DungeonId): { small: string[]; medium: string[]; big: string[] } {
@@ -317,27 +316,38 @@ function pickMoves(rnd: () => number, boss: DungeonId, replay: boolean): number[
   return moves.map((_, i) => i).filter((i) => i !== locked);
 }
 
-/** Drops optional rooms of a template: the children of a dropped room are tied to its parent. */
-function dropRooms(rooms: ZoneRoom[], links: [number, number][], drop: number[]): { rooms: ZoneRoom[]; links: [number, number][]; newIndex: number[] } {
-  let ls = links.map((l) => [...l] as [number, number]);
-  for (const d of drop) {
-    const parent = ls.find(([, c]) => c === d)?.[0];
-    ls = ls.filter(([, c]) => c !== d).map(([p, c]) => [p === d && parent !== undefined ? parent : p, c] as [number, number]);
+/** Salt of the stream that rolls a run's look; a stream of its own, so no draw of `generateRun` or `planStop` moves. */
+const LOOK_SALT = 0x100c;
+const LOOK_KEYS = ['terrain', 'atmosphere', 'story'] as const;
+
+/**
+ * The run's three options, from the seed (and the chapter, so two chapters on one seed differ). Each is one of 0, 1 and 2, never
+ * the one in `last` (the starting hero's last run of the chapter) when that is given: it is drawn among the two others.
+ */
+export function rollLook(seed: number, boss: DungeonId, last?: Partial<RunLook>): RunLook {
+  const rnd = mulberry32(hashInts(seed, LOOK_SALT, DUNGEON_IDS.indexOf(boss)));
+  const look = { terrain: 0, atmosphere: 0, story: 0 } as RunLook;
+  for (const k of LOOK_KEYS) {
+    const from = ([0, 1, 2] as const).filter((o) => o !== last?.[k]);
+    // (one draw per roll whether or not it is restricted, so the three rolls stay independent of each other)
+    look[k] = from[Math.floor(rnd() * from.length)]!;
   }
-  const newIndex: number[] = [];
-  const kept: ZoneRoom[] = [];
-  rooms.forEach((r, i) => {
-    if (drop.includes(i)) newIndex.push(-1);
-    else {
-      newIndex.push(kept.length);
-      kept.push(r);
-    }
-  });
-  return { rooms: kept, links: ls.map(([p, c]) => [newIndex[p]!, newIndex[c]!] as [number, number]), newIndex };
+  return look;
 }
 
-/** The plan of one stop. */
-export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel): StopPlan {
+/**
+ * The draw that used to pick a Flock's biome template (`ZONE_TEMPLATES`) from `planStop`'s main stream, between the two flips and the
+ * first pack count. Flock, Stark vakt and Skatt make it; the other kinds never did.
+ *
+ * PR 3 removes the template pick. It must KEEP calling this function (and ignore the result) at the same place, or the main stream
+ * shifts by one draw and the pack counts, pack sizes and big monsters of every existing seed change (packcounts.test.ts pins them).
+ */
+export function drawLegacyTemplate(rnd: () => number, kind: NodeKind): RunBiome {
+  return kind === 'elite' || kind === 'treasure' || kind === 'flock' ? pick(rnd, RUN_BIOMES) : RUN_BIOMES[0]!;
+}
+
+/** The plan of one stop. `look` is the run's rolls; `streams` (default: from the seed and `look`) are the generator streams of PR 3 onward. */
+export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel, look: RunLook = { terrain: 0, atmosphere: 0, story: 0 }, streams: StopStreams = stopStreams(seed, node.id, look)): StopPlan {
   const rnd = mulberry32(hashInts(seed, node.id, 0x20ae));
   const fx = rnd() < 0.5;
   const fy = rnd() < 0.5;
@@ -348,97 +358,44 @@ export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: s
   const wing = wingOf(node.row);
   const members = (lo: number, hi: number, big: boolean): string[] => pack(mobs, wing, Math.min(6, randInt(rnd, lo, hi) + extra), big, rnd);
   const n = (range: readonly number[]): number => randInt(rnd, range[0]!, range[1]!);
-  const at = (r: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } => flip(r, fx, fy);
+  // the geometry (stoplayout.ts); the dice it needs are drawn here, in the order they always were: the flip, then the template
+  const biome = drawLegacyTemplate(rnd, node.kind);
+  const geo = layoutStop({
+    kind: node.kind,
+    flipX: fx,
+    flipY: fy,
+    biome,
+    miniHall: d.rooms.find((r) => r.kind === 'mini') ?? { w: 0, h: 0 },
+    bossHall: d.rooms.find((r) => r.kind === 'boss') ?? { w: 0, h: 0 },
+    guard: mod.some((m) => m.guard),
+    streams,
+  });
+  const { links, endRoom, gate, layout } = geo;
   const rooms: SagaRoom[] = [];
-  let links: [number, number][] = [];
   const required: number[] = [];
-  let endRoom = 0;
-  let gate: StopPlan['gate'] = 'packs';
-  let layout: RunBiome | undefined;
   let packIndex = 0;
   // a big monster (a brute) in a pack: by the wing's chance on every level (half as often on Mycket lätt); always in a Stark vakt
   // (never in the first two rows: those show two slots, so the newcomers are met a stop at a time; the big ones' mates come with them)
   const bigChance = node.kind === 'elite' ? 1 : node.row <= 2 ? 0 : (BIG_CHANCE[Math.min(wing, BIG_CHANCE.length - 1)] ?? 0) * (level === 0 ? BIG_GENTLE : 1);
-  const packRoom = (r: { x: number; y: number; w: number; h: number }, count: number, size: readonly number[]): void => {
+  const packRoom = (r: Rect, count: number, size: readonly number[]): void => {
     const packs = Array.from({ length: count }, () => members(size[0]!, size[1]!, bigChance > 0 && rnd() < bigChance));
     for (let k = 0; k < count; k++) required.push(packIndex + k);
     packIndex += count;
     rooms.push({ ...r, kind: 'pack', packs });
   };
-  switch (node.kind) {
-    case 'elite':
-    case 'treasure':
-    case 'flock': {
-      // a layout of one of the seven biome templates: start, the two rooms of packs and the exit room (the rest stone and the side room go)
-      const t = ZONE_TEMPLATES[pick(rnd, RUN_BIOMES)];
-      layout = t.biome;
-      const cut = dropRooms(t.rooms as ZoneRoom[], t.links, [3, 5]);
-      const table = isEasy(level) ? LATT_FLOCK_PACKS : FLOCK_PACKS;
-      const spec = node.kind === 'elite' ? ELITE_PACKS : node.kind === 'treasure' ? TREASURE_PACKS : table[Math.min(wing, table.length - 1)]!;
-      let order = 0;
-      cut.rooms.forEach((r, i) => {
-        const f = at(r);
-        if (r.role === 'start') rooms.push({ ...f, kind: 'start' });
-        else if (r.role === 'pack') {
-          const a = order++ === 0;
-          const range = a ? spec.a : spec.b;
-          const count = n(range);
-          packRoom(f, count, spec.size);
-        } else if (r.role === 'exit') {
-          rooms.push({ ...f, kind: 'pack', gated: true });
-          endRoom = i;
-        }
-      });
-      links = cut.links;
-      break;
-    }
-    case 'rest': {
-      rooms.push({ ...at(REST_STOP.start), kind: 'start' }, { ...at(REST_STOP.rest), kind: 'rest' }, { ...at(REST_STOP.exit), kind: 'pack' });
-      links = [[0, 1], [1, 2]];
-      endRoom = 2;
-      break;
-    }
-    case 'shop':
-    case 'event': {
-      // a camp: start, a glade in the middle (no stone, no packs) and the exit room; nobody fights here
-      rooms.push({ ...at(REST_STOP.start), kind: 'start' }, { ...at(REST_STOP.rest), kind: 'pack', packs: [] }, { ...at(REST_STOP.exit), kind: 'pack' });
-      links = [[0, 1], [1, 2]];
-      endRoom = 2;
-      break;
-    }
-    case 'mini': {
-      const hall = d.rooms.find((r) => r.kind === 'mini')!;
-      rooms.push({ ...at(MINI_STOP.start), kind: 'start' });
-      const mp = isEasy(level) ? LATT_MINI_PACKS : MINI_PACKS;
-      packRoom(at(MINI_STOP.pack), n(mp.count), mp.size);
-      rooms.push({ ...at({ x: MINI_STOP.hall.x, y: MINI_STOP.hall.y, w: hall.w, h: hall.h }), kind: 'mini' }, { ...at(MINI_STOP.exit), kind: 'pack', gated: true });
-      links = [[0, 1], [1, 2], [2, 3]];
-      endRoom = 3;
-      gate = 'mini';
-      // (the packs before the mini-boss are not what opens the gate behind it)
-      required.length = 0;
-      break;
-    }
-    case 'boss': {
-      const guard = mod.some((m) => m.guard);
-      const hall = d.rooms.find((r) => r.kind === 'boss')!;
-      rooms.push({ ...at(BOSS_STOP.start), kind: 'start' });
-      const bp = isEasy(level) ? LATT_BOSS_PACKS : BOSS_PACKS;
-      packRoom(at(BOSS_STOP.pack), n(bp.count), bp.size);
-      links = [[0, 1]];
-      if (guard) {
-        rooms.push({ ...at(BOSS_STOP.guard), kind: 'mini' });
-        links.push([1, 2]);
-        required.length = 0;
-        gate = 'mini';
-      }
-      const hallAt = { x: BOSS_STOP.hall.x, y: BOSS_STOP.hall.y, w: Math.min(hall.w, BOSS_STOP.hall.w), h: Math.min(hall.h, BOSS_STOP.hall.h) };
-      links.push([guard ? 2 : 1, rooms.length]);
-      endRoom = rooms.length;
-      rooms.push({ ...at(hallAt), kind: 'boss', gated: true });
-      break;
-    }
+  // the pack tables: the range of packs in a room (by its slot) and the size of each pack
+  const table = isEasy(level) ? LATT_FLOCK_PACKS : FLOCK_PACKS;
+  const spec = node.kind === 'elite' ? ELITE_PACKS : node.kind === 'treasure' ? TREASURE_PACKS : table[Math.min(wing, table.length - 1)]!;
+  const mp = isEasy(level) ? LATT_MINI_PACKS : MINI_PACKS;
+  const bp = isEasy(level) ? LATT_BOSS_PACKS : BOSS_PACKS;
+  const slots = { a: spec.a, b: spec.b, mini: mp.count, boss: bp.count };
+  const sizes = { a: spec.size, b: spec.size, mini: mp.size, boss: bp.size };
+  for (const { pack: slot, noPacks, gated, ...r } of geo.rooms) {
+    if (slot) packRoom(r, n(slots[slot]), sizes[slot]);
+    else rooms.push({ ...r, ...(noPacks ? { packs: [] } : {}), ...(gated ? { gated } : {}) });
   }
+  // (the packs before a mid-boss are not what opens the gate behind it)
+  if (gate === 'mini') required.length = 0;
   // which species fill the slots (each one's original or its mate), with dice of their own (mobpacks.ts)
   varyStopPacks(rooms, { seed, node: node.id, row: node.row, bulk: [...mobs.small, ...mobs.medium] });
   // the special pack monsters, from a stream of their own (so the rooms and packs of a seed are what they were)
@@ -456,6 +413,7 @@ export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: s
     weather: fog ? 'fog' : 'cloudy',
     flipX: fx,
     flipY: fy,
+    look,
     def,
     solid: SOLID[boss],
     required,
@@ -484,9 +442,10 @@ export function generateRun(seed: number, opts: RunOptions): RunPlan {
   }
   const replay = !!opts.replay;
   const route = generateRoute(seed, { dungeon: opts.boss, level: opts.level ?? 1 });
-  const stops = route.nodes.map((n) => planStop(seed, n, opts.boss, modifiers, route.level));
+  const look = rollLook(seed, opts.boss, opts.last);
+  const stops = route.nodes.map((n) => planStop(seed, n, opts.boss, modifiers, route.level, look));
   const moves = pickMoves(rnd, opts.boss, replay);
-  return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops };
+  return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops, look };
 }
 
 /** The first dungeon a player has not cleared: the chapter's boss for a run. Null when every dungeon is cleared. */
