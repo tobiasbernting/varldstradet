@@ -33,8 +33,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   frost: [
     CLEAR,
-    { ambientScale: 0.95, lampReachScale: 1, fog: 0.3, tint: [0.85, 0.93, 1, 0.07], particles: 'snow' },
-    { ambientScale: 0.7, lampReachScale: 0.9, fog: 0, tint: [0.25, 0.4, 0.9, 0.09], particles: 'glints' },
+    { ambientScale: 0.95, lampReachScale: 1, fog: 0.4, tint: [0.85, 0.93, 1, 0.07], particles: 'snow' },
+    { ambientScale: 0.76, lampReachScale: 0.82, fog: 0, tint: [0.25, 0.4, 0.9, 0.09], particles: 'glints' },
   ],
   surt: [
     CLEAR,

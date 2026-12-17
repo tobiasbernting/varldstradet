@@ -1,6 +1,7 @@
 // Terrain tiles, world objects, crops and effects — all drawn in code.
 import { type Terrain } from '@varldstradet/shared';
 import { OUTLINE, Px, hash2, shade } from './px.js';
+import { drawKitFrost } from './kits/frost.ts';
 import { drawSaga } from './saga.ts';
 import { drawTinget } from './tinget.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
@@ -736,6 +737,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   set('house_small', [0, 1, 2, 3].map((v) => building(48, 52, ['#e8dcc0', '#f0d8a8', '#dce8c8', '#f4e0e0'][v]!, ['#b5413a', '#6f4a26', '#3b5fa6', '#2f7a3a'][v]!, true, { windows: 2, roofH: 20 })), 0, -4);
   set('lantern', [lantern(0), lantern(1)], 0, -8, true);
   // Cave
+  drawKitFrost(set);
   drawSaga(set);
   drawTinget(set);
   drawDungeonKit(set);
