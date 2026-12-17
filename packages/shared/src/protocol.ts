@@ -40,7 +40,7 @@ export type Change =
   | { t: 'player'; id: string; player: PlayerState | null }
   | { t: 'day'; day: number }
   | { t: 'toast'; to: string | null; text: string }
-  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear'; id?: number; npc?: string }
+  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes'; id?: number; npc?: string }
   | { t: 'quests'; quests: Quest[] }
   | { t: 'fx'; x: number; y: number; kind: 'heart' | 'sparkle' | 'water' | 'chop' | 'poof' | 'coin' | 'hit' | 'arrow' | 'rocket' | 'boom' | 'splash' | 'lasso' | 'honk'; area?: string; from?: { x: number; y: number } }
   /** 2D game: someone said something. `old` marks history sent to a player who just came online. */

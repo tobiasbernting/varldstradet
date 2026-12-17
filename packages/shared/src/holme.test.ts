@@ -1,6 +1,7 @@
 // A hero's own holme (DESIGN.md 7.5, phase 3): walked to over Bifrost from the town, made once, with Klädkistan and Hundkojan.
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  HOLME_DOOR,
   NPCS,
   TILE,
   createPlayer,
@@ -8,6 +9,8 @@ import {
   generateWorld,
   getArea,
   holmeKey,
+  homeKey,
+  leaveHouse,
   mapH,
   mulberry32,
   performAction,
@@ -57,10 +60,27 @@ describe('the holme', () => {
     // the same holme every time: it is made once
     const holme = getArea(farm, holmeKey(a.id))!;
     expect(getArea(farm, holmeKey(a.id))).toBe(holme);
-    // and off its Bifrost, back to the town
-    stand(a, 32, mapH(holme) - 2);
+    // you come in from the top, facing down, and keep walking the way you came
+    expect(a.facing).toBe('down');
+    expect(Math.floor(a.y / TILE)).toBeLessThan(10);
+    // and up off its Bifrost, back to the town
+    stand(a, 32, 1);
     settle(farm);
     expect(a.area).toBe('farm');
+  });
+
+  it('walking up into the longhouse\'s door goes into your house, and out of the house onto your holme', () => {
+    const { farm, a } = town();
+    stand(a, 32, mapH(farm) - 2);
+    settle(farm);
+    stand(a, HOLME_DOOR.x0, HOLME_DOOR.y);
+    a.facing = 'up';
+    a.moving = true;
+    tick(farm, 50, ctx());
+    expect(a.area).toBe(homeKey(a.id));
+    expect(leaveHouse(farm, a.id).length).toBeGreaterThan(0);
+    expect(a.area).toBe(holmeKey(a.id));
+    expect(Math.floor(a.y / TILE)).toBe(HOLME_DOOR.y + 1);
   });
 
   it('starts with the longhouse, Klädkistan and Hundkojan, no sample loot and no färdport', () => {
@@ -78,7 +98,7 @@ describe('the holme', () => {
     const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
     const hut = Object.values(holme.objects).find((o) => o.kind === 'hound_hut')!;
     stand(a, chest.x, chest.y + 1);
-    expect(performAction(holme, a.id, chest.x, chest.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'looks' });
+    expect(performAction(holme, a.id, chest.x, chest.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'clothes' });
     stand(a, hut.x, hut.y + 1);
     expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'petGear' });
   });

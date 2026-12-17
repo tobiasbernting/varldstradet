@@ -1428,6 +1428,8 @@ export const HOLME_T = {
   holmeOf: '{name} holme',
   welcomeOwn: 'Din holme! Klädkistan har dina kläder, Hundkojan dina djurs.',
   backToTown: 'Tillbaka till Tinget',
+  chestTitle: 'Klädkistan',
+  hutTitle: 'Hundkojan',
 };
 export const holmeTitle = (name: string): string => fmt(HOLME_T.holmeOf, { name: /[sxzSXZ]$/.test(name) ? name : `${name}s` });
 

@@ -9,6 +9,7 @@ import { HOUSE_ROOM, HOUSE_EXIT, HOUSE_H, HOUSE_W, homeKey, isHomeKey, ownerOfHo
 import { TILE } from './types.ts';
 import { HOUSE_T, ITEM_TEXTS, LOOK_T, T, TROPHY_LEVEL_NAMES, TROPHY_TEXT, fmt, houseTitle, itemName } from './sv.ts';
 import { REACH, farmOf, fx, getArea, giveItems, giveStack, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { isTinget, leaveHouseToHolme } from './holme.ts';
 import type { Change } from './protocol.ts';
 import type { ItemStack, PlayerState, WorldObject, WorldState } from './types.ts';
 
@@ -100,6 +101,8 @@ export function leaveHouse(world: WorldState, playerId: string): Change[] {
   const p = farm.players[playerId];
   if (!p || !isHomeKey(p.area)) return [];
   const out: Change[] = [];
+  // in the town, a house stands on its owner's holme: out through the longhouse's door
+  if (isTinget(farm) && leaveHouseToHolme(farm, p, ownerOfHome(p.area), out)) return out;
   placeIn(farm, p, 'farm', HOUSE_DOOR.x, HOUSE_DOOR.y + 1, 'down', out);
   return out;
 }

@@ -100,12 +100,12 @@ export interface LooksHost {
   close(): void;
   /** A gear stand being filled (its object id), or null. */
   stand: number | null;
-  /** Opens the clothes window (hat, shirt, trousers, shoes): the base the looks are worn over. */
-  clothes?: () => void;
   /** A line from someone (Stina) shown on top. */
   note?: string | null;
   /** The tab to show first. */
   tab?: 'wear' | 'set' | 'pet';
+  /** Only the clothes (Klädkistan: clothes and sets) or only the pets (Hundkojan), with no other tabs. */
+  only?: 'clothes' | 'pets' | null;
 }
 
 /** One look as a card: its picture, name, stars and state (worn, owned, locked), tapped to wear it (if owned) and to read about it. */
@@ -543,13 +543,8 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   });
   actions.append(cancel, put);
 
-  // one bottom row: Avbryt / Ta på (the effects setting lives in Samling), and the way to the base clothes (hat, shirt, trousers) as a small secondary button
+  // one bottom row: Avbryt / Ta på (the effects setting lives in Samling). The base clothes are gone: the class looks are the clothes.
   const foot = h('div', { class: 'dress-foot' }, actions);
-  if (host.clothes) {
-    const cb = h('button', { class: 'sec-btn', type: 'button' }, `👖 ${LOOK_T.baseClothes}`);
-    onTap(cb, () => host.clothes!());
-    foot.append(cb);
-  }
   root.append(foot);
 }
 
@@ -580,7 +575,10 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
     tabs.append(b);
   }
   const pages = h('div', { class: 'looks-pages', role: 'group' });
-  for (const [t, label] of [['wear', `👕 ${LOOK_T.tabWear}`], ['set', `🏆 ${LOOK_T.tabSet}`], ['pet', `🐾 ${PET_T.gearTab}`]] as const) {
+  if (host.only === 'pets') st.tab = 'pet';
+  else if (host.only === 'clothes' && st.tab === 'pet') st.tab = 'wear';
+  const allPages = [['wear', `👕 ${LOOK_T.tabWear}`], ['set', `🏆 ${LOOK_T.tabSet}`], ['pet', `🐾 ${PET_T.gearTab}`]] as const;
+  for (const [t, label] of allPages.filter(([t]) => (host.only === 'clothes' ? t !== 'pet' : host.only === 'pets' ? false : true))) {
     const b = h('button', { class: `pg${st.tab === t ? ' on' : ''}`, type: 'button', 'aria-pressed': st.tab === t ? 'true' : 'false' }, label);
     onTap(b, () => {
       SFX.talk();
@@ -592,7 +590,7 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
   }
   if (host.note) root.append(h('p', { class: 'looks-note', role: 'status' }, `🔨 ${host.note}`));
   if (st.tab === 'pet') {
-    root.append(h('div', { class: 'looks-head' }, pages));
+    if (host.only !== 'pets') root.append(h('div', { class: 'looks-head' }, pages));
     renderPetTab(host, root, me);
     body.append(root);
     return;

@@ -892,9 +892,10 @@ world (area `farm`), so the run code needs no change; homes will be areas of the
 https://claude.ai/artifact/6uYQDgNvKkDrCTrVffbSTq
 
 **Your holme (phase 3).** Every hero has a holme of their own, an area keyed `holme:<player id>` (`holme.ts`), made the
-first time they go there and saved like a house. In the town, walking off the south end of Bifrost takes you to your holme;
-walking off the holme's Bifrost takes you back. Klädkistan opens your looks and Hundkojan your pets' gear; nothing on a holme
-can be changed yet, and only its owner can get there (visiting comes with the town). A lobby without void (today's Gården)
+first time they go there and saved like a house. In the town, walking off the south end of Bifrost takes you to your holme,
+where you come in from the north and keep walking down; walking back up its Bifrost takes you to the town. Walking up into
+the longhouse's door goes into your house (7.2), and leaving the house puts you back in front of it. Klädkistan shows only
+your clothes (Kläder and Samling) and Hundkojan only your pets; nothing on a holme can be changed yet, and only its owner can get there (visiting comes with the town). A lobby without void (today's Gården)
 has no Bifrost, so none of this is reachable from the live game yet.
 
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
