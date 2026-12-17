@@ -366,3 +366,15 @@
 .run-panel.offer .offer-foot {
   gap: 12px;
 }
+
+/* fewer things at once: one muted line under the header, and room under the last row of the cards */
+.run-panel.shop .intro.rc-line {
+  text-align: center;
+  margin-bottom: 4px;
+}
+.run-panel.shop .body {
+  padding-bottom: 18px;
+}
+.run-panel.shop .runa-card.rc {
+  padding-bottom: calc(2.6 * var(--u));
+}

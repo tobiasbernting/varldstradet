@@ -65,7 +65,6 @@ function priceRow(price: number, purse: number, bought: boolean, left: string | 
     'span',
     { class: 'rc-pricerow' },
     h('span', { class: `price${poor ? ' poor' : ''}${bought ? ' sold' : ''}`, 'aria-label': bought ? RUN_UI.bought : fmt(RUN_UI.silver, { n: price }) }, bought ? `✔ ${RUN_UI.bought}` : `${coin(price)}${poor ? ` · ${RUN_UI.tooPoor}` : ''}`),
-    bought ? null : whoForTag('silver'),
     !bought && left ? h('span', { class: 'rc-stock' }, left) : null,
   );
 }
@@ -77,9 +76,8 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
   if (Date.now() - lastDraw > 1500) openedAt = Date.now();
   lastDraw = Date.now();
   body.classList.add('rc-stage');
-  body.append(h('p', { class: 'intro' }, RUN_UI.shopIntro));
   body.append(h('div', { class: 'purse-line rc-purse', role: 'status', 'aria-label': `${fmt(RUN_UI.teamHas, { n: run.purse })}. ${RUN_UI.purse}` }, h('b', null, `🪙 ${fmt(RUN_UI.teamHas, { n: run.purse })}`)));
-  body.append(h('p', { class: 'intro' }, fmt(RUN_UI.shopCurrent, { seeds: seedsFromSilver(run.purse) })));
+  body.append(h('p', { class: 'intro rc-line' }, fmt(RUN_UI.shopLine, { seeds: seedsFromSilver(run.purse) })));
   if (!shop) {
     body.append(h('p', { class: 'intro' }, RUN_T.shopNone));
     return;
@@ -107,7 +105,6 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
       h('span', { class: 'rc-flow' }, fmt(RUN_UI.buyFlow, { from: run.purse, to: run.purse - price })),
       h('span', { class: 'rc-seeds' }, fmt(RUN_UI.shopProjection, left(price))),
       h('span', { class: 'rc-btns' }, buyBtn, noBtn),
-      whoForTag('silver'),
     );
   };
   const root = h('div', { class: 'rc-shop' });
@@ -129,7 +126,7 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
       card.classList.add('shop-slot');
       if (st.armed) card.classList.add('armed');
       if (bought || st.poor) card.setAttribute('aria-disabled', 'true');
-      if (!bought && !st.poor && !st.armed) card.setAttribute('aria-description', `${fmt(RUN_UI.silver, { n: price })}. ${RUN_UI.whoSilver}. ${fmt(RUN_UI.shopProjection, left(price))}`);
+      if (!bought && !st.poor && !st.armed) card.setAttribute('aria-description', `${fmt(RUN_UI.silver, { n: price })}. ${fmt(RUN_UI.shopProjection, left(price))}`);
       return card;
     };
     const ware = (kind: WareKind, icon: string, sprite: string | undefined, name: string, text: string, price: number, bought: boolean, item: ShopItem, leftText: string): HTMLElement => {
@@ -184,11 +181,11 @@ export function renderShopWindow(host: PickHost, body: HTMLElement, run: RunSnap
     mine.forEach((s, i) => cards.append(runaWare({ id: s.id, key: i + 1, path: run.paths[me] }, 'runa', i, undefined, s.price, s.bought, fmt(RUN_UI.stockLeft, { n: 1 }))));
     const party = shop.party;
     if (party) cards.append(runaWare({ id: party.id, party: true }, 'party', undefined, undefined, party.price, party.bought, fmt(RUN_UI.stockLeft, { n: 1 })));
-    runorPane.append(h('div', { class: 'sect' }, `🎴 ${RUN_UI.yourRunor} · 👪 ${RUN_UI.forParty}`), cards);
+    runorPane.append(cards);
     const items = h('div', { class: 'runa-cards shop-cards wares' });
     items.append(ware('potion', '🧪', 'healing_potion', RUN_UI.itemPotion, RUN_UI.itemPotionText, SHOP_PRICE.potion, shop.potions <= 0, 'potion', shop.potions > 0 ? fmt(RUN_UI.stockLeft, { n: shop.potions }) : RUN_UI.leftSale));
     if (shop.spirit !== null) items.append(ware('spirit', '🌟', undefined, RUN_UI.itemSpirit, RUN_UI.itemSpiritText, SHOP_PRICE.spirit, shop.spirit === false, 'spirit', fmt(RUN_UI.stockLeft, { n: 1 })));
-    waresPane.append(h('div', { class: 'sect' }, `🪙 ${RUN_UI.shopOpen}`), items);
+    waresPane.append(items);
     // skärpa: one of my runor a step better
     const mineHeld = (run.hold[me] ?? []).filter((x) => canSharpen(x));
     if (mineHeld.length) {
