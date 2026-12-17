@@ -8,7 +8,7 @@ import { clear, h, icon, onTap } from './dom.js';
 import { levelOf, showsLevel } from '../saga.ts';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
-import { createLogButton } from './log.ts';
+import { attachLogDot, createLogButton } from './log.ts';
 import { myRun } from '../run.ts';
 import { prefs } from '../a11y.ts';
 import { TouchPress, touchFeedback } from './touch-press.ts';
@@ -80,9 +80,9 @@ export class Hud {
       setRun(true);
     });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) run.addEventListener(ev, () => setRun(false));
-    // The top right: three round buttons, in the lobby and in a run alike. The Logg (it carries the unread dot), the map (out of a
-    // run the little map of where you are, in a run the map of the road: ui/run.css shows the one that fits) and ☰, which opens
-    // the menu with everything else (ui/hudmenu.ts). ☰ stands in the corner, where it is easiest to hit.
+    // The top right: out of a run three round buttons: the Logg (it carries the unread dot), the map (the little map of where you
+    // are) and ☰, which opens the menu with everything else (ui/hudmenu.ts). In a run only the map of the road and ☰ stay (ui/run.css):
+    // the Logg is a tile in the menu and its dot sits on ☰. ☰ stands in the corner, where it is easiest to hit.
     const mapBtn = this.roundBtn('🧭', () => this.minimap.toggle(), A11Y_T.map, A11Y_T.btnMap);
     mapBtn.classList.add('map-btn');
     const routeBtn = this.roundBtn('🗺️', () => document.dispatchEvent(new Event('vt:runmap')), RUN_UI.route, RUN_UI.infoMap);
@@ -91,6 +91,9 @@ export class Hud {
     const menuBtn = (this.menuBtn = h('button', { class: 'round hud-menu-btn', type: 'button', 'aria-label': MENU_T.title, 'aria-haspopup': 'dialog' }, '☰'));
     cards.info(menuBtn, '☰', MENU_T.title, MENU_T.btnInfo);
     onTap(menuBtn, () => document.dispatchEvent(new Event('vt:menu')));
+    // in a run the Logg button is hidden (ui/run.css) and its unread dot is on ☰
+    const syncLogDot = attachLogDot(menuBtn, () => !!myRun());
+    bus.on('state', syncLogDot);
     const right = h('div', { class: 'hud-right' }, createLogButton(), mapBtn, routeBtn, menuBtn);
     this.minimap = new Minimap();
     document.addEventListener('vt:minimap', () => this.minimap.toggle());
