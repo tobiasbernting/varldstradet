@@ -134,7 +134,7 @@ export class Hud {
     if (!inOwnHouse()) return;
     furnish.on = !furnish.on;
     this.toast(furnish.on ? HOUSE_T.furnishOn : HOUSE_T.furnishOff, furnish.on ? 4500 : 2000);
-    this.renderFurnish();
+    this.render();
   }
 
   private renderFurnish(): void {
@@ -148,8 +148,10 @@ export class Hud {
     this.renderFurnish();
     const me = myPlayer();
     clear(this.hotbar);
-    if (!me) return;
-    // nothing to hold (no tools any more): no bar either
+    // Only furnishing uses quick slots. The backpack still selects items for other actions.
+    this.heldName.textContent = '';
+    this.hotbar.hidden = true;
+    if (!me || !furnish.on) return;
     const hasStuff = me.inventory.slice(0, HOTBAR_SIZE).some(Boolean);
     this.hotbar.hidden = !hasStuff;
     // plan 5.1: only the slots in use and one empty one after them (to put something in); the keys 1–8 and LB/RB still count all eight
@@ -174,7 +176,7 @@ export class Hud {
 
   select(i: number): void {
     const me = myPlayer();
-    if (!me) return;
+    if (!me || !furnish.on || !inOwnHouse()) return;
     me.selected = i;
     net.send({ t: 'select', slot: i });
     this.render();

@@ -1447,7 +1447,7 @@ export class SagaUi {
     const panel = h('div', { class: `panel saga-panel ${this.win}` });
     if (this.win !== 'loot') panel.append(h('h2', null, titles[this.win], h('span', { class: 'spacer' }), closeBtn));
     panel.append(body);
-    if (this.win === 'class') this.renderClass(body);
+    if (this.win === 'class') this.renderClass(panel, body);
     else if (this.win === 'volva') this.renderVolva(panel, body);
     else if (BOOK.includes(this.win)) {
       // the journal, the wardrobe (Garderoben) and the discoveries are tabs of one book (the wardrobe with a class or a look)
@@ -1475,14 +1475,14 @@ export class SagaUi {
   }
 
   // Kämpastenen: the four classes, one looked at closely, and the one you have
-  private renderClass(body: HTMLElement): void {
+  private renderClass(panel: HTMLElement, body: HTMLElement): void {
     const mine = readProgress(myPlayer()).cls;
     const pick = this.pickCls ?? mine ?? CLASS_IDS[0]!;
     body.append(h('p', { class: 'saga-intro' }, T.sagaStoneIntro));
     const tabs = h('div', { class: 'saga-classes' });
     for (const id of CLASS_IDS) {
       const c = CLASSES[id];
-      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}` }, h('span', { class: 'em' }, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
+      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}`, 'aria-pressed': String(id === pick) }, h('span', { class: 'em' }, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
       onTap(b, () => {
         this.pickCls = id;
         SFX.talk();
@@ -1505,7 +1505,8 @@ export class SagaUi {
       setTimeout(() => this.close(), 350);
     });
     const top = h('div', { class: 'top' }, h('span', { class: 'em' }, c.emoji), h('div', null, h('b', null, c.name), h('div', { class: 'tags' }, h('span', { class: 'role' }, c.roleName), h('span', null, `❤️ ${fmt(T.sagaHealth, { hp: c.hp })}`))));
-    const card = h('div', { class: 'saga-classcard' }, top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells, h('div', { class: 'q-act' }, choose));
+    const card = h('div', { class: 'saga-classcard' }, top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells);
+    panel.append(h('div', { class: 'q-act' }, choose));
     body.append(vars(card, { '--c': c.color }));
   }
 

@@ -19,7 +19,7 @@ import {
   PETS,
   type LookSlot,
   facingTile,
-  heldItem,
+  shownHeld,
   HOUSE_ROOM,
   isMount,
   isSagaKey,
@@ -66,7 +66,7 @@ import { prefs } from '@v1/a11y.ts';
 import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
-import { attackTarget, heroOn, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
+import { attackTarget, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
 import { KIND_COLOR, KIND_ICON, myRun, runClient } from '@v1/run.ts';
 import { portraitUrl } from '@art/textures.ts';
 import type { HudTarget } from '@v1/ui/hud.ts';
@@ -1794,11 +1794,10 @@ export class View implements HudTarget {
   }
 
   /**
-   * A hero's weapon: the one they wear while hero mode is on (or in a dungeon, where everyone is their class).
+   * A hero wears their equipped weapon in town and in dungeons.
    * Other players' snapshots carry it as `held` too, for a record that has not caught up yet.
    */
   private weaponOf(p: PlayerState): string | null {
-    if (!heroOn(p) && !isSagaKey(p.area)) return null;
     const worn = p.saga?.gear?.weapon;
     if (worn) return worn;
     const held = client.snaps.players.get(p.id)?.held;
@@ -1939,19 +1938,27 @@ export class View implements HudTarget {
     }
   }
 
-  /** The item in someone's hand (tools, weapons, food… everything), swung when used; a hero's weapon in hero mode. */
+  /** Wardrobe weapons and offhands take priority over older equipped gear. */
   private queueHeld(a: Actor, p: PlayerState, lift: number): void {
-    // a weapon look is always in hand (wherever they are); an old weapon only for a hero
-    const lookCode = p.outfit.looks?.weapon;
-    const weapon = lookCode ? null : this.weaponOf(p);
-    const stack = weapon ? { item: weapon, count: 1 } : heldItem(p);
-    const free = !p.sleeping;
-    const icon = !free ? undefined : lookCode ? lookSprite(lookCode) : stack ? this.art.icons[stack.item] : undefined;
-    if (!icon) return;
-    const looks = !!lookCode;
+    if (p.sleeping) return;
     const f = p.facing;
     const bob = p.moving ? Math.round(Math.sin(this.t * 11)) : 0;
-    const tool = !!weapon || looks || ITEMS[stack!.item]?.category === 'tool';
+    // Wardrobe offhands are already part of the character sprite.
+    const offhand = p.saga?.gear?.offhand;
+    const shield = offhand && !p.outfit.looks?.offhand ? this.art.icons[offhand] : undefined;
+    if (shield) {
+      const behind = f === 'up' || f === 'left';
+      const dx = f === 'down' ? -6 : f === 'up' ? 6 : 0;
+      const depth = a.y + 4 + (lift > 0 ? 2 : 0);
+      this.queue.push(depth + (behind ? -1 : 1), shield, a.x + dx, a.y - 5 - lift + bob, shield.w * 0.65, shield.h * 0.65);
+    }
+    const lookCode = p.outfit.looks?.weapon;
+    const weapon = lookCode ? null : this.weaponOf(p);
+    const item = weapon ?? shownHeld(p);
+    const icon = lookCode ? lookSprite(lookCode) : item ? this.art.icons[item] : undefined;
+    if (!icon) return;
+    const looks = !!lookCode;
+    const tool = !!weapon || looks || !!item && ITEMS[item]?.category === 'tool';
     const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
     const w = icon.w * (looks ? 0.7 : 0.55);
     const h = icon.h * (looks ? 0.7 : 0.55);

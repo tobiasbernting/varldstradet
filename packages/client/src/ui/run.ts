@@ -1007,7 +1007,7 @@ export class RunUi {
           { class: `tile level fp-card${on ? ' sel fp-focus' : ''}${names ? ' capped' : ''}`, 'aria-pressed': String(on), 'aria-disabled': names ? 'true' : undefined },
           h('span', { class: 'ic' }, names ? '🔒' : l.icon),
           h('span', { class: 'nm' }, on ? `✔ ${l.name}` : l.name),
-          h('span', { class: 'st' }, names ? fmt(RUN_UI.cappedFor, { names }) : l.level === 0 ? `${RUN_UI.gentlest}. ${l.blurb}` : l.blurb),
+          h('span', { class: 'st' }, names ? fmt(RUN_UI.cappedFor, { names }) : l.blurb),
         );
         // (from Medel up everyone falling ends the stop even if the Hirdmannen stands: the level's card says so)
         this.info(t, names ? '🔒' : l.icon, l.name, names ? fmt(RUN_UI.cappedHint, { names }) : l.level >= 2 ? `${l.blurb} ${RUN_T.wipeRule}` : l.blurb);

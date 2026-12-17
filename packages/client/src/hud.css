@@ -199,7 +199,10 @@ html.a11y-left body.touch:not(.saga-fight) .run-btn {
   right: auto;
   left: calc(max(var(--edge), env(safe-area-inset-left)) + var(--act) + 12px);
 }
-/* ---------------------------------------------------------------------------------------------------------- the lobby's hotbar */
+/* ---------------------------------------------------------------------------------------------------------- furnishing hotbar */
+.hotbar[hidden] {
+  display: none;
+}
 .hotbar {
   left: var(--res-l);
   right: var(--res-r);

@@ -1,6 +1,6 @@
 /* Färdporten (plan 5.4, V3 #07 #08 #25): the arch window as a dark Nordic stage like the rune and shop windows. One main view (the dungeon's name,
-   the portal with hero and pet, the party, a row of icon picks) and one focused picker at a time. Scoped to .run-panel.fard so run.css's
-   light panels elsewhere do not change. Chosen = a tick, a word and a thick gold frame, never colour alone. */
+   the portal with hero and pet, the party, a row of icon picks) and one focused picker at a time. Kämpastenen shares the frame and choice cards. Chosen = a tick, a word and a thick gold frame, never colour alone. */
+.saga-panel.class,
 .run-panel.fard {
   --rc-ink: #f3ecd8;
   --rc-sub: #cdd0ee;
@@ -9,10 +9,15 @@
   border-color: #c9a45a;
   width: calc(326 * var(--u));
 }
+.saga-panel.class h2,
 .run-panel.fard h2 {
   font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
   color: #ffe9b8;
   text-shadow: 0 2px 0 #3a2a10;
+}
+.a11y-contrast :is(.saga-panel.class, .run-panel.fard) :is(h2, .saga-intro, .fp-pickhead h3) {
+  color: #000;
+  text-shadow: none;
 }
 .run-panel.fard .body {
   margin-block: 4px;
@@ -246,8 +251,40 @@
   grid-template-columns: repeat(3, 1fr);
 }
 .fp-cards.fp-level {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 18px);
+  padding: 6px;
 }
+.run-panel.fard .fp-level .tile.level {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: clamp(12px, 1.2vw, 20px) 10px;
+}
+.run-panel.fard .fp-level .level .st {
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.run-panel.fard .body:has(.fp-level) {
+  container-type: inline-size;
+  font-size: var(--fs);
+}
+/* Let the text-size preference raise the threshold for five columns. */
+@container (width < 56em) {
+  .fp-cards.fp-level {
+    grid-template-columns: 1fr;
+  }
+  .run-panel.fard .fp-level .tile.level {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'ic nm' 'ic st';
+    gap: 4px 16px;
+    text-align: left;
+  }
+  .fp-level .ic { width: 1.3em; text-align: center; }
+  .run-panel.fard .fp-level .level .st { text-align: left; }
+}
+.saga-panel.class .cls,
 .run-panel.fard .tile.fp-card,
 .run-panel.fard .classcard.fp-card {
   display: flex;
@@ -273,6 +310,7 @@
   min-height: 0;
   overflow-wrap: anywhere;
 }
+.saga-panel.class .cls.on,
 .run-panel.fard .tile.fp-card.sel,
 .run-panel.fard .classcard.fp-card.sel {
   background: linear-gradient(180deg, #3a3f86 0%, #1f2a66 100%);
