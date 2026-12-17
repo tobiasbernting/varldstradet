@@ -4,7 +4,7 @@
 // The hashes were captured BEFORE the streams and look fields were added. To print fresh ones:
 // SNAPSHOT_PRINT=1 pnpm --filter @varldstradet/shared exec vitest run src/packcounts.test.ts
 import { createHash } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, generateRun, type DungeonId, type RunLevel } from './index.ts';
 
 const LEVELS: RunLevel[] = [0, 1, 2];
@@ -53,6 +53,8 @@ const EXPECTED: Record<string, string> = {
 };
 
 describe('pack counts per stop (seeds 1-200)', () => {
+  // yield to the worker between the heavy tests, so vitest's RPC does not time out (one test per dungeon and level keeps each short)
+  beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
   for (const boss of DUNGEON_IDS) {
     for (const level of LEVELS) {
       it(`${boss} level ${level}`, () => {
