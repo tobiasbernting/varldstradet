@@ -14,6 +14,7 @@ import {
   CLASSES,
   DUNGEON_IDS,
   newSagaProgress,
+  STARTER_WEAPON,
   type ClassId,
   type DungeonId,
   type SagaInstance,
@@ -769,8 +770,7 @@ function hireCompanion(farm: WorldState, run: RunState, humansIn: PlayerState[],
   const c = createPlayer(farm, COMPANION_NAME, { skin: '#c68642', hair: '#6b3e1d', hairStyle: 'short' });
   c.bot = true;
   c.online = true;
-  const weapon: Record<ClassId, string> = { vaktare: 'jarnsvard', krigare: 'jarnyxa', helare: 'ekstav', magiker: 'ekstav' };
-  c.saga = { ...newSagaProgress(), cls, heard: true, gear: { weapon: weapon[cls], offhand: 'traskold', amulet: 'stenamulett' } };
+  c.saga = { ...newSagaProgress(), cls, heard: true, gear: { weapon: STARTER_WEAPON[cls], offhand: 'traskold', amulet: 'stenamulett' } };
   c.outfit = { ...c.outfit, hat: CLASSES[cls].outfit.hat, shirt: CLASSES[cls].outfit.shirt };
   addItem(c.inventory, 'healing_potion', 3);
   run.companions.push(c.id);

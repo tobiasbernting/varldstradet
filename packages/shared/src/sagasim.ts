@@ -88,6 +88,7 @@ import {
   sagaItem,
   sagaKey,
   sagaQuest,
+  STARTER_WEAPON,
   type ClassId,
   type DungeonId,
   type SagaFighter,
@@ -2450,14 +2451,25 @@ export function sagaSnapshot(farm: WorldState, now: number): Record<string, Saga
 // Act II: gear, hero levels, hero mode out in the world, field tasks and Loke's roaming servants
 // ---------------------------------------------------------------------------
 
-/** Saves from before gear: the gear record is made and the best weapon in the bag is put on. True if it changed. */
+/**
+ * Saves from before gear: the gear record is made and the best weapon in the bag is put on. And a hero with a class
+ * and no weapon at all (none on, none in the bag) gets their class's starter weapon on. True if it changed.
+ */
 export function ensureGear(p: PlayerState): boolean {
   const prog = p.saga;
-  if (!prog || prog.gear) return false;
-  const best = gearOf(p).weapon;
-  prog.gear = {};
-  if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
-  return true;
+  if (!prog) return false;
+  let changed = false;
+  if (!prog.gear) {
+    const best = gearOf(p).weapon;
+    prog.gear = {};
+    if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
+    changed = true;
+  }
+  if (prog.cls && !prog.gear.weapon && !p.inventory.some((s) => s && sagaItem(s.item)?.kind === 'weapon')) {
+    prog.gear.weapon = STARTER_WEAPON[prog.cls];
+    changed = true;
+  }
+  return changed;
 }
 
 /** A fighter's full health: the class's (they keep what they gained or lost). */
