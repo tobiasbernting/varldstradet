@@ -1640,3 +1640,13 @@ html body.in-run .minimap:not([hidden]) ~ .saga-party {
   color: #fff;
   background: #332a24;
 }
+
+.run-panel .chapter-loot {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+  padding: 12px;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  line-height: 1.35;
+}

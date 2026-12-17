@@ -520,6 +520,15 @@ export function lookRng(p: PlayerState, dungeon: DungeonId): () => number {
   return mulberry32(h >>> 0);
 }
 
+/** Both the arch and the award roll use this ordering, including Helheim's two sets. */
+export function nextLookSets(prog: SagaProgress, dungeon: DungeonId): LookSet[] {
+  const incomplete = setsOf(dungeon).filter((set) => set.pieces.some((piece) => !prog.looks?.[piece.id]));
+  const cls = prog.cls ?? prog.lookCls;
+  const rank = (set: LookSet): number => (set.cls === cls ? 0 : set.cls === null ? 1 : 2);
+  const best = Math.min(...incomplete.map(rank));
+  return incomplete.filter((set) => rank(set) === best);
+}
+
 /** Picks one entry of a list with the random function. */
 const pick = <T>(list: T[], rnd: () => number): T => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))]!;
 
@@ -543,15 +552,9 @@ export function awardLooks(p: PlayerState, dungeon: DungeonId, level: number, rn
   // fully shining after eight
   const sets = setsOf(dungeon);
   const had = new Set(Object.keys(owned));
-  const incomplete = sets.filter((x) => x.pieces.some((y) => !owned[y.id]));
-  if (incomplete.length) {
-    const cls = prog.cls ?? prog.lookCls;
-    const rank = (x: LookSet): number => (x.cls === cls ? 0 : x.cls === null ? 1 : 2);
-    const best = Math.min(...incomplete.map(rank));
-    const set = pick(
-      incomplete.filter((x) => rank(x) === best),
-      rnd,
-    );
+  const eligible = nextLookSets(prog, dungeon);
+  if (eligible.length) {
+    const set = pick(eligible, rnd);
     const x = pick(
       set.pieces.filter((y) => !owned[y.id]),
       rnd,
