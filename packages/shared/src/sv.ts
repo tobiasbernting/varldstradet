@@ -1579,6 +1579,7 @@ export const LOOK_T = {
   cancel: 'Avbryt',
   baseClothes: 'Grundkläder',
   stage: 'Din hjälte med det du provar',
+  slotShort: { hat: 'Hjälm', shoulders: 'Axlar', shirt: 'Rustning', cloak: 'Mantel', weapon: 'Vapen', offhand: 'Sköld', amulet: 'Smycke' } as Record<string, string>,
   dressing: 'Du klär',
   classNote: 'Varje hjälte har sina egna kläder. Tryck på en klass för att klä den.',
   none: 'Inget',

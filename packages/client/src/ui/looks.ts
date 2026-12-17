@@ -422,6 +422,7 @@ const SLOTS_LEFT: readonly LookSlot[] = ['hat', 'shoulders', 'shirt', 'cloak'];
 const SLOTS_RIGHT: readonly LookSlot[] = ['weapon', 'offhand', 'amulet'];
 
 function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnType<typeof myPlayer>>, cls: ClassId | undefined): void {
+  root.classList.add('dressing'); // (tighter spacing so everything fits without scrolling)
   const prog = readProgress(me);
   const wear = wearOf(prog, cls);
   const slot = st.slot;
@@ -430,16 +431,18 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   const trial = st.trial;
   const changes = trialChanges(prog, cls, trial);
 
+  // a square picture tile per slot: the worn piece's sprite (or the slot's emoji when bare) and a short word under it
   const slotBtn = (s: LookSlot): HTMLElement => {
     const w = wear[s];
-    const shown = trial && trial.slot === s ? tryLooks(prog, cls, trial)?.[s] : w ? encodeLook(w.piece, tierOf(prog, w.piece), w.way) : undefined;
-    const pieceName = trial && trial.slot === s ? (trial.piece ? lookPiece(trial.piece)?.name : undefined) : w ? lookPiece(w.piece)?.name : undefined;
+    const tried = trial && trial.slot === s;
+    const shown = tried ? tryLooks(prog, cls, trial)?.[s] : w ? encodeLook(w.piece, tierOf(prog, w.piece), w.way) : undefined;
+    const pieceName = tried ? (trial.piece ? lookPiece(trial.piece)?.name : undefined) : w ? lookPiece(w.piece)?.name : undefined;
     const on = s === slot;
     const b = h(
       'button',
       { class: `slot-btn${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': pieceName ? fmt(LOOK_T.slotWorn, { slot: LOOK_SLOT_NAMES[s]!, piece: pieceName }) : fmt(LOOK_T.slotBare, { slot: LOOK_SLOT_NAMES[s]! }) },
-      shown ? h('img', { class: 'pic', src: lookIconUrl(shown), alt: '', draggable: 'false' }) : h('span', { class: 'pic em' }, LOOK_SLOT_EMOJI[s]),
-      h('span', { class: 'lbl' }, `${on ? '✓ ' : ''}${LOOK_SLOT_NAMES[s]}`),
+      shown ? h('img', { class: 'pic', src: lookIconUrl(shown), alt: '', draggable: 'false' }) : h('span', { class: 'pic em', 'aria-hidden': 'true' }, LOOK_SLOT_EMOJI[s]),
+      h('span', { class: 'lbl' }, `${on ? '✓ ' : ''}${LOOK_T.slotShort[s]}`),
     );
     onTap(b, () => {
       SFX.talk();
@@ -449,41 +452,20 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
     return b;
   };
 
-  // the hero with the trial laid over what they wear, on a glowing platform
+  // the hero with the trial laid over what they wear, big, on a glowing platform
   const looks = tryLooks(prog, cls, trial);
   const outfit = { ...me.outfit };
   if (looks) outfit.looks = looks;
   else delete outfit.looks;
-  const stage = h('div', { class: 'dress-stage' }, h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 8), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
-  // Avbryt / Ta på sit right under the hero so they are on screen without scrolling
-  const actions = h('div', { class: 'dress-actions' });
-  const cancel = h('button', { class: 'cancel-btn', type: 'button', disabled: !trial }, LOOK_T.cancel);
-  onTap(cancel, () => {
-    if (!st.trial) return;
-    SFX.talk();
-    st.trial = null;
-    host.rerender();
-  });
-  const put = h('button', { class: 'wear-btn', type: 'button', disabled: !changes }, trial && trial.piece === null ? `✖ ${LOOK_T.takeOff}` : `✔ ${LOOK_T.putOn}`);
-  onTap(put, () => {
-    const t = st.trial;
-    if (!t || !trialChanges(readProgress(myPlayer()), cls, t)) return;
-    SFX.talk();
-    net.send({ t: 'look', slot: t.slot, piece: t.piece, ...(t.way ? { way: t.way } : {}), ...(cls ? { cls } : {}) });
-    st.trial = null;
-    host.rerender();
-  });
-  actions.append(cancel, put);
-  root.append(
-    h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), h('div', { class: 'dress-mid' }, stage, actions), h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))),
-  );
+  const stage = h('div', { class: 'dress-stage' }, h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
+  root.append(h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), stage, h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))));
 
-  // what you own for this slot (+ take off). Pieces of different sets mix freely.
+  // one row of tiles: what you own for this slot (Ta av first). Pieces of different sets mix freely.
   const strip = h('div', { class: 'dress-strip', role: 'group', 'aria-label': fmt(LOOK_T.stripFor, { slot: LOOK_SLOT_NAMES[slot]! }) });
   const owned = ALL_PIECES.filter((p) => p.slot === slot && ownsLook(prog, p.id) && wearableBy(p.id, cls));
   owned.sort((a, b) => Number(wear[slot]?.piece === b.id) - Number(wear[slot]?.piece === a.id) || tierOf(prog, b.id) - tierOf(prog, a.id));
   const bare = !wear[slot];
-  const none = h('button', { class: `look-card none${trial && trial.piece === null ? ' sel' : ''}${bare ? ' worn' : ''}`, type: 'button', 'aria-pressed': trial ? String(trial.piece === null) : String(bare) }, h('span', { class: 'em pic' }, '🚫'), h('span', { class: 'col' }, h('b', { class: 'nm' }, LOOK_T.takeOff), bare ? h('span', { class: 'state' }, LOOK_T.worn) : null));
+  const none = h('button', { class: `tile none${trial && trial.piece === null ? ' sel' : ''}${bare ? ' worn' : ''}`, type: 'button', 'aria-pressed': trial ? String(trial.piece === null) : String(bare) }, h('span', { class: 'pic em', 'aria-hidden': 'true' }, '🚫'), h('span', { class: 'cap' }, bare ? `✓ ${LOOK_T.takeOff}` : LOOK_T.takeOff));
   onTap(none, () => {
     SFX.talk();
     st.trial = bare ? null : { slot, piece: null };
@@ -496,9 +478,9 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
     const trying = trial?.piece === p.id;
     const b = h(
       'button',
-      { class: `look-card${worn ? ' worn' : ''}${trying ? ' sel' : ''}`, type: 'button', 'aria-pressed': trying || (worn && !trial) ? 'true' : 'false', 'aria-label': `${p.name}. ${fmt(LOOK_T.shine, { n: tier })}${worn ? `. ${LOOK_T.worn}` : ''}` },
+      { class: `tile${worn ? ' worn' : ''}${trying ? ' sel' : ''}`, type: 'button', 'aria-pressed': trying || (worn && !trial) ? 'true' : 'false', 'aria-label': `${p.name}. ${fmt(LOOK_T.shine, { n: tier })}${worn ? `. ${LOOK_T.worn}` : ''}`, title: p.name },
       h('img', { class: 'pic', src: lookIconUrl(encodeLook(p.id, tier, worn ? wear[slot]?.way : undefined)), alt: '', draggable: 'false' }),
-      h('span', { class: 'col' }, h('b', { class: 'nm' }, p.name), h('span', { class: 'stars' }, `${stars(tier)} ${tier}/5`), worn ? h('span', { class: 'state' }, LOOK_T.worn) : null),
+      h('span', { class: 'cap' }, `${worn ? '✓ ' : ''}${stars(tier)}`),
     );
     onTap(b, () => {
       SFX.talk();
@@ -512,11 +494,11 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   root.append(strip);
   if (!owned.length) root.append(h('p', { class: 'empty' }, hasLooks(prog) ? LOOK_T.stripEmpty : LOOK_T.empty));
 
-  // the line about what is being tried (explained in words), its colours, and Avbryt / Ta på
+  // one compact line: what is tried (in words) and its colours; or the plain promise
   const tp = trial?.piece ? lookPiece(trial.piece) : undefined;
   const info = h('div', { class: 'dress-info', role: 'status', 'aria-live': 'polite' });
   if (trial && tp) {
-    info.append(h('b', { class: 'nm' }, fmt(LOOK_T.trying, { piece: tp.name })), h('span', null, `${stars(tierOf(prog, tp.id))} · ${tp.text}`));
+    info.append(h('b', { class: 'nm' }, fmt(LOOK_T.trying, { piece: tp.name })), h('span', { class: 'tx' }, `${stars(tierOf(prog, tp.id))} ${tierOf(prog, tp.id)}/5`));
     const dungeon = dungeonOfPiece(tp.id);
     const mine = dungeon ? WAY_IDS.filter((w) => hasWay(prog, dungeon, w)) : [];
     if (dungeon && mine.length) {
@@ -538,11 +520,37 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
       info.append(ways);
     }
   } else if (trial) info.append(h('b', { class: 'nm' }, fmt(LOOK_T.tryingBare, { slot: LOOK_SLOT_NAMES[slot]! })));
-  else info.append(h('span', null, LOOK_T.tryHint));
-  info.append(h('p', { class: 'hint only-look' }, LOOK_T.onlyLook));
+  else info.append(h('span', { class: 'tx' }, LOOK_T.onlyLook));
   root.append(info);
 
-  root.append(fxSettingRow(host, true));
+  // Avbryt / Ta på (gold, primary)
+  const actions = h('div', { class: 'dress-actions' });
+  const cancel = h('button', { class: 'cancel-btn', type: 'button', disabled: !trial }, LOOK_T.cancel);
+  onTap(cancel, () => {
+    if (!st.trial) return;
+    SFX.talk();
+    st.trial = null;
+    host.rerender();
+  });
+  const put = h('button', { class: 'wear-btn', type: 'button', disabled: !changes }, trial && trial.piece === null ? `✖ ${LOOK_T.takeOff}` : `✔ ${LOOK_T.putOn}`);
+  onTap(put, () => {
+    const t = st.trial;
+    if (!t || !trialChanges(readProgress(myPlayer()), cls, t)) return;
+    SFX.talk();
+    net.send({ t: 'look', slot: t.slot, piece: t.piece, ...(t.way ? { way: t.way } : {}), ...(cls ? { cls } : {}) });
+    st.trial = null;
+    host.rerender();
+  });
+  actions.append(cancel, put);
+
+  // one bottom row: effects on this device, Avbryt / Ta på, and the way to the base clothes (hat, shirt, trousers) as a small secondary button
+  const foot = h('div', { class: 'dress-foot' }, fxSettingRow(host, true), actions);
+  if (host.clothes) {
+    const cb = h('button', { class: 'sec-btn', type: 'button' }, `👖 ${LOOK_T.baseClothes}`);
+    onTap(cb, () => host.clothes!());
+    foot.append(cb);
+  }
+  root.append(foot);
 }
 
 /** The whole window's body (the class tabs, the tabs, the preview and the lists). */
@@ -559,7 +567,8 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
   for (const id of CLASS_IDS) {
     const c = CLASSES[id];
     const on = id === cls;
-    const b = h('button', { class: `cls${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false' }, h('span', { class: 'em' }, c.emoji), h('span', null, `${on ? '✓ ' : ''}${c.name}`));
+    // icon only (one row with the tabs, plan 5.5); the name is the aria-label and the tooltip, the chosen one has a gold ring
+    const b = h('button', { class: `cls icon${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': `${c.name}`, title: c.name }, h('span', { class: 'em', 'aria-hidden': 'true' }, c.emoji));
     b.style.setProperty('--c', c.color);
     onTap(b, () => {
       SFX.talk();
@@ -582,18 +591,13 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
     pages.append(b);
   }
   if (host.note) root.append(h('p', { class: 'looks-note', role: 'status' }, `🔨 ${host.note}`));
-  if (host.clothes) {
-    const cb = h('button', { class: 'pg', type: 'button' }, `👖 ${LOOK_T.baseClothes}`);
-    onTap(cb, () => host.clothes!());
-    pages.append(cb);
-  }
   if (st.tab === 'pet') {
     root.append(h('div', { class: 'looks-head' }, pages));
     renderPetTab(host, root, me);
     body.append(root);
     return;
   }
-  root.append(h('div', { class: 'looks-head' }, tabs, pages));
+  root.append(h('div', { class: 'looks-head one-row' }, tabs, pages));
   if (st.tab === 'wear') {
     renderDress(host, root, me, cls);
     body.append(root);
