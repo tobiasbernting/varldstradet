@@ -7,7 +7,6 @@ import { bus, client, furnish, inOwnHouse, myPlayer, serverNow } from '../state.
 import { clear, h, icon, onTap } from './dom.js';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
-import { attachLogDot } from './log.ts';
 import { currentObjective } from './objective.ts';
 import { myRun } from '../run.ts';
 import { prefs } from '../a11y.ts';
@@ -85,7 +84,7 @@ export class Hud {
     });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) run.addEventListener(ev, () => setRun(false));
     // The top right: two round buttons, in a run as out of one: the map (the little map of where you are; in a run the map of the road)
-    // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu and its unread dot sits on ☰.
+    // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu.
     // ☰ stands in the corner, where it is easiest to hit.
     const mapBtn = this.roundBtn('🧭', () => this.minimap.toggle(), A11Y_T.map, A11Y_T.btnMap);
     mapBtn.classList.add('map-btn');
@@ -95,8 +94,6 @@ export class Hud {
     const menuBtn = (this.menuBtn = h('button', { class: 'round hud-menu-btn', type: 'button', 'aria-label': MENU_T.title, 'aria-haspopup': 'dialog' }, '☰'));
     cards.info(menuBtn, '☰', MENU_T.title, `${MENU_T.btnInfo} ${GARDEN_T.menuKeyInfo}`);
     onTap(menuBtn, () => document.dispatchEvent(new Event('vt:menu')));
-    const syncLogDot = attachLogDot(menuBtn, () => true);
-    bus.on('state', syncLogDot);
     const right = h('div', { class: 'hud-right' }, mapBtn, routeBtn, menuBtn);
     this.minimap = new Minimap();
     document.addEventListener('vt:minimap', () => this.minimap.toggle());

@@ -1784,7 +1784,6 @@ export const LOG_T = {
   title: 'Logg',
   btn: 'Logg',
   btnInfo: 'Allt som stått på skärmen, så du kan läsa det igen. Tangent: L.',
-  newDot: 'Nytt i loggen',
   // plan 5 · topbar
   tileInfo: 'Allt som stått på skärmen, så du kan läsa det igen.',
   empty: 'Inget har hänt än. Det som står på skärmen hamnar här.',
