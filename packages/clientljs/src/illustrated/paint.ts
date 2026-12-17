@@ -1,11 +1,12 @@
 import { TILE, SAGA_BOSSES, SPELLS, type ClassId, type SagaZone } from '@varldstradet/shared';
 import { X, Y, draw, images, terrain, town, holme, type Art, type Place, type Sprite } from './world';
+import { Atmosphere } from './atmosphere';
 import type { Chapter } from './chapter';
 type Hero = { x: number; y: number; left: boolean; moving: boolean; cls: ClassId; weapon: Art; hat: Art | null; pet: Art };
 type Effect = { x: number; y: number; tx: number; ty: number; start: number; id: string; color: string; text?: string };
 const tau = 2 * Math.PI;
 const gait: Art[] = ['stride', 'pass', 'run', 'pass'];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const palette: Record<string, string> = {
   eldboll: '#ff792c',
   isspjut: '#52efff',
@@ -30,6 +31,7 @@ const sockets: Partial<Record<Art, number[]>> = {
   down: [28, -7, 11],
 };
 export class Painter {
+  readonly atmosphere = new Atmosphere();
   c: CanvasRenderingContext2D;
   maps = { town: terrain(town), holme: terrain(holme) };
   cx = 0;
@@ -47,8 +49,8 @@ export class Painter {
     this.c = canvas.getContext('2d')!;
   }
   reset(x: number, y: number) {
-    this.petX = x - 1.6;
-    this.petY = y + 0.6;
+    this.petX = x - 1.55;
+    this.petY = y + 0.65;
     this.effects = [];
     this.message = '';
     this.lastCast = this.lastHit = -1;
@@ -137,17 +139,19 @@ export class Painter {
     c.stroke();
     c.restore();
   }
+  private trajectory(e: Effect) {
+    const u = (this.t - e.start) / 0.8,
+      q = Math.min(1, u * 2.7);
+    return { u, x: e.x + (e.tx - e.x) * q, y: e.y + (e.ty - e.y) * q };
+  }
   fx(e: Effect) {
     const c = this.c,
-      u = (this.t - e.start) / 0.8,
-      q = Math.min(1, u * 2.7);
+      { u, x, y } = this.trajectory(e);
     c.save();
     c.globalAlpha = Math.min(1, (1 - u) * 2);
     if (e.text) this.text(e.text, e.x, e.y - 50 * u, e.color, 26);
     else {
-      const { tx, ty, color, id } = e,
-        x = e.x + (tx - e.x) * q,
-        y = e.y + (ty - e.y) * q;
+      const { tx, ty, color, id } = e;
       c.lineWidth = 5;
       c.strokeStyle = color;
       c.shadowColor = color;
@@ -198,7 +202,7 @@ export class Painter {
                 : p.cls;
     const [hx, hy, hat] = sockets[pose] as [number, number, number];
     c.scale(p.left ? -1 : 1, 1);
-    if (!reduce) c.translate(0, p.moving ? -5 * Math.abs(Math.sin(this.t * 16)) : 1.6 * Math.sin(this.t * 3));
+    if (this.atmosphere.animated) c.translate(0, p.moving ? -5 * Math.abs(Math.sin(this.t * 16)) : 1.6 * Math.sin(this.t * 3));
     if (p.cls !== 'magiker') c.rotate(down ? -1.35 : hit ? -0.18 : cast ? 0.16 : p.moving ? 0.07 * Math.sin(this.t * 15) : 0);
     draw(c, pose, 0, 0, down && pose === 'down' ? 78 : 104);
     if (p.hat) draw(c, p.hat, hat, pose === 'down' ? -42 : p.hat === 'helm' ? -78 : -86, p.hat === 'helm' ? 63 : 39);
@@ -239,9 +243,35 @@ export class Painter {
         sy = -this.cy / scale;
       c.drawImage(map, sx, sy, W / scale, H / scale, sx, sy, W / scale, H / scale);
     }
+    const env = this.atmosphere,
+      reduce = !env.animated;
+    env.begin(t, place, p.x * X, p.y * Y);
+    this.effects = this.effects.filter((e) => t - e.start < 0.8);
+    if (f && !reduce)
+      for (const e of this.effects) {
+        if (e.text) continue;
+        const { u, x, y } = this.trajectory(e);
+        env.spell(x, y, e.color, 1 - u);
+      }
+    // Ground lighting and fog go beneath telegraphs. The outdoor pass also lights scenery.
+    if (room) env.apply(c, place);
     const labels: (() => void)[] = [];
     const queue: { y: number; paint: () => void }[] = [];
     function add(x: number, y: number, h: number, fn: () => void) {
+      if (!room && h < 500 && env.sky.shadowAlpha > 0) {
+        const sky = env.sky,
+          len = h * sky.shadowLen * 0.55;
+        c.save();
+        c.translate(x * X, y * Y);
+        c.scale(1, Y / X);
+        c.rotate(Math.atan2(sky.shadowY, sky.shadowX));
+        c.globalAlpha = sky.shadowAlpha;
+        c.fillStyle = '#382134';
+        c.beginPath();
+        c.ellipse(len * 0.45, 0, len * 0.65, h * 0.19, 0, 0, tau);
+        c.fill();
+        c.restore();
+      }
       queue.push({
         y,
         paint: () => {
@@ -260,6 +290,7 @@ export class Painter {
     for (const s of scene) {
       if (Math.abs(s.x - p.x) * X > W / scale / 2 + s.h || Math.abs(s.y - p.y) * Y > (H / scale) * 0.65 + s.h) continue;
       const h = s.h + (s.art === 'tree' ? Math.min(growth, 4) * 10 : 0);
+      env.source(s);
       add(s.x, s.y, h, () => {
         if (s.y > p.y && s.y - p.y < h / Y && Math.abs(s.x - p.x) < (h / X) * 0.5) c.globalAlpha = 0.35;
         if (s.art === 'home' && !reduce)
@@ -267,12 +298,12 @@ export class Painter {
             const phase = (t * 0.22 + i / 5) % 1;
             this.glow(phase * 90, -255 - phase * 130, 18 + phase * 40, '#ffecce44');
           }
-        if (s.art === 'tree' || s.art === 'pine') c.rotate(0.016 * Math.sin(motion * 2 + s.x));
+        if (s.art === 'tree' || s.art === 'pine')
+          c.rotate((reduce ? 0 : 0.012 + env.sky.wind * 0.012) * Math.sin(motion * 2 + s.x));
         draw(c, s.art, 0, 0, h);
-        if (['lamp', 'fire', 'portal'].includes(s.art))
-          this.glow(0, -h * 0.6, h * (0.68 + 0.06 * Math.sin(motion * 5)), s.art === 'portal' ? '#4bffff77' : '#ffba3d99');
-        if (s.label && Math.hypot(s.x - p.x, s.y - p.y) < 9)
-          this.text(s.label, 0, ['sigrun', 'stina', 'heimdall'].includes(s.art) ? -h - 8 : 17);
+        const label = s.label;
+        if (label && Math.hypot(s.x - p.x, s.y - p.y) < 9)
+          labels.push(() => this.text(label, s.x * X, s.y * Y + (['sigrun', 'stina', 'heimdall'].includes(s.art) ? -h - 8 : 17)));
         if (won && s.action === 'hall') this.glow(0, -h * 0.42, 38, '#ffce58');
       });
     }
@@ -353,7 +384,8 @@ export class Painter {
       }
     });
     queue.sort((a, b) => a.y - b.y).forEach((o) => o.paint());
-    this.effects = this.effects.filter((e) => t - e.start < 0.8);
+    if (!room) env.apply(c, place);
+
     for (const e of this.effects) this.fx(e);
     for (const label of labels) label();
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -362,11 +394,5 @@ export class Painter {
     shade.addColorStop(1, '#0e122c77');
     c.fillStyle = shade;
     c.fillRect(0, 0, W, H);
-    if (!reduce)
-      for (let i = 0; i < 45; i++) {
-        const x = (i * 313 + Math.sin(t + i) * 20) % W,
-          y = (i * 127 + H - ((t * 14) % H)) % H;
-        this.glow(x, y, 5, '#ffdf8077');
-      }
   }
 }

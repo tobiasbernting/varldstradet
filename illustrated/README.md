@@ -13,6 +13,14 @@ Open [the local game](http://127.0.0.1:5180/illustrated.html). Use that exact pa
 
 ![Tinget vid Asken](screenshots/town.jpg)
 
+## Light and weather
+
+Press **L** outside combat or choose **? → Ljus och väder**. Outdoors, Automatiskt runs a three-minute day starting in late afternoon. Dag, Skymning and Natt hold a particular time. Åskväder adds wind, rain and occasional lightning. Return to Automatiskt to follow the clock again. The longhouse and crypt have their own lighting.
+
+[Twilight](screenshots/dusk.jpg) · [Tinget at night](screenshots/night.jpg) · [Holme at night](screenshots/holme-night.jpg) · [Storm](screenshots/storm.jpg)
+
+The Canvas light map reuses the original sky curve, wind and shadow parameters. Lights add together before the map multiplies the painted scene. In Draugrkryptan, mist and spell light sit underneath enemy warnings. System reduced motion and the original reduced or disabled effects preference suppress weather animation, flicker, ambient particles and lightning.
+
 ## A first trip
 
 - Walk with WASD, arrows or a tap on the ground. Tap an object or press E near it. Open help with ? or Escape. Budkavlen offers shortcuts to Sigrun, Sagahallen, Långelden and Smed-Stina.

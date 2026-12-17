@@ -203,6 +203,15 @@ function act(id?: string) {
     case 'heimdall':
       travel('holme', 32.5, 34);
       break;
+    case 'sky':
+      menu('Ljus och väder', 'Välj ljus utomhus. Med automatisk dygnsrytm tar ett dygn tre minuter.', [
+        ['Automatiskt', () => (paint.atmosphere.mode = 'auto')],
+        ['Dag', () => (paint.atmosphere.mode = 'day')],
+        ['Skymning', () => (paint.atmosphere.mode = 'dusk')],
+        ['Natt', () => (paint.atmosphere.mode = 'night')],
+        ['Åskväder', () => (paint.atmosphere.mode = 'storm')],
+      ]);
+      break;
     case 'map':
       menu('Budkavlen', 'Välj en plats att resa till.', [
         ['Völvan i väster', () => travel('town', 6.5, 24.9)],
@@ -216,7 +225,12 @@ function act(id?: string) {
       menu(
         'Sagan om Världsträdet',
         'Gå med WASD, piltangenter eller tryck på marken. Tryck på ett föremål eller använd E nära det.\n\nI strid väljer du mål med Tab. Mellanslag anfaller, 1 använder kraft, 2–4 är förmågor och 5 är läkande dryck. Spelet pausas här.',
-        fight ? [['Avbryt färden', () => travel('town', 32.5, 24)]] : [['Budkavlen', () => act('map')]],
+        fight
+          ? [['Avbryt färden', () => travel('town', 32.5, 24)]]
+          : [
+              ['Budkavlen', () => act('map')],
+              ['Ljus och väder', () => act('sky')],
+            ],
       );
   }
 }
@@ -295,6 +309,7 @@ window.onkeydown = (e) => {
   keys.add(k);
   if (e.repeat || !paint) return;
   if (k === 'escape' || k === '?') act();
+  else if (k === 'l' && !fight) act('sky');
   else if (fight) {
     if (k === 'tab') {
       const ids = Object.keys(fight.inst.mobs).map(Number);

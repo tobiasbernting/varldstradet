@@ -22,6 +22,15 @@ with sync_playwright() as pw:
 
     press = page.keyboard.press
     shot('town')
+    for setting, name in [('Skymning','dusk'),('Åskväder','storm'),('Natt','night')]:
+        press('l')
+        click(setting)
+        shot(name)
+    click('Min holme')
+    shot('holme-night')
+    click('Tinget')
+    press('l')
+    click('Automatiskt')
     page.keyboard.down('s')
     page.wait_for_function("document.querySelector('#home').textContent==='Tinget'", timeout=15000)
     page.keyboard.up('s')
@@ -63,7 +72,7 @@ with sync_playwright() as pw:
                 press(key)
             if i == 0 and wave:
                 shot('hrolf' if wave == 2 else 'spells')
-            if i == 19 and wave == 2:
+            if i == 11 and wave == 2 and not page.locator("dialog").is_visible():
                 shot('duel')
             page.wait_for_timeout(240)
         if wave:
