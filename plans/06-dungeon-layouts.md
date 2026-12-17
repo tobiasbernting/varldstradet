@@ -77,7 +77,7 @@ These are the checks a stop must pass before it is accepted. A failing stop is r
 
 There are no feature flags, and every PR leaves the game fully playable. The work splits into **engine PRs**, which change generation for all nine chapters at once, and **chapter kit PRs**, which give one chapter its own content.
 
-**Base kits.** Until a chapter's own kit lands, it runs on a base kit built from what `DUNGEONS` already has: floor, wall variant, decor, ambient light and its mid-boss and boss halls. The base kit uses rectangular rooms, a "plain" terrain option with no hazard, and generic props. It is the simplest content the new generator can run on, not a way back to the old layouts. A chapter on its base kit still gets a new layout every run and, from PR 6, moving packs. It gets its own hazards, shapes and landmarks when its kit PR merges.
+**Base kits.** Until a chapter's own kit lands, it runs on a base kit built from what `DUNGEONS` already has: floor, wall variant, decor, ambient light and its mid-boss and boss halls. The base kit uses rectangular rooms, a "plain" terrain option with no hazard, and generic props. It is the simplest content the new generator can run on, not a way back to the old layouts. A chapter on its base kit still gets a new layout every run and, from PR 6, moving packs. It gets its own hazards, shapes and landmarks when Phase B connects its kit to the generator.
 
 **Every PR**, before it merges:
 - passes typecheck and the affected package tests,
@@ -94,31 +94,32 @@ There are no feature flags, and every PR leaves the game fully playable. The wor
 | 5 | Surts smedja kit | Surt gets its own look | 4 |
 | 6 | Story engine and survivor | Packs move in every chapter | 3 |
 | 7 | Atmosphere on the client | Every chapter | 2 |
-| 8–15 | One kit per remaining chapter | That chapter only | 4 |
+| 8–15 A | Chapter art and atmosphere tuning | Atmosphere only | 7 |
+| 8–15 B | Connect each chapter kit to the generator | Shapes, terrain, landmarks and story scenes | A, 3, 4, 6 and the Surt review in 6.7 |
 
-PRs 1 and 2 are safe to merge at any time. PR 3 is the one to review and play hardest: existing seeds start giving new maps there. After PR 3, PRs 4, 6 and 7 can run in parallel, and each chapter kit only needs PR 4.
+**Progress on 17 Dec 2026.** Groundwork ([#80](https://github.com/tobiasbernting/varldstradet/pull/80)), run options ([#85](https://github.com/tobiasbernting/varldstradet/pull/85)), client atmosphere ([#91](https://github.com/tobiasbernting/varldstradet/pull/91)) and the generator with base kits ([#97](https://github.com/tobiasbernting/varldstradet/pull/97)) are on `main`. All eight Phase A chapters have PRs. The [kit handoff](06-kits-handoff.md) maps plan numbers to GitHub PRs, art keys and remaining checks.
 
 ### PR 1 · Groundwork, no visible change
 
-- [ ] Split the layout from `planStop` into `stoplayout.ts`. It should still produce today's templates and fixed layouts.
-- [ ] Add a snapshot test: seeds 1–50 for all nine chapters give byte-identical stops before and after. The snapshot only guards this move. PR 3 replaces it on purpose, because existing seeds will give new maps. Runs live in server memory only (`game.ts`), so a deploy already ends every run in progress.
-- [ ] Write the checks in 6.3 as a reusable validator, and run it on today's layouts as the baseline.
+- [x] Split the layout from `planStop` into `stoplayout.ts`. It should still produce today's templates and fixed layouts.
+- [x] Add a snapshot test: seeds 1–50 for all nine chapters give byte-identical stops before and after. The snapshot only guards this move. PR 3 replaces it on purpose, because existing seeds will give new maps. Runs live in server memory only (`game.ts`), so a deploy already ends every run in progress.
+- [x] Write the checks in 6.3 as a reusable validator, and run it on today's layouts as the baseline.
 
 ### PR 2 · Streams, look fields and last-run options
 
-- [ ] Add the layout, terrain and story streams. Settle the pack-count draw (6.2) and document the choice.
-- [ ] Add the stop's look fields (terrain, atmosphere and story option indexes) to `StopPlan` and the run snapshot. Nothing reads them yet.
-- [ ] Store each hero's last three options per chapter next to `clears`. Roll new options among the two that differ, and write them to the whole party.
+- [x] Add the layout, terrain and story streams. Settle the pack-count draw (6.2) and document the choice.
+- [x] Add the stop's look fields (terrain, atmosphere and story option indexes) to `StopPlan` and the run snapshot. Nothing reads them yet.
+- [x] Store each hero's last three options per chapter next to `clears`. Roll new options among the two that differ, and write them to the whole party.
 
 ### PR 3 · New generator with base kits
 
-- [ ] `kits.ts` with a base kit for each of the nine chapters.
-- [ ] Room plans: straight run, zigzag, U-bend, descent, diagonal, hub and loop (two ways, before the gate only). Deal them from a per-run shuffled deck.
-- [ ] Shaped rooms: carve rect, oval, octagon, cross, cave and gallery in `buildDungeon`. Move torches and decor to the shape's real edges instead of the rectangle's top row and sides. Base kits use rectangles, but the engine and validator cover every shape.
-- [ ] Generate every stop kind this way: Flock, Stark vakt, Skatt, Vilosten, Köpman, Händelse, Mellanboss and Boss. Keep the ten rows, the stop kinds and the room roles (start, packs, rest, glade, hall, exit) exactly as now.
-- [ ] Landmark slot: one blocking 4 × 4 object with its own light in each stop's main room (the hall, otherwise the rest or glade room, otherwise the last pack room), alternating the chapter's two landmarks through the run. Base kits show a generic landmark per chapter until the kit PR draws its own.
-- [ ] Pack spots inside the shaped rooms, spaced and clear of the mouths.
-- [ ] Delete `ZONE_TEMPLATES`, `RUN_BIOMES`, `REST_STOP`, `MINI_STOP`, `BOSS_STOP` and the stop's `layout` field. Replace the template assertions in `run.test.ts` (about lines 330–441) and the stop signature in `run.bots.test.ts:77` with the validator.
+- [x] `kits.ts` with a base kit for each of the nine chapters.
+- [x] Room plans: straight run, zigzag, U-bend, descent, diagonal, hub and loop (two ways, before the gate only). Deal them from a per-run shuffled deck.
+- [x] Shaped rooms: carve rect, oval, octagon, cross, cave and gallery in `buildDungeon`. Move torches and decor to the shape's real edges instead of the rectangle's top row and sides. Base kits use rectangles, but the engine and validator cover every shape.
+- [x] Generate every stop kind this way: Flock, Stark vakt, Skatt, Vilosten, Köpman, Händelse, Mellanboss and Boss. Keep the ten rows, the stop kinds and the room roles (start, packs, rest, glade, hall, exit) exactly as now.
+- [x] Landmark slot: one blocking 4 × 4 object with its own light in each stop's main room (the hall, otherwise the rest or glade room, otherwise the last pack room), alternating the chapter's two landmarks through the run. Base kits show a generic landmark per chapter until Phase B enables its own pair.
+- [x] Pack spots inside the shaped rooms, spaced and clear of the mouths.
+- [x] Delete `ZONE_TEMPLATES`, `RUN_BIOMES`, `REST_STOP`, `MINI_STOP`, `BOSS_STOP` and the stop's `layout` field. Replace the template assertions in `run.test.ts` (about lines 330–441) and the stop signature in `run.bots.test.ts:77` with the validator.
 - [ ] In-game check: before and after screenshots of the same stop in three chapters, and a solo and a pair run on Draugkryptan.
 
 ### PR 4 · Terrain engine
@@ -147,19 +148,22 @@ PRs 1 and 2 are safe to merge at any time. PR 3 is the one to review and play ha
 
 ### PR 7 · Atmosphere on the client
 
-- [ ] Send the atmosphere option with the stop. On the client, scale the chapter's ambient light and lamp reach, and set fog, tint and particles.
-- [ ] Reuse the existing `snow`, `rain`, `storm` and `fog` weather. Add ash with embers, spores, motes, dust, glints, stars and aurora.
-- [ ] Keep it cosmetic at first. Boss and monster marks, Guldringen, runes and health bars stay drawn above fog and darkness at full contrast. A dark option never hides a telegraph.
-- [ ] Respect reduced motion and the effects preference ([fxprefs.ts](../packages/client/src/fxprefs.ts)): particles off, fog as a still layer.
-- [ ] Base kits get three atmosphere options from their current ambient light (as now, darker, foggier) until their kit PR names and tunes them.
+- [x] Send the atmosphere option with the stop. On the client, scale the chapter's ambient light and lamp reach, and set fog, tint and particles.
+- [x] Reuse the existing `snow`, `rain`, `storm` and `fog` weather. Add ash with embers, spores, motes, dust, glints, stars and aurora.
+- [x] Keep it cosmetic at first. Boss and monster marks, Guldringen, runes and health bars stay drawn above fog and darkness at full contrast. A dark option never hides a telegraph.
+- [x] Respect reduced motion and the effects preference ([fxprefs.ts](../packages/client/src/fxprefs.ts)): particles off, fog as a still layer.
+- [x] Base kits get three atmosphere options from their current ambient light (as now, darker, foggier) until their kit PR names and tunes them.
 
 ### PRs 8–15 · One kit per remaining chapter
 
-- [ ] Room shapes, three terrain options, three atmosphere options, three story looks, both landmarks and the chapter's props (6.5). Two small chapters may share a PR.
+- [x] **Phase A** — Draw and register both landmarks, story props and missing blockers for all eight chapters. Tune the two alternate atmospheres and keep option 0 neutral.
+- [x] Render contact sheets on each chapter’s floor at 1× and 3× and check the darkest atmosphere during combat at 1024 × 768.
+- [ ] **Phase B** — Connect room shapes, three terrain options, three story looks, both landmarks and props (6.5). Register dynamic lights for the landmarks and fire.
+- [ ] Validate all 27 roll combinations over at least 200 seeds per chapter and check bot runs and pack counts.
 - [ ] In-game check of the chapter's darkest atmosphere and most hazardous terrain at tablet scale.
 - [ ] Update DESIGN.md §2.4 for the chapter.
 
-Update DESIGN.md §2.1–2.3 when PR 3 merges, and again for each engine PR, since the shipped rules change for every chapter at once.
+Update DESIGN.md §2.1–2.3 with each further engine PR, since the shipped rules change for every chapter at once.
 
 ## 6.5 Chapter kits
 
@@ -206,12 +210,12 @@ Every new object needs its look checked at tablet scale and without colour alone
 
 ## 6.7 Decision points and later steps
 
-**After the Surts smedja kit (PR 5)**, before the other eight kits are written, check that:
+**After the Surts smedja kit (PR 5)**, before wiring the other eight kits in Phase B, check that:
 - the in-game checks above pass,
 - players notice the difference between two runs without being told, and
 - time to boss and wins stay inside the bands.
 
-If players notice layout and terrain but not atmosphere or story, rework the story and atmosphere engines (PRs 6 and 7) before writing the other eight kits' options for them.
+If players notice layout and terrain but not atmosphere or story, rework the story and atmosphere engines (PRs 6 and 7) before finalising those options for the other eight chapters.
 
 **Before filling in the other eight chapters**, these must be shared, not copied: the generator and validator, the stream split, the roll storage, the placement rules for camp, guard and aftermath, the survivor lifecycle and the client's look handling. Only kits, art and Swedish copy should be per chapter.
 
