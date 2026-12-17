@@ -78,6 +78,8 @@ export type { Info } from './info.ts';
 import { treasureGoal } from './treasure.ts';
 import { dungeonOfPiece, lookPiece } from '@varldstradet/shared';
 import './run.css';
+import './fardporten.css';
+import { arrowFocus, heroSize, petFigure, portalSize, portalUrl, stageScale } from './fardporten.ts';
 import './loot.css';
 import './vote.css';
 
@@ -91,6 +93,7 @@ const BRANCH_ICON: Record<string, string> = { hjalte: '⚔️', gemenskap: '🤝
 const BRANCHES = ['hjalte', 'gemenskap', 'gard'] as const;
 const ROWS = 10;
 
+type FardPick = 'dungeon' | 'level' | 'class' | 'pet' | 'dish' | 'power' | 'helper';
 type Win = 'fard' | 'offer' | 'path' | 'rest' | 'shop' | 'event' | 'map' | 'tree' | 'summary' | 'runor' | 'leave';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -149,6 +152,9 @@ export class RunUi {
   private lookCls: ClassId | null = null;
   private companion = true;
   private fardSig = '';
+  /** The focused picker of the arch (plan 5.4), or null for the main view; `focusKind` is the icon that gets the focus back. */
+  private picker: FardPick | null = null;
+  private focusKind: FardPick | null = null;
   // the tree window's choice
   private treePick: string | null = null;
   /** The offer the cards were last opened for (a new offer opens them again). */
@@ -266,10 +272,14 @@ export class RunUi {
           list[(at + (e.shiftKey ? -1 : 1) + list.length) % list.length]!.focus();
         }
       } else if (e.key === 'Escape') {
-        if (cards.shown) this.hideInfo();
-        else this.close();
-      }
-      else if (this.win === 'offer' && runClient.offer) {
+        // one Escape closes an open picker of the arch together with the info card a focused card shows
+        const had = cards.shown;
+        if (had) this.hideInfo();
+        if (this.win === 'fard' && this.picker) this.close();
+        else if (!had) this.close();
+      } else if (this.win === 'fard' && arrowFocus(e, this.focusables().filter((el) => !el.classList.contains('close') && !el.classList.contains('explain')))) {
+        // the arrows walk the icon row or the cards of a picker
+      } else if (this.win === 'offer' && runClient.offer) {
         if (/^[1-3]$/.test(e.key)) this.pick(Number(e.key) - 1);
         else if (e.key === 'r' || e.key === 'R') this.reroll();
       } else if (this.win === 'event' && /^[1-3]$/.test(e.key)) {
@@ -610,6 +620,8 @@ export class RunUi {
     if (win === 'fard') {
       this.level = Math.min(myPlayer()?.runPrefs?.level ?? 1, myPlayer()?.levelCap ?? 4);
       this.showSaga = false;
+      this.picker = null;
+      this.focusKind = null;
       net.send({ t: 'run', a: 'state' });
       net.send({ t: 'seed', a: 'state' });
     }
@@ -632,6 +644,11 @@ export class RunUi {
   close(force = false): void {
     if (!this.modal) return;
     if ((this.win === 'offer' || this.win === 'path' || this.win === 'event') && !force) return;
+    // Escape, the pad's B and ✕ close an open picker of the arch first, and the window the next time
+    if (this.win === 'fard' && this.picker && !force) {
+      this.closePicker();
+      return;
+    }
     this.modal.remove();
     this.modal = null;
     this.win = null;
@@ -733,7 +750,7 @@ export class RunUi {
     if (this.fresh) {
       this.fresh = false;
       cards.quiet = true;
-      (this.modal.querySelector<HTMLElement>('.tile.sel, .runa-card, button.go, .actions button, .foot button') ?? now.find((e) => !e.classList.contains('close')))?.focus({ preventScroll: true });
+      (this.modal.querySelector<HTMLElement>('.fp-focus, .tile.sel, .runa-card, button.go, .actions button, .foot button') ?? now.find((e) => !e.classList.contains('close')))?.focus({ preventScroll: true });
       cards.quiet = false;
     } else if (at >= 0) {
       cards.quiet = true;
@@ -770,10 +787,11 @@ export class RunUi {
     // the sagafrön shortcut to the tree
     const treeBtn = h('button', { class: 'alt tree-btn' }, `🌳 ${RUN_UI.treeBtn}${tree ? ` · 🌱 ${Math.floor(tree.seeds)}` : ''}`);
     this.tap(treeBtn, () => this.open('tree'));
-    body.append(h('div', { class: 'toprow' }, treeBtn));
 
     if (running) {
       // a run is on: who is in it, and a way to hang on
+      this.picker = null;
+      body.append(h('div', { class: 'toprow' }, treeBtn));
       const lvl = levelInfo(running.level);
       body.append(
         h('div', { class: 'runon' }, h('span', { class: 'big' }, DUNGEON_ICON[running.boss]), h('div', null, h('b', null, `${RUN_UI.running}: ${dungeonName(running.boss)}`), h('div', { class: 'small' }, `${fmt(RUN_UI.step, { n: running.row, max: ROWS })} · ${lvl.icon} ${lvl.name}`))),
@@ -789,6 +807,8 @@ export class RunUi {
 
     const invitation = this.invitation;
     if (invitation && invitation.starter !== client.me && invitation.eligible.includes(client.me)) {
+      this.picker = null;
+      body.append(h('div', { class: 'toprow' }, treeBtn));
       const starter = client.world?.players[invitation.starter];
       const ready = h('button', { class: 'go' }, `✔ ${RUN_UI.ready}`);
       const stay = h('button', { class: 'alt' }, RUN_UI.stay);
@@ -798,111 +818,310 @@ export class RunUi {
       return;
     }
 
-    // where to
-    body.append(h('div', { class: 'sect' }, `🧭 ${RUN_UI.whereTo}`));
-    const goal = treasureGoal(me);
-    const goalDungeon = goal ? dungeonOfPiece(goal) : undefined;
-    for (const member of arch.party) {
-      const target = treasureGoal(member);
-      const dungeon = target ? dungeonOfPiece(target) : undefined;
-      if (target && dungeon) body.append(h('p', { class: 'hint' }, `${member.name}: ${fmt(LOOK_T.treasureGoal, { piece: lookPiece(target)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[dungeon].name })}${open.includes(dungeon) ? '' : ` · ${RUN_UI.lockedHint}`}`));
-    }
-    const grid = h('div', { class: 'tiles dungeons' });
-    for (const id of DUNGEON_IDS) {
-      if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
-      const unlocked = open.includes(id);
-      const done = cleared.includes(id);
-      // a locked one is no button (the gamepad skips it) but a tap still says why
-      const t = h(
-        unlocked ? 'button' : 'div',
-        { class: `tile${this.dungeon === id ? ' sel' : ''}${unlocked ? '' : ' locked'}`, title: DUNGEONS[id].name, 'aria-disabled': unlocked ? undefined : 'true' },
-        h('span', { class: 'ic' }, unlocked ? DUNGEON_ICON[id] : '🔒'),
-        h('span', { class: 'nm' }, `${goalDungeon === id ? '📌 ' : ''}${DUNGEONS[id].name}`),
-        h('span', { class: 'st' }, !unlocked ? `🔒 ${RUN_UI.locked}` : this.dungeon === id ? `✔ ${RUN_UI.chosen}` : done ? `✔ ${RUN_UI.cleared}` : '⭐'),
-      );
-      // Svagheter: the element the dungeon's monsters are weak to, as a picture on the card and a sentence in its info
-      const weak = DUNGEON_WEAK[id];
-      if (unlocked) t.append(h('span', { class: 'weak', 'aria-label': fmt(FIGHT_UI.weakAt, { element: ELEMENT_NAMES[weak] ?? weak }) }, h('span', { class: 'dn', 'aria-hidden': 'true' }, '▼'), ELEMENT_ICONS[weak] ?? ''));
-      this.info(t, unlocked ? DUNGEON_ICON[id] : '🔒', DUNGEONS[id].name, unlocked ? `${DUNGEONS[id].intro.split(/(?<=[.!?…])\s/)[0]!} ${fmt(RUN_T.weakText, { element: ELEMENT_NAMES[weak] ?? weak })}` : RUN_UI.lockedHint);
-      this.tap(t, () => {
-        if (!unlocked) {
-          this.hint(RUN_UI.lockedHint);
-          return;
-        }
-        if (this.dungeon !== id) this.cancelInvitation();
-        this.dungeon = id;
-        SFX.talk();
-        this.render();
-      });
-      grid.append(t);
-    }
-    body.append(grid);
-    if (open.length === 1 && !this.showSaga) {
-      const show = h('button', { class: 'alt show-saga' }, RUN_UI.showSaga);
-      this.tap(show, () => { this.showSaga = true; this.render(); });
-      grid.append(show);
-    }
-
-    // how hard
-    body.append(h('div', { class: 'sect' }, `💪 ${RUN_UI.howHard}`));
-    const lv = h('div', { class: 'tiles levels' });
-    for (const l of levels) {
-      // a level above a party member's cap (set by a parent) is marked before Starta is pressed; a tap says why
-      const names = [me].filter((p) => p.levelCap !== undefined && l.level > p.levelCap).map((p) => (p.id === client.me ? RUN_UI.cappedMe : p.name)).join(', ');
-      const t = h(
-        'button',
-        { class: `tile level${this.level === l.level ? ' sel' : ''}${names ? ' capped' : ''}`, 'aria-pressed': String(this.level === l.level), 'aria-disabled': names ? 'true' : undefined },
-        h('span', { class: 'ic' }, names ? '🔒' : l.icon),
-        h('span', { class: 'nm' }, this.level === l.level ? `✔ ${l.name}` : l.name),
-        names ? h('span', { class: 'st' }, fmt(RUN_UI.cappedFor, { names })) : l.level === 0 ? h('span', { class: 'st' }, RUN_UI.gentlest) : null,
-      );
-      // (from Medel up everyone falling ends the stop even if the Hirdmannen stands: the level's card says so)
-      this.info(t, names ? '🔒' : l.icon, l.name, names ? fmt(RUN_UI.cappedHint, { names }) : l.level >= 2 ? `${l.blurb} ${RUN_T.wipeRule}` : l.blurb);
-      this.tap(t, () => {
-        if (names) {
-          this.hint(fmt(RUN_UI.cappedHint, { names }));
-          return;
-        }
-        if (this.level !== l.level) this.cancelInvitation();
-        this.level = l.level;
-        SFX.talk();
-        this.render();
-      });
-      lv.append(t);
-    }
-    body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb));
-
-    // who comes
-    body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
+    // plan 5.4: the main view is the portal and one row of picks; each pick opens its own picker, which closes back here
     const accepted = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation.ready : [];
     const selectedParty = [me, ...accepted.map((id) => client.world?.players[id]).filter((p): p is PlayerState => !!p)];
     const classes = selectedParty.map((p) => p.saga?.cls).filter((c): c is ClassId => !!c);
     const help = companionClass(classes);
-    const faces = h('div', { class: 'faces' }, selectedParty.map((p) => this.face(p, p.id === client.me ? RUN_UI.me : p.name, false)));
-    if (help && this.companion) faces.append(this.face(undefined, `${RUN_UI.helper}: ${CLASSES[help].name}`, true, CLASSES[help].emoji));
-    body.append(faces);
-    if (help) {
-      const t = h('button', { class: `alt toggle${this.companion ? ' on' : ''}` }, this.companion ? `✔ 🤝 ${RUN_UI.helperOn}` : `✖ ${RUN_UI.helperOff}`);
-      this.tap(t, () => {
-        this.companion = !this.companion;
-        this.render();
-      });
-      body.append(h('div', { class: 'actions' }, t));
-    }
-
-    if (cleared.includes(this.dungeon)) {
-      body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
-    }
-
+    if (this.picker === 'helper' && !help) this.picker = null;
+    if (this.picker === 'dish' && !runClient.dishes.length) this.picker = null;
     const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
+    const ctx = { me, arch, cls, cleared, open, levels, help };
+
+    if (this.picker) {
+      this.renderPicker(body, this.picker, ctx);
+      return;
+    }
+
+    // the stage: the dungeon's name, the portal with the hero on one side and the pet on the other
+    const lvl = levelInfo(this.level);
+    const pet = activePet(me);
+    const petName = me.pets?.active ? (me.pets.owned[me.pets.active]?.name || PETS[me.pets.active]?.name || '') : '';
+    // plan 5.4 (V3 #07): the portal and the hero are the picture of the window, in whole-pixel scales so the art stays crisp
+    const k = stageScale();
+    const hs = heroSize(k);
+    const ps = portalSize(k);
+    // the pet is about 72% of the hero's height, whole-pixel scaled, on the same baseline
+    const sprite = pet && me.pets?.active ? petFigure(me, me.pets.active, Math.round(hs.h * 0.72)) : null;
+    body.append(
+      h('div', { class: 'fp-head' },
+        h('div', { class: 'fp-eyebrow' }, `${RUN_UI.fardport} · ${lvl.name}`),
+        h('div', { class: 'fp-title' }, dungeonName(this.dungeon)),
+      ),
+      h('div', { class: 'fp-stage' },
+        h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: portraitUrl(me.appearance, me.outfit, k), alt: '', style: { width: `${hs.w}px`, height: `${hs.h}px` } }), h('span', { class: 'fp-cap' }, me.name)),
+        h('img', { class: 'fp-portal', src: portalUrl(), alt: '', style: { width: `${ps.w}px`, height: `${ps.h}px` } }),
+        h('div', { class: 'fp-side' }, sprite ? sprite : h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
+      ),
+    );
+
+    // who has joined and who is ready (plan 2): the family standing at the arch, the ones who said Redo, the Hirdmannen
+    const party = h('div', { class: 'fp-party', role: 'list', 'aria-label': RUN_UI.fpParty });
+    const mate = (el: HTMLElement, state: string, ok: boolean): void => {
+      party.append(h('div', { class: `fp-mate${ok ? ' ok' : ''}`, role: 'listitem' }, el, h('span', { class: 'fp-state' }, `${ok ? '✔ ' : '… '}${state}`)));
+    };
+    for (const p of selectedParty) mate(this.face(p, p.id === client.me ? RUN_UI.me : p.name, false), RUN_UI.ready, true);
+    for (const p of arch.party) if (!selectedParty.some((s) => s.id === p.id)) mate(this.face(p, p.name, false), ownInvite ? RUN_UI.fpWaiting : RUN_UI.fpNearby, false);
+    if (help && this.companion) mate(this.face(undefined, `${RUN_UI.helper}: ${CLASSES[help].name}`, true, CLASSES[help].emoji), RUN_UI.ready, true);
+    body.append(party);
+    if (ownInvite) body.append(h('div', { class: 'hint fp-note' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
+    else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint fp-note' }, RUN_UI.inviteAgain));
+
+    // the row of picks: each shows the current choice (picture + one word) and opens one picker
+    const picks = h('div', { class: 'fp-picks', role: 'group', 'aria-label': RUN_UI.fpPicks });
+    const pick = (kind: FardPick, label: string, icon: string, value: string, hint?: string): void => {
+      const b = h('button', { class: `fp-pick${this.focusKind === kind ? ' fp-focus' : ''}`, 'data-pick': kind, 'aria-label': fmt(RUN_UI.fpOpen, { what: label, value }) }, h('span', { class: 'ic', 'aria-hidden': 'true' }, icon), h('span', { class: 'lb' }, label), h('span', { class: 'vl' }, value));
+      this.info(b, icon, `${label}: ${value}`, hint ?? RUN_UI.fpOpenHint);
+      this.tap(b, () => this.openPicker(kind));
+      picks.append(b);
+    };
+    pick('dungeon', RUN_UI.pickDungeon, DUNGEON_ICON[this.dungeon], dungeonName(this.dungeon));
+    pick('level', RUN_UI.pickLevel, lvl.icon, lvl.name);
+    const c = cls ? CLASSES[cls] : null;
+    pick('class', RUN_UI.pickClass, c?.emoji ?? '🎭', c?.name ?? RUN_UI.fpNone);
+    pick('pet', RUN_UI.pickPet, pet?.emoji ?? '🐾', pet ? petName : RUN_UI.fpNone);
+    if (runClient.dishes.length) {
+      const d = dishDef(this.chosenDish(me));
+      pick('dish', RUN_UI.pickDish, d?.icon ?? '🍲', DISH_NAMES[this.chosenDish(me)] ?? '');
+    }
+    const power = this.chosenPower(me);
+    pick('power', RUN_UI.pickPower, power ? BOSS_POWERS[power].icon : '📯', power ? (POWER_NAMES[power] ?? power) : FIGHT_UI.powerNoneTile);
+    if (help) pick('helper', RUN_UI.pickHelper, '🤝', this.companion ? RUN_UI.fpOn : RUN_UI.fpOff);
+    body.append(picks);
+
+    // secondary: the tree and (when the story is hidden) the whole saga
+    const more = h('div', { class: 'fp-more' }, treeBtn);
+    body.append(more);
+
+    const go = h('button', { class: 'go', disabled: !cls || !arch.near }, `▶️ ${RUN_UI.start}`);
+    this.tap(go, () => {
+      if (!cls || !arch.near || !this.dungeon) return;
+      net.send({ t: 'run', a: 'start', level: this.level as RunLevel, dungeon: this.dungeon, ...(ownInvite ? { invitation: ownInvite.id } : {}), ...(help && !this.companion ? { companion: false } : {}) });
+    });
     const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
     this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
+    // Garderoben (the looks of the class chosen above): a shortcut, since the looks are worn per class
+    const wardrobe = h('button', { class: 'alt wardrobe-btn', type: 'button' }, `👕 ${LOOK_T.title}`);
+    this.tap(wardrobe, () => document.dispatchEvent(new Event('vt:looks-arch')));
+    body.append(h('div', { class: 'actions sticky' }, wardrobe, invite, go));
+    if (!cls) body.append(h('div', { class: 'hint fp-note' }, RUN_UI.noClass));
+    else if (!arch.near) body.append(h('div', { class: 'hint fp-note' }, RUN_UI.nearGate));
+  }
 
-    if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
-    else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
+  private openPicker(kind: FardPick): void {
+    this.picker = kind;
+    this.focusKind = kind;
+    this.fresh = true;
+    SFX.talk();
+    this.render();
+  }
 
+  /** A choice was made (or the back button pressed): the picker closes back to the main view, with the focus on its icon. */
+  private closePicker(): void {
+    this.fresh = true;
+    this.picker = null;
+    this.render();
+  }
+
+  private chosenDish(me: PlayerState): string {
+    const dishes = runClient.dishes;
+    return dishes.includes(me.runPrefs?.dish ?? '') ? me.runPrefs!.dish! : (dishes[0] ?? '');
+  }
+
+  /** (nothing chosen: the latest trophy's, as the server does) */
+  private chosenPower(me: PlayerState): DungeonId | null {
+    const owned = ownedPowers(me);
+    const want = me.runPrefs?.power;
+    return want === null || !owned.length ? null : owned.includes(want as DungeonId) ? (want as DungeonId) : owned[owned.length - 1]!;
+  }
+
+  /** One focused picker: big picture cards, the current one marked. Choosing closes it. */
+  private renderPicker(body: HTMLElement, kind: FardPick, ctx: { me: PlayerState; arch: ReturnType<typeof atArch>; cls: ClassId | undefined; cleared: DungeonId[]; open: DungeonId[]; levels: ReturnType<typeof levelInfo>[]; help: ClassId | null | undefined }): void {
+    const { me, cls, cleared, open, levels, help } = ctx;
+    const titles: Record<FardPick, string> = { dungeon: `🧭 ${RUN_UI.whereTo}`, level: `💪 ${RUN_UI.howHard}`, class: `🎭 ${RUN_UI.whoToday}`, pet: `🐾 ${PET_T.title}`, dish: `🍲 ${RUN_T.dishPick}`, power: `📯 ${RUN_T.powerPick}`, helper: `🤝 ${RUN_UI.helper}` };
+    const back = h('button', { class: 'alt fp-back' }, `← ${RUN_UI.pickBack}`);
+    this.tap(back, () => this.closePicker());
+    body.append(h('div', { class: 'fp-pickhead' }, back, h('h3', null, titles[kind])));
+    const grid = h('div', { class: `fp-cards fp-${kind}`, role: 'group', 'aria-label': titles[kind] });
+    body.append(grid);
+    const done = (fn?: () => void): void => {
+      fn?.();
+      SFX.talk();
+      this.closePicker();
+    };
+    // one card: picture on top, name, one line; the current one is marked with a tick and a word, never colour alone
+    const card = (kindCls: string, icon: string, name: string, text: string, on: boolean, extra: Record<string, string> = {}): HTMLElement =>
+      h('button', { class: `tile fp-card ${kindCls}${on ? ' sel fp-focus' : ''}`, 'aria-pressed': String(on), ...extra }, h('span', { class: 'ic' }, icon), h('span', { class: 'nm' }, on ? `✔ ${name}` : name), h('span', { class: 'st' }, text));
+
+    if (kind === 'dungeon') {
+      const goal = treasureGoal(me);
+      const goalDungeon = goal ? dungeonOfPiece(goal) : undefined;
+      for (const id of DUNGEON_IDS) {
+        if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
+        const unlocked = open.includes(id);
+        const isCleared = cleared.includes(id);
+        // a locked one is no button (the gamepad skips it) but says how to unlock it, on the card and on a tap
+        const t = h(
+          unlocked ? 'button' : 'div',
+          { class: `tile fp-card${this.dungeon === id ? ' sel fp-focus' : ''}${unlocked ? '' : ' locked'}`, title: DUNGEONS[id].name, 'aria-disabled': unlocked ? undefined : 'true', 'aria-pressed': unlocked ? String(this.dungeon === id) : undefined },
+          h('span', { class: 'ic' }, unlocked ? DUNGEON_ICON[id] : '🔒'),
+          h('span', { class: 'nm' }, `${goalDungeon === id ? '📌 ' : ''}${this.dungeon === id ? '✔ ' : ''}${DUNGEONS[id].name}`),
+          h('span', { class: 'st' }, !unlocked ? `🔒 ${RUN_UI.lockedHint}` : this.dungeon === id ? RUN_UI.chosen : isCleared ? `✔ ${RUN_UI.cleared}` : '⭐'),
+        );
+        // Svagheter: the element the dungeon's monsters are weak to, as a picture on the card and a sentence in its info
+        const weak = DUNGEON_WEAK[id];
+        if (unlocked) t.append(h('span', { class: 'weak', 'aria-label': fmt(FIGHT_UI.weakAt, { element: ELEMENT_NAMES[weak] ?? weak }) }, h('span', { class: 'dn', 'aria-hidden': 'true' }, '▼'), ELEMENT_ICONS[weak] ?? ''));
+        this.info(t, unlocked ? DUNGEON_ICON[id] : '🔒', DUNGEONS[id].name, unlocked ? `${DUNGEONS[id].intro.split(/(?<=[.!?…])\s/)[0]!} ${fmt(RUN_T.weakText, { element: ELEMENT_NAMES[weak] ?? weak })}` : RUN_UI.lockedHint);
+        this.tap(t, () => {
+          if (!unlocked) {
+            this.hint(RUN_UI.lockedHint);
+            return;
+          }
+          done(() => {
+            if (this.dungeon !== id) this.cancelInvitation();
+            this.dungeon = id;
+          });
+        });
+        grid.append(t);
+      }
+      if (open.length === 1 && !this.showSaga) {
+        const show = h('button', { class: 'alt show-saga' }, RUN_UI.showSaga);
+        this.tap(show, () => { this.showSaga = true; this.render(); });
+        grid.append(show);
+      }
+      // what each friend is collecting, and where it drops
+      for (const member of ctx.arch.party) {
+        const target = treasureGoal(member);
+        const dungeon = target ? dungeonOfPiece(target) : undefined;
+        if (target && dungeon) body.append(h('p', { class: 'hint' }, `${member.name}: ${fmt(LOOK_T.treasureGoal, { piece: lookPiece(target)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[dungeon].name })}${open.includes(dungeon) ? '' : ` · ${RUN_UI.lockedHint}`}`));
+      }
+      if (cleared.includes(this.dungeon!)) body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
+      body.append(this.collection(me, this.dungeon!));
+    } else if (kind === 'level') {
+      for (const l of levels) {
+        // a level above a party member's cap (set by a parent) is marked before Starta is pressed; a tap says why
+        const names = [me].filter((p) => p.levelCap !== undefined && l.level > p.levelCap).map((p) => (p.id === client.me ? RUN_UI.cappedMe : p.name)).join(', ');
+        const on = this.level === l.level;
+        const t = h(
+          'button',
+          { class: `tile level fp-card${on ? ' sel fp-focus' : ''}${names ? ' capped' : ''}`, 'aria-pressed': String(on), 'aria-disabled': names ? 'true' : undefined },
+          h('span', { class: 'ic' }, names ? '🔒' : l.icon),
+          h('span', { class: 'nm' }, on ? `✔ ${l.name}` : l.name),
+          h('span', { class: 'st' }, names ? fmt(RUN_UI.cappedFor, { names }) : l.level === 0 ? `${RUN_UI.gentlest}. ${l.blurb}` : l.blurb),
+        );
+        // (from Medel up everyone falling ends the stop even if the Hirdmannen stands: the level's card says so)
+        this.info(t, names ? '🔒' : l.icon, l.name, names ? fmt(RUN_UI.cappedHint, { names }) : l.level >= 2 ? `${l.blurb} ${RUN_T.wipeRule}` : l.blurb);
+        this.tap(t, () => {
+          if (names) {
+            this.hint(fmt(RUN_UI.cappedHint, { names }));
+            return;
+          }
+          done(() => {
+            if (this.level !== l.level) this.cancelInvitation();
+            this.level = l.level;
+          });
+        });
+        grid.append(t);
+      }
+    } else if (kind === 'class') {
+      // who am I today: the four classes, and what each spell does
+      const look = this.lookCls ?? cls ?? CLASS_IDS[0]!;
+      grid.classList.add('classes');
+      for (const id of CLASS_IDS) {
+        const c = CLASSES[id];
+        const mine = cls === id;
+        const b = h('button', { class: `classcard fp-card${mine ? ' sel fp-focus' : ''}${look === id ? ' look' : ''}`, 'aria-pressed': String(mine), style: { '--c': c.color } }, h('span', { class: 'ic' }, c.emoji), h('span', { class: 'nm' }, mine ? `✔ ${c.name}` : c.name), h('span', { class: 'role' }, c.roleName));
+        this.info(b, c.emoji, `${c.name} · ${c.roleName}`, c.blurb);
+        this.tap(b, () => {
+          this.lookCls = id;
+          done(() => { if (!mine) net.send({ t: 'saga', a: 'class', cls: id }); });
+        });
+        b.addEventListener('focus', () => {
+          if (this.lookCls !== id && !cards.quiet) {
+            this.lookCls = id;
+            this.render();
+          }
+        });
+        grid.append(b);
+      }
+      const spells = h('div', { class: 'spellrow' });
+      // the auto-attack first (not a button in the fight: it swings by itself and fills the pips), then the four buttons; the
+      // first of them is the spender, and its card shows how a fight goes in pictures (the pips, the big blow, the combo)
+      const autoSp = SPELLS[CLASSES[look].auto]!;
+      const autoBtn = h('button', { class: 'alt spell auto', 'aria-label': `${T.sagaAutoName}: ${autoSp.name}` }, h('span', { class: 'ic' }, autoSp.icon), h('span', { class: 'nm' }, T.sagaAutoName));
+      this.tap(autoBtn, () => this.showInfo(autoBtn));
+      spells.append(this.info(autoBtn, autoSp.icon, `${T.sagaAutoName}: ${autoSp.name}`, `${T.sagaAutoText} ${PIP_TEXT[look]}`));
+      CLASSES[look].spells.forEach((sid, i) => {
+        const sp = SPELLS[sid]!;
+        const b = h('button', { class: 'alt spell', 'aria-label': sp.name }, h('span', { class: 'ic' }, sp.icon), h('span', { class: 'nm' }, sp.name));
+        this.tap(b, () => this.showInfo(b));
+        spells.append(this.info(b, sp.icon, sp.name, i === 0 ? `${sp.text} ${COMBO_TEXT[look]}` : sp.text));
+        if (i === 0) b.dataset.infoPic = look;
+      });
+      body.append(h('div', { class: 'sect' }, `${CLASSES[look].emoji} ${CLASSES[look].name}`), spells);
+    } else if (kind === 'pet') {
+      // which animal comes along (pets.ts): one on a run, chosen here (or in the lobby at the kennel)
+      const owned = ownedPetIds(me);
+      if (!owned.length) body.append(h('div', { class: 'hint' }, PET_T.noneRow));
+      const here = activePet(me);
+      for (const id of owned) {
+        const d = PETS[id]!;
+        const mine = me.pets?.active === id;
+        const name = me.pets?.owned[id]?.name || d.name;
+        const roleName = PET_T[`role${d.role[0]!.toUpperCase()}${d.role.slice(1)}` as 'roleAttack'];
+        const t = card('pet', d.emoji, name, mine && !here ? PET_T.stateOut : mine ? PET_T.chosen : roleName, mine, { title: name });
+        this.info(t, d.emoji, `${name} · ${roleName} · ${PET_T.rarity[d.rarity]}`, `${d.trickText} ${d.blurb}`);
+        this.tap(t, () => done(() => net.send({ t: 'pet', a: 'pick', id })));
+        grid.append(t);
+      }
+    } else if (kind === 'dish') {
+      // Gillet: the three dishes of the next run, one chosen (the first when nothing is)
+      const chosen = this.chosenDish(me);
+      for (const id of runClient.dishes) {
+        const d = dishDef(id);
+        const name = DISH_NAMES[id] ?? id;
+        const t = card('dish', d?.icon ?? '🍲', name, DISH_TEXT[id] ?? '', chosen === id, { 'data-dish': id });
+        this.info(t, d?.icon ?? '🍲', name, DISH_TEXT[id] ?? '');
+        this.tap(t, () => done(() => net.send({ t: 'run', a: 'dish', id })));
+        grid.append(t);
+      }
+    } else if (kind === 'power') {
+      // Bosskrafter: the powers of the bosses whose trophy the hero owns, one chosen for the horn ("Ingen" is a choice too)
+      const owned = ownedPowers(me);
+      if (!owned.length) {
+        // no trophy yet: one sentence on how to get one
+        body.append(h('div', { class: 'hint power-none' }, `🏆 ${RUN_T.powerNone}`));
+      } else {
+        const chosen = this.chosenPower(me);
+        const tile = (id: DungeonId | null): void => {
+          const icon = id ? BOSS_POWERS[id].icon : '🚫';
+          const name = id ? (POWER_NAMES[id] ?? id) : FIGHT_UI.powerNoneTile;
+          const text = id ? (POWER_TEXT[id] ?? '') : FIGHT_UI.powerNoneText;
+          const t = card('power', icon, name, text, chosen === id, { 'data-power': id ?? 'none' });
+          this.info(t, icon, name, text);
+          this.tap(t, () => done(() => net.send({ t: 'run', a: 'power', id })));
+          grid.append(t);
+        };
+        for (const id of owned) tile(id);
+        tile(null);
+      }
+    } else if (kind === 'helper' && help) {
+      // Hirdmannen: the helper who fills the party's missing role
+      const who = `${CLASSES[help].emoji} ${CLASSES[help].name}`;
+      const opt = (on: boolean, icon: string, name: string, text: string): void => {
+        const t = card('helper', icon, name, text, this.companion === on);
+        this.info(t, icon, name, text);
+        this.tap(t, () => done(() => { this.companion = on; }));
+        grid.append(t);
+      };
+      opt(true, '🤝', RUN_UI.helperOn, `${RUN_UI.helper}: ${who}`);
+      opt(false, '✖', RUN_UI.helperOff, RUN_UI.fpHelperOffText);
+    }
+  }
+
+  /** What the chosen dungeon drops: the sets, the next piece, the signature look. */
+  private collection(me: PlayerState, dungeon: DungeonId): HTMLElement {
     const progress = readProgress(me);
-    const dungeon = this.dungeon;
     const sets = setsOf(dungeon);
     const signature = signatureFor(dungeon);
     const wins = progress.lookClears?.[dungeon] ?? 0;
@@ -930,66 +1149,7 @@ export class RunUi {
       collection.append(h('div', null, `✨ ${signature.name} · ${status}`));
     }
     collection.append(h('div', null, LOOK_T.collectionInfo));
-    body.append(collection);
-
-    // who am I today: the four classes, and what each spell does
-    body.append(h('div', { class: 'sect' }, `🎭 ${RUN_UI.whoToday}`));
-    const look = this.lookCls ?? cls ?? CLASS_IDS[0]!;
-    const row = h('div', { class: 'classes' });
-    for (const id of CLASS_IDS) {
-      const c = CLASSES[id];
-      const mine = cls === id;
-      const b = h('button', { class: `classcard${mine ? ' sel' : ''}${look === id ? ' look' : ''}`, 'aria-pressed': String(mine), style: { '--c': c.color } }, h('span', { class: 'ic' }, c.emoji), h('span', { class: 'nm' }, mine ? `✔ ${c.name}` : c.name), h('span', { class: 'role' }, c.roleName));
-      this.info(b, c.emoji, `${c.name} · ${c.roleName}`, c.blurb);
-      this.tap(b, () => {
-        this.lookCls = id;
-        if (!mine) net.send({ t: 'saga', a: 'class', cls: id });
-        SFX.talk();
-        this.render();
-      });
-      b.addEventListener('focus', () => {
-        if (this.lookCls !== id && !cards.quiet) {
-          this.lookCls = id;
-          this.render();
-        }
-      });
-      row.append(b);
-    }
-    body.append(row);
-    const spells = h('div', { class: 'spellrow' });
-    // the auto-attack first (not a button in the fight: it swings by itself and fills the pips), then the four buttons; the
-    // first of them is the spender, and its card shows how a fight goes in pictures (the pips, the big blow, the combo)
-    const autoSp = SPELLS[CLASSES[look].auto]!;
-    const autoBtn = h('button', { class: 'alt spell auto', 'aria-label': `${T.sagaAutoName}: ${autoSp.name}` }, h('span', { class: 'ic' }, autoSp.icon), h('span', { class: 'nm' }, T.sagaAutoName));
-    this.tap(autoBtn, () => this.showInfo(autoBtn));
-    spells.append(this.info(autoBtn, autoSp.icon, `${T.sagaAutoName}: ${autoSp.name}`, `${T.sagaAutoText} ${PIP_TEXT[look]}`));
-    CLASSES[look].spells.forEach((sid, i) => {
-      const sp = SPELLS[sid]!;
-      const b = h('button', { class: 'alt spell', 'aria-label': sp.name }, h('span', { class: 'ic' }, sp.icon), h('span', { class: 'nm' }, sp.name));
-      this.tap(b, () => this.showInfo(b));
-      spells.append(this.info(b, sp.icon, sp.name, i === 0 ? `${sp.text} ${COMBO_TEXT[look]}` : sp.text));
-      if (i === 0) b.dataset.infoPic = look;
-    });
-    body.append(spells);
-
-    // which animal comes along (pets.ts): one on a run, chosen here (or in the lobby at the kennel)
-    this.petRow(body, me);
-
-    // Bosskrafter and Gillet: one power for the horn and one dish, chosen here before the run
-    this.powerRow(body, me);
-    this.dishRow(body, me);
-
-    const go = h('button', { class: 'go', disabled: !cls || !arch.near }, `▶️ ${RUN_UI.start}`);
-    this.tap(go, () => {
-      if (!cls || !arch.near || !this.dungeon) return;
-      net.send({ t: 'run', a: 'start', level: this.level as RunLevel, dungeon: this.dungeon, ...(ownInvite ? { invitation: ownInvite.id } : {}), ...(help && !this.companion ? { companion: false } : {}) });
-    });
-    // Garderoben (the looks of the class chosen above): a shortcut, since the looks are worn per class
-    const wardrobe = h('button', { class: 'alt wardrobe-btn', type: 'button' }, `👕 ${LOOK_T.title}`);
-    this.tap(wardrobe, () => document.dispatchEvent(new Event('vt:looks-arch')));
-    body.append(h('div', { class: 'actions sticky' }, wardrobe, invite, go));
-    if (!cls) body.append(h('div', { class: 'hint' }, RUN_UI.noClass));
-    else if (!arch.near) body.append(h('div', { class: 'hint' }, RUN_UI.nearGate));
+    return collection;
   }
 
   private cancelInvitation(): void {
@@ -997,90 +1157,6 @@ export class RunUi {
       net.send({ t: 'run', a: 'cancelInvite', invitation: this.invitation.id });
       this.invitation = null;
     }
-  }
-
-  /** Bosskrafter: the powers of the bosses whose trophy the hero owns, one chosen for the horn ("Ingen" is a choice too). */
-  private powerRow(body: HTMLElement, me: PlayerState): void {
-    body.append(h('div', { class: 'sect' }, `📯 ${RUN_T.powerPick}`));
-    const owned = ownedPowers(me);
-    if (!owned.length) {
-      // no trophy yet: one sentence on how to get one
-      body.append(h('div', { class: 'hint power-none' }, `🏆 ${RUN_T.powerNone}`));
-      return;
-    }
-    // (nothing chosen: the latest trophy's, as the server does)
-    const want = me.runPrefs?.power;
-    const chosen = want === null ? null : owned.includes(want as DungeonId) ? (want as DungeonId) : owned[owned.length - 1]!;
-    const row = h('div', { class: 'tiles powers', role: 'group', 'aria-label': RUN_T.powerPick });
-    const tile = (id: DungeonId | null): void => {
-      const on = chosen === id;
-      const icon = id ? BOSS_POWERS[id].icon : '🚫';
-      const name = id ? (POWER_NAMES[id] ?? id) : FIGHT_UI.powerNoneTile;
-      const t = h('button', { class: `tile power${on ? ' sel' : ''}`, 'aria-pressed': String(on), 'data-power': id ?? 'none' }, h('span', { class: 'ic' }, icon), h('span', { class: 'nm' }, on ? `✔ ${name}` : name));
-      this.info(t, icon, name, id ? (POWER_TEXT[id] ?? '') : FIGHT_UI.powerNoneText);
-      this.tap(t, () => {
-        net.send({ t: 'run', a: 'power', id });
-        SFX.talk();
-      });
-      row.append(t);
-    };
-    for (const id of owned) tile(id);
-    tile(null);
-    body.append(row);
-  }
-
-  /** Gillet: the three dishes of the next run, one chosen (the first when nothing is). */
-  private dishRow(body: HTMLElement, me: PlayerState): void {
-    const dishes = runClient.dishes;
-    if (!dishes.length) return;
-    body.append(h('div', { class: 'sect' }, `🍲 ${RUN_T.dishPick}`));
-    const chosen = dishes.includes(me.runPrefs?.dish ?? '') ? me.runPrefs!.dish! : dishes[0]!;
-    const row = h('div', { class: 'tiles dishes', role: 'group', 'aria-label': RUN_T.dishPick });
-    for (const id of dishes) {
-      const d = dishDef(id);
-      const on = chosen === id;
-      const name = DISH_NAMES[id] ?? id;
-      const t = h('button', { class: `tile dish${on ? ' sel' : ''}`, 'aria-pressed': String(on), 'data-dish': id }, h('span', { class: 'ic' }, d?.icon ?? '🍲'), h('span', { class: 'nm' }, on ? `✔ ${name}` : name), h('span', { class: 'st' }, DISH_TEXT[id] ?? ''));
-      this.info(t, d?.icon ?? '🍲', name, DISH_TEXT[id] ?? '');
-      this.tap(t, () => {
-        net.send({ t: 'run', a: 'dish', id });
-        SFX.talk();
-      });
-      row.append(t);
-    }
-    body.append(row);
-  }
-
-  /** "Vilket djur följer med?": the pets you have, one chosen; each one explains itself on the info card. */
-  private petRow(body: HTMLElement, me: PlayerState): void {
-    body.append(h('div', { class: 'sect' }, `🐾 ${PET_T.title}`));
-    const owned = ownedPetIds(me);
-    if (!owned.length) {
-      body.append(h('div', { class: 'hint' }, PET_T.noneRow));
-      return;
-    }
-    const here = activePet(me);
-    const row = h('div', { class: 'tiles pets' });
-    for (const id of owned) {
-      const d = PETS[id]!;
-      const mine = me.pets?.active === id;
-      const name = me.pets?.owned[id]?.name || d.name;
-      const roleName = PET_T[`role${d.role[0]!.toUpperCase()}${d.role.slice(1)}` as 'roleAttack'];
-      const t = h(
-        'button',
-        { class: `tile pet${mine ? ' sel' : ''}`, 'aria-pressed': String(mine), title: name },
-        h('span', { class: 'ic' }, d.emoji),
-        h('span', { class: 'nm' }, mine ? `✔ ${name}` : name),
-        h('span', { class: 'st' }, mine && !here ? PET_T.stateOut : mine ? PET_T.chosen : roleName),
-      );
-      this.info(t, d.emoji, `${name} · ${roleName} · ${PET_T.rarity[d.rarity]}`, `${d.trickText} ${d.blurb}`);
-      this.tap(t, () => {
-        net.send({ t: 'pet', a: 'pick', id });
-        SFX.talk();
-      });
-      row.append(t);
-    }
-    body.append(row);
   }
 
   private face(p: PlayerState | undefined, name: string, bot: boolean, emoji?: string): HTMLElement {

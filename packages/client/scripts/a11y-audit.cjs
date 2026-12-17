@@ -197,7 +197,7 @@ async function scenarios(browser, v, res) {
         const r = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(r.left + r.width / 2, y ?? r.top + r.height / 2));
       };
-      for (const tile of panel.querySelectorAll('.classcard, .tile.pet')) {
+      for (const tile of panel.querySelectorAll('.fp-pick')) {
         for (const side of ['top', 'bottom']) {
           const clip = body.getBoundingClientRect();
           const r = tile.getBoundingClientRect();
@@ -213,12 +213,15 @@ async function scenarios(browser, v, res) {
     });
     console.log('Arch hit tests', JSON.stringify(res.archHits));
     if (res.archHits.failures || !res.archHits.checks.length) process.exitCode = 1;
-    // the two pickers of the arch: the boss power for the horn and the dish of the feast
-    await page.evaluate(() => (document.querySelector('.run-panel .tiles.powers') || document.querySelector('.run-panel .power-none'))?.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(300);
-    if (await page.$('.run-panel .tile.dish')) await tag(page, 'arch-pickers'); else console.log('no pickers in the arch window');
-    await page.evaluate(() => document.querySelector('.run-panel .tile.level')?.click());
-    await page.waitForTimeout(200);
+    // the pickers of the arch (plan 5.4): the boss power for the horn, then the dish of the feast; each closes back to the main view
+    for (const [kind, label] of [['power', 'arch-pickers'], ['dish', 'arch-picker-dish']]) {
+      if (!(await page.$(`.run-panel .fp-pick[data-pick=${kind}]`))) { console.log(`no ${kind} pick in the arch window`); continue; }
+      await page.evaluate((k) => document.querySelector(`.run-panel .fp-pick[data-pick=${k}]`).click(), kind);
+      await page.waitForTimeout(300);
+      if (await page.$('.run-panel .fp-cards .tile, .run-panel .power-none')) await tag(page, label); else console.log(`no ${kind} picker in the arch window`);
+      await page.evaluate(() => document.querySelector('.run-panel .fp-back')?.click());
+      await page.waitForTimeout(200);
+    }
     await page.evaluate(() => document.querySelector('.run-panel button.go')?.click());
     await page.waitForTimeout(3500);
     // a run left over on the server (an earlier audit or walkthrough) turns the arch window into "Hänga på" and the run never starts:

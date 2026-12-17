@@ -940,17 +940,7 @@ body.in-run.touch .saga-boss {
   align-self: flex-start;
 }
 
-/* a ring you can see: the keyboard's focus and the gamepad's */
-.run-modal :focus-visible,
-.run-bar :focus-visible,
-.run-vote :focus-visible,
-.run-runor:focus-visible,
-.run-cards-btn:focus-visible,
-.run-modal .pad-focus {
-  outline: 4px solid #2b7ad0;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 7px #fff !important;
-}
+/* the keyboard's and the gamepad's focus is the global gold glow in a11y.css (no ring here) */
 
 /* calm: nothing moves for those who ask for no motion */
 @media (prefers-reduced-motion: reduce) {
