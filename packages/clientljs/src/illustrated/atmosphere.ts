@@ -86,6 +86,16 @@ export class Atmosphere {
       case 'tree':
         this.add(x, y - h * 0.64, 138, '#ffcc58', 0.46);
         break;
+      case 'smithy':
+        this.add(x + h * 0.06, y - h * 0.28, 155, '#ff912e', 1, true);
+        break;
+      case 'tent':
+        this.add(x, y - h * 0.27, 145, '#b482ff', 0.45 + night * 0.44);
+        break;
+      case 'market':
+        this.add(x, y - h * 0.37, 140, amber, 0.18 + night * 0.88);
+        break;
+      case 'mill':
       case 'home':
       case 'hall':
         for (const side of [-1, 1]) this.add(x + side * h * 0.31, y - h * 0.28, 142, amber, 0.24 + night * 0.9);

@@ -1,10 +1,26 @@
-import { generateTown, generateHolme, NPCS, objectDef, mapW, mapH, tileIndex, type WorldState } from '@varldstradet/shared';
+import { generateTown, generateHolme, objectDef, mapW, mapH, tileIndex, type WorldState } from '@varldstradet/shared';
+import { meadow, populate } from './village';
 import frames from './frames.json';
 export type Art = keyof typeof frames;
 export type Place = 'town' | 'holme' | 'crypt' | 'interior';
-export type Sprite = { art: Art; x: number; y: number; h: number; label?: string; action?: string };
+export type Sprite = {
+  art: Art;
+  x: number;
+  y: number;
+  h: number;
+  label?: string;
+  action?: string;
+  width?: number;
+  left?: boolean;
+  walking?: boolean;
+  route?: { x: number; y: number; dx: number; dy: number; seconds: number };
+};
 export const town = generateTown(),
   holme = generateHolme(11, 'local');
+meadow(town, 15, 41, 10, 7);
+meadow(town, 48, 41, 11, 7);
+meadow(holme, 19, 37, 11, 11);
+meadow(holme, 46, 37, 11, 11);
 const objects: Record<string, [Art, number, string?, string?]> = {
   ask_trunk: ['ash', 710],
   fardport: ['portal', 168, 'Färdporten', 'chapter'],
@@ -46,8 +62,6 @@ export function scenery(world: WorldState) {
     list.push({ art, h, label, action, x: o.x + def.w / 2, y: o.y + def.h - 0.12 });
   }
   if (world === town) {
-    for (const n of Object.values(NPCS))
-      list.push({ art: n.id as Art, x: n.x + 0.5, y: n.y + 0.8, h: 97, label: n.name, action: n.id });
     for (const [x, y] of [
       [17, 18],
       [19, 16],
@@ -59,8 +73,8 @@ export function scenery(world: WorldState) {
       [45, 20],
       [3, 21],
       [52, 19],
-      [12, 40],
-      [52, 40],
+      [9, 40],
+      [56, 39],
     ] as const)
       list.push({ art: 'pine', x, y, h: 180 + (x % 5) * 20 });
   } else
@@ -69,11 +83,12 @@ export function scenery(world: WorldState) {
       [28, 31],
       [30, 30],
       [37, 30],
-      [43, 36],
+      [44, 33],
       [32, 45],
-      [23, 40],
+      [22, 44],
     ] as const)
       list.push({ art: 'pine', x, y, h: 160 + (x % 5) * 17 });
+  populate(list, world === town);
   return list;
 }
 export const X = 48,
@@ -81,12 +96,14 @@ export const X = 48,
 export const images: Record<string, HTMLImageElement> = {};
 export async function load() {
   await Promise.all(
-    ['mage', 'sky', 'interior', 'actors', 'gear', 'props', 'houses', 'holme', 'town', 'crypt'].map(async (id) => {
-      const img = new Image();
-      img.src = '/saga/' + id + '.webp';
-      await img.decode();
-      images[id] = img;
-    }),
+    ['village', 'locals', 'mage', 'sky', 'interior', 'actors', 'gear', 'props', 'houses', 'holme', 'town', 'crypt'].map(
+      async (id) => {
+        const img = new Image();
+        img.src = '/saga/' + id + '.webp';
+        await img.decode();
+        images[id] = img;
+      },
+    ),
   );
 }
 export function draw(c: CanvasRenderingContext2D, id: Art, x: number, y: number, h: number) {
@@ -155,7 +172,7 @@ export function terrain(world: WorldState) {
       pc.fillRect(0, 0, plaza.width, plaza.height);
     }
     c.drawImage(plaza, 13 * X, 11 * Y);
-  } else c.drawImage(images.holme!, 18 * X, 25 * Y, 29 * X, 23 * Y);
+  } else c.drawImage(images.holme!, 7 * X, 25 * Y, 51 * X, 24 * Y);
   c.restore();
   for (const { x, y } of rim) {
     const size = 35 + Math.sin(x + y) * 18;

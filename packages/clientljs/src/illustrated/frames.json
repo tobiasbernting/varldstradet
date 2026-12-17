@@ -223,6 +223,97 @@
     "w": 303,
     "h": 314
   },
+  "tent": {
+    "sheet": "village",
+    "x": 34,
+    "y": 7,
+    "w": 593,
+    "h": 594
+  },
+  "smithy": {
+    "sheet": "village",
+    "x": 627,
+    "y": 1,
+    "w": 597,
+    "h": 598
+  },
+  "mill": {
+    "sheet": "village",
+    "x": 23,
+    "y": 634,
+    "w": 571,
+    "h": 594
+  },
+  "market": {
+    "sheet": "village",
+    "x": 639,
+    "y": 637,
+    "w": 590,
+    "h": 558
+  },
+  "farmer": {
+    "sheet": "locals",
+    "x": 79,
+    "y": 13,
+    "w": 244,
+    "h": 456
+  },
+  "bard": {
+    "sheet": "locals",
+    "x": 447,
+    "y": 10,
+    "w": 377,
+    "h": 458
+  },
+  "boy": {
+    "sheet": "locals",
+    "x": 951,
+    "y": 13,
+    "w": 220,
+    "h": 446
+  },
+  "sheep": {
+    "sheet": "locals",
+    "x": 42,
+    "y": 497,
+    "w": 326,
+    "h": 321
+  },
+  "hen": {
+    "sheet": "locals",
+    "x": 457,
+    "y": 517,
+    "w": 311,
+    "h": 287
+  },
+  "goat": {
+    "sheet": "locals",
+    "x": 895,
+    "y": 478,
+    "w": 309,
+    "h": 345
+  },
+  "garden": {
+    "sheet": "locals",
+    "x": 15,
+    "y": 897,
+    "w": 385,
+    "h": 331
+  },
+  "fence": {
+    "sheet": "locals",
+    "x": 432,
+    "y": 886,
+    "w": 387,
+    "h": 311
+  },
+  "well": {
+    "sheet": "locals",
+    "x": 865,
+    "y": 846,
+    "w": 358,
+    "h": 397
+  },
   "home": {
     "sheet": "houses",
     "x": 3,

@@ -23,12 +23,20 @@ The Canvas light map reuses the original sky curve, wind and shadow parameters. 
 
 ## A first trip
 
-- Walk with WASD, arrows or a tap on the ground. Tap an object or press E near it. Open help with ? or Escape. Budkavlen offers shortcuts to Sigrun, Sagahallen, Långelden and Smed-Stina.
+- Walk with WASD, arrows or a tap on the ground. Tap an object or press E near it. Open help with ? or Escape. Sigrun and Smed-Stina now work on opposite sides of the square. Budkavlen offers shortcuts to Völvans holme, Sagahallen, Långelden and Smedjan.
 - Follow Bifrost south from the square or choose Min holme. Walk north to return. Visit the longhouse, read Sagaboken, change clothes at Klädkistan and choose a dog or cat at Hundkojan. H switches class and K opens cosmetic equipment outside combat.
 - Start at Färdporten. Try Magiker first. Tab selects a foe and tries a shot. Tap a foe or use Space to attack. Auto-attacks continue in range once engaged. Keys 2 and 3 build power, 1 spends it, 4 uses your class utility and 5 drinks a potion. Move out of red marks. Interrupt Hrolf with Isspjut, Stormsteg or Sköldslag.
 - Clear two waves, pick a rune and defeat Hrolf. Plant the awarded seed at Sagaträdet. Refreshing clears the session.
 
 [Holme](screenshots/holme.jpg) · [Longhouse](screenshots/longhouse.jpg) · [Equipment](screenshots/warrior.jpg) · [Combat](screenshots/spells.jpg) · [Hrolf](screenshots/duel.jpg) · [Victory](screenshots/victory.jpg)
+
+## Life on the islands
+
+[West garden and mill](screenshots/mill.jpg) · [East pasture](screenshots/pasture.jpg) · [The forge](screenshots/forge.jpg)
+
+On Holme, follow the path west to the mill or head east past the kennel to the pasture. **Utforska** also takes you directly to either end. Tap the [vegetable beds](screenshots/garden.jpg) to water them. Find Liv near the longhouse and accept her apples. Back in Tinget, deliver them to Tor, the lute player near the well, for a seed. This errand can be completed once per session.
+
+The local terrain expands Holme and both southern town islands. In `village.ts`, meadow adds grass to void tiles before terrain caching. Resident routes update the same positions used for display, tapping and proximity prompts. Residents and livestock pause, turn and walk along short authored paths. Reduced motion keeps them stationary. Building widths define their blocked footprints. There is no autonomous NPC simulation or pathfinding.
 
 ## Implementation and limits
 
@@ -42,7 +50,7 @@ This is single-player. Visiting, gate permissions, the notice board, story, hous
 
 [Square study](concepts/town.jpg) · [Island study](concepts/holme.jpg) · [Crypt plate](originals/crypt.png) · [Cast](concepts/cast.jpg) · [Mage poses](originals/mage.png)
 
-1. Use the original PNGs in `originals` as references. The initial ten sheets and plates were generated with the assistant's image tool. The town and Holme studies combine the actual art in the renderer. Use an elevated orthographic view from the south, roughly 38 degrees. Design broad silhouettes, three-head-tall heroes and dark brown edge accents. Use upper-left golden light, moss jade, brass and vermilion over petrol shadows. Reserve cyan for portals and ice, red for danger and green for healing. Keep painted grain strongest on wood, carved stone, metal and cloth, with quiet walkable floors.
+1. Use the original PNGs in `originals` as references. The twelve sheets and plates were generated with the assistant's image tool. The town and Holme studies combine the actual art in the renderer. Use an elevated orthographic view from the south, roughly 38 degrees. Design broad silhouettes, three-head-tall heroes and dark brown edge accents. Use upper-left golden light, moss jade, brass and vermilion over petrol shadows. Reserve cyan for portals and ice, red for danger and green for healing. Keep painted grain strongest on wood, carved stone, metal and cloth, with quiet walkable floors.
 2. Keep the violet hood and crystal staff for Magiker, blue shield for Väktare, red fur and axe for Krigare, and green braids-and-leaves silhouette for Helare. Use roughly 300 source pixels per actor, 600 per building and 1536 × 1024 plates. At game scale heroes stand 104 units high, pets about 50 and houses about 320. Leave transparent gutters. Omit painted ground shadows.
 3. For a variation, supply the relevant original as a reference to image generation. An optional Node API adapter is included. For example, with an authorized API key in OPENAI_API_KEY, `node illustrated/generate.mjs actors "Replace the rat with a frost wolf" wolf-v1` sends the reference to the Images API and writes a new PNG. This is a paid external request. The adapter was syntax checked only. The existing art requires no regeneration.
 4. Inspect the new sheet, register its cell names and measured pixel boundaries in `illustrated/atlas.mjs`, and run `node illustrated/atlas.mjs` with ImageMagick 6 convert on PATH. It encodes WebP atlases, keys the props sheet's pale matte, and measures alpha bounds to produce virtual crops in frames.json. Remove the props-specific key for a clean transparent replacement. Recheck guides when sheet dimensions change. Commit originals, WebPs and frame metadata together.

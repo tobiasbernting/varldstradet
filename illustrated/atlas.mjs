@@ -53,6 +53,8 @@ sheet(
   [0, 313, 627, 940, 1254],
   [0, 313, 627, 940, 1254],
 );
+sheet('village', 'tent smithy mill market', [0, 627, 1254], [0, 618, 1254]);
+sheet('locals', 'farmer bard boy sheep hen goat garden fence well', [0, 418, 841, 1254], [0, 472, 832, 1254]);
 sheet('houses', 'home hall ash cryptgate', [0, 627, 1254], [0, 578, 1254]);
 sheet('gear', 'staff axe sword helm crown leaf', [0, 512, 1024, 1536], [0, 512, 1024]);
 sheet('mage', 'stride pass run cast hurt down', [0, 512, 1024, 1536], [0, 512, 1024]);

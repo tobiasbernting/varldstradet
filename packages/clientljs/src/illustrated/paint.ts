@@ -43,6 +43,7 @@ export class Painter {
   effects: Effect[] = [];
   lastHit = -1;
   lastCast = -1;
+  watered = false;
   message = '';
   until = 0;
   constructor(public canvas: HTMLCanvasElement) {
@@ -227,7 +228,7 @@ export class Painter {
     this.t = t;
     if (t > this.until) this.message = '';
     const room = place === 'crypt' || place === 'interior';
-    const scale = (this.scale = room ? Math.min(W / 1152, H / 720) : Math.max(0.63, Math.min(W / 1140, H / 690)));
+    const scale = (this.scale = room ? Math.min(W / 1152, H / 720) : Math.max(0.63, Math.min(W / 1230, H / 765)));
     this.cx = W / 2 - (room ? 12 : p.x) * X * scale;
     this.cy = H * (room ? 0.5 : 0.6) - (room ? 10 : p.y) * Y * scale;
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -293,17 +294,48 @@ export class Painter {
       env.source(s);
       add(s.x, s.y, h, () => {
         if (s.y > p.y && s.y - p.y < h / Y && Math.abs(s.x - p.x) < (h / X) * 0.5) c.globalAlpha = 0.35;
-        if (s.art === 'home' && !reduce)
+        if ((s.art === 'home' || s.art === 'smithy') && !reduce)
           for (let i = 0; i < 5; i++) {
             const phase = (t * 0.22 + i / 5) % 1;
-            this.glow(phase * 90, -255 - phase * 130, 18 + phase * 40, '#ffecce44');
+            this.glow(phase * 90 + (s.art === 'smithy' ? h * 0.16 : 0), -h * 0.78 - phase * 130, 18 + phase * 40, '#ffecce44');
           }
         if (s.art === 'tree' || s.art === 'pine')
           c.rotate((reduce ? 0 : 0.012 + env.sky.wind * 0.012) * Math.sin(motion * 2 + s.x));
+        c.save();
+        if (s.route) {
+          if (s.left) c.scale(-1, 1);
+          const beat = motion * (s.art === 'hen' ? 16 : 10) + s.route.x;
+          if (!reduce) {
+            if (s.walking) {
+              c.translate(0, -Math.abs(Math.sin(beat)) * h * 0.055);
+              c.rotate(Math.sin(beat) * 0.045);
+            } else if (s.art === 'hen' || s.art === 'sheep' || s.art === 'goat')
+              c.rotate(0.19 * Math.pow(Math.sin(beat * 0.32), 6));
+            else if (s.art === 'bard') c.rotate(0.06 * Math.sin(beat * 0.44));
+            else c.scale(1, 1 + 0.018 * Math.sin(beat * 0.3));
+          }
+        }
         draw(c, s.art, 0, 0, h);
+        c.restore();
+        if (!reduce && s.art === 'bard') {
+          const u = (motion * 0.62) % 1;
+          c.globalAlpha = 1 - u;
+          this.text('♪', 31 + 13 * Math.sin(u * 4), -46 - u * 56, '#ffecac', 23);
+        }
+        if (!reduce && s.art === 'anvil') {
+          const u = (motion % 2.1) / 0.58;
+          if (u < 1)
+            for (let i = 0; i < 8; i++) {
+              const angle = (i * Math.PI) / 7;
+              this.glow(u * 44 * Math.cos(angle), -h * 0.87 - 47 * u * Math.sin(angle) + 30 * u * u, 5 * (1 - u), '#ffe282');
+            }
+        }
+        if (s.art === 'garden' && this.watered) {
+          for (let i = 0; i < 4; i++) this.text('✦', i * 20 - 30, -35 - 10 * Math.sin(i + motion * 2), '#affaff', 13);
+        }
         const label = s.label;
         if (label && Math.hypot(s.x - p.x, s.y - p.y) < 9)
-          labels.push(() => this.text(label, s.x * X, s.y * Y + (['sigrun', 'stina', 'heimdall'].includes(s.art) ? -h - 8 : 17)));
+          labels.push(() => this.text(label, s.x * X, s.y * Y + (s.route ? -h - 8 : 17)));
         if (won && s.action === 'hall') this.glow(0, -h * 0.42, 38, '#ffce58');
       });
     }

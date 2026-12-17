@@ -2,6 +2,7 @@ import './style.css';
 import { CLASSES, SPELLS, TILE, isSolidForPlayer, classSpells, type ClassId } from '@varldstradet/shared';
 import { chapter, type Chapter } from './chapter';
 import { draw, load, town, holme, scenery, X, Y, type Art, type Place, type Sprite } from './world';
+import { stroll } from './village';
 import { Painter } from './paint';
 
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
@@ -28,6 +29,8 @@ let place: Place = 'town',
   open = true,
   seeds = 0,
   growth = 0;
+let apples: 'none' | 'basket' | 'delivered' = 'none';
+
 let goal: { x: number; y: number } | undefined, near: Sprite | undefined;
 let paint: Painter,
   last = performance.now(),
@@ -149,17 +152,92 @@ function act(id?: string) {
         ]),
       );
       break;
+    case 'farmer':
+      if (apples === 'none')
+        menu('Liv', 'Vill du ta med en korg äpplen till Tor? Han spelar på östra sidan av torget, vid brunnen.', [
+          ['Ta med äpplena', () => (apples = 'basket')],
+        ]);
+      else menu('Liv', apples === 'basket' ? 'Tor väntar vid brunnen på torget.' : 'Tack! Jag hörde Tors visa ända hit.');
+      break;
+    case 'bard':
+      if (apples === 'basket')
+        menu('Skalden Tor', 'Livs höstäpplen! Jag byter gärna till mig dem för ett sagafrö.', [
+          [
+            'Byt äpplena mot ett sagafrö',
+            () => {
+              apples = 'delivered';
+              seeds++;
+            },
+          ],
+        ]);
+      else
+        menu(
+          'Skalden Tor',
+          apples === 'delivered'
+            ? 'Över Bifrost kom en vän, med höstens guld från holmen hem.'
+            : 'Min strupe är torr. Har Liv på din holme några äpplen kvar?',
+          apples === 'none' ? [['Till min holme', () => act('heimdall')]] : [],
+        );
+      break;
+    case 'boy':
+      menu('Olle', 'Brödet är nygräddat! Jag bär det till Långelden i sydväst.', [
+        ['Till Långelden', () => travel('town', 14.2, 42.8)],
+      ]);
+      break;
+    case 'hird':
+      menu('Hirdmannen', 'Stina visar sina vapen på torget i dag.', [['Till torget', () => travel('town', 32.5, 25.2)]]);
+      break;
+    case 'yard':
+      menu('Min holme', 'Följ stigen västerut till kvarnen eller gå österut till djuren.', [
+        ['Kvarnen', () => travel('holme', 16, 37)],
+        ['Djurhagen', () => travel('holme', 48, 37)],
+        ['Långhuset', () => travel('holme', 24, 36)],
+        ['Till grinden', () => travel('holme', 32.5, 31)],
+      ]);
+      break;
+    case 'mill':
+      menu('Kvarnen', 'Här mals kornet till Olles bröd. Liv sköter odlingarna vid långhuset.');
+      break;
+    case 'well':
+      menu(
+        'Brunnen',
+        place === 'town' ? 'Hör du lutan? Tor spelar vid brunnen på torget.' : 'Här hämtar Liv vatten till kålen och morötterna.',
+      );
+      break;
+    case 'garden':
+      menu(
+        'Köksträdgården',
+        paint.watered ? 'Jorden är fuktig och bladen glittrar.' : 'Morötterna behöver vatten.',
+        paint.watered
+          ? []
+          : [
+              [
+                'Vattna landet',
+                () => {
+                  paint.watered = true;
+                  menu('Köksträdgården', 'Liv tackar dig för hjälpen!');
+                },
+              ],
+            ],
+      );
+      break;
     case 'gear':
     case 'stina':
-      menu(id === 'stina' ? 'Smed-Stina' : 'Klädkistan', 'Din utrustning ändrar bara utseendet.', [
-        ...Object.entries({ staff: 'Runstav', axe: 'Yxa', sword: 'Svärd', leaf: 'Ekstav' }).map(([k, v]): Choice => [
-          v,
-          () => (player.weapon = k as Art),
-        ]),
-        ['Vinghjälm', () => (player.hat = 'helm')],
-        ['Guldhjälm', () => (player.hat = 'crown')],
-        ['Utan hjälm', () => (player.hat = null)],
-      ]);
+      menu(
+        id === 'stina' ? 'Smed-Stina' : 'Klädkistan',
+        id === 'stina'
+          ? 'Jag har just slipat yxan. Vill du prova den? Utrustningen ändrar bara utseendet.'
+          : 'Din utrustning ändrar bara utseendet.',
+        [
+          ...Object.entries({ staff: 'Runstav', axe: 'Yxa', sword: 'Svärd', leaf: 'Ekstav' }).map(([k, v]): Choice => [
+            v,
+            () => (player.weapon = k as Art),
+          ]),
+          ['Vinghjälm', () => (player.hat = 'helm')],
+          ['Guldhjälm', () => (player.hat = 'crown')],
+          ['Utan hjälm', () => (player.hat = null)],
+        ],
+      );
       break;
     case 'pet':
       menu('Hundkojan', 'Vem följer dig?', [
@@ -168,9 +246,13 @@ function act(id?: string) {
       ]);
       break;
     case 'sigrun':
-      menu('Völvan Sigrun', 'Solrunan håller vintern borta. Finn den i kryptan, bortom Färdporten.', [
-        ['Kämpastenen', () => act('class')],
-      ]);
+      menu(
+        'Völvan Sigrun',
+        cleared
+          ? 'Du har hämtat hem Solrunan! Låt ditt sagafrö slå rot.'
+          : 'Solrunan håller vintern borta. Finn den i kryptan, bortom Färdporten.',
+        [['Kämpastenen', () => act('class')]],
+      );
       break;
     case 'tree':
       menu(
@@ -214,10 +296,11 @@ function act(id?: string) {
       break;
     case 'map':
       menu('Budkavlen', 'Välj en plats att resa till.', [
-        ['Völvan i väster', () => travel('town', 6.5, 24.9)],
+        ['Völvans holme', () => travel('town', 6.5, 24.9)],
         ['Sagahallen i öster', () => travel('town', 57.5, 26.9)],
         ['Långelden', () => travel('town', 14.2, 42.8)],
         ['Smedjan', () => travel('town', 46.5, 44.8)],
+        ['Torget', () => travel('town', 32.5, 25.2)],
         ['Färdporten', () => travel('town', 32.5, 24)],
       ]);
       break;
@@ -228,6 +311,7 @@ function act(id?: string) {
         fight
           ? [['Avbryt färden', () => travel('town', 32.5, 24)]]
           : [
+              ...(place === 'holme' ? [['Utforska holmen', () => act('yard')] as Choice] : []),
               ['Budkavlen', () => act('map')],
               ['Ljus och väder', () => act('sky')],
             ],
@@ -259,6 +343,7 @@ function hud() {
     button(bar, 'Hjälte', () => act('class'), 'H');
     button(bar, 'Utrustning', () => act('gear'), 'K');
     button(bar, 'Följeslagare', () => act('pet'));
+    if (place === 'holme') button(bar, 'Utforska', () => act('yard'));
     button(
       bar,
       place === 'town' ? 'Färdporten' : place === 'interior' ? 'Sagaboken' : 'Långhuset',
@@ -291,7 +376,9 @@ function updateHud() {
         : paint.message || (!fight.inst.inFight ? 'Gå fram eller välj en fiende' : '')
       : near?.label
         ? 'E  ·  ' + near.label
-        : '';
+        : apples === 'basket' && !fight
+          ? 'Ge äpplena till Tor vid brunnen på torget'
+          : '';
   if (hint.textContent !== note) hint.textContent = note;
   if (fight)
     classSpells(player.cls).forEach((id, i) => {
@@ -342,11 +429,13 @@ canvas.onpointerdown = (e) => {
     act(x < 12 ? 'hall' : 'gear');
     return;
   }
-  const obj = scene[place].find(
-    (s) => s.action && Math.abs(s.x - x) < Math.max(0.7, s.h / 110) && y <= s.y + 0.3 && y >= s.y - s.h / Y,
-  );
-  if (obj) act(obj.action);
-  else goal = { x, y };
+  const obj = scene[place]
+    .filter((s) => s.action && Math.abs(s.x - x) < Math.max(0.7, s.h / 110) && y <= s.y + 0.3 && y >= s.y - s.h / Y)
+    .sort((a, b) => b.y - a.y)[0];
+  if (obj) {
+    goal = undefined;
+    act(obj.action);
+  } else goal = { x, y };
 };
 function move(dt: number) {
   let dx = +(keys.has('d') || keys.has('arrowright')) - +(keys.has('a') || keys.has('arrowleft'));
@@ -360,7 +449,10 @@ function move(dt: number) {
   const speed = (dt * 6) / (Math.hypot(dx, dy) || 1);
   const world = fight?.area ?? (place === 'town' ? town : holme);
   const free = (x: number, y: number) =>
-    place === 'interior' ? x > 4 && x < 20 && y > 7 && y < 17 : !isSolidForPlayer(world, Math.floor(x), Math.floor(y));
+    place === 'interior'
+      ? x > 4 && x < 20 && y > 7 && y < 17
+      : !isSolidForPlayer(world, Math.floor(x), Math.floor(y)) &&
+        !scene[place].some((s) => s.width && Math.abs(s.x - x) < s.width / 2 && y <= s.y && y > s.y - s.width * 0.5);
   if (Math.abs(dx) > 0.01) player.left = dx < 0;
   player.moving = !!(dx || dy);
   const previousX = player.x,
@@ -418,6 +510,7 @@ function frame(now: number) {
   last = now;
   if (!dialog.open) {
     clock += dt;
+    stroll(scene[place], paint.atmosphere.animated ? clock : 0);
     move(dt);
   }
   paint.render(player, place, scene[place], fight, clock, growth, cleared);
