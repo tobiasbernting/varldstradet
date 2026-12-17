@@ -5,7 +5,9 @@
 //                    8 left = that side borders other ground), exactly like lava/water/rock: the edge sits on the
 //                    chasm's own tile. Same edge group as lava: `n === 'chasm' || n === undefined`.
 //   bridge_<look>    wood, iron, bone, stone, rainbow: a walkable deck over lava, water or chasm, running along x ('h')
-//                    or along y ('v'). The deck's own hazard shows at both sides, so the bridge keeps the band's colour.
+//                    or along y ('v'). Edge-aware like chasm: side 'left'/'mid'/'right' across the crossing (bridges are
+//                    3+ wide, so 'mid' fills the tile and only the outer cells show a rail and a strip of hazard), or
+//                    'single'; end 'start'/'end' adds a shore where the deck meets the floor.
 //   forge_crust      Surts smedja's cooled crust: walkable, grey plates with glowing cracks (the forge floor is black)
 //   forge_vent       a walkable-looking crust tile with a glowing vent hole (for hot-vent hazards)
 // Objects (kinds in the objects table):
@@ -175,20 +177,57 @@ const rainbowDeck: Deck = (u, w, v) => {
 
 const DECKS: Record<BridgeLook, Deck> = { wood: woodDeck, iron: ironDeck, bone: boneDeck, stone: stoneDeck, rainbow: rainbowDeck };
 
-function bridgeTile(look: BridgeLook, axis: 'h' | 'v', over: BridgeOver, v: number, f: number): Px {
+/** Where a bridge side sits across the crossing: 'left' is the top row (h) or left column (v), 'right' the bottom or right. */
+export type BridgeSide = 'single' | 'left' | 'mid' | 'right';
+/** Which end of the crossing the tile is: 'start' (low x/y) and 'end' (high x/y) meet the floor and get a shore; 'none' in the middle. */
+export type BridgeEnd = 'none' | 'start' | 'end';
+
+/** Rows of a look's single-width deck: its first and last row, and the repeating interior rows (A, N rows) that wider decks stretch. */
+const SPEC: Record<BridgeLook, { top: number; bot: number; A: number; N: number }> = {
+  wood: { top: 3, bot: 12, A: 5, N: 6 },
+  iron: { top: 3, bot: 12, A: 6, N: 4 },
+  bone: { top: 3, bot: 12, A: 4, N: 7 },
+  stone: { top: 2, bot: 13, A: 4, N: 8 },
+  rainbow: { top: 3, bot: 12, A: 5, N: 6 },
+};
+const mod = (a: number, m: number): number => ((a % m) + m) % m;
+
+/** Which row of the single-width deck a tile row shows, for the tile's side of a wide bridge (undefined: hazard). */
+function deckRow(look: BridgeLook, side: BridgeSide, w: number): number | undefined {
+  const s = SPEC[look];
+  if (side === 'single') return w < s.top || w > s.bot ? undefined : w;
+  if (side === 'mid') return s.A + mod(w, s.N);
+  if (side === 'left') return w < s.top ? undefined : w < s.A ? w : s.A + mod(w - 16, s.N);
+  return w > s.bot ? undefined : w >= s.A + s.N ? w : s.A + mod(w + 16, s.N);
+}
+
+/** The bank where a bridge lands: a few pixels of shore on the hazard beside the deck, `k` 0 at the very end of the tile. */
+function shore(over: BridgeOver, k: number, f: number, x: number, y: number): string {
+  if (over === 'lava') return k === 0 ? '#2b201e' : (x + y + f) % 3 === 0 ? '#ff8a1c' : '#3b2a24';
+  if (over === 'water') return k === 0 ? '#dff2ff' : '#6fb3ea';
+  return k === 0 ? ROCK.b : ROCK.d2;
+}
+
+function bridgeTile(look: BridgeLook, axis: 'h' | 'v', over: BridgeOver, side: BridgeSide, end: BridgeEnd, v: number, f: number): Px {
   const p = under(over, f);
   const deck = DECKS[look];
-  // the shadow the deck throws (light from the top left: below and right of it)
+  const shadowRows = look === 'stone' ? [14, 15] : [13, 14];
   for (let b = 0; b < 16; b++)
     for (let a = 0; a < 16; a++) {
       const u = axis === 'h' ? a : b;
       const w = axis === 'h' ? b : a;
-      const c = deck(u, w, v);
+      const wd = deckRow(look, side, w);
+      const c = wd === undefined ? undefined : deck(u, wd, v);
       if (c) p.px(a, b, c);
-      else if (w === (look === 'stone' ? 14 : 13) || w === (look === 'stone' ? 15 : 14)) p.px(a, b, SHADE);
+      else {
+        // the hazard beside the deck: the deck's shadow below/right of it, and a shore where the deck lands on the floor
+        if ((side === 'single' || side === 'right') && shadowRows.includes(w)) p.px(a, b, SHADE);
+        const k = end === 'start' ? u : end === 'end' ? 15 - u : 9;
+        if (k < 2) p.px(a, b, shore(over, k, f, a, b));
+      }
     }
   // splashes along a causeway in water
-  if (look === 'stone' && over === 'water')
+  if (look === 'stone' && over === 'water' && (side === 'single' || side === 'right'))
     for (let u = 0; u < 16; u++) if ((u + f * 3) % 7 === 0) p.px(axis === 'h' ? u : 14, axis === 'h' ? 14 : u, '#dff2ff');
   return p;
 }
@@ -593,8 +632,14 @@ function wreckSurt(v: number): Px {
 export interface DungeonTerrain {
   /** A chasm cell with its edge mask (1 up, 2 right, 4 down, 8 left = that side borders other ground). */
   chasm(mask: number, x: number, y: number): number;
-  /** A bridge cell: `axis` is the way it is crossed ('h' walks along x). `frame` 0/1 is the hazard's animation. */
-  bridge(look: BridgeLook, axis: 'h' | 'v', over: BridgeOver, x: number, y: number, frame: number): number;
+  /**
+   * A bridge cell. `axis` is the way it is crossed ('h' walks along x). `side` is the cell's place across the crossing:
+   * 'mid' fills the tile edge to edge, 'left'/'right' (top/bottom for 'h', left/right for 'v') keep a rail on the outer
+   * edge with a strip of hazard beyond it, 'single' is a one-wide bridge. `end` 'start'/'end' puts a shore where the deck
+   * meets the floor (the cells at the low and high end of the crossing); 'mid' cells have no ends. `frame` 0/1 is the
+   * hazard's animation. Bridges in the game are at least 3 wide: left, mid..., right.
+   */
+  bridge(look: BridgeLook, axis: 'h' | 'v', over: BridgeOver, side: BridgeSide, end: BridgeEnd, x: number, y: number, frame: number): number;
   /** Surts smedja's cooled crust (walkable). */
   crust(x: number, y: number): number;
   /** Crust with a glowing vent hole, 2 frames. */
@@ -606,11 +651,15 @@ export interface DungeonTerrain {
 export function drawDungeonTerrain(add: (p: Px) => number): DungeonTerrain {
   const chasm = n(16, (m) => n(m ? 2 : 4, (v) => add(chasmTile(m, v))));
   const bridges = new Map<string, number>();
+  const key = (look: string, axis: string, over: string, side: string, end: string, v: number, f: number) => `${look}/${axis}/${over}/${side}/${end}/${v}/${f}`;
   for (const look of BRIDGE_LOOKS)
     for (const axis of ['h', 'v'] as const)
       for (const over of BRIDGE_OVERS)
-        for (let v = 0; v < 2; v++)
-          for (let f = 0; f < 2; f++) bridges.set(`${look}/${axis}/${over}/${v}/${f}`, over === 'chasm' && f ? bridges.get(`${look}/${axis}/${over}/${v}/0`)! : add(bridgeTile(look, axis, over, v, f)));
+        for (const side of ['single', 'left', 'mid', 'right'] as const)
+          for (const end of side === 'mid' ? (['none'] as const) : (['none', 'start', 'end'] as const))
+            for (let v = 0; v < (side === 'mid' || side === 'single' ? 2 : 1); v++)
+              for (let f = 0; f < 2; f++)
+                bridges.set(key(look, axis, over, side, end, v, f), over === 'chasm' && f ? bridges.get(key(look, axis, over, side, end, v, 0))! : add(bridgeTile(look, axis, over, side, end, v, f)));
   const crust = n(6, (v) => add(crustTile(v)));
   const vent = n(2, (f) => add(crustTile(6, true, f)));
   return {
@@ -619,7 +668,7 @@ export function drawDungeonTerrain(add: (p: Px) => number): DungeonTerrain {
       const row = chasm[m]!;
       return row[hash2(x, y) % row.length]!;
     },
-    bridge: (look, axis, over, x, y, frame) => bridges.get(`${look}/${axis}/${over}/${hash2(x, y) % 2}/${frame & 1}`)!,
+    bridge: (look, axis, over, side, end, x, y, frame) => bridges.get(key(look, axis, over, side, side === 'mid' ? 'none' : end, side === 'mid' || side === 'single' ? hash2(x, y) % 2 : 0, frame & 1))!,
     crust: (x, y) => crust[[0, 0, 1, 2, 3, 0, 4, 5, 2, 0][hash2(x, y) % 10]!]!,
     vent: (_x, _y, frame) => vent[frame & 1]!,
     chasmEdgeGroup: (nb) => nb === 'chasm' || nb === undefined,
