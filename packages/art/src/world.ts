@@ -7,6 +7,7 @@ import { drawDungeonKit } from './dungeonkit.ts';
 import { drawKitDraug } from './kits/draug.ts';
 import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
 import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
+import { drawKitLoke } from './kits/loke.ts';
 import { drawHouse } from './house.ts';
 import { addBiomeTerrain, edgeGroup } from './terrain2.ts';
 
@@ -742,6 +743,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   drawKitDraug(set);
   drawDungeonTerrainObjects(set);
   drawHouse(set);
+  drawKitLoke(set);
   return art;
 }
 
