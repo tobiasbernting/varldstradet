@@ -79,7 +79,8 @@ import { treasureGoal } from './treasure.ts';
 import { dungeonOfPiece, lookPiece } from '@varldstradet/shared';
 import './run.css';
 import './fardporten.css';
-import { arrowFocus, heroSize, petSprite, portalSize, portalUrl, stageScale } from './fardporten.ts';
+import { arrowFocus, heroSize, petFigure, portalSize, portalUrl, stageScale } from './fardporten.ts';
+import './vote.css';
 
 /** One picture for each chapter's dungeon. */
 const DUNGEON_ICON: Record<DungeonId, string> = { draug: '💀', frost: '❄️', surt: '🔥', hel: '👻', dvarg: '⛏️', orm: '🐍', alv: '🧚', fenrir: '🐺', loke: '🌈' };
@@ -516,19 +517,18 @@ export class RunUi {
     this.runorStrip.setAttribute('aria-label', `${RUN_UI.runorHeld}: ${n}`);
   }
 
-  /** The vote on the way on: a card for each rune on the floor, what comes after it, who stands on it and the clock. */
+  /**
+   * The vote on the way on. The rings in the world carry the picture, the name and the count of each road (clientljs view.ts,
+   * "vote rings"); this panel is one quiet line and the clock. What the rings cannot say in a glance (what lies beyond each road,
+   * who stands where, the tie-break) stays here for screen readers and in the ring's own text, so nothing is lost.
+   */
   private renderVote(run: RunSnap): void {
     clear(this.vote);
     this.voteLeftEl = null;
     this.vote.hidden = !(run.phase === 'route' && run.choices?.length);
     if (this.vote.hidden) return;
     const names = new Map(run.party.map((p) => [p.id, p.name]));
-    const head = h('div', { class: 'head' }, h('b', null, `🧭 ${RUN_UI.voteTitle}`));
-    this.voteLeftEl = h('span', { class: 'left' });
-    head.append(this.voteLeftEl);
     const finder = run.finder ? names.get(run.finder) : null;
-    const cards = h('div', { class: 'choices' });
-    // what lies down each branch: the stops straight after it, and (within three steps) every kind it can lead to
     const nodeOf = (id: number): RouteNodeSnap | undefined => run.route.find((n) => n.id === id);
     const nextKinds = (id: number): NodeKind[] => [...new Set((nodeOf(id)?.next ?? []).map((n) => nodeOf(n)?.kind).filter((k): k is NodeKind => !!k))];
     const reach = (id: number): NodeKind[] => {
@@ -549,23 +549,15 @@ export class RunUi {
     const choices = run.choices!;
     const same = choices.length > 1 && choices.every((c) => sig(c.node) === sig(choices[0]!.node) && c.groups === choices[0]!.groups && c.monsters === choices[0]!.monsters);
     const list = (ks: NodeKind[]): string => ks.map((k) => STOP_NAMES[k] ?? '').join(', ');
-    if (same) head.append(h('span', { class: 'same-note' }, LOG_T.voteSameShort));
+    // the full text of each road, for screen readers (the panel stays small: this list is out of sight but in the reading order)
+    const roads = h('ul', { class: 'roads', 'aria-label': RUN_UI.voteTitle });
     for (const c of choices) {
       const nx = nextKinds(c.node);
-      const mine = reach(c.node);
       const others = new Set(choices.filter((o) => o !== c).flatMap((o) => [o.kind, ...reach(o.node)]));
-      const only = same ? [] : mine.filter((k) => !others.has(k));
+      const only = same ? [] : reach(c.node).filter((k) => !others.has(k));
       const who = c.on.map((id) => names.get(id) ?? '').filter(Boolean);
-      const card = h('div', { class: `choice${c.on.length ? ' on' : ''}${same ? ' same' : ''}` });
-      card.style.setProperty('--c', KIND_COLOR[c.kind]);
-      card.append(h('span', { class: 'ic' }, KIND_ICON[c.kind]), h('span', { class: 'nm' }, STOP_WORDS[c.kind]));
-      if (c.groups) card.append(h('span', { class: 'groups', 'aria-hidden': 'true' }, '⚔️'.repeat(c.groups)), h('span', { class: 'monsters' }, fmt(LOG_T.voteMonsters, { n: c.monsters ?? 0 })));
-      if (nx.length) card.append(h('span', { class: 'next', 'aria-hidden': 'true' }, `→ ${nx.map((k) => KIND_ICON[k]).join(' ')}`));
-      card.append(h('span', { class: `who${who.length ? '' : ' empty'}` }, who.length ? `🧍 ${who.join(', ')}` : `🧍 ${LOG_T.voteStand}`));
-      if (same) card.append(h('span', { class: 'why' }, '='));
-      else if (only.length) card.append(h('span', { class: 'why', 'aria-hidden': 'true' }, `★ ${only.map((k) => KIND_ICON[k]).join(' ')}`));
       const text = [
-        RUN_UI.kinds[c.kind] ?? '',
+        `${STOP_NAMES[c.kind] ?? ''}. ${RUN_UI.kinds[c.kind] ?? ''}`,
         c.groups ? fmt(LOG_T.voteGroups, { n: c.groups, m: c.monsters ?? 0 }) + '.' : '',
         nx.length ? fmt(LOG_T.voteAfter, { stops: list(nx) }) + '.' : LOG_T.voteAfterNone,
         only.length ? fmt(LOG_T.voteOnly, { stop: list(only) }) : '',
@@ -574,12 +566,15 @@ export class RunUi {
       ]
         .filter(Boolean)
         .join(' ');
-      card.setAttribute('tabindex', '-1');
-      card.setAttribute('aria-label', `${STOP_NAMES[c.kind] ?? ''}. ${text}`);
-      this.info(card, KIND_ICON[c.kind], STOP_NAMES[c.kind] ?? '', text);
-      cards.append(card);
+      roads.append(h('li', null, text));
     }
-    this.vote.append(head, cards, h('div', { class: 'sub' }, same ? LOG_T.voteSame : `${RUN_UI.voteNone}${finder ? ` · 🧭 ${RUN_UI.finder}: ${finder}` : ''}`));
+    this.voteLeftEl = h('span', { class: 'left' });
+    const line = h('div', { class: 'line' }, h('span', { class: 'ask' }, RUN_UI.voteHint), this.voteLeftEl);
+    // the tie rule is a short chip on the same line, only when more than one person votes (alone there is nothing to break)
+    if (finder && run.party.filter((p) => !p.bot).length > 1) line.append(h('span', { class: 'finder' }, `🧭 ${fmt(RUN_UI.voteFinderTie, { name: finder })}`));
+    else if (finder) roads.append(h('li', null, `${RUN_UI.finder}: ${finder}`));
+    if (same) line.append(h('span', { class: 'same-note' }, LOG_T.voteSameShort));
+    this.vote.append(line, roads);
     this.updateVoteClock();
   }
 
@@ -845,7 +840,8 @@ export class RunUi {
     const k = stageScale();
     const hs = heroSize(k);
     const ps = portalSize(k);
-    const sprite = pet && me.pets?.active ? petSprite(me, me.pets.active, hs.h) : null;
+    // the pet is about 72% of the hero's height, whole-pixel scaled, on the same baseline
+    const sprite = pet && me.pets?.active ? petFigure(me, me.pets.active, Math.round(hs.h * 0.72)) : null;
     body.append(
       h('div', { class: 'fp-head' },
         h('div', { class: 'fp-eyebrow' }, `${RUN_UI.fardport} · ${lvl.name}`),
@@ -854,7 +850,7 @@ export class RunUi {
       h('div', { class: 'fp-stage' },
         h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: portraitUrl(me.appearance, me.outfit, k), alt: '', style: { width: `${hs.w}px`, height: `${hs.h}px` } }), h('span', { class: 'fp-cap' }, me.name)),
         h('img', { class: 'fp-portal', src: portalUrl(), alt: '', style: { width: `${ps.w}px`, height: `${ps.h}px` } }),
-        h('div', { class: 'fp-side' }, sprite ? h('img', { class: 'fp-petpic', src: sprite.url, alt: '', style: { width: `${sprite.w}px`, height: `${sprite.h}px` } }) : h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
+        h('div', { class: 'fp-side' }, sprite ? sprite : h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
       ),
     );
 

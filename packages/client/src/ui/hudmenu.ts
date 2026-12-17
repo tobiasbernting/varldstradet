@@ -3,8 +3,8 @@
 // furnishing in your own house), help and settings (help, explain, settings, sound, fullscreen), and in a run the run (the little map,
 // and going home, which stands apart at the end and still asks before it does anything).
 // A window like the others: a dialog, Escape and the gamepad's B close it, the focus comes back to ☰. A key that opens a window
-// (G, Q, F, B or J, L, M, K, H) closes the menu and does its thing. While "Förklara" is on a tap on a tile tells what it does.
-import { A11Y_T, HOUSE_T, LOG_T, MENU_T, RUN_UI, T } from '@varldstradet/shared';
+// (G, Q, F, J or B, L, M, K, H, O, X, V) closes the menu and does its thing. While "Förklara" is on a tap on a tile tells what it does.
+import { A11Y_T, GARDEN_T, HOUSE_T, LOG_T, MENU_T, RUN_UI, T } from '@varldstradet/shared';
 import { myRun } from '../run.ts';
 import { isMuted, setMuted } from '../sound.ts';
 import { furnish, inOwnHouse } from '../state.ts';
@@ -12,6 +12,8 @@ import { clear, h, onTap } from './dom.ts';
 import './hudmenu.css';
 import { cards } from './info.ts';
 import { msglog } from './lane.ts';
+import { myCallables, petCommand } from './social.ts';
+import { voiceInfo } from './voice.ts';
 
 export interface HudMenuActions {
   /** The bag, the feelings and the help are windows of ui/menus.ts. */
@@ -22,7 +24,7 @@ export interface HudMenuActions {
 }
 
 /** The keys that open a window by themselves: with the menu up they close it and go on to the game's own key handler. */
-const PASS_KEYS = new Set(['g', 'q', 'i', 'f', 'b', 'j', 'l', 'm', 'k', 'h', '?']);
+const PASS_KEYS = new Set(['g', 'q', 'i', 'f', 'b', 'j', 'l', 'm', 'k', 'h', '?', 'o', 'x', 'v']);
 const event = (name: string) => (): void => void document.dispatchEvent(new Event(name));
 
 export class HudMenu {
@@ -41,7 +43,12 @@ export class HudMenu {
       (e) => {
         if (!this.modal) return;
         const k = e.key;
-        if (k === 'Escape') {
+        // the key that opens ☰ (§, the one left of 1) puts it away again
+        if (e.code === 'Backquote' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.close();
+        } else if (k === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
           if (cards.shown) cards.hide();
@@ -181,16 +188,25 @@ export class HudMenu {
     const fsEl = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
     const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
     const muted = isMuted();
+    const callable = myCallables().length > 0;
     body.append(
       group(
         MENU_T.mine,
         tile('gear', '👕', MENU_T.gear, A11Y_T.btnGear, event('vt:gear'), { key: 'G' }),
         tile('bag', '🎒', T.inventory, A11Y_T.btnBag, () => this.act.open('inventory'), { key: 'Q' }),
         tile('emotes', '😊', A11Y_T.emotes, A11Y_T.btnEmotes, () => this.act.open('emotes'), { key: 'F' }),
-        tile('journal', '📖', MENU_T.journal, A11Y_T.btnJournal, event('vt:journal'), { key: 'B' }),
+        tile('journal', '📖', MENU_T.journal, A11Y_T.btnJournal, event('vt:journal'), { key: 'J' }),
         // the Logg (plan 5.1): its button left the top right in a run; the L key and the gamepad still open it. A dot says something new was written
         tile('log', '📜', LOG_T.btn, LOG_T.tileInfo, event('vt:log'), { key: 'L', unread: msglog.unread > 0 }),
-        inOwnHouse() && tile('furnish', '🪑', HOUSE_T.furnish, A11Y_T.btnFurnish, () => this.act.furnish(), { pressed: furnish.on }),
+        inOwnHouse() && tile('furnish', '🪑', HOUSE_T.furnish, A11Y_T.btnFurnish, () => this.act.furnish(), { key: GARDEN_T.furnishKey, pressed: furnish.on }),
+      ),
+      // what stood in the row of round buttons at the bottom left (plan 5.4): talking, the family, and the commands for your animals
+      group(
+        GARDEN_T.groupFriends,
+        voiceInfo.allowed && tile('voice', '📞', GARDEN_T.voice, T.voiceBtn, event('vt:voice')),
+        tile('family', '👪', GARDEN_T.family, GARDEN_T.familyInfo, event('vt:family')),
+        callable && tile('stay', '✋', T.petsStayBtn, GARDEN_T.petStayInfo, () => petCommand('stay'), { key: 'X' }),
+        callable && tile('come', '🎵', T.petsComeBtn, GARDEN_T.petComeInfo, () => petCommand('come'), { key: 'V' }),
       ),
       group(
         MENU_T.help,

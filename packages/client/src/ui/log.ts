@@ -20,26 +20,8 @@ const clock = (at: number): string => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-/** The HUD's button: a scroll with the word (the scroll alone where the run bar is narrow), and a dot when something was written since the window was last open. */
-export function createLogButton(): HTMLElement {
-  const dot = h('i', { class: 'dot', 'aria-hidden': 'true', hidden: true });
-  const b = h('button', { class: 'round log-btn', type: 'button', 'aria-label': LOG_T.btn }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📜'), h('span', { class: 'lb' }, LOG_T.btn), dot);
-  cards.info(b, '📜', LOG_T.title, LOG_T.btnInfo);
-  cards.tap(b, () => document.dispatchEvent(new Event('vt:log')));
-  const sync = (): void => {
-    const has = msglog.unread > 0;
-    dot.hidden = !has;
-    b.classList.toggle('unread', has);
-    b.setAttribute('aria-label', has ? `${LOG_T.btn}. ${LOG_T.newDot}` : LOG_T.btn);
-  };
-  msglog.on(sync);
-  sync();
-  return b;
-}
-
 /**
- * In a run the Logg button is gone from the top right (it is a tile in the ☰ menu); its unread dot sits on the ☰ button instead.
- * `inRun` says whether that is the case now; out of a run the Logg button carries its own dot and ☰ stays plain.
+ * The Logg is a tile in the ☰ menu; its unread dot sits on the ☰ button. `inRun` says whether the dot shows now (the HUD says always).
  */
 export function attachLogDot(menuBtn: HTMLElement, inRun: () => boolean): () => void {
   const dot = h('i', { class: 'dot', 'aria-hidden': 'true', hidden: true });

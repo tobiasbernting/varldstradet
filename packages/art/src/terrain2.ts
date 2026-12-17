@@ -53,7 +53,7 @@ type Rnd = () => number;
 type Shape = (x: number, y: number) => boolean;
 
 /** Seeded random numbers (mulberry32), so the tiles come out the same every boot. */
-function rng(...seeds: number[]): Rnd {
+export function rng(...seeds: number[]): Rnd {
   let s = seeds.reduce((h, n) => Math.imul(h ^ (n | 0), 0x9e3779b1) >>> 0, 0x2545f491);
   return () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -90,7 +90,7 @@ const weighted = <T>(xs: readonly T[], ws: readonly number[], h: number): T => {
 };
 
 /** A 16×16 tile being painted. Pixels outside it are ignored. */
-class Tile {
+export class Tile {
   private readonly d = new Uint8ClampedArray(16 * 16 * 4);
 
   constructor(base: string) {
@@ -196,7 +196,7 @@ function grain(t: Tile, r: Rnd, n: number, hi: string, lo: string): void {
 }
 
 /** 16 offsets along a tile edge: 0 at both ends (so neighbouring tiles' edges meet), up to ±amp in between. */
-function wobble(r: Rnd, amp: number): number[] {
+export function wobble(r: Rnd, amp: number): number[] {
   const k = [0, (r() * 2 - 1) * amp, (r() * 2 - 1) * amp, (r() * 2 - 1) * amp, 0];
   return Array.from({ length: 16 }, (_, x) => {
     const p = (x + 0.5) / 4;
@@ -255,7 +255,7 @@ function edgeDist(x: number, y: number, mask: number, depth: (i: number, along: 
 }
 
 /** Calls `f` for every pixel of a masked tile with its distance to the edge line (see edgeDist). */
-function eachEdge(mask: number, depth: (i: number, along: number) => number, round: number, f: (x: number, y: number, d: number, side: number) => void): void {
+export function eachEdge(mask: number, depth: (i: number, along: number) => number, round: number, f: (x: number, y: number, d: number, side: number) => void): void {
   if (!mask) return;
   for (let y = 0; y < 16; y++)
     for (let x = 0; x < 16; x++) {
@@ -638,7 +638,7 @@ function crustPlate(t: Tile, r: Rnd, x0: number, y0: number, w: number, h: numbe
   t.rect(x0 - 2, y0 + h - 1, 2, 1, LAVA.deep);
 }
 
-function lavaTile(mask: number, v: number, f: number): Tile {
+export function lavaTile(mask: number, v: number, f: number): Tile {
   const r = rng(21, mask, v);
   const t = new Tile(LAVA.orange);
   // currents: darker swirls and bright yellow ribbons, drifting along

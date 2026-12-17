@@ -67,7 +67,8 @@ import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
 import { attackTarget, heroOn, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
-import { KIND_ICON, runClient } from '@v1/run.ts';
+import { KIND_COLOR, KIND_ICON, runClient } from '@v1/run.ts';
+import { portraitUrl } from '@art/textures.ts';
 import type { HudTarget } from '@v1/ui/hud.ts';
 import { animalSprites, characterSprites, roleGearSprite, loadSprites, lookSprite, type ObjectSprites, type Sprites } from './art.ts';
 import { LooksFx, type FxActor } from './looksfx.ts';
@@ -2031,6 +2032,7 @@ export class View implements HudTarget {
     this.sagaFx.drawBright();
     setAdditiveBlendMode(true);
     this.drawPlayerGlows();
+    this.drawVoteGlows();
     setAdditiveBlendMode(false);
     // a soft fade from black after going in or out
     if (this.fade > 0) drawRect(vec2((vx + vw / 2) / TILE, -(vy + vh / 2) / TILE), vec2(vw / TILE + 2, vh / TILE + 2), rgb(0, 0, 0, smooth(this.fade)));
@@ -2038,32 +2040,108 @@ export class View implements HudTarget {
 
   // ------------------------------------------------------------------ labels (DOM)
 
-  /** The väg-runor of a run carry a label with the stop they lead to and who stands on them. */
-  private runeLabels = new Map<number, HTMLDivElement>();
+  // ------------------------------------------------------------------ vote rings (plan 5.3)
+
+  /** The kind a väg-runa leads to (its variant is the stop's code). */
+  private ringKind(o: { variant?: number }): keyof typeof NODE_KIND_CODE {
+    return (Object.keys(NODE_KIND_CODE) as (keyof typeof NODE_KIND_CODE)[]).find((k) => NODE_KIND_CODE[k] === (o.variant ?? 0)) ?? 'flock';
+  }
+
+  /** A soft glow in the colour of the stop on each ring, stronger and pulsing while somebody stands in it. Drawn in the additive pass. */
+  private drawVoteGlows(): void {
+    const run = runClient.run;
+    if (run?.phase !== 'route') return;
+    const glow = this.art.glow;
+    for (const ov of this.objects.values()) {
+      if (ov.o.kind !== 'run_exit') continue;
+      const kind = this.ringKind(ov.o);
+      const on = run.choices?.find((c) => c.x === ov.o.x && c.y === ov.o.y)?.on.length ?? 0;
+      const hex = KIND_COLOR[kind];
+      const k = on ? 0.55 + 0.15 * Math.sin(this.t * 4) : 0.3;
+      drawSprite(glow, ov.o.x * TILE + TILE / 2, ov.o.y * TILE + TILE / 2, 56, 50, 0, rgba(parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255, k));
+    }
+  }
+
+  /**
+   * Each väg-runa of a run carries the picture of its stop on the ring, a label under it ("Skatt · 1"), what comes after it, and the
+   * face of each friend who stands in it (so you see who voted for what, also off screen). One zero-height anchor on the ring's middle.
+   */
+  private runeLabels = new Map<number, { el: HTMLDivElement; sig: string }>();
   private placeRuneLabels(place: (el: HTMLElement, x: number, y: number) => void): void {
     const run = runClient.run;
     const live = new Set<number>();
     for (const [id, ov] of this.objects) {
       if (ov.o.kind !== 'run_exit') continue;
       live.add(id);
-      let el = this.runeLabels.get(id);
-      if (!el) {
-        el = this.makeLabel('', 'rune');
-        this.runeLabels.set(id, el);
-      }
-      const kind = (Object.keys(NODE_KIND_CODE) as (keyof typeof NODE_KIND_CODE)[]).find((k) => NODE_KIND_CODE[k] === (ov.o.variant ?? 0)) ?? 'flock';
+      const kind = this.ringKind(ov.o);
       const choice = run?.choices?.find((c) => c.x === ov.o.x && c.y === ov.o.y);
-      const names = (choice?.on ?? []).map((pid) => run?.party.find((p) => p.id === pid)?.name).filter(Boolean);
-      const text = `${KIND_ICON[kind]} ${STOP_WORDS[kind]}${names.length ? ` · ${names.join(', ')}` : ''}`;
-      if (el.textContent !== text) el.textContent = text;
-      el.classList.toggle('on', names.length > 0);
-      place(el, ov.o.x * TILE + TILE / 2, ov.o.y * TILE - 6);
-      // never drawn under a HUD panel (the vote names the choices there)
-      el.style.visibility = underHud(el.getBoundingClientRect()) ? 'hidden' : '';
+      const on = choice?.on ?? [];
+      const node = (n: number) => run?.route.find((r) => r.id === n);
+      const next = [...new Set((node(choice?.node ?? -1)?.next ?? []).map((n) => node(n)?.kind).filter((k): k is NonNullable<typeof k> => !!k))];
+      const sig = `${kind}|${on.join(',')}|${next.join(',')}`;
+      let rec = this.runeLabels.get(id);
+      if (!rec) {
+        rec = { el: this.makeLabel('', 'voteRing'), sig: '' };
+        rec.el.setAttribute('aria-hidden', 'true');
+        this.runeLabels.set(id, rec);
+      }
+      if (rec.sig !== sig) {
+        rec.sig = sig;
+        const faces = document.createElement('div');
+        faces.className = 'faces';
+        for (const pid of on) {
+          const p = this.world?.players[pid];
+          const mate = run?.party.find((q) => q.id === pid);
+          if (p) {
+            const img = document.createElement('img');
+            img.src = portraitUrl(p.appearance, p.outfit, 3);
+            img.alt = '';
+            faces.appendChild(img);
+          } else {
+            const ini = document.createElement('span');
+            ini.className = 'ini';
+            ini.textContent = (mate?.name ?? '?').slice(0, 1);
+            faces.appendChild(ini);
+          }
+        }
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = `${STOP_WORDS[kind]} · ${on.length}`;
+        tag.appendChild(name);
+        if (next.length) {
+          const nx = document.createElement('span');
+          nx.className = 'next';
+          nx.textContent = `→ ${next.map((k) => KIND_ICON[k]).join(' ')}`;
+          tag.appendChild(nx);
+        }
+        if (on.length) tag.appendChild(faces);
+        const pic = document.createElement('span');
+        pic.className = 'pic';
+        pic.textContent = KIND_ICON[kind];
+        rec.el.replaceChildren(pic, tag);
+        rec.el.style.setProperty('--c', KIND_COLOR[kind]);
+        rec.el.classList.toggle('on', on.length > 0);
+      }
+      // the ring is about 30 px across in the world: the picture sits in its middle, the label hangs under it
+      rec.el.style.setProperty('--d', `${Math.round(19 * this.z)}px`);
+      rec.el.style.setProperty('--r', `${Math.round(13 * this.z)}px`);
+      place(rec.el, ov.o.x * TILE + TILE / 2, ov.o.y * TILE + TILE / 2);
+      // the label hangs under the ring unless a HUD panel (the spell bar) would cover it: then it stands above (the ring itself stays)
+      const tag = rec.el.firstElementChild?.nextElementSibling as HTMLElement | null;
+      if (tag) {
+        const c = rec.el.getBoundingClientRect();
+        const r = Math.round(13 * this.z) + 6;
+        const w = tag.offsetWidth;
+        const hgt = tag.offsetHeight;
+        const down = new DOMRect(c.left - w / 2, c.top + r, w, hgt);
+        rec.el.classList.toggle('up', underHud(down));
+      }
     }
-    for (const [id, el] of this.runeLabels) {
+    for (const [id, rec] of this.runeLabels) {
       if (live.has(id)) continue;
-      el.remove();
+      rec.el.remove();
       this.runeLabels.delete(id);
     }
   }

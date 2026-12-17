@@ -301,15 +301,6 @@
 .run-panel.fard .power-none {
   color: #ffd9a0;
 }
-/* keyboard / pad focus: a soft gold glow that follows the element's own radius, no ring (nothing shows after a tap or click).
-   a11y.css and run.css draw a ring with !important, so this has to beat them with specificity. */
-.run-panel.fard button:focus-visible,
-.run-panel.fard button.pad-focus,
-.run-panel.fard .tile.pad-focus,
-.run-panel.fard .tile:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.9), 0 0 14px 4px rgba(255, 200, 80, 0.75) !important;
-}
 .run-panel.fard .flash {
   background: #0b0f26;
   border: 2px solid #ffe08a;

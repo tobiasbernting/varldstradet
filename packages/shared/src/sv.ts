@@ -674,11 +674,11 @@ export const HELP: HelpTopic[] = [
       { icon: 'emoji:❔', text: 'Vill du veta vad en knapp gör? Håll ner den en stund. Eller tryck på ☰, sedan på Förklara och sedan på knappen. Då gör den ingenting.', only: 'touch' },
       { icon: 'emoji:⌨️', text: 'Gå med piltangenterna eller W A S D.', only: 'desktop' },
       { icon: 'emoji:⎵', text: 'Tryck E eller mellanslag för att prata med någon eller använda det framför dig. Du kan också klicka på en ruta bredvid dig.', only: 'desktop' },
-      { icon: 'emoji:🎒', text: 'Q öppnar ryggsäcken, F visar känslor, B eller J dagboken, L loggen (allt som stått på skärmen), H hjälpen och T chatten.', only: 'desktop' },
+      { icon: 'emoji:🎒', text: 'Q öppnar ryggsäcken, F visar känslor, J (eller B) sagoboken, L loggen (allt som stått på skärmen), H hjälpen och T chatten. § (tangenten till vänster om 1) öppnar menyn ☰, och O möblerar när du är i ditt hus.', only: 'desktop' },
       { icon: 'emoji:🏃', text: 'Håll in Shift för att springa.', only: 'desktop' },
       { icon: 'emoji:❔', text: 'Håll musen över en knapp, eller välj den med Tab och tryck ?, så får du läsa vad den gör.', only: 'desktop' },
       { icon: 'emoji:🎮', text: 'Med handkontroll: vänster spak går, X eller RT använder, B springer, Y öppnar ryggsäcken. I menyerna flyttar du med spaken, A väljer och B stänger. I en strid: R3 eller upp på styrkorset förklarar knapparna. Håll LT och tryck Start för att flytta mellan knapparna högst upp, B går tillbaka.' },
-      { icon: 'emoji:☰', text: 'Uppe till höger finns 3 knappar: loggen, kartan och menyn ☰. I menyn finns kläder, ryggsäck, känslor, sagobok, hjälp och inställningar.' },
+      { icon: 'emoji:☰', text: 'Uppe till höger finns 2 knappar: kartan och menyn ☰. I menyn finns kläder, ryggsäck, känslor, sagobok, loggen, röstprat, familjen, djuren, hjälp och inställningar. Uppe till vänster står nästa steg i sagan: tryck på det för att se mer.' },
       { icon: 'emoji:🗺️', text: 'Kartknappen (eller M) visar en liten karta över Gården: du är gul och kompisar är vita. På en färd visar den färdkartan (K), och den lilla kartan finns i menyn.' },
       { icon: 'emoji:😊', text: 'Känslor i menyn (eller F) visar känslor till dina kompisar.' },
     ],
@@ -771,8 +771,8 @@ export const HELP: HelpTopic[] = [
       { icon: 'emoji:💬', text: 'Pratbubblan skriver till alla som spelar. Tryck Enter eller T på datorn. Färdiga ord finns att trycka på om du inte vill skriva.' },
       { icon: 'emoji:🗨️', text: 'Det du skriver syns i en bubbla över ditt huvud och i listan längst ner.' },
       { icon: 'emoji:👵', text: 'Gå fram till Völvan och tryck på dem. Tryck sedan på Prata! så berättar hon skämt, gåtor och hemligheter.' },
-      { icon: 'emoji:✋', text: 'Stanna!-knappen gör att din hund, katt eller häst stannar där den är. Bra när du ska in i grottan eller jobba ifred. Tangent X.' },
-      { icon: 'emoji:🎵', text: 'Vissla så kommer de springande och följer med dig igen, även från en annan karta. Tangent V.' },
+      { icon: 'emoji:✋', text: 'Stanna! (i menyn ☰) gör att din hund, katt eller häst stannar där den är. Bra när du ska in i grottan eller jobba ifred. Tangent X.' },
+      { icon: 'emoji:🎵', text: 'Vissla (i menyn ☰) så kommer de springande och följer med dig igen, även från en annan karta. Tangent V.' },
       { icon: 'emoji:🌧️', text: 'Vädret ändrar sig hela tiden: sol, moln, regn, åska, snö och dimma. Uppe i hörnet ser du vilket väder det är.' },
     ],
   },
@@ -1196,6 +1196,9 @@ export const RUN_UI = {
   finder: 'Stigfinnare',
   voteTitle: 'Välj väg!',
   voteNone: 'Gå ut på en vägruna',
+  // plan 5 · vote
+  voteHint: 'Ställ dig i en ring för att rösta',
+  voteFinderTie: 'Vid lika avgör {name}',
   voteLeft: '{n} s',
   cardsTitle: 'Välj en runa!',
   cardsReopen: 'Välj runa',
@@ -1683,6 +1686,43 @@ export const MENU_T = {
   // (a soft hyphen: on a narrow tile the long word breaks there, and nowhere else)
   settings: 'Inställ\u00adningar',
   keyIs: 'Tangent: {key}.',
+};
+
+// plan 5 · garden (5.4): the top left of Gården (one objective chip), the arrow to the arch, and what moved into ☰
+export const GARDEN_T = {
+  // the objective chip: one short line, the whole goal when it is opened
+  objVolva: 'Prata med Völvan Sigrun',
+  objVolvaBack: 'Gå tillbaka till Völvan Sigrun',
+  objRun: 'Gå genom Färdporten',
+  objHandIn: 'Lämna in hos {npc}',
+  objName: 'Nästa steg i sagan',
+  objInfo: 'Det här är det du ska göra härnäst i sagan. Tryck för att se allt du har att göra. Tryck igen för att gömma det.',
+  objOpen: 'Tryck för att visa eller gömma mer.',
+  levelLine: 'Din nivå och sagoboken',
+  starsLine: '{n} stjärnor',
+  // the arrow that points to the arch when the next step is a run
+  archArrow: 'Färdporten är åt det här hållet.',
+  archWord: 'Färdporten',
+  pointerTo: 'Dit du ska: {name}. Pilen visar vägen.',
+  // the small passive icons next to the chip (they only tell; nothing to press)
+  dayTime: 'Tid på dagen: {name}',
+  dayNames: ['Morgon', 'Dag', 'Kväll', 'Natt'],
+  seasonName: 'Säsong: {name}',
+  seasons: { halloween: 'Halloween', jul: 'Jul', pask: 'Påsk', midsommar: 'Midsommar' } as Record<string, string>,
+  weatherIs: 'Vädret: {name}',
+  // ☰ tiles that came from the round buttons at the bottom left, and the key that opens ☰
+  voice: 'Röstprat',
+  family: 'Familjen',
+  groupFriends: 'Vänner och djur',
+  familyInfo: 'Se alla i familjen och hoppa till någon.',
+  petStayInfo: 'Låt djuren stanna där de är.',
+  petComeInfo: 'Vissla så kommer djuren till dig.',
+  furnishKey: 'O',
+  menuKey: '§',
+  menuKeyInfo: 'Tangent: § (tangenten till vänster om 1).',
+  // the little phone next to the chat button while you are in a call
+  voiceOn: 'Röstprat: du är med. Tryck för att prata eller lägga på.',
+  voiceMuted: 'Röstprat: mikrofonen är av. Tryck för att slå på den eller lägga på.',
 };
 
 // ---------------------------------------------------------------------------

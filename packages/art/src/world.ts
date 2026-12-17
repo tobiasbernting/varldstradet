@@ -3,6 +3,7 @@ import { type Terrain } from '@varldstradet/shared';
 import { Px, hash2, shade } from './px.js';
 import { drawSaga } from './saga.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
+import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
 import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
 import { drawHouse } from './house.ts';
 import { addBiomeTerrain, edgeGroup } from './terrain2.ts';
@@ -31,6 +32,8 @@ export interface TerrainTiles {
   count: number;
   /** Which neighbours count as the same ground for a tile's edges (null: it has none). */
   edgeGroup: (t: Terrain) => ((n: Terrain | undefined) => boolean) | null;
+  /** The dungeon terrain engine's grounds (chasm, bridges, crust, vents); nothing uses them until `Terrain` has their keys. */
+  dungeon: DungeonTerrain;
 }
 
 export function drawTerrainTiles(): TerrainTiles {
@@ -276,6 +279,7 @@ export function drawTerrainTiles(): TerrainTiles {
   const rockI = add(rockP);
   // the wider world: cliffs, lava, swamp, moss, candy, the moon…
   const biome = addBiomeTerrain(add);
+  const dungeon = drawDungeonTerrain(add);
 
   // several rows: a single row would exceed the GPU's texture width limit
   const cols = 32;
@@ -286,6 +290,7 @@ export function drawTerrainTiles(): TerrainTiles {
     count: tiles.length,
     rock: rockI,
     edgeGroup,
+    dungeon,
     waterFrames: [water[0]!, water[1]!],
     index: (t, x, y, snowy, mask = 0, frame = 0) => {
       const h = hash2(x, y);
@@ -731,6 +736,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   // Cave
   drawSaga(set);
   drawDungeonKit(set);
+  drawDungeonTerrainObjects(set);
   drawHouse(set);
   return art;
 }
