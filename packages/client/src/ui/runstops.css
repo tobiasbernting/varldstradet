@@ -378,3 +378,156 @@
 .run-panel.shop .runa-card.rc {
   padding-bottom: calc(2.6 * var(--u));
 }
+
+/* ---- the V3 frame (plan 5.3, V3 #01/#10): rarity border + thin inset second border, an outer glow, a gem on the top and bottom edge ----
+   Rarity is still a word, stars and a border pattern too (solid / dashed / double / dotted); the colour is only the third cue. */
+.run-panel .runa-card.rc,
+.run-panel.event .event-choice {
+  --rc-focus: 0 0 0 0 transparent;
+  --rc-frame: inset 0 0 0 5px #10101e, inset 0 0 0 7px color-mix(in srgb, var(--rc) 55%, transparent), 0 6px 0 #080718, 0 0 26px color-mix(in srgb, var(--rc) 35%, transparent);
+  position: relative;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rc) 24%, #161a3c), #141a3c 62%);
+  box-shadow: var(--rc-frame), var(--rc-focus);
+  margin: 14px 0;
+}
+.run-panel .runa-card.rc.rar-vanlig,
+.run-panel .runa-card.rc.rc-ware {
+  --rc: #d4a95c; /* muted bronze gold, not white or grey */
+}
+.run-panel .runa-card.rc.rar-legendarisk {
+  --rc: #ff9d2e;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rc) 30%, #1d1840), #1d1840 62%);
+}
+.run-panel .runa-card.rc.party {
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rc) 24%, #14305a), #122244 62%);
+}
+.run-panel .runa-card.rc.mine,
+.run-panel .runa-card.rc.armed {
+  --rc-focus: 0 0 0 4px #ffe08a;
+}
+.run-panel .runa-card.rc.mine {
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rc) 20%, #1d3a24), #16301c 62%);
+}
+.run-panel .runa-card.rc::before,
+.run-panel .runa-card.rc::after,
+.run-panel.event .event-choice::before,
+.run-panel.event .event-choice::after {
+  content: '◆';
+  position: absolute;
+  left: calc(50% - 0.5em);
+  top: -0.78em;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--rc);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--rc) 70%, transparent);
+  pointer-events: none;
+}
+.run-panel .runa-card.rc::after,
+.run-panel.event .event-choice::after {
+  top: auto;
+  bottom: -0.7em;
+}
+.run-panel .runa-card.rc.compact::before,
+.run-panel .runa-card.rc.compact::after {
+  display: none;
+}
+.run-panel .runa-card.rc.compact {
+  margin: 0;
+}
+.rc-frame {
+  box-shadow: 0 0 0 3px var(--rc, #e0b84a), 0 0 0 8px #141328, 0 0 0 10px var(--rc, #e0b84a), 0 0 30px color-mix(in srgb, var(--rc, #e0b84a) 70%, transparent);
+  border: 0;
+  margin: 16px 0;
+}
+.rc-cards,
+.shop-cards {
+  padding: 8px 4px;
+}
+
+/* focus: a soft gold glow hugging the card's own frame, never a white outline; none at all after a tap or a click */
+.run-panel .runa-card.rc:focus-visible,
+.run-panel .runa-card.rc.pad-focus,
+.run-panel.event .event-choice:focus-visible,
+.run-panel.event .event-choice.pad-focus {
+  --rc-focus: 0 0 0 3px #ffe08a, 0 0 20px 6px rgba(255, 214, 102, 0.65);
+  outline: none !important;
+  box-shadow: var(--rc-frame), var(--rc-focus) !important;
+  z-index: 2;
+}
+html[data-input='pointer'] .run-panel .runa-card.rc:focus-visible:not(.pad-focus),
+html[data-input='pointer'] .run-panel.event .event-choice:focus-visible:not(.pad-focus) {
+  --rc-focus: 0 0 0 0 transparent;
+}
+html[data-input='pointer'] .run-panel .runa-card.rc.mine:focus-visible:not(.pad-focus),
+html[data-input='pointer'] .run-panel .runa-card.rc.armed:focus-visible:not(.pad-focus) {
+  --rc-focus: 0 0 0 4px #ffe08a;
+}
+
+/* the Händelse choices wear the same frame on the same dark stage */
+.run-panel.event {
+  --rc-bg: #141a3c;
+  --rc-ink: #f3ecd8;
+  --rc-sub: #cdd0ee;
+  background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
+  color: var(--rc-ink);
+  border-color: #c9a45a;
+}
+.run-panel.event h2 {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  color: #ffe9b8;
+}
+.run-panel.event .intro,
+.run-panel.event .hint {
+  color: var(--rc-sub);
+}
+.run-panel.event .event-choice {
+  --rc: #d4a95c;
+  color: var(--rc-ink);
+  border: 3px solid var(--rc);
+  min-height: 48px;
+}
+.run-panel.event .event-choice .nm {
+  font-family: Georgia, serif;
+  color: #fff6dc;
+}
+.run-panel.event .event-choice .tx,
+.run-panel.event .event-choice .votes {
+  color: var(--rc-sub);
+}
+.run-panel.event .event-choice .key {
+  color: #ffe9b8;
+}
+.run-panel.event .event-choice.mine {
+  --rc-focus: 0 0 0 4px #ffe08a;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rc) 20%, #1d3a24), #16301c 62%);
+  border-color: #62d67f;
+}
+.run-panel.event .event-choice.fight {
+  --rc: #ff7a5a;
+}
+.run-panel.event .event-choice .price {
+  background: #0b0f26;
+  color: #ffe08a;
+  border-color: #e0b84a;
+}
+.run-panel.event .event-choice.poor .price {
+  color: #ffd0b8;
+  border-color: #ff9a6a;
+  background: #2a1620;
+}
+.run-panel.event .purse-line {
+  background: #0b0f26;
+  color: #ffe08a;
+  border-color: #e0b84a;
+}
+.run-panel.event .offer-foot {
+  background: transparent;
+}
+.run-panel.event .offer-foot .timer {
+  background: #0b0f26;
+  border: 2px solid #8f93c9;
+}
+.run-panel.event .offer-foot .timer i {
+  background: #ffcf5a;
+}
