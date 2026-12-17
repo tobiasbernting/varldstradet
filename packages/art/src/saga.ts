@@ -5,7 +5,7 @@
 // 4 Svartalfheims gruvor, 5 Havsormens tempel, 6 Alvernas lund, 7 Fenrisklyftan, 8 Bifrost). Light comes from the
 // top-left like everywhere else. Spooky-cute, never gory: skulls are round and smile.
 import { Px, hash2, rgbToHex, shade } from './px.js';
-import { OUTLINE } from './world.js';
+import { OUTLINE } from './px.js';
 
 type SetArt = (kind: string, frames: Px[], ox?: number, oy?: number, animated?: boolean) => void;
 

@@ -1,5 +1,8 @@
 // Tiny pixel-art canvas helper. Everything in the game is drawn with this at boot.
 
+/** The dark outline colour of every sprite. Lives here, in the leaf module, so files that need it don't have to import world.ts (that made an import cycle: saga.ts → world.ts → dungeonkit.ts/dungeonterrain.ts → saga.ts). */
+export const OUTLINE = '#2b2419';
+
 export class Px {
   readonly canvas: HTMLCanvasElement;
   readonly ctx: CanvasRenderingContext2D;
