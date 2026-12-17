@@ -28,6 +28,7 @@ import {
   newSagaProgress,
   ownsLook,
   setComplete,
+  setTreasureGoal,
   setsOf,
   signatureFor,
   tierOf,
@@ -257,5 +258,23 @@ describe('wearing looks', () => {
     devGrantLooks(all, undefined, 5, true, true);
     expect(ALL_PIECES.every((x) => ownsLook(all.saga, x.id))).toBe(true);
     for (const d of DUNGEON_IDS) expect(hasWay(all.saga, d, 'extrem')).toBe(true);
+  });
+});
+
+
+describe('treasure goal', () => {
+  it('validates, unpins, and clears a goal when earned', () => {
+    const p = hero();
+    const set = LOOK_SETS.find((s) => s.cls === 'vaktare')!;
+    const id = set.pieces[0]!.id;
+    expect(setTreasureGoal(p, 'arbitrary text')).toEqual([]);
+    expect(setTreasureGoal(p, id)).toHaveLength(1);
+    expect(p.saga!.treasureGoal).toBe(id);
+    expect(setTreasureGoal(p, null)).toHaveLength(1);
+    expect(p.saga!.treasureGoal).toBeUndefined();
+    setTreasureGoal(p, id);
+    for (let i = 0; i < 30 && p.saga!.treasureGoal; i++) clear(p, set.dungeon, 2, always);
+    expect(p.saga!.treasureGoal).toBeUndefined();
+    expect(setTreasureGoal(p, id)).toEqual([]);
   });
 });

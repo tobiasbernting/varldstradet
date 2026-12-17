@@ -74,6 +74,8 @@ import type { Info } from './info.ts';
 import { itemIcon } from './saga.ts';
 
 export type { Info } from './info.ts';
+import { treasureGoal } from './treasure.ts';
+import { dungeonOfPiece, lookPiece } from '@varldstradet/shared';
 import './run.css';
 
 /** One picture for each chapter's dungeon. */
@@ -759,7 +761,7 @@ export class RunUi {
   private archSig(): string {
     const a = atArch();
     const pets = a.me?.pets;
-    return `${a.near}:${a.party.map((p) => p.id).join(',')}:${a.extra.length}:${pets?.active ?? ''}:${pets?.out ? 1 : 0}:${Object.keys(pets?.owned ?? {}).join(',')}:${a.party.map((p) => p.levelCap ?? '-').join('')}`;
+    return `${a.near}:${a.party.map((p) => `${p.id}:${treasureGoal(p) ?? ''}`).join(',')}:${a.extra.length}:${pets?.active ?? ''}:${pets?.out ? 1 : 0}:${Object.keys(pets?.owned ?? {}).join(',')}:${a.party.map((p) => p.levelCap ?? '-').join('')}`;
   }
 
   private renderFard(body: HTMLElement): void {
@@ -812,6 +814,13 @@ export class RunUi {
 
     // where to
     body.append(h('div', { class: 'sect' }, `🧭 ${RUN_UI.whereTo}`));
+    const goal = treasureGoal(me);
+    const goalDungeon = goal ? dungeonOfPiece(goal) : undefined;
+    for (const member of arch.party) {
+      const target = treasureGoal(member);
+      const dungeon = target ? dungeonOfPiece(target) : undefined;
+      if (target && dungeon) body.append(h('p', { class: 'hint' }, `${member.name}: ${fmt(LOOK_T.treasureGoal, { piece: lookPiece(target)?.name ?? '' })} · ${fmt(LOOK_T.treasureWhere, { dungeon: DUNGEONS[dungeon].name })}${open.includes(dungeon) ? '' : ` · ${RUN_UI.lockedHint}`}`));
+    }
     const grid = h('div', { class: 'tiles dungeons' });
     for (const id of DUNGEON_IDS) {
       if (open.length === 1 && !this.showSaga && !open.includes(id)) continue;
@@ -822,7 +831,7 @@ export class RunUi {
         unlocked ? 'button' : 'div',
         { class: `tile${this.dungeon === id ? ' sel' : ''}${unlocked ? '' : ' locked'}`, title: DUNGEONS[id].name, 'aria-disabled': unlocked ? undefined : 'true' },
         h('span', { class: 'ic' }, unlocked ? DUNGEON_ICON[id] : '🔒'),
-        h('span', { class: 'nm' }, DUNGEONS[id].name),
+        h('span', { class: 'nm' }, `${goalDungeon === id ? '📌 ' : ''}${DUNGEONS[id].name}`),
         h('span', { class: 'st' }, !unlocked ? `🔒 ${RUN_UI.locked}` : this.dungeon === id ? `✔ ${RUN_UI.chosen}` : done ? `✔ ${RUN_UI.cleared}` : '⭐'),
       );
       // Svagheter: the element the dungeon's monsters are weak to, as a picture on the card and a sentence in its info

@@ -18,6 +18,7 @@ import {
   pickUpFurniture,
   setStandLook,
   equipLook,
+  setTreasureGoal,
   devGrantLooks,
   devSagaBest,
   devHeroLevel,
@@ -518,6 +519,7 @@ export class Game {
         break;
       case 'saga':
         if (msg.a === 'class') changes = chooseClass(this.world, pid, String(msg.cls ?? ''));
+        else if (msg.a === 'treasure') changes = setTreasureGoal(me, msg.piece);
         else if (msg.a === 'chapter') changes = sagaChapter(this.world, pid);
         else if (msg.a === 'quest') changes = sagaQuestAct(this.world, pid, String(msg.id ?? ''));
         else if (msg.a === 'equip') changes = equipGear(this.world, pid, String(msg.slot ?? ''), typeof msg.item === 'string' ? msg.item : null);

@@ -2034,6 +2034,8 @@ export interface SagaProgress {
   lookWays?: string[];
   /** The class last dressed in the wardrobe, for a hero without a class yet. */
   lookCls?: ClassId;
+  /** The uncollected dungeon look this hero is seeking. */
+  treasureGoal?: string;
   /** The game day each boss's (or mid-boss's) full chest was last taken (species -> day); later the same day: the replay chest. */
   chestDay?: Record<string, number>;
 }

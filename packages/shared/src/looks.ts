@@ -588,6 +588,7 @@ export function awardLooks(p: PlayerState, dungeon: DungeonId, level: number, rn
     reward.titles.push(title);
   }
 
+  if (prog.treasureGoal && tierOf(prog, prog.treasureGoal) > 0) delete prog.treasureGoal;
   syncLooks(p);
   if (reward.drops.length || reward.ways.length) out.push({ t: 'loot', to: p.id, from: DUNGEONS[dungeon].name, items: [], stars: 0, looks: { drops: reward.drops, ways: reward.ways, titles: reward.titles, dungeon, level } });
   out.push(playerChange(p));
@@ -660,5 +661,15 @@ export function devGrantLooks(p: PlayerState, setId: string | undefined, tier: n
       }
     }
   syncLooks(p);
+  return [playerChange(p)];
+}
+
+/** Pin a known, uncollected dungeon look, or clear the hero's goal. */
+export function setTreasureGoal(p: PlayerState, id: unknown): Change[] {
+  if (id !== null && (typeof id !== 'string' || !lookPiece(id) || !dungeonOfPiece(id) || tierOf(p.saga, id) > 0)) return [];
+  if (id === null && !p.saga?.treasureGoal) return [];
+  const prog = (p.saga ??= newSagaProgress());
+  if (id === null) delete prog.treasureGoal;
+  else prog.treasureGoal = id as string;
   return [playerChange(p)];
 }
