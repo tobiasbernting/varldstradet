@@ -232,7 +232,7 @@ export function renderEventWindow(host: PickHost, body: HTMLElement, run: RunSna
       h('span', { class: 'tx' }, text),
       benefit ? h('span', { class: 'rc-tags' }, whoForTag(benefit), cost ? whoForTag('silver') : null) : null,
       h('span', { class: 'price' }, cost ? `${coin(cost)}${poor ? ` · ${RUN_UI.tooPoor}` : ''}` : RUN_UI.eventFree),
-      h('span', { class: 'votes' }, voters.length ? voters.map((n) => h('span', { class: 'v' }, `✔ ${n}`)) : h('span', { class: 'none' }, '·')),
+      h('span', { class: 'votes' }, voters.length ? voters.map((n) => h('span', { class: 'v' }, `✔ ${n}`)) : null),
     );
     // (Skogen rör sig: the choice that starts a fight carries crossed swords and the word; the other is plainly free)
     if (c.outcome.some((o) => 'ambush' in o)) {
