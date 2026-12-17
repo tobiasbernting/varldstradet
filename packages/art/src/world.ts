@@ -4,6 +4,7 @@ import { OUTLINE, Px, hash2, shade } from './px.js';
 import { drawSaga } from './saga.ts';
 import { drawTinget } from './tinget.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
+import { drawKitDraug } from './kits/draug.ts';
 import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
 import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
 import { drawHouse } from './house.ts';
@@ -738,6 +739,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   drawSaga(set);
   drawTinget(set);
   drawDungeonKit(set);
+  drawKitDraug(set);
   drawDungeonTerrainObjects(set);
   drawHouse(set);
   return art;

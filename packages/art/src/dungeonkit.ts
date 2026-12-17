@@ -13,7 +13,7 @@ import {
   flame, glowOn, grain, halo, light, lump, paint, pal, rune, shard, tone, twinkle, type Pal,
 } from './saga.ts';
 
-type SetArt = (kind: string, frames: Px[], ox?: number, oy?: number, animated?: boolean) => void;
+export type SetArt = (kind: string, frames: Px[], ox?: number, oy?: number, animated?: boolean) => void;
 
 const n = <T>(count: number, f: (i: number) => T): T[] => Array.from({ length: count }, (_, i) => f(i));
 
@@ -21,7 +21,7 @@ const n = <T>(count: number, f: (i: number) => T): T[] => Array.from({ length: c
 export const KIT_DUNGEONS = ['draug', 'frost', 'surt', 'hel', 'dvarg', 'orm', 'alv', 'fenrir', 'loke'] as const;
 
 /** A shaded, grainy block of stone (or timber): light edges on the top and left, dark on the right and bottom. */
-function block(p: Px, x: number, y: number, w: number, h: number, c: Pal, salt = 0, rough = 0.5): Px {
+export function block(p: Px, x: number, y: number, w: number, h: number, c: Pal, salt = 0, rough = 0.5): Px {
   return paint(p, x, y, w, h, (px, py) => {
     const u = px - x;
     const v = py - y;
@@ -34,7 +34,7 @@ function block(p: Px, x: number, y: number, w: number, h: number, c: Pal, salt =
 }
 
 /** A round pillar: lit on the left, dark on the right, `w` wide from x. */
-function column(p: Px, x: number, y: number, w: number, h: number, c: Pal, salt = 0): Px {
+export function column(p: Px, x: number, y: number, w: number, h: number, c: Pal, salt = 0): Px {
   return paint(p, x, y, w, h, (px, py) => {
     const u = (px + 0.5 - x) / w;
     return tone(c, 0.95 - u * 0.9 + 0.35 * grain(px, py, salt));
@@ -59,7 +59,7 @@ function thick(p: Px, x0: number, y0: number, x1: number, y1: number, w: number,
 }
 
 /** Draws an ASCII shape (# = material) and bevels it: light on its top and left edges, dark on the bottom and right. */
-function bevel(p: Px, x0: number, y0: number, rows: string[], c: Pal, salt = 0): Px {
+export function bevel(p: Px, x0: number, y0: number, rows: string[], c: Pal, salt = 0): Px {
   const at = (x: number, y: number) => rows[y]?.[x] === '#';
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
@@ -72,14 +72,14 @@ function bevel(p: Px, x0: number, y0: number, rows: string[], c: Pal, salt = 0):
 }
 
 /** Two or three stepped slabs for a landmark's foot (in the stone `c`): centred on 32, ending on row 63. */
-function plinth(p: Px, c: Pal, wide = 52, salt = 0): void {
+export function plinth(p: Px, c: Pal, wide = 52, salt = 0): void {
   const x0 = Math.round(32 - wide / 2);
   block(p, x0 + 4, 52, wide - 8, 6, c, salt + 1);
   block(p, x0, 57, wide, 7, c, salt + 2);
 }
 
 /** A soft dark pool under a landmark (drawn after the outline, so it has none). */
-function shadow(p: Px, cx: number, cy: number, w: number, h: number): void {
+export function shadow(p: Px, cx: number, cy: number, w: number, h: number): void {
   const d = p.ctx.getImageData(0, 0, p.w, p.h);
   const solid = (x: number, y: number) => d.data[(y * p.w + x) * 4 + 3]! > 0;
   for (let y = Math.floor(cy - h / 2); y < cy + h / 2; y++)

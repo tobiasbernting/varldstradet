@@ -28,8 +28,8 @@ const CLEAR: AtmosphereLook = { ambientScale: 1, lampReachScale: 1, fog: 0, tint
 export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, AtmosphereLook, AtmosphereLook]> = {
   draug: [
     CLEAR,
-    { ambientScale: 0.85, lampReachScale: 0.9, fog: 0.3, tint: [0.45, 0.85, 0.55, 0.06], particles: 'dust' },
-    { ambientScale: 0.62, lampReachScale: 0.65, fog: 0.08, tint: null, particles: 'motes' },
+    { ambientScale: 0.85, lampReachScale: 0.9, fog: 0.42, tint: [0.55, 0.8, 0.7, 0.07], particles: 'dust' },
+    { ambientScale: 0.7, lampReachScale: 0.55, fog: 0, tint: null, particles: 'motes' },
   ],
   frost: [
     CLEAR,
