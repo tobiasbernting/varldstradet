@@ -1,6 +1,6 @@
 # 5 · Less clutter, more saga (UI redesign)
 
-[Roadmap](../PLAN.md) · [Current HUD at 1024 × 768](../gameplay-review/run-1024x768-run-hud.png) · [Current arch](../gameplay-review/run-1024x768-arch.png)
+[Roadmap](../PLAN.md) · [Plan vs V3, side by side](../gameplay-review/ui-plan-vs-v3.html) · [Current HUD at 1024 × 768](../gameplay-review/run-1024x768-run-hud.png) · [Current arch](../gameplay-review/run-1024x768-arch.png)
 
 **Goal.** Keep the full depth of the game and show less at the same time. Players are 9 and up and can read. They should
 recognise a rune, a potion or a chest by its picture before they read a word. Text explains the picture; it does not
