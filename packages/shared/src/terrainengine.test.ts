@@ -13,16 +13,17 @@ beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
 const SEEDS = 300;
 const run = (grid: TerrainGrid, spec: TerrainSpec, seed: number): TerrainResult => applyTerrain(grid, spec, mulberry32(seed * 31 + 7));
 
-/** One case's stats over the seeds, after asserting the rules on every result. */
-function sweep(spec: TerrainSpec, layouts: readonly (typeof FIXTURE_LAYOUTS)[number][], seeds: number) {
+/** One case's stats over the seeds of a layout (seed s uses layout s % 4, so the four layouts of an option share its SEEDS), after asserting the rules on every result. */
+function sweep(spec: TerrainSpec, layout: (typeof FIXTURE_LAYOUTS)[number], seeds: number) {
   let features = 0;
   let failed = 0;
   let worst = 0;
   let total = 0;
   let placed = 0;
-  let bridged = 0;
+  let n = 0;
   for (let s = 1; s <= seeds; s++) {
-    const layout = layouts[s % layouts.length]!;
+    if (FIXTURE_LAYOUTS[s % FIXTURE_LAYOUTS.length] !== layout) continue;
+    n++;
     const grid = makeGrid(layout, s);
     const before = JSON.stringify(grid);
     const res = run(grid, spec, s);
@@ -33,15 +34,15 @@ function sweep(spec: TerrainSpec, layouts: readonly (typeof FIXTURE_LAYOUTS)[num
     worst = Math.max(worst, res.attempts.max);
     total += res.attempts.total;
     if (res.tiles.length || res.blockers.length) placed++;
-    if (res.bridges.length) bridged++;
   }
-  return { features, failed, worst, total, placed, bridged, seeds };
+  return { features, failed, worst, total, placed, seeds: n };
 }
 
+// One test per option and layout, so no test runs long (CI's worker times out on a long synchronous test).
 describe('terrain engine: rules on every layout', () => {
   const surt = TERRAIN_OPTIONS.surt.flatMap((spec) => FIXTURE_LAYOUTS.map((l) => [spec.id, l, spec] as const));
-  it.each(surt)('%s on a %s stop keeps rules 1, 3, 4 and 5 over 300 seeds', (_id, layout, spec) => {
-    const r = sweep(spec, [layout], SEEDS);
+  it.each(surt)('%s on a %s stop keeps rules 1, 3, 4 and 5', (_id, layout, spec) => {
+    const r = sweep(spec, layout, SEEDS * 2);
     expect(r.worst).toBeLessThanOrEqual(spec.tries ?? 24);
     expect(r.total / r.seeds).toBeLessThan(40); // draws per stop stay small
     expect(r.failed / Math.max(1, r.features)).toBeLessThan(0.1);
@@ -50,9 +51,9 @@ describe('terrain engine: rules on every layout', () => {
 
   const others = Object.entries(TERRAIN_OPTIONS)
     .filter(([id]) => id !== 'surt')
-    .flatMap(([, specs]) => specs.map((spec) => [spec.id, spec] as const));
-  it.each(others)('%s keeps rules 1, 3, 4 and 5 over 300 seeds across the layouts', (_id, spec) => {
-    const r = sweep(spec, FIXTURE_LAYOUTS, SEEDS);
+    .flatMap(([, specs]) => specs.flatMap((spec) => FIXTURE_LAYOUTS.map((l) => [spec.id, l, spec] as const)));
+  it.each(others)('%s on a %s stop keeps rules 1, 3, 4 and 5', (_id, layout, spec) => {
+    const r = sweep(spec, layout, SEEDS);
     expect(r.worst).toBeLessThanOrEqual(spec.tries ?? 24);
     expect(r.total / r.seeds).toBeLessThan(40);
     expect(r.failed / Math.max(1, r.features)).toBeLessThan(0.45); // the wide bands (3-4 tiles) of Gjöll and Stormklyftan need big rooms

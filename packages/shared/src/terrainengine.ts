@@ -230,6 +230,10 @@ interface Ctx {
   bandFloor: number[];
   /** Cached `bandLines`. */
   lines: Map<string, number[]>;
+  /** Cached costs of `bandPath`'s cells, by axis and width (they draw nothing, so caching keeps every seed's draws). */
+  cellCosts: Map<string, Float64Array>;
+  /** Cached `canHost`. */
+  hostable: Map<string, boolean>;
 }
 
 const NEIGH4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -264,7 +268,7 @@ function buildCtx(grid: TerrainGrid): Ctx {
   for (const p of g.members ?? []) mark(p, 0);
   for (const p of g.solidTiles ?? []) mark(p, 1);
   const musts = [g.spawn, ...g.runes, ...g.rests, ...g.gates, ...(g.targets ?? []), ...(g.members ?? [])];
-  const ctx: Ctx = { g, W, H, roomAt, isCorr, keep, musts, baseEroded: [], basePlain: [], baseComps: [], bandFloor: [], lines: new Map() };
+  const ctx: Ctx = { g, W, H, roomAt, isCorr, keep, musts, baseEroded: [], basePlain: [], baseComps: [], bandFloor: [], lines: new Map(), cellCosts: new Map(), hostable: new Map() };
   for (let i = 0; i < g.floor.length; i++) if (g.floor[i] && !(roomAt[i]! >= 0 && g.rooms[roomAt[i]!]!.keepOpen)) ctx.bandFloor.push(i);
   const st = emptyState(W * H);
   const m = measure(ctx, st);
@@ -430,11 +434,13 @@ const pick = <T>(rnd: () => number, a: readonly T[]): T => a[Math.floor(rnd() * 
 const GEOMETRY_DRAWS = 160;
 function tryBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): string | null {
   let why = 'no line';
+  let hosted = false;
   for (let k = 0; k < GEOMETRY_DRAWS; k++) {
     const s = buildBand(ctx, st, spec, rnd);
     if (typeof s === 'string') {
       why = s;
       if (s === 'no room' || s === 'no floor') return s;
+      if (s !== 'no room hosts it') hosted = true;
       continue;
     }
     const w = broken(ctx, s);
@@ -442,7 +448,8 @@ function tryBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): string
     Object.assign(st, s);
     return null;
   }
-  return why;
+  // not one of the drawn lines found a room to run through: the rooms are too small for this band, and more draws will not change that
+  return hosted ? why : 'no room';
 }
 
 /** The shortest run of hazard along its flow a room gets: shorter is a stub, not a channel (the room is left alone). */
@@ -487,13 +494,18 @@ function hostRooms(ctx: Ctx, axis: 'h' | 'v', strip: number[], flowOf: (i: numbe
  * across per step, prefers to stay straight, and is drawn towards a random line across the map (`aim`); `noise` makes two lines of the same
  * aim differ.
  */
-function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: number, rnd: () => number): number[] {
+/** What a step of a band's line through a room that can host it is worth (against 0 for rock and 1.2 for a step across). */
+const ROOM_PULL = 4;
+/** What standing a band's strip at each place costs (see `bandPath`), cached per axis and width; the cells draw nothing. */
+function cellCosts(ctx: Ctx, axis: 'h' | 'v', width: number): Float64Array {
+  const key = `${axis}${width}`;
+  const hit = ctx.cellCosts.get(key);
+  if (hit) return hit;
   const { W, H, g } = ctx;
   const flowLen = axis === 'v' ? H : W;
-  const n = hi - lo;
-  const aim = lo + rnd() * (n - 1);
+  const crossLen = axis === 'v' ? W : H;
   const at = (c: number, f: number) => (axis === 'v' ? f * W + c : c * W + f);
-  // what standing the strip's left edge at c on step f costs: a hall or a kept tile 1000, floor against a wall 1000
+  // standing the strip's left edge at c on step f: a hall or a kept tile 1000, floor against a wall 1000, a room that can host it -ROOM_PULL
   const cell = (c: number, f: number): number => {
     let cost = 0;
     let room = false;
@@ -513,26 +525,73 @@ function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: numb
         const ri = ctx.roomAt[at(c, f)]! >= 0 ? ctx.roomAt[at(c, f)]! : ctx.roomAt[at(c + width - 1, f)]!;
         if (ri >= 0 && (ctx.roomAt[l] !== ri || ctx.roomAt[r] !== ri)) cost += 1000;
       }
+      // a step through a room that can host the band pulls the line in: a river runs through the rooms, not round them in the rock
+      if (cost === 0) cost = -ROOM_PULL;
     }
     return cost;
   };
-  const best = new Float64Array(flowLen * n).fill(Infinity);
+  const costs = new Float64Array(flowLen * crossLen);
+  for (let f = 0; f < flowLen; f++) for (let c = 3; c < crossLen - 3 - width; c++) costs[f * crossLen + c] = cell(c, f);
+  ctx.cellCosts.set(key, costs);
+  return costs;
+}
+
+/**
+ * Whether a band of this axis and width can be hosted anywhere: some place across the flow where MIN_RUN steps in a row could stand in
+ * a room. A cheap test before the line is drawn; the line itself is still checked by `hostRooms` and the stop by `broken`.
+ */
+function canHost(ctx: Ctx, axis: 'h' | 'v', width: number): boolean {
+  const key = `${axis}${width}`;
+  const known = ctx.hostable.get(key);
+  if (known !== undefined) return known;
+  const costs = cellCosts(ctx, axis, width);
+  const flowLen = axis === 'v' ? ctx.H : ctx.W;
+  const crossLen = axis === 'v' ? ctx.W : ctx.H;
+  let ok = false;
+  for (let c = 0; c < crossLen && !ok; c++) {
+    let run = 0;
+    for (let f = 0; f < flowLen && !ok; f++) {
+      run = costs[f * crossLen + c]! < 0 ? run + 1 : 0;
+      if (run >= MIN_RUN) ok = true;
+    }
+  }
+  ctx.hostable.set(key, ok);
+  return ok;
+}
+
+function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: number, rnd: () => number): number[] {
+  const { W, H } = ctx;
+  const flowLen = axis === 'v' ? H : W;
+  const n = hi - lo;
+  const aim = lo + rnd() * (n - 1);
+  const crossLen = axis === 'v' ? W : H;
+  const costs = cellCosts(ctx, axis, width);
+  const best = new Float64Array(flowLen * n);
   const from = new Int8Array(flowLen * n);
-  for (let f = 0; f < flowLen; f++)
+  for (let f = 0; f < flowLen; f++) {
+    const row = f * n;
+    const prev = row - n;
+    const crow = f * crossLen + lo;
     for (let j = 0; j < n; j++) {
-      const c = lo + j;
-      const here = cell(c, f) + rnd() * 0.6 + Math.abs(c - aim) * 0.04;
+      const here = costs[crow + j]! + rnd() * 0.6 + Math.abs(lo + j - aim) * 0.04;
       if (f === 0) {
         best[j] = here;
         continue;
       }
-      for (let d = -1; d <= 1; d++) {
-        const pj = j + d;
-        if (pj < 0 || pj >= n) continue;
-        const v = best[(f - 1) * n + pj]! + here + (d ? 1.2 : 0);
-        if (v < best[f * n + j]!) (best[f * n + j] = v), (from[f * n + j] = d);
+      // the same order of comparison as before (-1, 0, +1; strictly less wins), so a tie picks the same step
+      let v = Infinity;
+      let d = 0;
+      if (j > 0) (v = best[prev + j - 1]! + here + 1.2), (d = -1);
+      const v0 = best[prev + j]! + here;
+      if (v0 < v) (v = v0), (d = 0);
+      if (j + 1 < n) {
+        const v1 = best[prev + j + 1]! + here + 1.2;
+        if (v1 < v) (v = v1), (d = 1);
       }
+      best[row + j] = v;
+      from[row + j] = d;
     }
+  }
   let j = 0;
   for (let k = 1; k < n; k++) if (best[(flowLen - 1) * n + k]! < best[(flowLen - 1) * n + j]!) j = k;
   const line = new Array<number>(flowLen);
@@ -567,7 +626,10 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
   // the band's line along the flow: a river threading round what it keeps clear of (map), or a straight line that may wander (one room)
   const flowLen = axis === 'v' ? H : W;
   let line: number[];
-  if (spec.scope === 'map') line = bandPath(ctx, axis, width, lo, hi, rnd);
+  if (spec.scope === 'map') {
+    if (!canHost(ctx, axis, width)) return 'no room hosts it';
+    line = bandPath(ctx, axis, width, lo, hi, rnd);
+  }
   else {
     const c0 = randInt(rnd, lo, hi - 1);
     line = [];
@@ -577,21 +639,21 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
       line.push(c);
     }
   }
-  const s = cloneState(st);
   const sIdx = (cross: number, flow: number) => (axis === 'v' ? flow * W + cross : cross * W + flow);
   const strip: number[] = [];
   for (let f = 0; f < flowLen; f++) for (let k = 0; k < width; k++) strip.push(sIdx(line[f]! + k, f));
-  const inStrip = new Set(strip);
   const flowOf = (i: number) => (axis === 'v' ? (i / W) | 0 : i % W);
   const crossOf = (i: number) => (axis === 'v' ? i % W : (i / W) | 0);
   const orient: 'h' | 'v' = axis === 'v' ? 'h' : 'v';
-  // the rooms that host the drawn line (a room it fails in is left alone)
+  // the rooms that host the drawn line (a room it fails in is left alone); most drawn lines fail here, so this comes before the copy
   const roomsHit = new Map<number, number[]>();
   for (const [ri, tiles] of hostRooms(ctx, axis, strip, flowOf, crossOf, spec.scope === 'room' ? room : undefined)) {
-    const live = tiles.filter((i) => !s.bridge[i] && !s.haz[i] && !s.occ[i]);
+    const live = tiles.filter((i) => !st.bridge[i] && !st.haz[i] && !st.occ[i]);
     if (live.length) roomsHit.set(ri, live);
   }
   if (!roomsHit.size) return spec.scope === 'room' ? 'misses the room' : 'no room hosts it';
+  const s = cloneState(st);
+  const inStrip = new Set(strip);
   for (const tiles of roomsHit.values())
     for (const i of tiles) {
       s.haz[i] = true;
