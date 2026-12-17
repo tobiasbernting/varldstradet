@@ -8,6 +8,7 @@
 | 2 | [Playing together](plans/02-playing-together.md) | Each player chooses whether to join and can see the consequences of shared decisions. | Agree on arch layout with plan 1. Voting and shop work can start independently. |
 | 3 | [Routes and encounters](plans/03-routes-and-encounters.md) | Forks communicate meaningful differences. Both Vulkan branches reconnect. | Geometry can ship independently. Reuse plan 2’s voting behavior for new events. |
 | 4 | [Rewards, discoveries and replay](plans/04-rewards-and-replay.md) | Players can follow collection goals and understand repeated victories and changing routes. | Shipped; family and device checks remain. |
+| 5 | [Dungeon layouts and run variety](plans/05-dungeon-layouts.md) | Two Surts smedja runs in a row look and play differently at every stop, and each chapter is recognisable at a glance. | Reuses plan 3's Frost rescue lifecycle for the survivor story. Pilot on Surts smedja, then the other eight chapters. |
 
 The linked plans record shipped work and outstanding checks. Keep experiments isolated until their playtest criteria are met.
 
