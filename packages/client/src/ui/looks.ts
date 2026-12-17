@@ -543,8 +543,8 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   });
   actions.append(cancel, put);
 
-  // one bottom row: effects on this device, Avbryt / Ta på, and the way to the base clothes (hat, shirt, trousers) as a small secondary button
-  const foot = h('div', { class: 'dress-foot' }, fxSettingRow(host, true), actions);
+  // one bottom row: Avbryt / Ta på (the effects setting lives in Samling), and the way to the base clothes (hat, shirt, trousers) as a small secondary button
+  const foot = h('div', { class: 'dress-foot' }, actions);
   if (host.clothes) {
     const cb = h('button', { class: 'sec-btn', type: 'button' }, `👖 ${LOOK_T.baseClothes}`);
     onTap(cb, () => host.clothes!());

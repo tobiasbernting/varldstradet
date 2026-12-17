@@ -681,3 +681,51 @@
     justify-content: center;
   }
 }
+
+/* no white rings (plan 5 review): selected = gold fill or gold border; keyboard / gamepad focus = a soft gold glow that follows
+   the element's own radius. Nothing shows a ring after a tap or click. */
+.looks button:focus,
+.saga-panel.gear button:focus {
+  outline: none;
+}
+.looks button:focus-visible,
+.looks button.pad-focus,
+.saga-panel.gear button:focus-visible,
+.saga-panel.gear button.pad-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #f2c33a, 0 0 14px 3px rgba(242, 195, 58, 0.65);
+}
+.looks-classes .cls.icon.on,
+.looks-pages .pg.on,
+.fx-set .fx.on,
+.ways .way.on,
+.slot-btn.on,
+.tile.sel,
+.look-card.sel:not(.worn),
+.look-card.worn {
+  border-color: #f2c33a;
+  box-shadow: none;
+}
+.looks-classes .cls.icon.on {
+  box-shadow: 0 0 10px 1px rgba(242, 195, 58, 0.55);
+}
+.looks-pages .pg.on,
+.fx-set .fx.on,
+.ways .way.on {
+  background: #f2c33a;
+  color: #2b2419;
+}
+.looks button.on:focus-visible,
+.looks button.sel:focus-visible,
+.looks button.pad-focus {
+  box-shadow: 0 0 0 2px #f2c33a, 0 0 14px 3px rgba(242, 195, 58, 0.65);
+}
+.look-card.worn {
+  border-color: #62d67f;
+}
+.tile.worn:not(.sel) {
+  border-color: #62d67f;
+}
+.dress-actions .wear-btn {
+  border-color: #c9a45a;
+}
