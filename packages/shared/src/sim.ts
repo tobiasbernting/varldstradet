@@ -1,14 +1,14 @@
 // Authoritative world simulation. Pure functions over WorldState; no I/O.
 // The server runs this; the client reuses movement for prediction.
 
-import { ACHIEVEMENTS, ANIMALS, ITEMS, NPCS, item, objectDef } from './data.ts';
+import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from './data.ts';
 
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
-import { isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
-import { holmeAct, holmeName, tickHolme, tickTownBifrost } from './holme.ts';
+import { holmeKey, isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
+import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost } from './holme.ts';
 import { generateHolme } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
 import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
@@ -397,7 +397,8 @@ const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'k
 function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
   const npc = npcAt(world, tx, ty);
   if (npc) {
-    out.push({ t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
+    // Heimdall at Bifrost: whose holme to go to; Völvan: the saga; anyone else: their window
+    out.push(npc.id === HEIMDALL_ID ? { t: 'open', to: p.id, ui: 'holmar' } : { t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
     return out;
   }
   const held = heldItem(p);
@@ -646,8 +647,10 @@ export function emote(world: WorldState, playerId: string, id: string, ctx: SimC
 }
 
 export function nameAnimal(world: WorldState, playerId: string, id: number, name: string): Change[] {
-  const a = world.animals[id];
   const p = world.players[playerId];
+  // the pet may be where its owner is (a holme, a house), not in the lobby
+  const here = p && p.area !== 'farm' ? (getArea(world, p.area) ?? world) : world;
+  const a = here.animals[id];
   if (!a || !p || a.owner !== p.id) return [];
   const clean = name.replace(/\s+/g, ' ').trim().slice(0, 14);
   if (!clean) return [];
@@ -655,7 +658,9 @@ export function nameAnimal(world: WorldState, playerId: string, id: number, name
   a.name = clean;
   a.named = true;
   renamePet(p, a, clean);
-  return [{ t: 'animal', id, animal: a }, toast(null, fmt(T.renamed, { name: old, newName: clean }))];
+  const ch: Change = { t: 'animal', id, animal: a };
+  if (here !== world && here.area) ch.area = here.area;
+  return [ch, toast(null, fmt(T.renamed, { name: old, newName: clean }))];
 }
 
 export function setOnline(world: WorldState, playerId: string, online: boolean): Change[] {
@@ -1049,7 +1054,7 @@ export function tick(world: WorldState, dtMs: number, ctx: SimCtx): Change[] {
   tickBoosts(world, ctx.now, out);
   tickWeather(world, ctx, out);
   tickOtherAreas(world, dtMs, ctx, out);
-  tickHouseDoor(world, out);
+  if (!isTinget(world)) tickHouseDoor(world, out); // (an old lobby's farmhouse door; in the town, houses are on holmar)
   tickTownBifrost(world, out);
   out.push(...tickRuns(world, dtMs, ctx));
   for (const p of Object.values(world.players)) {
@@ -1242,15 +1247,19 @@ export const KENNEL_SPECIES = ['dog', 'cat'] as const;
 export function adoptPet(world: WorldState, playerId: string, species: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
-  if (!p || p.area !== 'farm' || !(KENNEL_SPECIES as readonly string[]).includes(species)) return [];
-  const kennel = Object.values(farm.objects).find((o) => o.kind === 'kennel');
-  if (!kennel || Math.hypot((kennel.x + 1) * TILE - p.x, (kennel.y + 1) * TILE - p.y) > 5 * TILE) return [];
+  if (!p || !(KENNEL_SPECIES as readonly string[]).includes(species)) return [];
+  // at a kennel in the lobby, or at Hundkojan on your own holme
+  const here = p.area === 'farm' ? farm : p.area === holmeKey(p.id) ? getArea(farm, p.area) : null;
+  const kennel = here && Object.values(here.objects).find((o) => o.kind === 'kennel' || o.kind === 'hound_hut');
+  if (!here || !kennel) return [];
+  const kd = objectDef(kennel.kind);
+  if (Math.hypot((kennel.x + kd.w / 2) * TILE - p.x, (kennel.y + kd.h / 2) * TILE - p.y) > 5 * TILE) return [];
   if ((p.stats.petAdopted ?? 0) > 0) return [toast(p.id, T.kennelOnce)];
   const out: Change[] = [];
   bump(p, 'petAdopted', 1, out);
   // the pet is kept with the player (pets.ts) and shows as an animal next to them
-  grantPet(farm, p, species === 'dog' ? 'hund' : 'katt', out, { quiet: true, now: ctx.now });
-  const a = petAnimalOf(farm, p);
+  grantPet(here, p, species === 'dog' ? 'hund' : 'katt', out, { quiet: true, now: ctx.now });
+  const a = petAnimalOf(here, p);
   if (a) out.push(fx(tileOf(p.x), tileOf(p.y), 'heart'), toast(p.id, fmt(T.kennelGot, { name: a.name })), { t: 'open', to: p.id, ui: 'nameAnimal', id: a.id });
   out.push(playerChange(p));
   return out;

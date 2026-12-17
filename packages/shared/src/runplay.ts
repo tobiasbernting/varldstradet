@@ -12,7 +12,7 @@ import { pathsOf } from './paths.ts';
 import { ensureRunPlaces, fardportOf, archFrontOf, buyItem, choosePath, pickRuna, runOf, runMessage, startRun, voteEvent, type StartOptions } from './runsim.ts';
 import { grantPet } from './petsim.ts';
 import { createPlayer, setOnline, tick, type SimCtx } from './sim.ts';
-import { generateWorld } from './map.ts';
+import { generateWorld } from './tinget.ts';
 import type { Change } from './protocol.ts';
 import { TILE, type PlayerState, type WorldState } from './types.ts';
 

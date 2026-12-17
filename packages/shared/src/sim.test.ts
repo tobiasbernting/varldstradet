@@ -8,6 +8,7 @@ import {
   objectDef,
   adoptPet,
   TILE,
+  TOWN_BIFROST_END,
   dummyAnimal,
   type AnimalState,
   addItem,
@@ -261,18 +262,6 @@ describe('season calendar', () => {
   });
 });
 
-describe('the house door', () => {
-  it('the farmhouse door is walkable and asks whose house to enter (house.ts takes it from there)', () => {
-    const { world, p } = setup();
-    standAt(world, p, 10, 9);
-    for (let i = 0; i < 4; i++) stepPlayer(world, p, 0, -1, 50);
-    expect([Math.floor(p.x / 16), Math.floor(p.y / 16)]).toEqual([10, 8]);
-    delete p.moveLock;
-    expect(tick(world, 50, ctx()).some((c) => c.t === 'open' && c.ui === 'houses' && c.to === p.id)).toBe(true);
-  });
-
-});
-
 describe('riding', () => {
   it('a mount carries its owner and is left behind in front of the door when they go into a house', () => {
     const { world, p } = setup();
@@ -330,25 +319,25 @@ describe('sorting the bag', () => {
 
 });
 
-describe('the lobby (Gården)', () => {
+describe('the lobby (Tinget vid Asken)', () => {
   const fronts = (world: WorldState) =>
     Object.values(world.objects)
-      .filter((o) => ['fardport', 'yggdrasil', 'saga_stone', 'kennel', 'wardrobe', 'house'].includes(o.kind))
+      .filter((o) => ['fardport', 'yggdrasil', 'saga_stone'].includes(o.kind))
       .map((o) => ({ kind: o.kind, x: o.x + Math.floor((objectDef(o.kind).w - 1) / 2), y: o.y + objectDef(o.kind).h }));
 
-  it('has the arch, the shoot, Kämpastenen, the kennel, the wardrobe and the house, and everything is reachable from the spawn', () => {
+  it('has the färdport, the shoot, Kämpastenen and Bifrost, and everything is reachable from the spawn', () => {
     const world = generateWorld(1);
     const seen = reachableFrom(world, SPAWN);
     const kinds = new Set(fronts(world).map((f) => f.kind));
-    for (const k of ['fardport', 'yggdrasil', 'saga_stone', 'kennel', 'wardrobe', 'house']) expect(kinds.has(k)).toBe(true);
+    for (const k of ['fardport', 'yggdrasil', 'saga_stone']) expect(kinds.has(k)).toBe(true);
     for (const f of fronts(world)) expect(seen[tileIndex(world, f.x, f.y)], `${f.kind} at ${f.x},${f.y}`).toBe(1);
     // Völvan and Stina can be walked up to
-    for (const id of ['sigrun', 'stina']) {
+    for (const id of ['sigrun', 'stina', 'heimdall']) {
       const n = NPCS[id]!;
       expect(seen[tileIndex(world, n.x, n.y + 1)], id).toBe(1);
     }
-    // the door of the house works
-    expect(seen[tileIndex(world, 10, 9)]).toBe(1);
+    // the way to the holmar
+    expect(seen[tileIndex(world, 32, TOWN_BIFROST_END)]).toBe(1);
   });
 
   it('has no fields, animals, shop, sell box, cave or bus, and a new player has nothing in the bag', () => {
@@ -356,7 +345,7 @@ describe('the lobby (Gården)', () => {
     expect(Object.keys(world.animals)).toHaveLength(0);
     for (const o of Object.values(world.objects)) expect(['mailbox', 'sellbox', 'start_chest', 'start_bench', 'cave', 'bus_stop']).not.toContain(o.kind);
     expect(p.inventory.filter(Boolean)).toHaveLength(0);
-    expect(Object.values(NPCS).map((n) => n.id).sort()).toEqual(['sigrun', 'stina']);
+    expect(Object.values(NPCS).map((n) => n.id).sort()).toEqual(['heimdall', 'sigrun', 'stina']);
   });
 
   it('cannot be changed: no chopping, digging, planting or building, whatever is held', () => {
@@ -384,26 +373,9 @@ describe('the lobby (Gården)', () => {
     for (let i = 0; i < seen.length; i++) {
       const x = i % mapW(world);
       const y = Math.floor(i / mapW(world));
-      if (seen[i]) expect(x >= 2 && y >= 2 && x <= mapW(world) - 3 && y <= mapH(world) - 3 && x <= 48 && y <= 36, `${x},${y}`).toBe(true);
+        if (seen[i] && world.terrain[i] !== 'bifrost') expect(x >= 1 && y >= 1 && x <= mapW(world) - 2 && y <= mapH(world) - 2, `${x},${y}`).toBe(true);
     }
   });
 
-  it('gives one free first pet at the kennel, which follows its owner', () => {
-    const { world, p } = setup();
-    const k = Object.values(world.objects).find((o) => o.kind === 'kennel')!;
-    standAt(world, p, k.x, k.y + 2);
-    expect(adoptPet(world, p.id, 'cow', ctx())).toEqual([]);
-    const got = adoptPet(world, p.id, 'cat', ctx());
-    expect(got.some((c) => c.t === 'open' && c.ui === 'nameAnimal')).toBe(true);
-    const pet = Object.values(world.animals)[0]!;
-    expect([pet.species, pet.owner]).toEqual(['cat', p.id]);
-    expect(isPetAnimal(pet)).toBe(true);
-    // once only
-    expect(Object.values(adoptPet(world, p.id, 'dog', ctx())).some((c) => c.t === 'toast' && c.text === T.kennelOnce)).toBe(true);
-    expect(Object.values(world.animals)).toHaveLength(1);
-    // it follows
-    standAt(world, p, 30, 25);
-    for (let i = 0; i < 400; i++) tick(world, 50, ctx());
-    expect(Math.hypot(pet.x - p.x, pet.y - p.y)).toBeLessThan(2 * TILE);
-  });
+
 });

@@ -1,6 +1,6 @@
 // The one objective shown at the top left of Gården (plan 5.4): a short line for the chip, and whether it is time to go to the arch.
 // Pure: it reads the player's saga progress and returns words, so the chip (ui/saga.ts), the arrow (ui/hud.ts) and the tests agree.
-import { GARDEN_T, LOBBY, NPCS, SAGA_CHAPTERS, SAGA_QUESTS, T, TILE, VOLVA_ID, chapterDone, fmt, questState, readProgress, type PlayerState, type WorldState } from '@varldstradet/shared';
+import { GARDEN_T, NPCS, SPAWN, VOLVA_SPOT, SAGA_CHAPTERS, SAGA_QUESTS, T, TILE, VOLVA_ID, chapterDone, fmt, questState, readProgress, type PlayerState, type WorldState } from '@varldstradet/shared';
 
 export interface Objective {
   /** ❗ something to do, 🎯 something being done, ✅ finished, 📖 nothing in particular. */
@@ -14,18 +14,18 @@ export interface Objective {
 }
 
 const tileCentre = (tx: number, ty: number): { x: number; y: number } => ({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE });
-/** Völvan where she stands now when the world says so (she walks, and the town greybox puts her elsewhere), else her spot in Gården. */
+/** Völvan where she stands now when the world says so (she walks), else her spot on Völvans holme. */
 const volva = (world?: WorldState): Objective['target'] => {
-  const at = world?.npcs?.[VOLVA_ID] ?? tileCentre(LOBBY.volva.x, LOBBY.volva.y);
+  const at = world?.npcs?.[VOLVA_ID] ?? tileCentre(VOLVA_SPOT.x, VOLVA_SPOT.y);
   return { x: at.x, y: at.y, name: NPCS[VOLVA_ID]?.name ?? GARDEN_T.objVolva };
 };
 /** The arch: a 3 by 2 object, its middle. */
 const arch = (world?: WorldState): Objective['target'] => {
-  const at = (world && Object.values(world.objects).find((o) => o.kind === 'fardport')) ?? LOBBY.arch;
+  const at = (world && Object.values(world.objects).find((o) => o.kind === 'fardport')) ?? SPAWN;
   return { x: (at.x + 1.5) * TILE, y: (at.y + 1) * TILE, name: GARDEN_T.archWord };
 };
 
-/** The next thing to do in the saga, in one line. `world` (Gården as the client sees it) places Völvan and the arch where they are. */
+/** The next thing to do in the saga, in one line. `world` (the town as the client sees it) places Völvan and the arch where they are. */
 export function currentObjective(me: PlayerState | undefined, world?: WorldState): Objective {
   if (!me) return { icon: '📖', text: T.sagaJournalTab.replace(/^\S+\s/, ''), kind: 'none' };
   const prog = readProgress(me);

@@ -1,26 +1,11 @@
-// Tinget vid Asken and a hero's holme (DESIGN.md 7.5): greybox maps for the town on Yggdrasil's roots and for one
-// home islet, both floating in Ginnungagap ('void'). Not used by the live game yet: the server builds them only for a
-// preview (LOBBY_PREVIEW, in-memory store) so the look and the walking distances can be judged in the real engine.
+// Tinget vid Asken and a hero's holme (DESIGN.md 7.5): the town on Yggdrasil's roots, which is the lobby (the root
+// world, 'farm'), and one home islet, both floating in Ginnungagap ('void').
 import { NPCS } from './data.ts';
-import { addObject, emptyWorld, inBounds, mapH, mapW, objectAt, removeObject, tileIndex } from './map.ts';
+import { SPAWN, addObject, emptyWorld, ensureNpcSpots, inBounds, mapH, mapW, objectAt, rebuildOccupancy, removeObject, tileIndex } from './map.ts';
 import { mulberry32, randInt } from './rng.ts';
-import { VOLVA_ID } from './saga.ts';
-import { holmeKey } from './homekeys.ts';
+import { TILE } from './types.ts';
+import { HOLME_BIFROST_TOP, TOWN_BIFROST_END, holmeKey } from './homekeys.ts';
 import type { Terrain, WorldState } from './types.ts';
-
-/** Where the town's villagers stand (the preview moves them there; the lobby keeps its own spots). */
-export const TOWN_NPC_SPOTS: Record<string, { x: number; y: number }> = { [VOLVA_ID]: { x: 6, y: 21 }, stina: { x: 49, y: 41 } };
-
-/** Puts the villagers on their town spots (preview only: NPCS is shared by every map of this server). */
-export function useTownNpcSpots(): void {
-  for (const [id, at] of Object.entries(TOWN_NPC_SPOTS)) {
-    const n = NPCS[id];
-    if (!n) continue;
-    n.x = at.x;
-    n.y = at.y;
-    n.routine = [{ at: 0, x: at.x, y: at.y }];
-  }
-}
 
 /** Hides the villagers (a holme has none). */
 export function hideNpcs(): void {
@@ -121,7 +106,7 @@ export function generateTown(seed = 7): WorldState {
   bridge(50, 21, 51, 21);
   bridge(15, 26, 15, 38);
   bridge(47, 26, 47, 38);
-  bridge(31, 30, 31, 63, 'bifrost', 3);
+  bridge(31, 30, 31, TOWN_BIFROST_END, 'bifrost', 3);
   // the trunk, the färdport before its doors, the sagaträd's shoot on the square, Budkavlen
   add('ask_trunk', 21, 0);
   add('fardport', 31, 19);
@@ -164,6 +149,46 @@ export function generateTown(seed = 7): WorldState {
   return world;
 }
 
+/** Builds the lobby: Tinget vid Asken, where everyone meets between runs. Deterministic for a given seed. */
+export function generateWorld(seed = 7): WorldState {
+  const world = generateTown(seed);
+  ensureNpcSpots(world);
+  return world;
+}
+
+/**
+ * A lobby saved before the town (the old homestead, no void) is laid again as Tinget vid Asken, once: terrain, objects
+ * and drops are the town's; the heroes and pets that were there stand on the square. Ids go on from the save's, so no
+ * stored row is reused. Returns whether anything changed.
+ */
+export function relayLobby(world: WorldState): boolean {
+  if (world.terrain.includes('void')) return false;
+  const town = generateWorld();
+  world.terrain = town.terrain;
+  world.objects = {};
+  world.drops = {};
+  for (const o of Object.values(town.objects).sort((a, b) => a.id - b.id)) {
+    const { id: _id, kind, x, y, ...rest } = o;
+    addObject(world, kind, x, y, rest);
+  }
+  const at = (i: number) => ({ x: (SPAWN.x + (i % 5) - 2) * TILE + TILE / 2, y: (SPAWN.y + Math.floor(i / 5)) * TILE + TILE / 2 });
+  let i = 0;
+  for (const p of Object.values(world.players)) {
+    if ((p.area ?? 'farm') !== 'farm') continue;
+    Object.assign(p, at(i++ % 15));
+    p.moving = false;
+  }
+  for (const a of Object.values(world.animals)) {
+    const owner = a.owner ? world.players[a.owner] : undefined;
+    const spot = owner && (owner.area ?? 'farm') === 'farm' ? { x: owner.x, y: owner.y + 3 } : at(i++ % 15);
+    Object.assign(a, spot, { moving: false });
+    delete a.tx;
+    delete a.ty;
+  }
+  rebuildOccupancy(world);
+  return true;
+}
+
 /** One hero's holme: the longhouse, wardrobe, kennel, the sagaträd cutting, Sagastigen, Grinden and its bridge. */
 /**
  * A holme. With `ownerId` it is that hero's own (area `holme:<id>`): the yard as it starts, the Sagastigen plates dark until
@@ -177,7 +202,7 @@ export function generateHolme(seed = 11, ownerId?: string): WorldState {
   const { set, islet, box, bridge, add } = K;
   islet(32, 36, 13, 10);
   // Bifrost comes in from the north (you keep walking the way you came), through Grinden and down the path to the yard
-  bridge(31, 0, 31, 28, 'bifrost', 3);
+  bridge(31, HOLME_BIFROST_TOP, 31, 28, 'bifrost', 3);
   box(31, 28, 33, 37, 'path_dirt');
   add('yard_gate', 32, 28);
   // the longhouse, its door to the south onto a stone yard (HOLME_DOOR in holme.ts is the step in front of it)

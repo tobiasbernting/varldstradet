@@ -62,6 +62,9 @@ import {
   SEED_TREE,
   TILE,
   adoptPet,
+  enterHolme,
+  holmeKey,
+  leaveHolme,
   TREE_NAMES,
   TREE_STAGES,
   TREE_TEXT,
@@ -2536,10 +2539,14 @@ describe('pets and runs', () => {
   it('a hero’s pet from the lobby’s kennel goes into the run’s stop with its owner (placeIn moves pets along) and is back in the lobby afterwards', () => {
     const party = makeParty(['krigare'], { seed: 3 });
     const p = party.players[0]!;
-    const k = Object.values(party.world.objects).find((o) => o.kind === 'kennel')!;
+    // the first pet is taken at Hundkojan on the hero's own holme, then comes along over Bifrost to the town
+    enterHolme(party.world, p.id);
+    const holme = getArea(party.world, holmeKey(p.id))!;
+    const k = Object.values(holme.objects).find((o) => o.kind === 'hound_hut')!;
     p.x = (k.x + 1) * TILE;
-    p.y = (k.y + 3) * TILE;
+    p.y = (k.y + 2) * TILE;
     adoptPet(party.world, p.id, 'dog', party.ctx());
+    leaveHolme(party.world, p.id);
     const front = archFrontOf(party.world);
     p.x = (front.x + 0.5) * TILE;
     p.y = (front.y + 0.5) * TILE;

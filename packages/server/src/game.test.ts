@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, archFrontOf, fardportOf, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
+import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
 import { Game, type Link } from './game.ts';
 import { MemoryStore } from './db/store.ts';
 
@@ -45,23 +45,30 @@ describe('Game', () => {
     // Both see Bo coming online
     expect(la.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'player' && c.id === b.id))).toBe(true);
 
-    // Astrid takes a first pet at the kennel; everyone sees the animal
+    // Astrid takes a first pet at Hundkojan on her holme and walks back over Bifrost; everyone in town sees the animal
     const pa = game.world.players[a.id]!;
-    const kennel = Object.values(game.world.objects).find((o) => o.kind === 'kennel')!;
+    enterHolme(game.world, a.id);
+    const holme = getArea(game.world, holmeKey(a.id))!;
+    const kennel = Object.values(holme.objects).find((o) => o.kind === 'hound_hut')!;
     pa.x = (kennel.x + 1) * 16;
-    pa.y = (kennel.y + 3) * 16;
+    pa.y = (kennel.y + 2) * 16;
     ha({ t: 'pet', a: 'adopt', species: 'dog' });
-    expect(Object.values(game.world.animals).map((x) => [x.species, x.owner])).toEqual([['dog', a.id]]);
-    expect(lb.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'animal'))).toBe(true);
-    // the farm's old messages do nothing any more: nothing is bought
-    ha({ t: 'buy' as never, item: 'animal_cow', qty: 1 } as never);
-
-    // A private toast only reaches its recipient
+    expect(Object.values(holme.animals).map((x) => [x.species, x.owner])).toEqual([['dog', a.id]]);
+    // A private toast only reaches its recipient (a second pet is refused)
     lb.msgs.length = 0;
     la.msgs.length = 0;
     ha({ t: 'pet', a: 'adopt', species: 'cat' });
     expect(la.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'toast'))).toBe(true);
     expect(lb.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'toast'))).toBe(false);
+    pa.x = 32.5 * 16;
+    pa.y = (HOLME_BIFROST_TOP + 0.5) * 16;
+    delete pa.moveLock;
+    game.tick(50);
+    expect(pa.area).toBe('farm');
+    expect(Object.values(game.world.animals).map((x) => [x.species, x.owner])).toEqual([['dog', a.id]]);
+    expect(lb.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'animal'))).toBe(true);
+    // the farm's old messages do nothing any more: nothing is bought
+    ha({ t: 'buy' as never, item: 'animal_cow', qty: 1 } as never);
 
     // Tick and state broadcast
     game.tick(50);

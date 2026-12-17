@@ -1614,9 +1614,9 @@ export const SAGA_CHAPTERS: SagaChapter[] = [
   },
 ];
 
-/** Völvan Sigrun, who tells the saga, stands by the Kämpastenen in the lobby (Gården). */
+/** Völvan Sigrun, who tells the saga, stands by the Kämpastenen on Völvans holme, the town's west islet. */
 export const VOLVA_ID = 'sigrun';
-export const VOLVA_SPOT = { x: 21, y: 15 };
+export const VOLVA_SPOT = { x: 6, y: 21 };
 
 /** The way into a dungeon out in the world: a stone arch 3 tiles wide and 2 high, walked into from below. */
 export const SAGA_PORTAL = { w: 3, h: 2 };

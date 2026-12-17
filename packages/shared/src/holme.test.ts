@@ -1,17 +1,26 @@
 // A hero's own holme (DESIGN.md 7.5, phase 3): walked to over Bifrost from the town, made once, with Klädkistan and Hundkojan.
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   HOLME_DOOR,
-  NPCS,
   TILE,
   createPlayer,
   generateTown,
-  generateWorld,
+  adoptPet,
+  enterHolme,
+  enterHouseFromHolme,
+  inviteHome,
+  mayVisit,
+  toggleGate,
+  nameAnimal,
+  T,
   getArea,
   holmeKey,
   homeKey,
   leaveHouse,
-  mapH,
+  HOLME_BIFROST_TOP,
+  TOWN_BIFROST_END,
+  NPCS,
+  HEIMDALL_ID,
   mulberry32,
   performAction,
   setOnline,
@@ -21,12 +30,6 @@ import {
   type SimCtx,
   type WorldState,
 } from './index.ts';
-
-// generateTown moves the lobby NPCs; put them back for the other test files
-const saved = Object.fromEntries(Object.entries(NPCS).map(([k, n]) => [k, { ...n }]));
-afterAll(() => {
-  for (const [k, n] of Object.entries(saved)) Object.assign((NPCS as Record<string, object>)[k]!, n);
-});
 
 const ctx = (): SimCtx => ({ season: 'none', rnd: mulberry32(7), now: 1_000_000 });
 const look = { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' as const };
@@ -53,7 +56,7 @@ const settle = (farm: WorldState, out: Change[] = []) => {
 describe('the holme', () => {
   it('walking off the end of the town\'s Bifrost takes you to your own holme, and back', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     const out = settle(farm);
     expect(a.area).toBe(holmeKey(a.id));
     expect(out.some((c) => c.t === 'areaData' && c.to === a.id)).toBe(true);
@@ -62,16 +65,16 @@ describe('the holme', () => {
     expect(getArea(farm, holmeKey(a.id))).toBe(holme);
     // you come in from the top, facing down, and keep walking the way you came
     expect(a.facing).toBe('down');
-    expect(Math.floor(a.y / TILE)).toBeLessThan(10);
+    expect(Math.floor(a.y / TILE)).toBeLessThan(HOLME_BIFROST_TOP + 6);
     // and up off its Bifrost, back to the town
-    stand(a, 32, 1);
+    stand(a, 32, HOLME_BIFROST_TOP);
     settle(farm);
     expect(a.area).toBe('farm');
   });
 
   it('walking up into the longhouse\'s door goes into your house, and out of the house onto your holme', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     settle(farm);
     stand(a, HOLME_DOOR.x0, HOLME_DOOR.y);
     a.facing = 'up';
@@ -105,9 +108,9 @@ describe('the holme', () => {
     for (const k of ['fardport', 'gear_stand', 'trophy_draugkung', 'solruna']) expect(kinds).not.toContain(k);
   });
 
-  it('Klädkistan opens the looks and Hundkojan the pets\' gear', () => {
+  it('Klädkistan opens the looks; Hundkojan gives the first pet, free and once, then opens the pets\' gear', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     settle(farm);
     const holme = getArea(farm, holmeKey(a.id))!;
     const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
@@ -115,15 +118,92 @@ describe('the holme', () => {
     stand(a, chest.x, chest.y + 1);
     expect(performAction(holme, a.id, chest.x, chest.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'clothes' });
     stand(a, hut.x, hut.y + 1);
+    expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'kennel', id: hut.id });
+    expect(adoptPet(farm, a.id, 'cow', ctx())).toEqual([]);
+    const got = adoptPet(farm, a.id, 'cat', ctx());
+    const named = got.find((c) => c.t === 'open' && c.ui === 'nameAnimal') as { id: number } | undefined;
+    const pet = Object.values(holme.animals).find((x) => x.owner === a.id)!;
+    expect([pet.species, pet.id]).toEqual(['cat', named?.id]);
+    expect(nameAnimal(farm, a.id, pet.id, 'Misse')).toContainEqual({ t: 'animal', id: pet.id, animal: pet, area: holmeKey(a.id) });
+    expect(adoptPet(farm, a.id, 'dog', ctx()).some((c) => c.t === 'toast' && c.text === T.kennelOnce)).toBe(true);
     expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'petGear' });
-  });
-
-  it('today\'s Gården has no Bifrost to walk off: nothing changes there', () => {
-    const farm = generateWorld(1);
-    const a = createPlayer(farm, 'Bo', look);
-    setOnline(farm, a.id, true);
-    stand(a, 32, mapH(farm) - 2);
+    // it comes along to town
+    stand(a, 32, HOLME_BIFROST_TOP);
     settle(farm);
     expect(a.area).toBe('farm');
+    expect(Object.values(farm.animals).filter((x) => x.owner === a.id)).toHaveLength(1);
+  });
+});
+
+describe('visiting', () => {
+  function two(): { farm: WorldState; a: PlayerState; b: PlayerState } {
+    const { farm, a } = town();
+    const b = createPlayer(farm, 'Bo', look);
+    setOnline(farm, b.id, true);
+    return { farm, a, b };
+  }
+  const opened = (out: Change[], to: string, ui: string) => out.some((c) => c.t === 'open' && c.to === to && c.ui === ui);
+
+  it('the end of Bifrost always takes you home; Heimdall at its head sends you to an open holme', () => {
+    const { farm, a, b } = two();
+    stand(a, 32, TOWN_BIFROST_END);
+    settle(farm);
+    expect(a.area).toBe(holmeKey(a.id));
+    // Heimdall opens the picker
+    stand(b, NPCS[HEIMDALL_ID]!.x, NPCS[HEIMDALL_ID]!.y + 1);
+    b.facing = 'up';
+    expect(performAction(farm, b.id, NPCS[HEIMDALL_ID]!.x, NPCS[HEIMDALL_ID]!.y, ctx())).toContainEqual({ t: 'open', to: b.id, ui: 'holmar' });
+    enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
+  });
+
+  it('visits an open holme, also while its owner is away; the owner hears of it; the chest is theirs, the house may be looked at', () => {
+    const { farm, a, b } = two();
+    setOnline(farm, a.id, false);
+    const out = enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    expect(out.some((c) => c.t === 'toast' && c.to === b.id && c.text.includes('Astrids holme'))).toBe(true);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
+    stand(b, chest.x, chest.y + 1);
+    const tried = performAction(holme, b.id, chest.x, chest.y, ctx());
+    expect(tried.some((c) => c.t === 'open')).toBe(false);
+    expect(tried.some((c) => c.t === 'toast' && c.text.includes('Astrids holme'))).toBe(true);
+    // in through the longhouse to Astrid's house, and out onto her holme again
+    stand(b, HOLME_DOOR.x0, HOLME_DOOR.y);
+    expect(enterHouseFromHolme(farm, b.id).length).toBeGreaterThan(0);
+    expect(b.area).toBe(homeKey(a.id));
+    leaveHouse(farm, b.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    // the owner online hears of a guest
+    setOnline(farm, a.id, true);
+    stand(b, 32, HOLME_BIFROST_TOP);
+    settle(farm);
+    expect(b.area).toBe('farm');
+    expect(enterHolme(farm, b.id, a.id).some((c) => c.t === 'toast' && c.to === a.id)).toBe(true);
+  });
+
+  it('Grinden shuts the holme to all but the invited; the owner turns it at the gate', () => {
+    const { farm, a, b } = two();
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const gate = Object.values(holme.objects).find((o) => o.kind === 'yard_gate')!;
+    stand(a, gate.x, gate.y + 1);
+    performAction(holme, a.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBe('invite');
+    expect(mayVisit(farm, b.id, a.id)).toBe(false);
+    expect(enterHolme(farm, b.id, a.id).some((c) => c.t === 'toast' && c.to === b.id)).toBe(true);
+    expect(b.area).toBe('farm');
+    const invite = inviteHome(farm, a.id, b.id);
+    expect(invite).toContainEqual({ t: 'open', to: b.id, ui: 'holmeInvite', from: a.id });
+    enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    // a visitor cannot turn someone else's gate
+    stand(b, gate.x, gate.y + 1);
+    performAction(holme, b.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBe('invite');
+    stand(a, gate.x, gate.y + 1);
+    performAction(holme, a.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBeUndefined();
   });
 });

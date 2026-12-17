@@ -26,13 +26,14 @@ follow from that:
   (section 9).
 
 ```
-  GÅRDEN (the lobby)                          A RUN (färd): one dungeon, ten rows
+  TINGET VID ASKEN (the lobby)                A RUN (färd): one dungeon, ten rows
   ───────────────────                         ──────────────────────────────────
   Völvan Sigrun: saga chapter                 Flock ▸ ... ▸ MELLANBOSS ▸ path chosen ▸ ... ▸ Vilosten ▸ BOSS
   Kämpastenen: pick a class                   per stop: fight / event / Köpman / rest / Skatt / Stark vakt
   Färdporten: dungeon + level + pet           personal runor, shared hacksilver, Sagoandar
   Yggdrasil shoot: plant sagafrön  ◀────────  sagafrön, looks, pet gear, trophy, hero xp
-  Wardrobe, house, kennel, Smed-Stina
+  Smed-Stina; over Bifrost: your holme
+  (Klädkistan, Hundkojan, your house)
 ```
 
 What a player keeps between runs: sagafrön and the nodes planted in the sagaträd (section 6), the chapters cleared
@@ -777,20 +778,25 @@ The tree adds breadth and small numbers; no node makes the run trivial.
 
 ## 7. The lobby, houses, cosmetics and pets
 
-### 7.1 Gården (the lobby)
+### 7.1 Tinget vid Asken (the lobby)
 
-One 64 by 64 tile map (`generateWorld`, `LOBBY` in `map.ts`), a Norse homestead inside a forest nobody can leave. Nothing in
-it can be built or broken. What is there:
+One 64 by 64 tile map (`generateWorld`, `generateTown` in `tinget.ts`), the town on Yggdrasil's roots, floating in the void
+(7.5). It is the root world (area `farm`), so the run code is the same as for the old lobby. Nothing in it can be built or
+broken. A server whose saved lobby is the old homestead (no void) lays it again as the town once when it starts
+(`relayLobby`): terrain, objects and drops are the town's, and the heroes and pets that were there stand on the square. What
+is there:
 
 | Place | Does |
 | --- | --- |
-| Völvan Sigrun and the Kämpastenen | She tells the saga chapter by chapter (`saga chapter`); the stone chooses the class |
-| The färdport (arch) | Opens the run window (2.6) |
-| The Yggdrasil shoot | Opens the sagaträd (section 6) |
-| Smed-Stina | Her window sends you to the wardrobe's sets tab |
-| The wardrobe ("Garderoben") | Opens the looks window (7.3) |
-| The kennel | One free pet each, once: a dog or a cat (7.4) |
-| The house door | Stepping on it asks whose house to visit (7.2) |
+| Völvan Sigrun and the Kämpastenen, on Völvans holme (west) | She tells the saga chapter by chapter (`saga chapter`); the stone chooses the class |
+| The färdport (arch), on the square | Opens the run window (2.6) |
+| The Yggdrasil shoot, on the square | Opens the sagaträd (section 6); it grows from every hero's planted nodes |
+| Smed-Stina, at Smedjan (south-east) | Her window sends you to the wardrobe's sets tab |
+| Långelden (south-west) | A long fire with benches, to sit and chat |
+| Sagahallen (east) | The long hall and a stone with a trophy for every boss (their use comes later) |
+| Bifrost (south) and Heimdall | Walking off its end takes you to your holme; Heimdall at its head sends you to someone else's (7.5) |
+
+Your clothes (Klädkistan), your first pet (Hundkojan) and the door to your house are on your holme.
 
 Players see each other, chat (a line is cleaned and limited to one every 0.6 s; the last 20 lines go to whoever arrives), use
 emotes, and can talk with voice ("Röstprat"): devices in the same room (same address) share one speaker, others connect device to
@@ -864,7 +870,7 @@ the one button summons it in or out (out, it neither helps nor blocks).
 | Get (`get`) | `pet_goat` | utility: rams a monster, 12 damage and a 1.5 s stun (a boss only takes the damage) | rare | 30 % in Surts chest |
 | Lodjur (`lodjur`) | `pet_lynx` | attack: hides, then one big pounce (28) at the start of a fight, then small bites | epic | 30 % in Nattmarans chest |
 
-The kennel gives exactly one of Hund or Katt, once. A chest drop never repeats a pet the player has. Pets help less on the hard levels
+The kennel (Hundkojan on your holme, 7.5) gives exactly one of Hund or Katt, once. A chest drop never repeats a pet the player has. Pets help less on the hard levels
 (`PET_LEVEL_MUL`: ×1, 1, 1, 0.35, 0.15 for levels 0 to 4). The trick kinds are `bite`, `purr`, `guard`, `mark`, `find`, `ram`, `howl`, `ambush`;
 each is implemented once in `petsim.ts` and each is used by at least one pet.
 
@@ -882,13 +888,12 @@ gives one new piece of that dungeon's pet set and +1 shine on those owned, with 
 
 A new trick kind is a new variant of `PetTrick`, its row in `PET_TRICK_KINDS` and its implementation in `petsim.ts`.
 
-### 7.5 Tinget vid Asken and the holmar (coming; greybox only)
+### 7.5 Tinget vid Asken and the holmar
 
-The lobby will become the town **Tinget vid Asken**: Yggdrasil's roots floating in **Ginnungagap**, the void between the
-worlds. Every character will get a **holme**, a small islet of its own with a turf-roofed longhouse. Today both exist only as
-greybox maps (`generateTown`, `generateHolme` in `shared/src/tinget.ts`). The server builds one of them as the lobby only when it
-runs in memory with `LOBBY_PREVIEW=town` or `LOBBY_PREVIEW=holme`; the live lobby (7.1) is unchanged. The town stays the root
-world (area `farm`), so the run code needs no change; homes will be areas of their own (`home:<character>`). The plan:
+The lobby is the town **Tinget vid Asken** (7.1): Yggdrasil's roots floating in **Ginnungagap**, the void between the
+worlds. Every character has a **holme**, a small islet of its own with a turf-roofed longhouse (`generateHolme` in
+`shared/src/tinget.ts`). The town stays the root world (area `farm`), so the run code needs no change. A server running in
+memory with `LOBBY_PREVIEW=holme` shows the holme's greybox (with sample loot) as the lobby instead. The plan:
 https://claude.ai/artifact/6uYQDgNvKkDrCTrVffbSTq
 
 **Your holme (phase 3).** Every hero has a holme of their own, an area keyed `holme:<player id>` (`holme.ts`), made the
@@ -896,8 +901,17 @@ first time they go there and saved like a house. In the town, walking off the so
 where you come in from the north and keep walking down; walking back up its Bifrost takes you to the town. Walking up into
 the longhouse's door goes into your house (7.2), and leaving the house puts you back in front of it. Every house has Sagaboken, a carved lectern fixed by the back wall
 (`saga_lectern`), that opens Sagan on its own. Klädkistan shows only
-your clothes (Kläder and Samling) and Hundkojan only your pets; nothing on a holme can be changed yet, and only its owner can get there (visiting comes with the town). A lobby without void (today's Gården)
-has no Bifrost, so none of this is reachable from the live game yet.
+your clothes (Kläder and Samling). Hundkojan gives a hero without a pet their first one, free and once (a dog or a cat), and
+after that shows only your pets. Nothing on a holme can be changed yet.
+
+**Visiting.** Walking off the end of the town's Bifrost always takes you home. Heimdall, who guards the bridge at its
+head, opens the picker (`holmar`): "Hem till min holme" first, then every hero whose gate is open, those playing now
+first. Tapping another hero in the town or on a holme opens their card: "Hälsa på" goes to their holme, "Bjud hem" asks them
+"Sara bjuder hem dig!" with Ja and Inte nu (`holmeInvite`). Grinden on your holme turns your gate between Öppen (the default:
+anyone may come, also while you are away) and Bara inbjudna; an invitation lets that hero through until the server restarts
+(`mayVisit`). A visitor looks, goes into the longhouse to look at the house (7.2), and leaves over Bifrost; Klädkistan,
+Hundkojan and Grinden answer only their owner. The owner hears when a guest arrives. The 🧭 Hem chip takes you home in one tap
+from the town or someone else's holme.
 
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
@@ -908,7 +922,7 @@ has no Bifrost, so none of this is reachable from the live game yet.
 | The void | Terrain `void`: blue-violet (`#141838` base), never black, with slow mist bands and twinkling stars. It is a wall, like `space`. It glows faintly next to land. |
 | Islet rims | Every edge of land against the void shows a thin lip; the south edge shows the islet's earth underside with hanging roots, so islets read as floating. One-tile holes and spurs are tidied away (`tidy` in `tinget.ts`). |
 | Depth | The client draws a far layer over open void (`clientljs/src/void.ts`): stars, far-off islets, the dim roots of other worlds and mist, each moving slower than the ground, never over land. |
-| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) with rope rails, and Bifrost (3 wide, glowing crystal posts) as the way out south. A bridge is laid over void; a step that is partly over void is laid full width. |
+| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) with rope rails, and Bifrost, a bridge of light (3 wide, 12 tiles): rainbow bands red to violet across it, a glow over the void at its edges, pulses of light running along it and a gate of light where it ends (`drawBifrostLight` in `void.ts`). A bridge is laid over void; a step that is partly over void is laid full width. |
 | Buildings | Norse and the saga's own: turf roofs, carved dragon gables, round shields on the walls. No ordinary houses, no forest, no farm fields: that is Lilla Gården's look, not this game's. A holme's wardrobe is Klädkistan (a carved chest, `sea_chest`), its kennel Hundkojan (`hound_hut`). |
 | The nine doors | Each root door shows a glimpse of its world (its sky, ground and glow, with moving motes), in the order of the chapters. |
 | Spooky-cute | As the dungeons: glow, runes and candles; nothing gory. |

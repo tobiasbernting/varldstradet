@@ -219,6 +219,8 @@ export interface Outfit {
 export interface PlayerState {
   id: string;
   name: string;
+  /** Grinden on their holme: 'invite' lets only those they invite visit (left out: open to everyone). */
+  holmeGate?: 'invite';
   appearance: Appearance;
   outfit: Outfit;
   /** Owned clothing item ids. */

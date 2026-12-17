@@ -7,6 +7,9 @@ import {
   FILTER_NAMES,
   HELP,
   HOUSE_T,
+  HOLME_T,
+  holmeKey,
+  holmeTitle,
   houseTitle,
   isHomeKey,
   INVENTORY_FILTERS,
@@ -68,7 +71,7 @@ import {
   sagaQuestRows,
 } from './saga.ts';
 
-export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses';
+export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero';
 
 const SEARCH_KINDS: readonly MenuKind[] = ['inventory'];
 
@@ -91,6 +94,8 @@ export class Menus {
   private kind: MenuKind | null = null;
   private animalId: number | null = null;
   private npcId: string | null = null;
+  /** The hero a holme window is about: who invited you, or whom you tapped. */
+  private heroId: string | null = null;
   private picked: SlotRef | null = null;
   private wardrobeTab: ClothingSlot = 'hat';
   /** Villager conversation in progress (null: the greeting and quests). */
@@ -124,6 +129,20 @@ export class Menus {
         this.npcId = c.npc ?? null;
         this.open('npc');
       } else if (c.ui === 'houses') this.open('houses');
+      else if (c.ui === 'holmar') this.open('holmar');
+      else if (c.ui === 'holmeInvite' && c.from) {
+        this.open('holmeInvite');
+        this.heroId = c.from;
+        this.rerender();
+      }
+    });
+    // a tap on another hero in the town or on a holme (view.ts): visit their holme, or invite them home
+    document.addEventListener('vt:hero', (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (!id || this.isOpen()) return;
+      this.open('hero');
+      this.heroId = id;
+      this.rerender();
     });
     bus.on('connection', (s) => {
       if (s !== 'open') this.close();
@@ -197,6 +216,9 @@ export class Menus {
       help: `❓ ${T.help}`,
       kennel: `🐾 ${T.kennelTitle}`,
       houses: `🏠 ${HOUSE_T.whoseHouse}`,
+      holmar: `🌈 ${HOLME_T.pickTitle}`,
+      holmeInvite: '🏝️',
+      hero: `🏝️ ${holmeTitle(client.world?.players[this.heroId ?? '']?.name ?? '')}`,
       npc: this.npcId ? (NPCS[this.npcId]?.name ?? '') : '',
     }[this.kind];
     const closeBtn = h('button', { class: 'close' }, '✕');
@@ -213,6 +235,13 @@ export class Menus {
     switch (this.kind) {
       case 'houses':
         this.renderHouses(body);
+        break;
+      case 'holmar':
+        this.renderHolmar(body);
+        break;
+      case 'holmeInvite':
+      case 'hero':
+        this.renderHeroHolme(body);
         break;
       case 'wardrobe':
         this.renderWardrobe(panel, body);
@@ -348,6 +377,54 @@ export class Menus {
     card(me.id, HOUSE_T.myHouse, me, true);
     for (const p of Object.values(client.world?.players ?? {})) if (p.id !== me.id && !p.bot) card(p.id, houseTitle(p.name), p, false);
     body.append(cards);
+  }
+
+  // ---- holmar: Bifrost's picker, a hero's card, an invite ----
+
+  /** At the end of Bifrost: home first, then every holme you may visit (the server opens this only when there is one). */
+  private renderHolmar(body: HTMLElement): void {
+    const me = myPlayer()!;
+    const cards = h('div', { class: 'cards' });
+    const card = (id: string, label: string, p: typeof me, sub: string) => {
+      const c = h('div', { class: 'card', title: label }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, label), sub ? h('div', { class: 'sub' }, sub) : null);
+      onTap(c, () => {
+        net.send({ t: 'holme', a: 'visit', of: id });
+        this.close();
+      });
+      cards.append(c);
+    };
+    card(me.id, `🏠 ${HOLME_T.pickHome}`, me, '');
+    const others = Object.values(client.world?.players ?? {})
+      .filter((p) => p.id !== me.id && !p.bot && p.holmeGate !== 'invite')
+      .sort((a, b) => +b.online - +a.online || a.name.localeCompare(b.name, 'sv'));
+    for (const p of others) card(p.id, holmeTitle(p.name), p, p.online ? `🟢 ${HOLME_T.online}` : '');
+    body.append(cards);
+    if (!others.length) body.append(h('p', { class: 'hint' }, HOLME_T.pickEmpty));
+  }
+
+  /** Someone invited you home (Ja / Inte nu), or you tapped a hero (Hälsa på / Bjud hem). */
+  private renderHeroHolme(body: HTMLElement): void {
+    const me = myPlayer()!;
+    const p = this.heroId ? client.world?.players[this.heroId] : undefined;
+    if (!p) return;
+    const face = h('div', { class: 'cards' }, h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name)));
+    const button = (label: string, alt: boolean, go: () => void) => {
+      const b = h('button', { type: 'button', class: alt ? 'alt' : '' }, label);
+      onTap(b, () => {
+        go();
+        this.close();
+      });
+      return b;
+    };
+    const visit = () => net.send({ t: 'holme', a: 'visit', of: p.id });
+    if (this.kind === 'holmeInvite') {
+      body.append(h('p', { class: 'intro' }, fmt(HOLME_T.invited, { name: p.name })), face, h('div', { class: 'actions' }, button(HOLME_T.notNow, true, () => {}), button(HOLME_T.yes, false, visit)));
+      return;
+    }
+    const there = me.area === holmeKey(p.id);
+    const actions = h('div', { class: 'actions' }, button(HOLME_T.invite, true, () => net.send({ t: 'holme', a: 'invite', to: p.id })));
+    if (!there) actions.append(button(`${HOLME_T.visit}: ${holmeTitle(p.name)}`, false, visit));
+    body.append(face, actions);
   }
 
   // ---- the kennel: one free first pet ----
