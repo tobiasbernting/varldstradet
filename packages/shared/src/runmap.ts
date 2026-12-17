@@ -42,7 +42,8 @@ import {
   type RunBiome,
   type RunLevel,
 } from './run.ts';
-import { layoutStop, type Rect } from './stoplayout.ts';
+import { layoutStop, stopStreams, type Rect, type RunLook, type StopStreams } from './stoplayout.ts';
+export type { RunLook, StopStreams } from './stoplayout.ts';
 import { STOP_INTROS, STOP_NAMES } from './sv.ts';
 import { type Terrain, type WeatherKind, type WorldState } from './types.ts';
 
@@ -164,6 +165,8 @@ export interface StopPlan {
   weather: WeatherKind;
   flipX: boolean;
   flipY: boolean;
+  /** The run's three rolls (the same on every stop of the run). Nothing reads them yet: the terrain, story and atmosphere engines will. */
+  look: RunLook;
   def: SagaDungeonDef;
   solid: Terrain;
   /** The packs (indices in the map's packs) that must fall before the gate opens; empty when the mid-boss opens it (or nothing closes it). */
@@ -194,6 +197,8 @@ export interface RunPlan {
   route: RoutePlan;
   /** The plan of every stop, by the stop's id. */
   stops: StopPlan[];
+  /** The run blueprint's rolls: the option (0 to 2) of terrain, atmosphere and story, copied to every stop. */
+  look: RunLook;
 }
 
 export interface RunOptions {
@@ -206,6 +211,8 @@ export interface RunOptions {
   modifiers?: string[];
   /** 0 Lätt or 1 Vanlig (the default). The route is the same for both. */
   level?: RunLevel;
+  /** The options of the starting hero's last run of this chapter: each roll is made among the two others (left out: no restriction). */
+  last?: Partial<RunLook>;
 }
 
 const pick = <T>(rnd: () => number, xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
@@ -308,8 +315,38 @@ function pickMoves(rnd: () => number, boss: DungeonId, replay: boolean): number[
   return moves.map((_, i) => i).filter((i) => i !== locked);
 }
 
-/** The plan of one stop. */
-export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel): StopPlan {
+/** Salt of the stream that rolls a run's look; a stream of its own, so no draw of `generateRun` or `planStop` moves. */
+const LOOK_SALT = 0x100c;
+const LOOK_KEYS = ['terrain', 'atmosphere', 'story'] as const;
+
+/**
+ * The run's three options, from the seed (and the chapter, so two chapters on one seed differ). Each is one of 0, 1 and 2, never
+ * the one in `last` (the starting hero's last run of the chapter) when that is given: it is drawn among the two others.
+ */
+export function rollLook(seed: number, boss: DungeonId, last?: Partial<RunLook>): RunLook {
+  const rnd = mulberry32(hashInts(seed, LOOK_SALT, DUNGEON_IDS.indexOf(boss)));
+  const look = { terrain: 0, atmosphere: 0, story: 0 } as RunLook;
+  for (const k of LOOK_KEYS) {
+    const from = ([0, 1, 2] as const).filter((o) => o !== last?.[k]);
+    // (one draw per roll whether or not it is restricted, so the three rolls stay independent of each other)
+    look[k] = from[Math.floor(rnd() * from.length)]!;
+  }
+  return look;
+}
+
+/**
+ * The draw that used to pick a Flock's biome template (`ZONE_TEMPLATES`) from `planStop`'s main stream, between the two flips and the
+ * first pack count. Flock, Stark vakt and Skatt make it; the other kinds never did.
+ *
+ * PR 3 removes the template pick. It must KEEP calling this function (and ignore the result) at the same place, or the main stream
+ * shifts by one draw and the pack counts, pack sizes and big monsters of every existing seed change (packcounts.test.ts pins them).
+ */
+export function drawLegacyTemplate(rnd: () => number, kind: NodeKind): RunBiome {
+  return kind === 'elite' || kind === 'treasure' || kind === 'flock' ? pick(rnd, RUN_BIOMES) : RUN_BIOMES[0]!;
+}
+
+/** The plan of one stop. `look` is the run's rolls; `streams` (default: from the seed and `look`) are the generator streams of PR 3 onward. */
+export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: string[], level: RunLevel, look: RunLook = { terrain: 0, atmosphere: 0, story: 0 }, streams: StopStreams = stopStreams(seed, node.id, look)): StopPlan {
   const rnd = mulberry32(hashInts(seed, node.id, 0x20ae));
   const fx = rnd() < 0.5;
   const fy = rnd() < 0.5;
@@ -321,8 +358,7 @@ export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: s
   const members = (lo: number, hi: number, big: boolean): string[] => pack(mobs, wing, Math.min(6, randInt(rnd, lo, hi) + extra), big, rnd);
   const n = (range: readonly number[]): number => randInt(rnd, range[0]!, range[1]!);
   // the geometry (stoplayout.ts); the dice it needs are drawn here, in the order they always were: the flip, then the template
-  const flock = node.kind === 'elite' || node.kind === 'treasure' || node.kind === 'flock';
-  const biome = flock ? pick(rnd, RUN_BIOMES) : RUN_BIOMES[0]!;
+  const biome = drawLegacyTemplate(rnd, node.kind);
   const geo = layoutStop({
     kind: node.kind,
     flipX: fx,
@@ -331,6 +367,7 @@ export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: s
     miniHall: d.rooms.find((r) => r.kind === 'mini') ?? { w: 0, h: 0 },
     bossHall: d.rooms.find((r) => r.kind === 'boss') ?? { w: 0, h: 0 },
     guard: mod.some((m) => m.guard),
+    streams,
   });
   const { links, endRoom, gate, layout } = geo;
   const rooms: SagaRoom[] = [];
@@ -375,6 +412,7 @@ export function planStop(seed: number, node: RouteNode, boss: DungeonId, mods: s
     weather: fog ? 'fog' : 'cloudy',
     flipX: fx,
     flipY: fy,
+    look,
     def,
     solid: SOLID[boss],
     required,
@@ -403,9 +441,10 @@ export function generateRun(seed: number, opts: RunOptions): RunPlan {
   }
   const replay = !!opts.replay;
   const route = generateRoute(seed, { dungeon: opts.boss, level: opts.level ?? 1 });
-  const stops = route.nodes.map((n) => planStop(seed, n, opts.boss, modifiers, route.level));
+  const look = rollLook(seed, opts.boss, opts.last);
+  const stops = route.nodes.map((n) => planStop(seed, n, opts.boss, modifiers, route.level, look));
   const moves = pickMoves(rnd, opts.boss, replay);
-  return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops };
+  return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops, look };
 }
 
 /** The first dungeon a player has not cleared: the chapter's boss for a run. Null when every dungeon is cleared. */

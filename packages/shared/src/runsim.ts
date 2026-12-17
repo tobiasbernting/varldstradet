@@ -460,6 +460,7 @@ function snap(farm: WorldState, run: RunState): RunSnap {
     area: run.key,
     boss: run.plan.boss,
     weather: z.weather,
+    look: { ...z.look },
     ...(branches ? { branches } : {}),
     modifiers: run.plan.modifiers,
     elapsed: Math.round(run.elapsed),
@@ -686,7 +687,7 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
     replay = true;
   }
   const clears = readRun(p).clears[boss] ?? 1;
-  const plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT });
+  const plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT, last: readRun(p).last?.[boss] });
   const run: RunState = {
     id: `run${++counter}`,
     seed,
@@ -736,7 +737,10 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
   if (opts.level !== undefined) (p.runPrefs ??= {}).level = opts.level;
   for (const q of party) {
     bring(farm, run, q, out);
-    runSaveOf(q).runs++;
+    const save = runSaveOf(q);
+    save.runs++;
+    // the whole party gets the options the starter's last run decided (bots and the Hirdmannen keep no record)
+    if (!q.bot) (save.last ??= {})[boss] = { ...plan.look };
   }
   if (opts.companion !== false) hireCompanion(farm, run, party, out);
   RUNS.set(farm, run);
@@ -1998,7 +2002,7 @@ export function devRunNext(world: WorldState, playerId: string, kind: string, pu
     const lane = frostPilotLane(run.plan.route);
     if (!lane || run.path.includes(lane.id)) return [];
     lane.kind = 'event';
-    run.plan.stops[lane.id] = planStop(run.seed, lane, run.plan.boss, run.plan.modifiers, run.level);
+    run.plan.stops[lane.id] = planStop(run.seed, lane, run.plan.boss, run.plan.modifiers, run.level, run.plan.look);
     run.frostLane = lane.id;
     if (kind === 'frost-pilot') return [stateChange(farm, run)];
     for (const p of members(farm, run)) if (!run.paths[p.id]) assignPath(run, p, ctx);
