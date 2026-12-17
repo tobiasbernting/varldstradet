@@ -17,7 +17,10 @@ import {
   holmeKey,
   homeKey,
   leaveHouse,
-  mapH,
+  HOLME_BIFROST_TOP,
+  TOWN_BIFROST_END,
+  NPCS,
+  HEIMDALL_ID,
   mulberry32,
   performAction,
   setOnline,
@@ -53,7 +56,7 @@ const settle = (farm: WorldState, out: Change[] = []) => {
 describe('the holme', () => {
   it('walking off the end of the town\'s Bifrost takes you to your own holme, and back', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     const out = settle(farm);
     expect(a.area).toBe(holmeKey(a.id));
     expect(out.some((c) => c.t === 'areaData' && c.to === a.id)).toBe(true);
@@ -62,16 +65,16 @@ describe('the holme', () => {
     expect(getArea(farm, holmeKey(a.id))).toBe(holme);
     // you come in from the top, facing down, and keep walking the way you came
     expect(a.facing).toBe('down');
-    expect(Math.floor(a.y / TILE)).toBeLessThan(10);
+    expect(Math.floor(a.y / TILE)).toBeLessThan(HOLME_BIFROST_TOP + 6);
     // and up off its Bifrost, back to the town
-    stand(a, 32, 1);
+    stand(a, 32, HOLME_BIFROST_TOP);
     settle(farm);
     expect(a.area).toBe('farm');
   });
 
   it('walking up into the longhouse\'s door goes into your house, and out of the house onto your holme', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     settle(farm);
     stand(a, HOLME_DOOR.x0, HOLME_DOOR.y);
     a.facing = 'up';
@@ -107,7 +110,7 @@ describe('the holme', () => {
 
   it('Klädkistan opens the looks; Hundkojan gives the first pet, free and once, then opens the pets\' gear', () => {
     const { farm, a } = town();
-    stand(a, 32, mapH(farm) - 2);
+    stand(a, 32, TOWN_BIFROST_END);
     settle(farm);
     const holme = getArea(farm, holmeKey(a.id))!;
     const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
@@ -125,7 +128,7 @@ describe('the holme', () => {
     expect(adoptPet(farm, a.id, 'dog', ctx()).some((c) => c.t === 'toast' && c.text === T.kennelOnce)).toBe(true);
     expect(performAction(holme, a.id, hut.x, hut.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'petGear' });
     // it comes along to town
-    stand(a, 32, 1);
+    stand(a, 32, HOLME_BIFROST_TOP);
     settle(farm);
     expect(a.area).toBe('farm');
     expect(Object.values(farm.animals).filter((x) => x.owner === a.id)).toHaveLength(1);
@@ -141,20 +144,17 @@ describe('visiting', () => {
   }
   const opened = (out: Change[], to: string, ui: string) => out.some((c) => c.t === 'open' && c.to === to && c.ui === ui);
 
-  it('the end of Bifrost opens the picker when there is a holme to visit (once per arrival); a hero alone goes straight home', () => {
-    const { farm, a } = two();
-    stand(a, 32, mapH(farm) - 2);
-    expect(opened(settle(farm), a.id, 'holmar')).toBe(true);
-    expect(a.area).toBe('farm');
-    expect(opened(settle(farm), a.id, 'holmar')).toBe(false);
-    // Bo's gate shut: nobody to visit, so home at once
-    const b = Object.values(farm.players).find((p) => p.id !== a.id)!;
-    toggleGate(farm, b.id);
-    stand(a, 32, 50);
-    settle(farm);
-    stand(a, 32, mapH(farm) - 2);
+  it('the end of Bifrost always takes you home; Heimdall at its head sends you to an open holme', () => {
+    const { farm, a, b } = two();
+    stand(a, 32, TOWN_BIFROST_END);
     settle(farm);
     expect(a.area).toBe(holmeKey(a.id));
+    // Heimdall opens the picker
+    stand(b, NPCS[HEIMDALL_ID]!.x, NPCS[HEIMDALL_ID]!.y + 1);
+    b.facing = 'up';
+    expect(performAction(farm, b.id, NPCS[HEIMDALL_ID]!.x, NPCS[HEIMDALL_ID]!.y, ctx())).toContainEqual({ t: 'open', to: b.id, ui: 'holmar' });
+    enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
   });
 
   it('visits an open holme, also while its owner is away; the owner hears of it; the chest is theirs, the house may be looked at', () => {
@@ -177,7 +177,7 @@ describe('visiting', () => {
     expect(b.area).toBe(holmeKey(a.id));
     // the owner online hears of a guest
     setOnline(farm, a.id, true);
-    stand(b, 32, 1);
+    stand(b, 32, HOLME_BIFROST_TOP);
     settle(farm);
     expect(b.area).toBe('farm');
     expect(enterHolme(farm, b.id, a.id).some((c) => c.t === 'toast' && c.to === a.id)).toBe(true);

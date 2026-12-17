@@ -4,7 +4,7 @@ import { NPCS } from './data.ts';
 import { SPAWN, addObject, emptyWorld, ensureNpcSpots, inBounds, mapH, mapW, objectAt, rebuildOccupancy, removeObject, tileIndex } from './map.ts';
 import { mulberry32, randInt } from './rng.ts';
 import { TILE } from './types.ts';
-import { holmeKey } from './homekeys.ts';
+import { HOLME_BIFROST_TOP, TOWN_BIFROST_END, holmeKey } from './homekeys.ts';
 import type { Terrain, WorldState } from './types.ts';
 
 /** Hides the villagers (a holme has none). */
@@ -106,7 +106,7 @@ export function generateTown(seed = 7): WorldState {
   bridge(50, 21, 51, 21);
   bridge(15, 26, 15, 38);
   bridge(47, 26, 47, 38);
-  bridge(31, 30, 31, 63, 'bifrost', 3);
+  bridge(31, 30, 31, TOWN_BIFROST_END, 'bifrost', 3);
   // the trunk, the färdport before its doors, the sagaträd's shoot on the square, Budkavlen
   add('ask_trunk', 21, 0);
   add('fardport', 31, 19);
@@ -202,7 +202,7 @@ export function generateHolme(seed = 11, ownerId?: string): WorldState {
   const { set, islet, box, bridge, add } = K;
   islet(32, 36, 13, 10);
   // Bifrost comes in from the north (you keep walking the way you came), through Grinden and down the path to the yard
-  bridge(31, 0, 31, 28, 'bifrost', 3);
+  bridge(31, HOLME_BIFROST_TOP, 31, 28, 'bifrost', 3);
   box(31, 28, 33, 37, 'path_dirt');
   add('yard_gate', 32, 28);
   // the longhouse, its door to the south onto a stone yard (HOLME_DOOR in holme.ts is the step in front of it)

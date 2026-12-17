@@ -9,6 +9,9 @@ export const ownerOfHome = (k: string): string => k.slice('house:'.length);
 export const holmeKey = (ownerId: string): string => `holme:${ownerId}`;
 export const isHolmeKey = (k: string | undefined): boolean => !!k && k.startsWith('holme:');
 export const ownerOfHolme = (k: string): string => k.slice('holme:'.length);
+/** Bifrost's ends (tile rows): in the town it runs south to TOWN_BIFROST_END, on a holme it comes in from HOLME_BIFROST_TOP. */
+export const TOWN_BIFROST_END = 45;
+export const HOLME_BIFROST_TOP = 14;
 
 /** The house map's size and the room in it (tiles). Everything outside the room is dark. */
 export const HOUSE_W = 22;

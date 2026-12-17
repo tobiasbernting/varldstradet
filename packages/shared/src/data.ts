@@ -1,4 +1,7 @@
 import { DUNGEONS, DUNGEON_IDS, SAGA_BOSSES, SAGA_ITEMS, SAGA_MOBS, VOLVA_ID, VOLVA_SPOT } from './saga.ts';
+
+/** Heimdall's id (NPCS). */
+export const HEIMDALL_ID = 'heimdall';
 import { TILE, type Achievement, type AnimalDef, type ItemDef, type NpcDef, type ObjectDef } from './types.ts';
 
 // ---------- Items ----------
@@ -400,6 +403,18 @@ NPCS[VOLVA_ID] = {
   outfit: { hat: 'hat_volvakrans', shirt: 'shirt_volvadrakt', pants: 'pants_brown', shoes: 'shoes_boots' },
   greeting: ['Välkommen, lilla vän. Jag har väntat på dig.', 'Runorna viskar ditt namn…', 'Världsträdet behöver hjältar.'],
   routine: [{ at: 0, x: VOLVA_SPOT.x, y: VOLVA_SPOT.y }],
+};
+
+/** Heimdall, who guards Bifrost at its head in the town: talk to him to go to another hero's open holme (holme.ts). */
+NPCS[HEIMDALL_ID] = {
+  id: HEIMDALL_ID,
+  name: 'Heimdall',
+  x: 34,
+  y: 32,
+  appearance: { skin: '#d9a77c', hair: '#e8c66a', hairStyle: 'long' },
+  outfit: { hat: 'hat_dvarghjalm', shirt: 'shirt_dvargbrynja', pants: 'pants_brown', shoes: 'shoes_boots' },
+  greeting: ['Jag vaktar Bifrost. Vart vill du?', 'Jag ser och hör allt, ända till holmarna.', 'Bron lyser för den som går hem.'],
+  routine: [{ at: 0, x: 34, y: 32 }],
 };
 
 /** Context lines villagers say in their speech bubbles. {name} is the player's name. */

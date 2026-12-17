@@ -794,7 +794,7 @@ is there:
 | Smed-Stina, at Smedjan (south-east) | Her window sends you to the wardrobe's sets tab |
 | Långelden (south-west) | A long fire with benches, to sit and chat |
 | Sagahallen (east) | The long hall and a stone with a trophy for every boss (their use comes later) |
-| Bifrost (south) | Walking off its end takes you to your holme (7.5) |
+| Bifrost (south) and Heimdall | Walking off its end takes you to your holme; Heimdall at its head sends you to someone else's (7.5) |
 
 Your clothes (Klädkistan), your first pet (Hundkojan) and the door to your house are on your holme.
 
@@ -904,9 +904,9 @@ the longhouse's door goes into your house (7.2), and leaving the house puts you 
 your clothes (Kläder and Samling). Hundkojan gives a hero without a pet their first one, free and once (a dog or a cat), and
 after that shows only your pets. Nothing on a holme can be changed yet.
 
-**Visiting.** At the end of the town's Bifrost a picker opens when there is another holme you may visit: "Hem till min
-holme" first, then every hero whose gate is open, those playing now first (`holmar`). With nobody to visit you walk straight
-home. Tapping another hero in the town or on a holme opens their card: "Hälsa på" goes to their holme, "Bjud hem" asks them
+**Visiting.** Walking off the end of the town's Bifrost always takes you home. Heimdall, who guards the bridge at its
+head, opens the picker (`holmar`): "Hem till min holme" first, then every hero whose gate is open, those playing now
+first. Tapping another hero in the town or on a holme opens their card: "Hälsa på" goes to their holme, "Bjud hem" asks them
 "Sara bjuder hem dig!" with Ja and Inte nu (`holmeInvite`). Grinden on your holme turns your gate between Öppen (the default:
 anyone may come, also while you are away) and Bara inbjudna; an invitation lets that hero through until the server restarts
 (`mayVisit`). A visitor looks, goes into the longhouse to look at the house (7.2), and leaves over Bifrost; Klädkistan,
@@ -922,7 +922,7 @@ from the town or someone else's holme.
 | The void | Terrain `void`: blue-violet (`#141838` base), never black, with slow mist bands and twinkling stars. It is a wall, like `space`. It glows faintly next to land. |
 | Islet rims | Every edge of land against the void shows a thin lip; the south edge shows the islet's earth underside with hanging roots, so islets read as floating. One-tile holes and spurs are tidied away (`tidy` in `tinget.ts`). |
 | Depth | The client draws a far layer over open void (`clientljs/src/void.ts`): stars, far-off islets, the dim roots of other worlds and mist, each moving slower than the ground, never over land. |
-| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) with rope rails, and Bifrost (3 wide, glowing crystal posts) as the way out south. A bridge is laid over void; a step that is partly over void is laid full width. |
+| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) with rope rails, and Bifrost, a bridge of light (3 wide, 12 tiles): rainbow bands red to violet across it, a glow over the void at its edges, pulses of light running along it and a gate of light where it ends (`drawBifrostLight` in `void.ts`). A bridge is laid over void; a step that is partly over void is laid full width. |
 | Buildings | Norse and the saga's own: turf roofs, carved dragon gables, round shields on the walls. No ordinary houses, no forest, no farm fields: that is Lilla Gården's look, not this game's. A holme's wardrobe is Klädkistan (a carved chest, `sea_chest`), its kennel Hundkojan (`hound_hut`). |
 | The nine doors | Each root door shows a glimpse of its world (its sky, ground and glow, with moving motes), in the order of the chapters. |
 | Spooky-cute | As the dungeons: glow, runes and candles; nothing gory. |

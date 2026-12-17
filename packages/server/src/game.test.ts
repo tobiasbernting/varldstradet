@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
+import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
 import { Game, type Link } from './game.ts';
 import { MemoryStore } from './db/store.ts';
 
@@ -61,7 +61,7 @@ describe('Game', () => {
     expect(la.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'toast'))).toBe(true);
     expect(lb.msgs.some((m) => m.t === 'changes' && m.changes.some((c) => c.t === 'toast'))).toBe(false);
     pa.x = 32.5 * 16;
-    pa.y = 1.5 * 16;
+    pa.y = (HOLME_BIFROST_TOP + 0.5) * 16;
     delete pa.moveLock;
     game.tick(50);
     expect(pa.area).toBe('farm');

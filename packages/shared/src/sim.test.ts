@@ -8,6 +8,7 @@ import {
   objectDef,
   adoptPet,
   TILE,
+  TOWN_BIFROST_END,
   dummyAnimal,
   type AnimalState,
   addItem,
@@ -331,12 +332,12 @@ describe('the lobby (Tinget vid Asken)', () => {
     for (const k of ['fardport', 'yggdrasil', 'saga_stone']) expect(kinds.has(k)).toBe(true);
     for (const f of fronts(world)) expect(seen[tileIndex(world, f.x, f.y)], `${f.kind} at ${f.x},${f.y}`).toBe(1);
     // Völvan and Stina can be walked up to
-    for (const id of ['sigrun', 'stina']) {
+    for (const id of ['sigrun', 'stina', 'heimdall']) {
       const n = NPCS[id]!;
       expect(seen[tileIndex(world, n.x, n.y + 1)], id).toBe(1);
     }
     // the way to the holmar
-    expect(seen[tileIndex(world, 32, 55)]).toBe(1);
+    expect(seen[tileIndex(world, 32, TOWN_BIFROST_END)]).toBe(1);
   });
 
   it('has no fields, animals, shop, sell box, cave or bus, and a new player has nothing in the bag', () => {
@@ -344,7 +345,7 @@ describe('the lobby (Tinget vid Asken)', () => {
     expect(Object.keys(world.animals)).toHaveLength(0);
     for (const o of Object.values(world.objects)) expect(['mailbox', 'sellbox', 'start_chest', 'start_bench', 'cave', 'bus_stop']).not.toContain(o.kind);
     expect(p.inventory.filter(Boolean)).toHaveLength(0);
-    expect(Object.values(NPCS).map((n) => n.id).sort()).toEqual(['sigrun', 'stina']);
+    expect(Object.values(NPCS).map((n) => n.id).sort()).toEqual(['heimdall', 'sigrun', 'stina']);
   });
 
   it('cannot be changed: no chopping, digging, planting or building, whatever is held', () => {
@@ -372,8 +373,7 @@ describe('the lobby (Tinget vid Asken)', () => {
     for (let i = 0; i < seen.length; i++) {
       const x = i % mapW(world);
       const y = Math.floor(i / mapW(world));
-      // (only Bifrost runs on to the south edge, and its end leads to your holme: holme.ts)
-      if (seen[i] && world.terrain[i] !== 'bifrost') expect(x >= 1 && y >= 1 && x <= mapW(world) - 2 && y <= mapH(world) - 2, `${x},${y}`).toBe(true);
+        if (seen[i] && world.terrain[i] !== 'bifrost') expect(x >= 1 && y >= 1 && x <= mapW(world) - 2 && y <= mapH(world) - 2, `${x},${y}`).toBe(true);
     }
   });
 

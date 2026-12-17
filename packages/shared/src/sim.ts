@@ -1,7 +1,7 @@
 // Authoritative world simulation. Pure functions over WorldState; no I/O.
 // The server runs this; the client reuses movement for prediction.
 
-import { ACHIEVEMENTS, ANIMALS, ITEMS, NPCS, item, objectDef } from './data.ts';
+import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from './data.ts';
 
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
@@ -397,7 +397,8 @@ const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'k
 function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
   const npc = npcAt(world, tx, ty);
   if (npc) {
-    out.push({ t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
+    // Heimdall at Bifrost: whose holme to go to; Völvan: the saga; anyone else: their window
+    out.push(npc.id === HEIMDALL_ID ? { t: 'open', to: p.id, ui: 'holmar' } : { t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
     return out;
   }
   const held = heldItem(p);

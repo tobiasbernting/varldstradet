@@ -658,6 +658,7 @@ export const HELP: HelpTopic[] = [
       { icon: 'fardport', text: 'Färdporten är den stora bågen mitt på torget. Gå fram till den och tryck på den för att ge er av på en färd. Ni kan vara flera tillsammans!' },
       { icon: 'yggdrasil', text: 'Världsträdets skott växer på torget. Av det alla hittar på färderna växer det.' },
       { icon: 'emoji:🌈', text: 'Gå söderut över Bifrost, den glittrande bron, så kommer du hem till din egen holme. Gå uppför bron där för att komma tillbaka till byn.' },
+      { icon: 'emoji:🛡️', text: 'Heimdall vaktar Bifrost. Prata med honom så kan du hälsa på hos någon annan som har öppen grind på sin holme.' },
       { icon: 'hound_hut', text: 'Vid Hundkojan på din holme får du välja ditt första djur, helt gratis: en hund eller en katt. Det följer med dig överallt.' },
       { icon: 'sea_chest', text: 'I Klädkistan på din holme byter du kläder.' },
       { icon: 'longhouse', text: 'Långhusets dörr på din holme leder in till ditt eget hus.' },

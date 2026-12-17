@@ -167,6 +167,7 @@ export function drawBridgeRails(sc: Scene): void {
       if (at(x + 1, y) === 'void') sides.push([bx + TILE - 1.5, by, true]);
       if (at(x, y - 1) === 'void') sides.push([bx, by + 1.5, false]);
       if (at(x, y + 1) === 'void') sides.push([bx, by + TILE - 2.5, false]);
+      if (t === 'bifrost') drawBifrostLight(sc, x, y, at);
       for (const [sx, sy, vertical] of sides) {
         if (t === 'floor_wood') {
           // the rope, then two posts on the tile
@@ -198,4 +199,90 @@ export function drawBridgeRails(sc: Scene): void {
         }
       }
     }
+}
+
+/** Bifrost's rainbow, red to violet across the bridge. */
+const RAINBOW: [number, number, number][] = [
+  [1, 0.3, 0.35],
+  [1, 0.62, 0.25],
+  [1, 0.92, 0.35],
+  [0.35, 0.95, 0.5],
+  [0.3, 0.7, 1],
+  [0.62, 0.42, 1],
+];
+const rainbowAt = (f: number): [number, number, number] => {
+  const k = Math.max(0, Math.min(0.999, f)) * (RAINBOW.length - 1);
+  const i = Math.floor(k);
+  const a = RAINBOW[i]!;
+  const b = RAINBOW[Math.min(RAINBOW.length - 1, i + 1)]!;
+  const u = k - i;
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+};
+
+/**
+ * Bifrost as a bridge of light (only in the town and the holmar): rainbow bands along its length, glowing over the void,
+ * pulses of light running along it, and a gate of light where it ends.
+ */
+function drawBifrostLight(sc: Scene, x: number, y: number, at: (x: number, y: number) => string | undefined): void {
+  const white = sc.art.white;
+  const glow = sc.art.glow;
+  // a bridge running north-south is wide across x (Bifrost is 3 wide)
+  const vertical = at(x - 1, y) === 'bifrost' || at(x + 1, y) === 'bifrost';
+  // where this tile sits across the bridge (0 = one edge, 1 = the other)
+  const step = vertical ? [1, 0] : [0, 1];
+  let before = 0;
+  let after = 0;
+  while (at(x - step[0]! * (before + 1), y - step[1]! * (before + 1)) === 'bifrost') before++;
+  while (at(x + step[0]! * (after + 1), y + step[1]! * (after + 1)) === 'bifrost') after++;
+  const across = before + after + 1;
+  const bx = x * TILE;
+  const by = y * TILE;
+  const t = sc.t;
+  // the bands: four strips a tile, each its colour of the rainbow, shimmering
+  const N = 4;
+  for (let i = 0; i < N; i++) {
+    const f = (before * N + i + 0.5) / (across * N);
+    const [r, g, b] = rainbowAt(f);
+    const shimmer = 0.66 + 0.12 * Math.sin(t * 3 + (vertical ? y : x) * 0.8 + i);
+    const w = TILE / N;
+    if (vertical) drawSprite(white, bx + w * (i + 0.5), by + TILE / 2, w, TILE, 0, rgba(r, g, b, shimmer));
+    else drawSprite(white, bx + TILE / 2, by + w * (i + 0.5), TILE, w, 0, rgba(r, g, b, shimmer));
+  }
+  // light along the bridge: soft additive glow, brighter at its middle
+  const mid = 1 - Math.abs((before + 0.5) / across - 0.5) * 2;
+  drawSprite(glow, bx + TILE / 2, by + TILE / 2, TILE * 2.2, TILE * 2.2, 0, rgba(1, 1, 1, 0.08 + 0.1 * mid), 1);
+  // pulses running along it, as if the bridge were carrying someone
+  const P = 7 * TILE;
+  const along = vertical ? by : bx;
+  const phase = (t * 3.2 * TILE) % P;
+  for (let n = Math.floor((along - phase) / P); n <= Math.floor((along + TILE - phase) / P); n++) {
+    const c = phase + n * P;
+    if (c < along || c >= along + TILE) continue;
+    if (vertical) drawSprite(glow, bx + TILE / 2, c, TILE * 1.6, 10, 0, rgba(1, 1, 1, 0.55), 1);
+    else drawSprite(glow, c, by + TILE / 2, 10, TILE * 1.6, 0, rgba(1, 1, 1, 0.55), 1);
+  }
+  // a glow over the void beside each edge, in that edge's colour
+  const sideGlow = (sx: number, sy: number, f: number) => {
+    const [r, g, b] = rainbowAt(f);
+    drawSprite(glow, sx, sy, 26, 26, 0, rgba(r, g, b, 0.32 + 0.08 * Math.sin(t * 2 + x + y)), 1);
+  };
+  if (vertical) {
+    if (at(x - 1, y) === 'void') sideGlow(bx - 2, by + TILE / 2, 0);
+    if (at(x + 1, y) === 'void') sideGlow(bx + TILE + 2, by + TILE / 2, 1);
+  } else {
+    if (at(x, y - 1) === 'void') sideGlow(bx + TILE / 2, by - 2, 0);
+    if (at(x, y + 1) === 'void') sideGlow(bx + TILE / 2, by + TILE + 2, 1);
+  }
+  // where the bridge ends in the void: a gate of light, the way over to the other end
+  const endAhead = vertical ? at(x, y + 1) === 'void' || at(x, y - 1) === 'void' : at(x + 1, y) === 'void' || at(x - 1, y) === 'void';
+  if (endAhead && before === Math.floor((across - 1) / 2)) {
+    const down = vertical ? (at(x, y + 1) === 'void' ? 1 : -1) : 0;
+    const right = vertical ? 0 : at(x + 1, y) === 'void' ? 1 : -1;
+    const ex = bx + TILE / 2 + right * TILE * 0.6;
+    const ey = by + TILE / 2 + down * TILE * 0.6;
+    const pulse = 0.75 + 0.25 * Math.sin(t * 2.5);
+    drawSprite(glow, ex, ey, TILE * across * 3, TILE * 4, 0, rgba(0.85, 0.8, 1, 0.6 * pulse), 1);
+    drawSprite(glow, ex, ey, TILE * across * 1.8, TILE * 2.4, 0, rgba(1, 0.97, 0.9, 0.85 * pulse), 1);
+    drawSprite(glow, ex, ey, TILE * across * 1.1, TILE * 1.3, 0, rgba(1, 1, 1, 0.9 * pulse), 1);
+  }
 }

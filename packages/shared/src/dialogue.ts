@@ -114,6 +114,32 @@ export const TOPIC_HINTS = ['Vad vill du prata om?', 'Något mer du undrar?', 'V
 // ---------------------------------------------------------------------------
 
 export const NPC_TALK: Record<string, NpcTalk> = {
+  heimdall: {
+    hello: ['Hej {name}! Jag vaktar Bifrost. Vems holme vill du till?', 'Välkommen till bron, {name}. Jag ser hela vägen till holmarna.'],
+    bye: ['Gå i ljuset, {name}!', 'Bron bär dig hem när du vill.'],
+    how: ['Jag mår bra. Jag sover aldrig, men jag blir aldrig trött heller.', 'Pigg som alltid! Jag hör gräset växa och ullen växa på fåren.'],
+    likes: ['Jag tycker om när bron lyser i alla färger och när någon går hem glad.'],
+    topics: [
+      ['Vad är Bifrost?', 'heimdall:bifrost'],
+      ['Ser du verkligen allt?', 'heimdall:see'],
+    ],
+    nodes: {
+      'heimdall:bifrost': { say: 'Bifrost är regnbågsbron mellan världarna. Går du över den kommer du hem till din egen holme.', opts: [['Kan jag hälsa på någon annan?', 'heimdall:visit'], BACK] },
+      'heimdall:visit': { say: 'Ja! Prata med mig, så visar jag alla holmar som har öppen grind. Grinden på din egen holme bestämmer vem som får komma till dig.', opts: [BACK] },
+      'heimdall:see': { say: 'Jag ser hundra mil åt alla håll, natt som dag. Jag ser till och med var du gömde din sista kaka!', opts: [['Haha, nej!', 'heimdall:cake'], BACK] },
+      'heimdall:cake': { say: 'Jag säger inget. Men Hugin var väldigt intresserad.', opts: [BACK] },
+    },
+    ask: {
+      q: 'Får jag fråga dig något? Vilken färg på bron tycker du bäst om?',
+      answers: [
+        ['Röd', 'Röd som Surts eld! Modigt val.'],
+        ['Grön', 'Grön som Yggdrasils löv. Fint!'],
+        ['Blå', 'Blå som natten över Ginnungagap. Mitt eget val.'],
+        ['Lila', 'Lila som norrskenet. Vackert!'],
+      ],
+    },
+    weather: { snow: 'Snön lägger sig aldrig på Bifrost. Ljuset smälter den.' },
+  },
   greta: {
     hello: ['Nej men hej {name}! Kom och sätt dig en stund.', 'Hej lilla vän! Vad roligt att du vill prata med en gammal tant.'],
     bye: ['Hej då, {name}! Kom snart tillbaka.', 'Ta hand om dig nu, lilla vän!'],

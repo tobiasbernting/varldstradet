@@ -1,22 +1,22 @@
 // Every hero's holme (DESIGN.md 7.5, phase 3): their own islet in Ginnungagap, an area keyed `holme:<player id>`, made the
 // first time they go there and saved like a house. The way there is Bifrost: in the town (the lobby when it is Tinget vid
 // Asken), walking off the south end of the bridge takes you home; on your holme, walking off its Bifrost takes you back.
-// On the holme, Klädkistan opens your looks and Hundkojan your pets' gear. Others may visit: over Bifrost (a picker when
-// there is anyone to visit), by tapping a hero, or invited; Grinden says who may come (Öppen or Bara inbjudna).
-import { HOUSE_EXIT, holmeKey, homeKey, isHolmeKey, ownerOfHolme } from './homekeys.ts';
+// On the holme, Klädkistan opens your looks and Hundkojan your pets' gear. Others may visit: Heimdall, who guards Bifrost,
+// sends you to an open holme; or tap a hero, or be invited. Grinden says who may come (Öppen or Bara inbjudna).
+import { HOLME_BIFROST_TOP, HOUSE_EXIT, TOWN_BIFROST_END, holmeKey, homeKey, isHolmeKey, ownerOfHolme } from './homekeys.ts';
 import { objectDef } from './data.ts';
-import { inBounds, mapH, objectAt, tileIndex } from './map.ts';
+import { inBounds, objectAt, tileIndex } from './map.ts';
 import { HOLME_T, HOUSE_T, fmt, holmeTitle } from './sv.ts';
 import { farmOf, placeIn, playerChange, tileOf, toast } from './sim.ts';
 import type { Change } from './protocol.ts';
 import type { PlayerState, WorldState } from './types.ts';
 
-/** Where Bifrost leaves the map: a hero on its last rows crosses over. */
-const CROSS_ROWS = 4;
+/** A hero on Bifrost's last rows (where its light ends in the void) crosses over. */
+const CROSS_ROWS = 2;
 /** Where a hero arrives in the town, on Bifrost a little above its end, facing up the bridge. */
-export const BIFROST_ARRIVE = { x: 32, y: 55 };
+export const BIFROST_ARRIVE = { x: 32, y: TOWN_BIFROST_END - 4 };
 /** Where a hero arrives on their holme: on its Bifrost a little below the top, facing down to the islet. */
-export const HOLME_ARRIVE = { x: 32, y: 5 };
+export const HOLME_ARRIVE = { x: 32, y: HOLME_BIFROST_TOP + 4 };
 /** The step in front of the longhouse's door: walking up onto the door from here goes in. */
 export const HOLME_DOOR = { x0: 23, x1: 24, y: 35 };
 
@@ -29,10 +29,10 @@ export function isTinget(world: WorldState): boolean {
 }
 
 const onBifrost = (world: WorldState, tx: number, ty: number): boolean => inBounds(world, tx, ty) && world.terrain[tileIndex(world, tx, ty)] === 'bifrost';
-/** On the town's Bifrost, its last rows where it goes out of the bottom of the map? */
-const atTownEnd = (w: WorldState, p: PlayerState): boolean => tileOf(p.y) >= mapH(w) - CROSS_ROWS && onBifrost(w, tileOf(p.x), tileOf(p.y));
-/** On a holme's Bifrost, its first rows where it goes out of the top of the map? */
-const atHolmeEnd = (w: WorldState, p: PlayerState): boolean => tileOf(p.y) < CROSS_ROWS && onBifrost(w, tileOf(p.x), tileOf(p.y));
+/** On the town's Bifrost, its last rows, where it ends in light over the void? */
+const atTownEnd = (w: WorldState, p: PlayerState): boolean => tileOf(p.y) > TOWN_BIFROST_END - CROSS_ROWS && onBifrost(w, tileOf(p.x), tileOf(p.y));
+/** On a holme's Bifrost, its first rows? */
+const atHolmeEnd = (w: WorldState, p: PlayerState): boolean => tileOf(p.y) < HOLME_BIFROST_TOP + CROSS_ROWS && onBifrost(w, tileOf(p.x), tileOf(p.y));
 /** On the step before the longhouse, walking up into the door? */
 const intoDoor = (p: PlayerState): boolean =>
   p.moving && p.facing === 'up' && tileOf(p.y) === HOLME_DOOR.y && tileOf(p.x) >= HOLME_DOOR.x0 && tileOf(p.x) <= HOLME_DOOR.x1;
@@ -132,30 +132,11 @@ export function leaveHolme(world: WorldState, playerId: string): Change[] {
   return out;
 }
 
-/** Who stands at the end of the town's Bifrost with the picker open: it opens once per arrival there. */
-const atEnd = new WeakMap<WorldState, Set<string>>();
-
-/**
- * The town's Bifrost: walking off its end takes you home, or, when there is another holme you may visit, opens the picker
- * ("Hem" first, then the others; `holmar`). Nothing happens in a lobby without void.
- */
+/** The town's Bifrost: walking off its end takes you home. (Heimdall at its head sends you to others' holmar.) Nothing happens in a lobby without void. */
 export function tickTownBifrost(farm: WorldState, out: Change[]): void {
   if (!isTinget(farm)) return;
-  let seen = atEnd.get(farm);
-  if (!seen) atEnd.set(farm, (seen = new Set()));
-  for (const p of Object.values(farm.players)) {
-    const here = p.online && !p.bot && !p.moveLock && p.area === 'farm' && atTownEnd(farm, p);
-    if (!here) {
-      if (!p.moveLock) seen.delete(p.id);
-      continue;
-    }
-    if (seen.has(p.id)) continue;
-    if (!visitableHolmes(farm, p).length) out.push(...enterHolme(farm, p.id));
-    else {
-      seen.add(p.id);
-      out.push({ t: 'open', to: p.id, ui: 'holmar' });
-    }
-  }
+  for (const p of Object.values(farm.players))
+    if (p.online && !p.bot && !p.moveLock && p.area === 'farm' && atTownEnd(farm, p)) out.push(...enterHolme(farm, p.id));
 }
 
 /** A holme's Bifrost: walking up off its end takes you back to the town. Walking up into the longhouse's door, home. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HOLME_BIFROST_TOP, TOWN_BIFROST_END } from './homekeys.ts';
 import { SPAWN, addObject, emptyWorld, mapH, mapW, tileIndex } from './map.ts';
 import { createPlayer, isSolidForPlayer } from './sim.ts';
 import { generateHolme, generateTown, generateWorld, relayLobby } from './tinget.ts';
@@ -31,7 +32,7 @@ const near = (w: WorldState, r: Set<number>, x: number, y: number) => {
   return false;
 };
 
-/** Ground that is not void on the map's border, other than the Bifrost bridge leaving south. */
+/** Ground that is not void on the map's border, (Bifrost now ends in the void). */
 const borderLand = (w: WorldState) => {
   const out: string[] = [];
   for (let y = 0; y < mapH(w); y++)
@@ -63,7 +64,7 @@ describe('Tinget vid Asken (town greybox)', () => {
 
   it('every islet can be walked to from the square, and the void stops you', () => {
     const r = reach(town, 32, 26);
-    for (const [x, y, name] of [[7, 24, 'Völvans holme'], [57, 24, 'Sagahallen'], [15, 43, 'Långelden'], [48, 43, 'Smedjan'], [32, 62, 'Bifrost']] as const)
+    for (const [x, y, name] of [[7, 24, 'Völvans holme'], [57, 24, 'Sagahallen'], [15, 43, 'Långelden'], [48, 43, 'Smedjan'], [32, TOWN_BIFROST_END, 'Bifrost']] as const)
       expect(near(town, r, x, y), name).toBe(true);
     expect(r.has(tileIndex(town, 2, 50))).toBe(false);
   });
@@ -84,7 +85,7 @@ describe('a holme (home greybox)', () => {
   it('floats in the void, and the yard reaches the bridge home', () => {
     expect(borderLand(holme)).toEqual([]);
     const r = reach(holme, 32, 33);
-    expect(near(holme, r, 32, 1)).toBe(true);
+    expect(near(holme, r, 32, HOLME_BIFROST_TOP)).toBe(true);
     expect(near(holme, r, 24, 35)).toBe(true);
   });
 });
