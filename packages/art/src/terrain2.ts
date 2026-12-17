@@ -1152,6 +1152,7 @@ export function addBiomeTerrain(add: (p: Px) => number): BiomeTerrain {
         case 'candy':
           return weighted(candy, W.candy, h);
         case 'space':
+        case 'chasm': // placeholder: a dark void until the cliff-edge art lands
           return weighted(space, W.space, h);
         case 'void':
           return (m ? voidT[m]![h % 2]! : weighted(voidT[0]!, W.void, h))[f]!;

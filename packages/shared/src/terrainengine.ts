@@ -1,0 +1,806 @@
+// The terrain engine (plans/06-dungeon-layouts.md, PR 4): puts a chapter's hazard on a stop whose rooms and corridors are already
+// carved. A pure function of (grid, spec, random stream): no world, no objects, no other module. The stop generator (PR 3) calls
+// it with the terrain stream (`stopStreams(...).terrain`) after it has carved the rooms and corridors and placed the spawn, the
+// runes, the rest stones and the gate, and then writes the result into the map.
+//
+// What the engine guarantees (6.3):
+//  - rule 1: from the spawn, every target, rune, rest stone and gate tile that could be reached before can still be reached;
+//  - rule 3: the route stays open on a 3 × 3-eroded mask (three tiles wide everywhere), bridges are at least three wide, and no
+//    hazard, pool or blocker stands within two tiles of a corridor mouth, a rune, the spawn, a rest stone, the gate or a
+//    protected tile (one tile of a pack spot);
+//  - rule 4: a band that crosses a corridor turns the crossing into a bridge, and one that crosses a room gets a bridge in it;
+//  - rule 5: a room marked `keepOpen` (a boss or mid-boss hall) is never touched;
+//  - blockers never split a room: the walkable tiles of every room stay in as few pieces as they were.
+// A feature that breaks a rule is retried with the next draw of the stream and given up (and reported in `failures`) after
+// `tries` draws, so the engine never loops. Same grid, spec and stream give the same result.
+import { randInt } from './rng.ts';
+import { WALL_TERRAIN, type Terrain } from './types.ts';
+
+export interface TPoint {
+  x: number;
+  y: number;
+}
+
+/** A room of the carved stop. `mask` (w × h, row by row) is the room's shape when it is not a plain rectangle. */
+export interface TerrainRoom {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** The room's kind in the generator (`start`, `pack`, `rest`, `mini`, `boss`, ...); a spec may leave some kinds alone. */
+  kind?: string;
+  mask?: boolean[];
+  /** A hall that must stay open floor (rule 5): nothing is put in it, and no band may cross it. */
+  keepOpen?: boolean;
+}
+
+/** The carved stop, 64 × 64 unless the map says otherwise. */
+export interface TerrainGrid {
+  w: number;
+  h: number;
+  /** Walkable carved tiles (rooms and corridors), `y * w + x`. */
+  floor: boolean[];
+  /** Tiles of corridors. Left out: every floor tile outside a room's shape. */
+  corridor?: boolean[];
+  rooms: TerrainRoom[];
+  /** The first tile of each corridor outside the room it leaves, and the last before the room it enters. */
+  mouths: TPoint[];
+  spawn: TPoint;
+  runes: TPoint[];
+  rests: TPoint[];
+  /** The gate tile(s). The engine checks the stop with the gate open. */
+  gates: TPoint[];
+  /** Anything else nothing may be put near (the shop or event spot, a landmark). */
+  protectedTiles?: TPoint[];
+  /** Spots that must stay reachable: pack spots, the boss, the shop. One tile around each is kept free. */
+  targets?: TPoint[];
+}
+
+export type BridgeLook = 'wood' | 'iron' | 'bone' | 'stone' | 'rainbow' | 'chain' | 'plank';
+
+export interface BridgeSpec {
+  look: BridgeLook;
+  /** The walkable ground a bridge tile gets (it is written to the terrain, so collision needs no extra rule). */
+  ground: Terrain;
+  /** Tiles along the band; at least 3 (rule 3). */
+  width?: number;
+}
+
+/** A river or channel. `kind` must be blocking ground (`lava`, `water`, `chasm`, `bog`, `space`, ...). */
+export interface BandSpec {
+  kind: Terrain;
+  /** `map`: across the whole stop, crossing corridors and rooms; `room`: edge to edge across one room. */
+  scope: 'map' | 'room';
+  /** How many bands, and how many tiles wide each is. */
+  count: [number, number];
+  width: [number, number];
+  /** The direction the band runs. `any`: drawn per band. */
+  axis?: 'h' | 'v' | 'any';
+  /** How far the band may wander from its first line, in tiles. */
+  wobble?: number;
+  bridge: BridgeSpec;
+  /** Bridges in each room the band crosses (a second one only fits a long crossing). */
+  crossings?: [number, number];
+  /** A `room` band only goes in a room at least this wide and this high (default 9). */
+  minRoom?: number;
+  /** Room kinds a `room` band stays out of. */
+  skipKinds?: string[];
+}
+
+/** Blobs of blocking ground inside rooms. */
+export interface PoolSpec {
+  kind: Terrain;
+  /** Pools per stop and the radius of each. */
+  count: [number, number];
+  radius: [number, number];
+  minRoom?: number;
+  skipKinds?: string[];
+}
+
+/** Objects that block movement (pillars, vents, rockfalls, crystals). */
+export interface BlockerSpec {
+  /** The object kind (one is drawn per blocker when several are given). */
+  object: string | string[];
+  size: 1 | 2;
+  /** Blockers per eligible room. */
+  perRoom: [number, number];
+  /** Empty tiles between two blockers (default 2). */
+  spacing?: number;
+  /** A room needs at least this many tiles (default 36). */
+  minRoomArea?: number;
+  skipKinds?: string[];
+}
+
+/** Walkable ground in patches on the floor of rooms (ice, crust, snow, sand). */
+export interface PatchSpec {
+  terrain: Terrain;
+  /** Share of each eligible room's floor the patches cover. */
+  coverage: [number, number];
+  blobs?: [number, number];
+  minRoomArea?: number;
+  skipKinds?: string[];
+}
+
+/** One option of a chapter's terrain roll, as data. */
+export interface TerrainSpec {
+  id: string;
+  /** Swedish name, for the options list in 6.5. */
+  name?: string;
+  bands?: BandSpec[];
+  pools?: PoolSpec[];
+  blockers?: BlockerSpec[];
+  patches?: PatchSpec[];
+  /** Draws per feature before it is given up (default 24). */
+  tries?: number;
+}
+
+/** The base kits' option: changes nothing. */
+export const PLAIN_TERRAIN: TerrainSpec = { id: 'plain', name: 'Slät' };
+
+export interface TerrainTile {
+  x: number;
+  y: number;
+  terrain: Terrain;
+}
+export interface TerrainBridge {
+  x: number;
+  y: number;
+  /** `h`: the path over it runs along x; `v`: along y. */
+  orient: 'h' | 'v';
+  look: BridgeLook;
+}
+export interface TerrainBlocker {
+  kind: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface TerrainFailure {
+  feature: string;
+  reason: string;
+  tries: number;
+}
+
+export interface TerrainResult {
+  /** Tiles whose terrain changes (hazards, bridge ground, patches), sorted by y then x. Bridge tiles are here too, as their ground. */
+  tiles: TerrainTile[];
+  bridges: TerrainBridge[];
+  blockers: TerrainBlocker[];
+  /** Features that could not be placed within the draws (the stop is still valid, only without that feature). */
+  failures: TerrainFailure[];
+  /** Draws used: all of them, and the most one feature needed. */
+  attempts: { total: number; max: number; features: number };
+}
+
+/** Floor a band leaves between itself and a room's wall. */
+const BAND_MARGIN = 2;
+
+const EMPTY: TerrainResult = { tiles: [], bridges: [], blockers: [], failures: [], attempts: { total: 0, max: 0, features: 0 } };
+
+interface State {
+  /** Overridden terrain, or undefined. */
+  terr: (Terrain | undefined)[];
+  /** Blocking ground. */
+  haz: boolean[];
+  bridge: (TerrainBridge | undefined)[];
+  /** Blocker footprints (index of the blocker + 1, or 0). */
+  occ: number[];
+  blockers: TerrainBlocker[];
+}
+
+const cloneState = (s: State): State => ({ terr: s.terr.slice(), haz: s.haz.slice(), bridge: s.bridge.slice(), occ: s.occ.slice(), blockers: s.blockers.slice() });
+
+interface Ctx {
+  g: TerrainGrid;
+  W: number;
+  H: number;
+  roomAt: number[];
+  isCorr: boolean[];
+  /** Tiles nothing blocking may be put on (rule 3). */
+  keep: boolean[];
+  /** Everything that must stay reachable, with the spawn first. */
+  musts: TPoint[];
+  baseEroded: boolean[];
+  basePlain: boolean[];
+  baseComps: number[];
+  /** Floor tiles a map band may start over: all but the halls. */
+  bandFloor: number[];
+  /** Cached `bandLines`. */
+  lines: Map<string, number[]>;
+}
+
+const NEIGH4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
+function buildCtx(g: TerrainGrid): Ctx {
+  const { w: W, h: H } = g;
+  const roomAt = new Array<number>(W * H).fill(-1);
+  g.rooms.forEach((r, ri) => {
+    for (let y = 0; y < r.h; y++)
+      for (let x = 0; x < r.w; x++) {
+        if (r.mask && !r.mask[y * r.w + x]) continue;
+        const tx = r.x + x;
+        const ty = r.y + y;
+        if (tx < 0 || ty < 0 || tx >= W || ty >= H) continue;
+        if (g.floor[ty * W + tx]) roomAt[ty * W + tx] = ri;
+      }
+  });
+  const isCorr = g.floor.map((f, i) => f && (g.corridor ? g.corridor[i]! && roomAt[i]! < 0 : roomAt[i]! < 0));
+  const keep = new Array<boolean>(W * H).fill(false);
+  const mark = (p: TPoint, r: number) => {
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        const x = p.x + dx;
+        const y = p.y + dy;
+        if (x >= 0 && y >= 0 && x < W && y < H) keep[y * W + x] = true;
+      }
+  };
+  for (const p of [...g.mouths, g.spawn, ...g.runes, ...g.rests, ...g.gates, ...(g.protectedTiles ?? [])]) mark(p, 2);
+  for (const p of g.targets ?? []) mark(p, 1);
+  const musts = [g.spawn, ...g.runes, ...g.rests, ...g.gates, ...(g.targets ?? [])];
+  const ctx: Ctx = { g, W, H, roomAt, isCorr, keep, musts, baseEroded: [], basePlain: [], baseComps: [], bandFloor: [], lines: new Map() };
+  for (let i = 0; i < g.floor.length; i++) if (g.floor[i] && !(roomAt[i]! >= 0 && g.rooms[roomAt[i]!]!.keepOpen)) ctx.bandFloor.push(i);
+  const st = emptyState(W * H);
+  const m = measure(ctx, st);
+  ctx.baseEroded = m.eroded;
+  ctx.basePlain = m.plain;
+  ctx.baseComps = m.comps;
+  return ctx;
+}
+
+const emptyState = (n: number): State => ({ terr: new Array<Terrain | undefined>(n).fill(undefined), haz: new Array<boolean>(n).fill(false), bridge: new Array<TerrainBridge | undefined>(n).fill(undefined), occ: new Array<number>(n).fill(0), blockers: [] });
+
+/** Walkable ground: carved floor that is neither blocking ground nor under a blocker. A bridge is floor. */
+const walkOf = (ctx: Ctx, st: State): boolean[] => ctx.g.floor.map((f, i) => f && !st.haz[i] && st.occ[i] === 0);
+
+/** Reach of each must-point on plain walking and on the 3 × 3-eroded mask, and the number of walkable pieces in each room. */
+function measure(ctx: Ctx, st: State): { plain: boolean[]; eroded: boolean[]; comps: number[] } {
+  const { W, H, g } = ctx;
+  const walk = walkOf(ctx, st);
+  const er = walk.map((ok, i) => {
+    if (!ok) return false;
+    const x = i % W;
+    const y = (i / W) | 0;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || !walk[ny * W + nx]) return false;
+      }
+    return true;
+  });
+  const flood = (mask: boolean[], seeds: number[]): boolean[] => {
+    const seen = new Array<boolean>(W * H).fill(false);
+    const q: number[] = [];
+    for (const s of seeds) if (mask[s] && !seen[s]) (seen[s] = true), q.push(s);
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h]!;
+      const x = i % W;
+      const y = (i / W) | 0;
+      for (const [dx, dy] of NEIGH4) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (mask[ni] && !seen[ni]) (seen[ni] = true), q.push(ni);
+      }
+    }
+    return seen;
+  };
+  const at = (p: TPoint) => p.y * W + p.x;
+  const near = (p: TPoint, r: number): number[] => {
+    const out: number[] = [];
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        const x = p.x + dx;
+        const y = p.y + dy;
+        if (x >= 0 && y >= 0 && x < W && y < H) out.push(y * W + x);
+      }
+    return out;
+  };
+  const plainSeen = flood(walk, [at(g.spawn)]);
+  const erSeen = flood(er, near(g.spawn, 2));
+  const plain = ctx.musts.map((p) => plainSeen[at(p)]!);
+  const eroded = ctx.musts.map((p) => near(p, 1).some((i) => erSeen[i]));
+  const comps = g.rooms.map((_, ri) => {
+    const mask = walk.map((ok, i) => ok && ctx.roomAt[i] === ri);
+    const seen = new Array<boolean>(W * H).fill(false);
+    let n = 0;
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i] || seen[i]) continue;
+      n++;
+      const f = flood(mask, [i]);
+      for (let j = 0; j < f.length; j++) if (f[j]) seen[j] = true;
+    }
+    return n;
+  });
+  return { plain, eroded, comps };
+}
+
+/** Why a state breaks the rules, or null. */
+function broken(ctx: Ctx, st: State): string | null {
+  const m = measure(ctx, st);
+  for (let i = 0; i < ctx.musts.length; i++) {
+    if (ctx.basePlain[i] && !m.plain[i]) return 'cut off';
+    if (ctx.baseEroded[i] && !m.eroded[i]) return 'too narrow';
+  }
+  for (let r = 0; r < m.comps.length; r++) if (m.comps[r]! > ctx.baseComps[r]!) return 'splits a room';
+  // a pool or blocker may not squeeze a bridge made earlier
+  const walk = walkOf(ctx, st);
+  for (const b of st.bridge) if (b && runAcross(ctx.W, ctx.H, walk, b.x, b.y, b.orient) < 3) return 'narrows a bridge';
+  return null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+
+class Tally {
+  total = 0;
+  max = 0;
+  features = 0;
+  failures: TerrainFailure[] = [];
+  lastReason = '';
+  /** Runs `attempt` with fresh draws until it returns true or the draws are used up. */
+  run(feature: string, tries: number, attempt: (n: number) => string | null, quiet = false): boolean {
+    this.features++;
+    let reason = '';
+    for (let n = 1; n <= tries; n++) {
+      this.total++;
+      const r = attempt(n);
+      if (r === null) {
+        if (n > this.max) this.max = n;
+        return true;
+      }
+      reason = r;
+      // nothing a new draw could change
+      if (r === 'no spot' || r === 'no room' || r === 'no floor') {
+        this.max = Math.max(this.max, n);
+        if (!quiet) this.failures.push({ feature, reason, tries: n });
+        else this.lastReason = reason;
+        return false;
+      }
+    }
+    this.max = Math.max(this.max, tries);
+    if (!quiet) this.failures.push({ feature, reason, tries });
+    else this.lastReason = reason;
+    return false;
+  }
+}
+
+const eligibleRooms = (ctx: Ctx, skip: string[] | undefined, minW: number, minH: number): number[] =>
+  ctx.g.rooms.map((r, i) => i).filter((i) => {
+    const r = ctx.g.rooms[i]!;
+    return !r.keepOpen && !(r.kind && skip?.includes(r.kind)) && r.w >= minW && r.h >= minH;
+  });
+
+const roomTiles = (ctx: Ctx, ri: number): number[] => {
+  const out: number[] = [];
+  for (let i = 0; i < ctx.roomAt.length; i++) if (ctx.roomAt[i] === ri) out.push(i);
+  return out;
+};
+
+/** Tiles of walkable ground across a bridge tile (perpendicular to the way over it), the tile included. */
+function runAcross(W: number, H: number, walk: boolean[], x: number, y: number, orient: 'h' | 'v'): number {
+  const [dx, dy] = orient === 'h' ? [0, 1] : [1, 0];
+  let run = 1;
+  for (const sgn of [1, -1])
+    for (let k = 1; ; k++) {
+      const nx = x + dx * k * sgn;
+      const ny = y + dy * k * sgn;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || !walk[ny * W + nx]) break;
+      run++;
+    }
+  return run;
+}
+
+const pick = <T>(rnd: () => number, a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
+
+/**
+ * One band of hazard with its bridges, or the reason it did not fit. The geometric rules (halls, margins, corridor crossings) are
+ * cheap, so up to GEOMETRY_DRAWS lines are drawn for one attempt; only a line that passes them is checked against the whole stop.
+ */
+const GEOMETRY_DRAWS = 160;
+function tryBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): string | null {
+  let why = 'no line';
+  for (let k = 0; k < GEOMETRY_DRAWS; k++) {
+    const s = buildBand(ctx, st, spec, rnd);
+    if (typeof s === 'string') {
+      why = s;
+      if (s === 'no room' || s === 'no floor') return s;
+      continue;
+    }
+    const w = broken(ctx, s);
+    if (w) return w;
+    Object.assign(st, s);
+    return null;
+  }
+  return why;
+}
+
+/** The first tiles across the flow at which a straight band `width` wide keeps the geometric rules (the drawn, wandering line is checked again). */
+function bandLines(ctx: Ctx, axis: 'h' | 'v', width: number, wobble: number, lo: number, hi: number): number[] {
+  const key = `${axis}${width}/${wobble}`;
+  const hit = ctx.lines.get(key);
+  if (hit) return hit;
+  const { W, H, g } = ctx;
+  const out: number[] = [];
+  const flowLen = axis === 'v' ? H : W;
+  for (let c0 = lo; c0 < hi; c0++) {
+    const left = c0;
+    const wd = width;
+    const rooms = new Map<number, [number, number]>();
+    let any = false;
+    let ok = true;
+    for (let f = 0; f < flowLen && ok; f++)
+      for (let k = 0; k < wd && ok; k++) {
+        const cross = left + k;
+        if (cross < 0 || cross >= (axis === 'v' ? W : H)) continue;
+        const i = axis === 'v' ? f * W + cross : cross * W + f;
+        if (!g.floor[i]) continue;
+        any = true;
+        const ri = ctx.roomAt[i]!;
+        if (ri < 0) continue;
+        if (g.rooms[ri]!.keepOpen || ctx.keep[i]) ok = false;
+        const b = rooms.get(ri);
+        if (!b) rooms.set(ri, [cross, cross]);
+        else (b[0] = Math.min(b[0], cross)), (b[1] = Math.max(b[1], cross));
+      }
+    if (!ok || !any || !rooms.size) continue; // a band over corridors only would be a bridge over nothing
+    for (const [ri, [a, b]] of rooms) {
+      const r = g.rooms[ri]!;
+      const [r0, r1] = axis === 'v' ? [r.x, r.x + r.w - 1] : [r.y, r.y + r.h - 1];
+      if (a - r0 < BAND_MARGIN || r1 - b < BAND_MARGIN) ok = false;
+    }
+    if (ok) out.push(c0);
+  }
+  ctx.lines.set(key, out);
+  return out;
+}
+
+function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): State | string {
+  const { W, H, g } = ctx;
+  const axis = spec.axis === 'any' || !spec.axis ? (rnd() < 0.5 ? 'v' : 'h') : spec.axis;
+  const width = randInt(rnd, spec.width[0], spec.width[1]);
+  const bw = Math.max(3, spec.bridge.width ?? 3);
+  const wobble = spec.wobble ?? 0;
+  let room = -1;
+  let lo: number; // the band's line may start anywhere in [lo, hi) across the flow
+  let hi: number;
+  if (spec.scope === 'room') {
+    const cand = eligibleRooms(ctx, spec.skipKinds, spec.minRoom ?? 9, spec.minRoom ?? 9);
+    if (!cand.length) return 'no room';
+    room = pick(rnd, cand);
+    const r = g.rooms[room]!;
+    lo = (axis === 'v' ? r.x : r.y) + BAND_MARGIN + wobble;
+    hi = (axis === 'v' ? r.x + r.w : r.y + r.h) - BAND_MARGIN - width - wobble;
+    if (hi <= lo) return 'room too small';
+  } else {
+    lo = 3;
+    hi = (axis === 'v' ? W : H) - 3 - width;
+  }
+  let c0: number;
+  if (spec.scope === 'map') {
+    // a line whose whole reach keeps clear of halls and mouths and crosses something
+    const cands = bandLines(ctx, axis, width, wobble, lo, hi);
+    if (!cands.length) return 'no line';
+    c0 = pick(rnd, cands);
+  } else c0 = randInt(rnd, lo, hi - 1);
+  // the band's line along the flow
+  const flowLen = axis === 'v' ? H : W;
+  const line: number[] = [];
+  let c = c0;
+  for (let f = 0; f < flowLen; f++) {
+    if (wobble > 0 && rnd() < 0.3) c = Math.max(c0 - wobble, Math.min(c0 + wobble, c + (rnd() < 0.5 ? -1 : 1)));
+    line.push(c);
+  }
+  const s = cloneState(st);
+  const sIdx = (cross: number, flow: number) => (axis === 'v' ? flow * W + cross : cross * W + flow);
+  const strip: number[] = [];
+  for (let f = 0; f < flowLen; f++) for (let k = 0; k < width; k++) strip.push(sIdx(line[f]! + k, f));
+  const inStrip = new Set(strip);
+  const flowOf = (i: number) => (axis === 'v' ? (i / W) | 0 : i % W);
+  const crossOf = (i: number) => (axis === 'v' ? i % W : (i / W) | 0);
+  const orient: 'h' | 'v' = axis === 'v' ? 'h' : 'v';
+  const roomsHit = new Map<number, number[]>();
+  const corr: number[] = [];
+  const corrSet = new Set<number>();
+  for (const i of strip) {
+    if (!g.floor[i]) continue;
+    const ri = ctx.roomAt[i]!;
+    if (spec.scope === 'room' && ri !== room) continue;
+    if (ri >= 0) {
+      if (g.rooms[ri]!.keepOpen) return 'crosses a hall';
+      if (ctx.keep[i]) return 'near a mouth'; // rule 3; a gap in the band would be a ford
+      if (s.bridge[i] || s.haz[i] || s.occ[i]) continue;
+      s.haz[i] = true;
+      s.terr[i] = spec.kind;
+      (roomsHit.get(ri) ?? roomsHit.set(ri, []).get(ri)!).push(i);
+    } else if (ctx.isCorr[i]) {
+      if (!s.bridge[i]) (corr.push(i), corrSet.add(i));
+    }
+  }
+  // a band keeps BAND_MARGIN tiles of floor to either side of it in every room, so no sliver of floor is left against a wall
+  for (const [ri, tiles] of roomsHit) {
+    const r = g.rooms[ri]!;
+    let cLo = Infinity;
+    let cHi = -Infinity;
+    for (const i of tiles) (cLo = Math.min(cLo, crossOf(i))), (cHi = Math.max(cHi, crossOf(i)));
+    const [r0, r1] = axis === 'v' ? [r.x, r.x + r.w - 1] : [r.y, r.y + r.h - 1];
+    if (cLo - r0 < BAND_MARGIN || r1 - cHi < BAND_MARGIN) return 'hugs a wall';
+  }
+  if (spec.scope === 'room' && !roomsHit.size) return 'misses the room';
+  if (spec.scope === 'map' && !roomsHit.size && !corr.length) return 'misses everything';
+  const setBridge = (i: number) => {
+    s.haz[i] = false;
+    s.terr[i] = spec.bridge.ground;
+    s.bridge[i] = { x: i % W, y: (i / W) | 0, orient, look: spec.bridge.look };
+  };
+  // corridors: group the crossing tiles into crossings and bridge the whole corridor stretch inside each box
+  const seen = new Set<number>();
+  for (const start of corr) {
+    if (seen.has(start)) continue;
+    const comp = [start];
+    seen.add(start);
+    for (let h = 0; h < comp.length; h++) {
+      const i = comp[h]!;
+      const x = i % W;
+      const y = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const ni = ny * W + nx;
+          if (!seen.has(ni) && inStrip.has(ni) && ctx.isCorr[ni] && !s.bridge[ni] && corrSet.has(ni)) (seen.add(ni), comp.push(ni));
+        }
+    }
+    let f0 = Infinity;
+    let f1 = -Infinity;
+    let c1 = -Infinity;
+    let c2 = Infinity;
+    for (const i of comp) {
+      f0 = Math.min(f0, flowOf(i));
+      f1 = Math.max(f1, flowOf(i));
+      c2 = Math.min(c2, crossOf(i));
+      c1 = Math.max(c1, crossOf(i));
+    }
+    const span = f1 - f0 + 1;
+    if (span < 3) return 'clips a corridor';
+    if (span > 7) return 'runs along a corridor';
+    for (let f = f0; f <= f1; f++)
+      for (let k = c2; k <= c1; k++) {
+        const i = sIdx(k, f);
+        if (g.floor[i] && ctx.isCorr[i] && !s.bridge[i]) setBridge(i);
+      }
+  }
+  // rooms: bridge slices across the band
+  const [cMin, cMax] = spec.crossings ?? [1, 1];
+  for (const [ri, tiles] of roomsHit) {
+    let fMin = Infinity;
+    let fMax = -Infinity;
+    for (const i of tiles) {
+      fMin = Math.min(fMin, flowOf(i));
+      fMax = Math.max(fMax, flowOf(i));
+    }
+    const len = fMax - fMin + 1;
+    if (len < bw) {
+      // the band only clips the room's edge: leave that floor alone
+      for (const i of tiles) (s.haz[i] = false), (s.terr[i] = st.terr[i]);
+      continue;
+    }
+    const n = len >= bw * 2 + 6 ? randInt(rnd, cMin, cMax) : 1;
+    const starts: number[] = [];
+    for (let k = 0; k < Math.max(1, n); k++) {
+      for (let tries = 0; tries < 6; tries++) {
+        const t = fMin + (len > bw ? Math.floor(rnd() * (len - bw + 1)) : 0);
+        if (starts.every((o) => Math.abs(o - t) >= bw + 2)) {
+          starts.push(t);
+          break;
+        }
+      }
+    }
+    void ri;
+    for (const t of starts) for (const i of tiles) if (flowOf(i) >= t && flowOf(i) < t + bw && s.haz[i]) setBridge(i);
+  }
+  if (!s.haz.some((h, i) => h && !st.haz[i])) return 'nothing left';
+  const walk = walkOf(ctx, s);
+  for (let i = 0; i < s.bridge.length; i++) {
+    const b = s.bridge[i];
+    if (b && !st.bridge[i] && runAcross(W, H, walk, b.x, b.y, b.orient) < 3) return 'narrow bridge';
+  }
+  return s;
+}
+
+function tryPool(ctx: Ctx, st: State, spec: PoolSpec, rnd: () => number): string | null {
+  const cand = eligibleRooms(ctx, spec.skipKinds, spec.minRoom ?? 8, spec.minRoom ?? 8);
+  if (!cand.length) return 'no room';
+  const ri = pick(rnd, cand);
+  const r = ctx.g.rooms[ri]!;
+  const rad = randInt(rnd, spec.radius[0], spec.radius[1]);
+  const m = rad + 2;
+  if (r.w <= 2 * m || r.h <= 2 * m) return 'room too small';
+  const cx = r.x + m + Math.floor(rnd() * (r.w - 2 * m));
+  const cy = r.y + m + Math.floor(rnd() * (r.h - 2 * m));
+  const s = cloneState(st);
+  let n = 0;
+  for (let dy = -rad; dy <= rad; dy++)
+    for (let dx = -rad; dx <= rad; dx++) {
+      const wob = 0.85 + rnd() * 0.3;
+      if (Math.hypot(dx, dy) > rad * wob + 0.2) continue;
+      const i = (cy + dy) * ctx.W + cx + dx;
+      if (ctx.roomAt[i] !== ri || ctx.keep[i] || s.haz[i] || s.occ[i] || s.bridge[i]) continue;
+      s.haz[i] = true;
+      s.terr[i] = spec.kind;
+      n++;
+    }
+  if (!n) return 'empty';
+  const why = broken(ctx, s);
+  if (why) return why;
+  Object.assign(st, s);
+  return null;
+}
+
+/** Every spot in the room a blocker could stand: its footprint and a ring of one tile round it are plain room floor. */
+function blockerSpots(ctx: Ctx, st: State, spec: BlockerSpec, ri: number): number[] {
+  const r = ctx.g.rooms[ri]!;
+  const sz = spec.size;
+  const gap = spec.spacing ?? 2;
+  const out: number[] = [];
+  for (let y = r.y; y <= r.y + r.h - sz; y++)
+    for (let x = r.x; x <= r.x + r.w - sz; x++) {
+      let ok = true;
+      for (let dy = -1; dy <= sz && ok; dy++)
+        for (let dx = -1; dx <= sz && ok; dx++) {
+          const tx = x + dx;
+          const ty = y + dy;
+          const i = ty * ctx.W + tx;
+          if (tx < 0 || ty < 0 || tx >= ctx.W || ty >= ctx.H || ctx.roomAt[i] !== ri || st.haz[i] || st.occ[i]) ok = false;
+          else if (dx >= 0 && dx < sz && dy >= 0 && dy < sz && (ctx.keep[i] || st.bridge[i])) ok = false;
+        }
+      if (!ok) continue;
+      for (const b of st.blockers) {
+        const sepX = Math.max(b.x - (x + sz), x - (b.x + b.w));
+        const sepY = Math.max(b.y - (y + sz), y - (b.y + b.h));
+        if (Math.max(sepX, sepY) < gap) ok = false;
+      }
+      if (ok) out.push(y * ctx.W + x);
+    }
+  return out;
+}
+
+/** One blocker: draws from the spots until one keeps every rule (rule 1, 3, no split room). */
+function tryBlocker(ctx: Ctx, st: State, spec: BlockerSpec, ri: number, rnd: () => number): string | null {
+  const spots = blockerSpots(ctx, st, spec, ri);
+  if (!spots.length) return 'no spot';
+  const sz = spec.size;
+  const at = spots[Math.floor(rnd() * spots.length)]!;
+  const x = at % ctx.W;
+  const y = (at / ctx.W) | 0;
+  const kind = Array.isArray(spec.object) ? pick(rnd, spec.object) : spec.object;
+  const s = cloneState(st);
+  s.blockers.push({ kind, x, y, w: sz, h: sz });
+  for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) s.occ[(y + dy) * ctx.W + x + dx] = s.blockers.length;
+  const why = broken(ctx, s);
+  if (why) return why;
+  Object.assign(st, s);
+  return null;
+}
+
+function applyPatch(ctx: Ctx, st: State, spec: PatchSpec, rnd: () => number): void {
+  if (WALL_TERRAIN.has(spec.terrain)) return;
+  const minArea = spec.minRoomArea ?? 36;
+  for (let ri = 0; ri < ctx.g.rooms.length; ri++) {
+    const r = ctx.g.rooms[ri]!;
+    if (r.keepOpen || (r.kind && spec.skipKinds?.includes(r.kind))) continue;
+    const tiles = roomTiles(ctx, ri);
+    if (tiles.length < minArea) continue;
+    const share = spec.coverage[0] + rnd() * (spec.coverage[1] - spec.coverage[0]);
+    const blobs = randInt(rnd, spec.blobs?.[0] ?? 1, spec.blobs?.[1] ?? 3);
+    const rad = Math.max(1.5, Math.sqrt((tiles.length * share) / blobs / Math.PI));
+    for (let b = 0; b < blobs; b++) {
+      const cx = r.x + rnd() * r.w;
+      const cy = r.y + rnd() * r.h;
+      for (const i of tiles) {
+        if (st.haz[i] || st.bridge[i] || st.occ[i]) continue;
+        const d = Math.hypot((i % ctx.W) + 0.5 - cx, ((i / ctx.W) | 0) + 0.5 - cy);
+        if (d < rad * (0.7 + rnd() * 0.6)) st.terr[i] = spec.terrain;
+      }
+    }
+  }
+}
+
+/**
+ * Puts a terrain option on a carved stop. `rnd` is the stop's terrain stream. Nothing is changed in `grid`; the result lists the
+ * tiles to overwrite, the bridges to draw and the blockers to place.
+ */
+export function applyTerrain(grid: TerrainGrid, spec: TerrainSpec, rnd: () => number): TerrainResult {
+  if (!spec.bands?.length && !spec.pools?.length && !spec.blockers?.length && !spec.patches?.length) return EMPTY;
+  const ctx = buildCtx(grid);
+  const st = emptyState(ctx.W * ctx.H);
+  const tries = spec.tries ?? 24;
+  const t = new Tally();
+  for (const [bi, b] of (spec.bands ?? []).entries()) {
+    if (!WALL_TERRAIN.has(b.kind)) throw new Error(`band kind ${b.kind} does not block`);
+    const n = randInt(rnd, b.count[0], b.count[1]);
+    for (let k = 0; k < n; k++) t.run(`${spec.id}/band${bi}`, tries, () => tryBand(ctx, st, b, rnd));
+  }
+  for (const [pi, p] of (spec.pools ?? []).entries()) {
+    const n = randInt(rnd, p.count[0], p.count[1]);
+    for (let k = 0; k < n; k++) t.run(`${spec.id}/pool${pi}`, tries, () => tryPool(ctx, st, p, rnd));
+  }
+  for (const [bi, b] of (spec.blockers ?? []).entries()) {
+    for (const ri of eligibleRooms(ctx, b.skipKinds, 1, 1)) {
+      const area = roomTiles(ctx, ri).length;
+      if (area < (b.minRoomArea ?? 36)) continue;
+      const n = randInt(rnd, b.perRoom[0], b.perRoom[1]);
+      let placed = 0;
+      // a blocker that finds no spot is dropped, not retried for ever: the room just gets fewer
+      for (let k = 0; k < n; k++) if (t.run(`${spec.id}/blocker${bi}`, tries, () => tryBlocker(ctx, st, b, ri, rnd), true)) placed++;
+      if (placed < b.perRoom[0]) t.failures.push({ feature: `${spec.id}/blocker${bi}/room${ri}`, reason: t.lastReason, tries });
+    }
+  }
+  for (const p of spec.patches ?? []) applyPatch(ctx, st, p, rnd);
+  const tiles: TerrainTile[] = [];
+  const bridges: TerrainBridge[] = [];
+  for (let i = 0; i < st.terr.length; i++) {
+    const tt = st.terr[i];
+    if (tt !== undefined) tiles.push({ x: i % ctx.W, y: (i / ctx.W) | 0, terrain: tt });
+    const b = st.bridge[i];
+    if (b) bridges.push(b);
+  }
+  return { tiles, bridges, blockers: st.blockers, failures: t.failures, attempts: { total: t.total, max: t.max, features: t.features } };
+}
+
+/**
+ * An independent check of a result against the rules, for tests and for the stop validator (6.3). Returns the rules it breaks
+ * (empty: all hold). It does not use the engine's own state: it rebuilds the walkable mask from the grid and the result.
+ */
+export function checkTerrain(grid: TerrainGrid, res: TerrainResult): string[] {
+  const ctx = buildCtx(grid);
+  const { W, H } = ctx;
+  const out: string[] = [];
+  const st = emptyState(W * H);
+  const bridgeAt = new Set(res.bridges.map((b) => b.y * W + b.x));
+  for (const t of res.tiles) {
+    const i = t.y * W + t.x;
+    if (!grid.floor[i]) out.push(`terrain on a wall at ${t.x},${t.y}`);
+    st.terr[i] = t.terrain;
+    if (WALL_TERRAIN.has(t.terrain)) st.haz[i] = true;
+    if (WALL_TERRAIN.has(t.terrain) && bridgeAt.has(i)) out.push(`bridge on blocking ground at ${t.x},${t.y}`);
+  }
+  for (const b of res.bridges) if (!res.tiles.some((t) => t.x === b.x && t.y === b.y && !WALL_TERRAIN.has(t.terrain))) out.push(`bridge without ground at ${b.x},${b.y}`);
+  res.blockers.forEach((b, bi) => {
+    for (let dy = 0; dy < b.h; dy++)
+      for (let dx = 0; dx < b.w; dx++) {
+        const i = (b.y + dy) * W + b.x + dx;
+        if (!grid.floor[i]) out.push(`blocker on a wall at ${b.x},${b.y}`);
+        if (st.occ[i]) out.push(`blockers overlap at ${b.x},${b.y}`);
+        st.occ[i] = bi + 1;
+      }
+  });
+  // rule 3: nothing blocking within two tiles of a mouth, rune, the spawn, a rest stone, the gate (one of a pack spot)
+  for (let i = 0; i < W * H; i++) if ((st.haz[i] || st.occ[i]) && ctx.keep[i]) out.push(`blocks a kept tile at ${i % W},${(i / W) | 0}`);
+  // rule 1 and 3: the route and a 3-wide path
+  const m = measure(ctx, st);
+  ctx.musts.forEach((p, k) => {
+    if (ctx.basePlain[k] && !m.plain[k]) out.push(`rule 1: ${p.x},${p.y} cut off`);
+    if (ctx.baseEroded[k] && !m.eroded[k]) out.push(`rule 3: ${p.x},${p.y} not reachable on a 3-wide path`);
+  });
+  m.comps.forEach((n, r) => {
+    if (n > ctx.baseComps[r]!) out.push(`room ${r} split`);
+  });
+  // rule 3: a bridge is at least three wide (the walkable run across it)
+  const walk = walkOf(ctx, st);
+  for (const b of res.bridges) {
+    const run = runAcross(W, H, walk, b.x, b.y, b.orient);
+    if (run < 3) out.push(`bridge at ${b.x},${b.y} is ${run} wide`);
+  }
+  // rule 4: no band cuts a corridor without a bridge: every corridor tile is walkable
+  for (let i = 0; i < W * H; i++) if (ctx.isCorr[i] && !walk[i]) out.push(`corridor tile ${i % W},${(i / W) | 0} blocked`);
+  // rule 5: halls are untouched
+  grid.rooms.forEach((r) => {
+    if (!r.keepOpen) return;
+    for (const t of res.tiles) if (t.x >= r.x && t.y >= r.y && t.x < r.x + r.w && t.y < r.y + r.h) out.push(`hall touched at ${t.x},${t.y}`);
+    for (const b of res.blockers) if (b.x >= r.x && b.y >= r.y && b.x < r.x + r.w && b.y < r.y + r.h) out.push(`hall touched at ${b.x},${b.y}`);
+  });
+  return [...new Set(out)];
+}
