@@ -63,7 +63,7 @@ import { lookSummary } from './looks.ts';
 import { portraitUrl } from '@art/textures.ts';
 import { net } from '../net.ts';
 import { KIND_COLOR, KIND_ICON, myRun, offerLeft, pickLeft, routeLeft, runClient, runElapsed } from '../run.ts';
-import { renderEventWindow, renderShopWindow } from './runshop.ts';
+import { confirmPurchase, renderEventWindow, renderShopWindow } from './runshop.ts';
 import { pathIcon, pathName, pathTimeText, renderHoldWindow, renderOfferWindow, renderPathWindow, renderRestWindow } from './runpick.ts';
 import { SFX } from '../sound.ts';
 import { bus, client, myPlayer } from '../state.ts';
@@ -1138,6 +1138,11 @@ export class RunUi {
 
   private buy(item: 'runa' | 'party' | 'potion' | 'spirit' | 'sharpen', slot?: number, id?: string, run = myRun()): void {
     if (!run) return;
+    // every purchase spends the team's silver: the first tap or digit arms the card ("Köp för 40?"), the second buys (runshop.ts)
+    if (!confirmPurchase(item, slot, id)) {
+      this.render();
+      return;
+    }
     net.send({ t: 'run', a: 'buy', item, runId: run.id, node: run.node, purse: run.purse, ...(slot !== undefined ? { slot } : {}), ...(id !== undefined ? { id } : {}) });
     SFX.talk();
   }
