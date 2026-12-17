@@ -722,6 +722,15 @@ describe('Lokes list: gear and levels', () => {
     expect(p.inventory[p.selected]?.item).toBe('healing_potion');
   });
 
+  it('an unarmed hero in a dungeon does not hold a selected potion like a weapon', () => {
+    const p = family().players[0]!;
+    p.area = 'saga:run1z0';
+    p.inventory[p.selected] = { item: 'healing_potion', count: 3 };
+    expect(shownHeld(p)).toBeNull();
+    p.inventory[p.selected] = { item: 'runsvard', count: 1 };
+    expect(shownHeld(p)).toBe('runsvard');
+  });
+
   it('an old save puts on its best weapon; gear goes on and off by its rules', () => {
     const { world, players } = family();
     const p = players[0]!;

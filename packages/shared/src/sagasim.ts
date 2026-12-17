@@ -2583,9 +2583,16 @@ export function ensureLevelRewards(p: PlayerState, out?: Change[]): boolean {
   return changed;
 }
 
-/** Outside dungeons, bag selection is for actions only. Wardrobe looks are drawn from the outfit. */
+/**
+ * What a hero holds in hand: the weapon they have on. In dungeons an unarmed hero holds the selected bag item only
+ * when it is a weapon or a tool, so a Läkedryck or a material is never drawn where a weapon should be. Outside
+ * dungeons, bag selection is for actions only. Wardrobe looks are drawn from the outfit.
+ */
 export const shownHeld = (p: PlayerState): string | null => {
   const weapon = p.saga?.gear?.weapon;
-  return weapon ?? (isSagaKey(p.area) ? p.inventory[p.selected]?.item ?? null : null);
+  if (weapon) return weapon;
+  if (!isSagaKey(p.area)) return null;
+  const item = p.inventory[p.selected]?.item;
+  return item && (sagaItem(item)?.kind === 'weapon' || ITEMS[item]?.category === 'tool') ? item : null;
 };
 
