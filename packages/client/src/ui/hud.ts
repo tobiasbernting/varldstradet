@@ -211,8 +211,8 @@ export class Hud {
 
   /**
    * The arrow to the objective's place (plan 5.4): the SAME target the chip names (Völvan, the arch, the villager to hand in to), so a child
-   * has one goal at a time. It shows only when the place is off the screen (then at the edge, pointing the way) or far from the hero (then
-   * under the place); close by there is nothing to point at, and a step with no one place (a task out in the world) has no arrow. The hero
+   * has one goal at a time. It shows only when the place is off the screen, at the edge, pointing the way; on the screen there is nothing to
+   * point at (villagers carry their own ❗ marker), and a step with no one place (a task out in the world) has no arrow. The hero
    * is drawn at the middle of the screen, so the way from there is the way to the target.
    */
   private placeArch(): void {
@@ -233,22 +233,17 @@ export class Hud {
     const cy = vh / 2;
     let x = cx + sx;
     let y = cy + sy;
-    const onScreen = x >= left && x <= right && y >= topMargin && y <= bottom;
-    // close by: on the screen and within a third of its short side
-    const show = !!target && !(onScreen && Math.hypot(sx, sy) < Math.min(vw, vh) * 0.33);
-    this.arch.hidden = !show;
-    if (!show || !target) return;
-    let angle = Math.atan2(sy, sx);
-    if (!onScreen) {
-      // off the screen: along the line from the hero, at the edge
-      const t = Math.min(sx === 0 ? Infinity : (sx > 0 ? right - cx : left - cx) / sx, sy === 0 ? Infinity : (sy > 0 ? bottom - cy : topMargin - cy) / sy);
-      x = cx + sx * t;
-      y = cy + sy * t;
-    } else {
-      // on the screen but far: just under it, pointing up at it
-      y += 64;
-      angle = -Math.PI / 2;
-    }
+    // a villager or the arch on the screen needs no arrow (villagers have their own ❗ over the head, and it would hide them);
+    // the margin keeps it from flickering at the edge
+    const m = 40;
+    const onScreen = x >= left - m && x <= right + m && y >= topMargin - m && y <= bottom + m;
+    this.arch.hidden = !target || onScreen;
+    if (this.arch.hidden || !target) return;
+    // off the screen: along the line from the hero, at the edge
+    const angle = Math.atan2(sy, sx);
+    const t = Math.min(sx === 0 ? Infinity : (sx > 0 ? right - cx : left - cx) / sx, sy === 0 ? Infinity : (sy > 0 ? bottom - cy : topMargin - cy) / sy);
+    x = cx + sx * t;
+    y = cy + sy * t;
     this.arch.style.left = `${Math.round(x - rootBox.left)}px`;
     this.arch.style.top = `${Math.round(y - rootBox.top)}px`;
     this.arch.style.setProperty('--ang', `${angle}rad`);
