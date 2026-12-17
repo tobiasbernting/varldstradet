@@ -8,6 +8,7 @@ export const KIND_ICON: Record<NodeKind, string> = { flock: '⚔️', mini: '�
 export const KIND_COLOR: Record<NodeKind, string> = { flock: '#ff9a3c', mini: '#c07cff', rest: '#4fe39a', boss: '#ffd23f', shop: '#ffd86b', event: '#6ec6ff', treasure: '#5ce0d8', elite: '#ff6a5a' };
 
 export interface RunEnded {
+  discoveries?: { name: string; piece: string; isNew: boolean }[];
   comboFriend?: string;
   outcome: RunOutcome;
   ms: number;
@@ -91,6 +92,6 @@ bus.on('change', (c: Change) => {
     } else if (c.ev === 'offer') {
       runClient.offer = c.offer;
       runClient.offerAt = performance.now();
-    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { comboFriend: combo && combo.hero === client.me && combo.run === runClient.last?.id ? combo.friend : undefined, outcome: c.outcome, ms: c.ms, seeds: c.seeds, silver: c.silver, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals };
+    } else if (c.ev === 'ended' && c.to === client.me) runClient.ended = { comboFriend: combo && combo.hero === client.me && combo.run === runClient.last?.id ? combo.friend : undefined, outcome: c.outcome, ms: c.ms, seeds: c.seeds, silver: c.silver, zones: c.zones, runor: c.runor, level: c.level, spiritUsed: c.spiritUsed, path: c.path, trophy: c.trophy, trophyWhere: c.trophyWhere, medals: c.medals, discoveries: c.discoveries };
   } else if (c.t === 'seed' && c.ev === 'tree' && c.to === client.me) runClient.tree = { seeds: c.seeds, earned: c.earned, tree: c.tree, stage: c.stage };
 });

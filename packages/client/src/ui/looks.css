@@ -412,3 +412,11 @@
   display: block;
   margin: 0 auto;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .loot-look { animation: discovery-reveal 350ms ease-out both; }
+  @keyframes discovery-reveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

@@ -552,6 +552,8 @@ export function awardLooks(p: PlayerState, dungeon: DungeonId, level: number, rn
   // fully shining after eight
   const sets = setsOf(dungeon);
   const had = new Set(Object.keys(owned));
+  const wholeBefore = new Set(sets.filter((set) => set.pieces.every((piece) => ownsLook(prog, piece.id))).map((set) => set.id));
+  const shiningBefore = new Set(sets.filter((set) => setComplete(prog, set)).map((set) => set.id));
   const eligible = nextLookSets(prog, dungeon);
   if (eligible.length) {
     const set = pick(eligible, rnd);
@@ -589,8 +591,10 @@ export function awardLooks(p: PlayerState, dungeon: DungeonId, level: number, rn
   }
 
   if (prog.treasureGoal && tierOf(prog, prog.treasureGoal) > 0) delete prog.treasureGoal;
+  const completedSets = sets.filter((set) => !wholeBefore.has(set.id) && set.pieces.every((piece) => ownsLook(prog, piece.id))).map((set) => set.name);
+  const shiningSets = sets.filter((set) => !shiningBefore.has(set.id) && setComplete(prog, set)).map((set) => set.name);
   syncLooks(p);
-  if (reward.drops.length || reward.ways.length) out.push({ t: 'loot', to: p.id, from: DUNGEONS[dungeon].name, items: [], stars: 0, looks: { drops: reward.drops, ways: reward.ways, titles: reward.titles, dungeon, level } });
+  if (reward.drops.length || reward.ways.length) out.push({ t: 'loot', to: p.id, from: DUNGEONS[dungeon].name, items: [], stars: 0, looks: { drops: reward.drops, ways: reward.ways, titles: reward.titles, dungeon, level, completedSets, shiningSets } });
   out.push(playerChange(p));
   return reward;
 }

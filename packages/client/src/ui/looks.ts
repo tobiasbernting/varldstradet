@@ -540,7 +540,7 @@ export function lootLookCard(code: string, pieceId: string, lines: string[], onW
   el.append(lookPreview(code, 6));
   const col = h('div', { class: 'col' }, h('b', { class: 'nm' }, lookPiece(pieceId)?.name ?? ''));
   for (const l of lines) col.append(h('span', { class: 'ln' }, l));
-  if (d) col.append(h('span', { class: 'stars' }, `${stars(d.tier)} ${LOOK_TIER_NAMES[d.tier - 1]}`));
+  if (d) col.append(h('span', { class: 'stars', 'aria-hidden': 'true' }, stars(d.tier)));
   if (onWear) {
     const b = h('button', { class: 'wear-btn', type: 'button', 'aria-label': `${LOOK_T.lootWear}: ${lookPiece(pieceId)?.name ?? ''}` }, `✔ ${LOOK_T.lootWear}`);
     onTap(b, () => {
@@ -572,18 +572,18 @@ export function lookSummary(): HTMLElement | null {
   if (!lastDrops || Date.now() - lastDrops.at > 30 * 60_000) return null;
   const { looks } = lastDrops;
   const row = h('div', { class: 'look-summary', role: 'group', 'aria-label': LOOK_T.lootHead });
-  row.append(h('b', { class: 'hd' }, `✨ ${LOOK_T.lootHead}`));
+  row.append(h('b', { class: 'hd' }, `✨ ${LOOK_T.lootHead}`), h('span', null, LOOK_T.lootPermanent), h('span', null, LOOK_T.lootTemporary));
   for (const d of looks.drops) {
     const p = lookPiece(d.piece);
     if (!p) continue;
-    row.append(h('span', { class: 'chip' }, h('img', { src: lookIconUrl(encodeLook(d.piece, d.tier)), alt: '', draggable: 'false' }), h('span', null, `${p.name} ${stars(d.tier)}${d.isNew ? ` (${LOOK_T.lootNew.replace(': {name}', '')})` : ''}`)));
+    row.append(h('span', { class: 'chip' }, h('img', { src: lookIconUrl(encodeLook(d.piece, d.tier)), alt: '', draggable: 'false' }), h('span', null, `${p.name} ${stars(d.tier)} (${d.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine})`)));
   }
   for (const d of looks.pet?.drops ?? []) {
     const p = lookPiece(d.piece);
     if (!p) continue;
-    row.append(h('span', { class: 'chip' }, h('img', { src: lookIconUrl(encodeLook(d.piece, d.tier)), alt: '', draggable: 'false' }), h('span', null, `🐾 ${p.name} ${stars(d.tier)}${d.isNew ? ` (${LOOK_T.lootNew.replace(': {name}', '')})` : ''}`)));
+    row.append(h('span', { class: 'chip' }, h('img', { src: lookIconUrl(encodeLook(d.piece, d.tier)), alt: '', draggable: 'false' }), h('span', null, `🐾 ${p.name} ${stars(d.tier)} (${d.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine})`)));
   }
   for (const t of looks.titles) row.append(h('span', { class: 'chip' }, `👑 ${t}`));
   if (looks.ways.length) row.append(h('span', { class: 'chip' }, `🎨 ${LOOK_T.ways}`));
-  return row.childElementCount > 1 ? row : null;
+  return looks.drops.length || looks.pet?.drops.length || looks.titles.length || looks.ways.length ? row : null;
 }

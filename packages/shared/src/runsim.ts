@@ -184,6 +184,7 @@ export interface RunState {
   earned: Record<string, number>;
   /** The trophy each player was given by the win (shown in the loot window and the summary; never saved). */
   trophies?: Record<string, { item: string; level: number; where: string }>;
+  discoveries?: Record<string, { name: string; piece: string; isNew: boolean }>;
   /** The fraction of a sagafrö each player is owed by the bonuses (whole seeds are paid; never saved). */
   carry: Record<string, number>;
   paid: Set<string>;
@@ -1630,7 +1631,9 @@ function victory(farm: WorldState, run: RunState): Change[] {
       (run.trophies ??= {})[p.id] = award;
       out.push({ t: 'loot', to: p.id, from: RUN_T.trophyFrom, items: [{ item: award.item, count: 1 }], stars: 0 });
     }
-    awardLooks(p, boss, run.level, lookRng(p, boss), out);
+    const looks = awardLooks(p, boss, run.level, lookRng(p, boss), out);
+    const discovery = looks?.drops.find((d) => d.signature) ?? looks?.drops.find((d) => d.isNew) ?? looks?.drops[0];
+    if (discovery) (run.discoveries ??= {})[p.id] = { name: p.name, piece: discovery.piece, isNew: discovery.isNew };
     awardPetLooks(farm, p, boss, run.level, out);
     const s = runSaveOf(p);
     s.wins++;
@@ -1806,7 +1809,7 @@ export function endRun(farm: WorldState, run: RunState, outcome: RunOutcome, ctx
     sendHome(farm, p, out);
     if (p.id !== except)
       out.push(
-        { t: 'run', ev: 'ended', to: p.id, outcome: run.outcome, ms: Math.round(run.elapsed), seeds: run.earned[p.id] ?? 0, zones: s.zones, runor: [...run.runor, ...(run.hold[p.id] ?? []).map((h) => h.id)], level: run.level, spiritUsed: run.spiritUsed, path: run.path.map((n) => run.plan.route.nodes[n]!.kind), silver, medals: [1, 2, 3].map((m) => Object.values(run.medals).filter((x) => x === m).length) as [number, number, number], ...(run.trophies?.[p.id] ? { trophy: run.trophies[p.id]!.item, trophyWhere: run.trophies[p.id]!.where } : {}) },
+        { t: 'run', ev: 'ended', to: p.id, outcome: run.outcome, ms: Math.round(run.elapsed), seeds: run.earned[p.id] ?? 0, zones: s.zones, runor: [...run.runor, ...(run.hold[p.id] ?? []).map((h) => h.id)], level: run.level, spiritUsed: run.spiritUsed, path: run.path.map((n) => run.plan.route.nodes[n]!.kind), silver, discoveries: Object.entries(run.discoveries ?? {}).filter(([id]) => id !== p.id).map(([, discovery]) => discovery), medals: [1, 2, 3].map((m) => Object.values(run.medals).filter((x) => x === m).length) as [number, number, number], ...(run.trophies?.[p.id] ? { trophy: run.trophies[p.id]!.item, trophyWhere: run.trophies[p.id]!.where } : {}) },
         toast(p.id, fmt(RUN_T.summary, { time: fmtDuration(run.elapsed), seeds: run.earned[p.id] ?? 0 })),
         playerChange(p),
       );
