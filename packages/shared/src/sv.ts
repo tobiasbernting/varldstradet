@@ -2102,6 +2102,7 @@ export const STORY_PROP_NAMES: Record<string, string> = {
 export const SURVIVOR_TEXT = {
   name: 'Sårad vandrare',
   offer: 'Någon ligger skadad bland vraken. Hjälp den, om ni vill.',
-  saved: 'Vandraren är räddad! Den ger er hacksilver.',
+  start: 'Hugg av repen, så blir vandraren fri!',
+  saved: 'Vandraren är fri! Tack, säger den, och ger er hacksilver.',
   fallback: 'Vandraren kom undan på egen hand. Inget är förlorat.',
 } as const;

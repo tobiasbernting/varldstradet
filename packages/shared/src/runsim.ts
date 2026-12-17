@@ -96,7 +96,8 @@ import { defaultPath, pathDef, pathsOf } from './paths.ts';
 import { canSharpen, heldEffect, offerFor, partyRuna, runa, runaOfRarity, setEffect, tagCounts, type OfferSource, type RunRarity, type RunTag, type RunaHeld } from './runor.ts';
 import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routePreview, routeSnap, type RunPlan } from './runmap.ts';
 import { SHOP_LEGENDARY_ROW, SHOP_PRICE, SHOP_POTIONS, SHOP_SLOTS, SILVER, defaultChoice, eventDef, packSilver, pickEvent, seedsFromSilver, AMBUSH, type EventOutcome } from './events.ts';
-import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
+import { acceptSurvivor, newSurvivor, stepSurvivor, survivorSilver, type SurvivorState } from './survivor.ts';
+import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, SURVIVOR_TEXT, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
 import {
   farmOf,
   getArea,
@@ -160,6 +161,8 @@ export interface RunState {
   forceDish?: string;
   /** Skogen rör sig: the waves so far, when the next comes (run time), and the monsters of the wave now. */
   ambush?: { wave: number; count: number; nextAt: number; mobs: number[] };
+  /** The stop's survivor (survivor.ts), when it has one: free to ignore, one payout, nothing lost for skipping or failing. */
+  survivor?: SurvivorState;
   /** Development-only rescue lesson, kept separate from normal events. */
   frostRescue?: { stage: 1 | 2; ice: number; until: number; saved: boolean };
   /** Development only (the dev message `runnext` with kind `ambush`): the next Händelse is this one. */
@@ -852,6 +855,9 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
   run.horn = isFlockLike(z.kind) || z.kind === 'mini' || z.kind === 'boss';
   delete run.ambush;
   delete run.frostRescue;
+  // a stop with a survivor (an aftermath of the story roll): the offer is a toast, nothing starts until someone hits the bonds
+  delete run.survivor;
+  if (inst.survivor !== undefined) run.survivor = newSurvivor(node);
   run.phase = 'stop';
   run.offers = {};
   delete run.offerUntil;
@@ -867,6 +873,7 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
     if (p.online) {
       placeIn(farm, p, key, inst.start.x, inst.start.y, 'up', out);
       out.push(banner(p.id, key, z.name, z.intro, 'enter'));
+      if (run.survivor) out.push(toast(p.id, SURVIVOR_TEXT.offer));
     } else {
       p.area = key;
       p.x = inst.start.x * TILE + TILE / 2;
@@ -1553,6 +1560,7 @@ function watchStop(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
   }
   if (z.kind === 'rest') restHeal(farm, run, inst, out);
   if (run.frostRescue) return [...out, ...tickFrostRescue(farm, run, area, inst, ctx)];
+  if (run.survivor) out.push(...tickSurvivor(farm, run, area, inst));
   // Stjärnmonster that fell: hacksilver and sagafrön
   (inst.starsDown ?? []).forEach((stars, i) => {
     const k = `${run.node}:star:${i}`;
@@ -1713,6 +1721,37 @@ function endFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst:
   delete run.ambush;
   for (const q of humans(farm, run)) out.push(toast(q.id, RUN_T.frostFallback));
   return [...out, ...startRoute(farm, run)];
+}
+
+/** The stop's survivor, one tick: the first blow on the bonds accepts, freeing it pays once; a lost target, a wipe or the clock end it for free. */
+function tickSurvivor(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance): Change[] {
+  const out: Change[] = [];
+  let s = run.survivor!;
+  const id = inst.survivor;
+  if (s.stage === 'saved' || s.stage === 'ended' || id === undefined) return out;
+  const mob = inst.mobs[id];
+  if (s.stage === 'waiting') {
+    if (!mob || mob.hp >= mob.max) return out;
+    s = run.survivor = acceptSurvivor(s, id, run.elapsed);
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.start));
+  }
+  const step = stepSurvivor(s, { elapsed: run.elapsed, targetHere: !!mob, freed: inst.rescueBroken === id, wiped: inst.wipeAt !== undefined });
+  run.survivor = step.state;
+  if (step.event === 'pay') {
+    delete inst.rescueBroken;
+    run.purse += survivorSilver(run.level);
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.saved));
+    out.push(stateChange(farm, run));
+  } else if (step.event === 'end') {
+    // (it got away on its own: the bonds are gone, nothing is lost and nothing is paid)
+    if (mob) {
+      delete inst.mobs[id];
+      delete area.animals[id];
+      out.push({ t: 'animal', id, animal: null, area: run.key });
+    }
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.fallback));
+  }
+  return out;
 }
 
 function tickFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance, ctx: SimCtx): Change[] {
