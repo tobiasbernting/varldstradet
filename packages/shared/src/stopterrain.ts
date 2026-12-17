@@ -2,7 +2,8 @@
 // rooms, corridors, spawn, runes, rest stones, gate, pack spots, landmark), draws the stop's terrain option on it with the TERRAIN
 // stream, and checks the result. A try that leaves a feature out or breaks a rule is made again from the next draw of the terrain
 // stream (a counter, so a seed always ends on the same try); when every try of a layout fails, `planStop` takes the next attempt of
-// the layout stream. There is no fallback. A base kit's option is `plain` and costs nothing: no grid is built.
+// the layout stream. There is no fallback. A feature that no room of the stop can take at all (the engine's `no room`) is left out of
+// that stop: a river that does not fit a small stop's rooms does not run through it. A base kit's option is `plain` and costs nothing: no grid is built.
 import { hashInts, mulberry32 } from './rng.ts';
 import { MAP_H, MAP_W } from './types.ts';
 import type { NodeKind } from './run.ts';
@@ -71,6 +72,8 @@ export function terrainGrid(geo: StopGeometry, kind: NodeKind, packs: number[][]
   });
   const solidTiles: TPoint[] = [];
   for (const r of geo.rooms) if (r.landmark) for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 4; dx++) solidTiles.push({ x: r.landmark.x + dx, y: r.landmark.y + dy });
+  // a rest stone stands on its tile too (the dungeon builder puts it on the room's middle)
+  solidTiles.push(...rests);
   return { w: MAP_W, h: MAP_H, floor, corridor, rooms, mouths, spawn: roomCentre(geo.rooms[start]!), runes, rests, gates, targets, members, solidTiles };
 }
 
@@ -96,7 +99,10 @@ export function drawTerrain(inp: { spec: TerrainSpec; kind: NodeKind; seed: numb
   for (let t = 0; t < TERRAIN_TRIES; t++) {
     const rnd = inp.layoutAttempt === 0 && t === 0 ? inp.streams.terrain : mulberry32(hashInts(inp.seed, inp.node, TERRAIN_SALT, inp.look.terrain, inp.layoutAttempt * 64 + t));
     const res: TerrainResult = applyTerrain(grid, inp.spec, rnd);
-    const why = res.failures.length ? `failed: ${res.failures[0]!.feature} ${res.failures[0]!.reason}` : checkTerrain(grid, res)[0];
+    // a feature no room of this stop can take ('no room': too small or too crowded, whatever is drawn) is left out of this stop; any
+    // other failure is a bad draw, and the try is made again
+    const bad = res.failures.filter((f) => f.reason !== 'no room');
+    const why = bad.length ? `failed: ${bad[0]!.feature} ${bad[0]!.reason}` : checkTerrain(grid, res)[0];
     if (!why) {
       terrainLog.stops++;
       terrainLog.tries[t] = (terrainLog.tries[t] ?? 0) + 1;

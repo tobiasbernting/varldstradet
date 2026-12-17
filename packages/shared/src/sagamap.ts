@@ -349,7 +349,18 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       }
     return false;
   };
-  const free = (x: number, y: number): boolean => isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined && !WALL_TERRAIN.has(T[tileIndex(STANDARD_MAP, x, y)]!) && T[tileIndex(STANDARD_MAP, x, y)] !== 'bridge';
+  // The terrain engine measured its paths without the decor and the torches, which stand along the walls: they keep three tiles from its
+  // hazards, bridges and blockers, so they never narrow a way between a wall and the terrain.
+  const nearTerrain = new Uint8Array(MAP_W * MAP_H);
+  if (terr) {
+    const mark = (x0: number, y0: number, w: number, h: number) => {
+      for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (inBounds(STANDARD_MAP, x, y)) nearTerrain[tileIndex(STANDARD_MAP, x, y)] = 1;
+    };
+    for (const t of terr.tiles) if (WALL_TERRAIN.has(t.terrain) || t.terrain === 'bridge') mark(t.x, t.y, 1, 1);
+    for (const b of terr.blockers) mark(b.x, b.y, b.w, b.h);
+  }
+  const free = (x: number, y: number): boolean =>
+    isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined && !WALL_TERRAIN.has(T[tileIndex(STANDARD_MAP, x, y)]!) && T[tileIndex(STANDARD_MAP, x, y)] !== 'bridge' && !nearTerrain[tileIndex(STANDARD_MAP, x, y)];
   const px = (t: number): number => t * TILE + TILE / 2;
 
   def.rooms.forEach((r, ri) => {

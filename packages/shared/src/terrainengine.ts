@@ -358,7 +358,26 @@ function broken(ctx: Ctx, st: State): string | null {
   // a pool or blocker may not squeeze a bridge made earlier
   const walk = walkOf(ctx, st);
   for (const b of st.bridge) if (b && runAcross(ctx.W, ctx.H, walk, b.x, b.y, b.orient) < 3) return 'narrows a bridge';
+  if (!decksLand(ctx, st, walk)) return 'blocks a bridge';
   return null;
+}
+
+/** Every plank of every deck ends on walkable ground at both ends (the tile past the deck along the way over it). */
+function decksLand(ctx: Ctx, st: State, walk: boolean[]): boolean {
+  const { W, H } = ctx;
+  for (const b of st.bridge) {
+    if (!b) continue;
+    const [ax, ay] = b.orient === 'h' ? [1, 0] : [0, 1];
+    for (const sgn of [1, -1]) {
+      const nx = b.x + ax * sgn;
+      const ny = b.y + ay * sgn;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) return false;
+      const o = st.bridge[ny * W + nx];
+      if (o && o.orient === b.orient) continue; // the deck goes on
+      if (!walk[ny * W + nx] || o) return false;
+    }
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -663,10 +682,10 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
   const corrSet = new Set<number>();
   if (spec.scope === 'map')
     for (const i of strip) if (g.floor[i] && ctx.isCorr[i] && !s.bridge[i]) (corr.push(i), corrSet.add(i));
-  const setBridge = (i: number) => {
+  const setBridge = (i: number, way: 'h' | 'v' = orient) => {
     s.haz[i] = false;
     s.terr[i] = 'bridge';
-    s.bridge[i] = { x: i % W, y: (i / W) | 0, orient, look: spec.bridge.look, over: overOf(spec.kind) };
+    s.bridge[i] = { x: i % W, y: (i / W) | 0, orient: way, look: spec.bridge.look, over: overOf(spec.kind) };
   };
   // corridors: group the crossing tiles into crossings and bridge the whole corridor stretch inside each box
   const seen = new Set<number>();
@@ -700,10 +719,21 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
     const span = f1 - f0 + 1;
     if (span < 3) return 'clips a corridor';
     if (span > 7) return 'runs along a corridor';
+    // the deck runs the way the corridor does: along x when the corridor goes on past both sides of the box along x
+    const xs = comp.map((i) => i % W);
+    const ys = comp.map((i) => (i / W) | 0);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const ym = (y0 + y1) >> 1;
+    const xm = (x0 + x1) >> 1;
+    const alongX = x0 > 0 && x1 < W - 1 && g.floor[ym * W + x0 - 1] && g.floor[ym * W + x1 + 1];
+    const alongY = y0 > 0 && y1 < H - 1 && g.floor[(y0 - 1) * W + xm] && g.floor[(y1 + 1) * W + xm];
+    // a crossing at a bend has no straight way over it: a deck there would end on a wall
+    if (alongX === alongY) return 'crosses a bend';
+    const way: 'h' | 'v' = alongX ? 'h' : 'v';
     for (let f = f0; f <= f1; f++)
       for (let k = c2; k <= c1; k++) {
         const i = sIdx(k, f);
-        if (g.floor[i] && ctx.isCorr[i] && !s.bridge[i]) setBridge(i);
+        if (g.floor[i] && ctx.isCorr[i] && !s.bridge[i]) setBridge(i, way);
       }
   }
   // rooms: bridge slices across the band
@@ -726,7 +756,10 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
     for (let k = 0; k < Math.max(1, n); k++) {
       for (let tries = 0; tries < 6; tries++) {
         const t = fMin + (len > bw ? Math.floor(rnd() * (len - bw + 1)) : 0);
-        if (starts.every((o) => Math.abs(o - t) >= bw + 2)) {
+        // a deck stands where the band runs straight, so every plank lands on the floor beside it
+        let straight = true;
+        for (let f = t + 1; f < t + bw && f < line.length; f++) if (line[f] !== line[t]) straight = false;
+        if (straight && starts.every((o) => Math.abs(o - t) >= bw + 2)) {
           starts.push(t);
           break;
         }
@@ -737,6 +770,7 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
   }
   if (!s.haz.some((h, i) => h && !st.haz[i])) return 'nothing left';
   const walk = walkOf(ctx, s);
+  if (!decksLand(ctx, s, walk)) return 'bridge lands on the hazard';
   for (let i = 0; i < s.bridge.length; i++) {
     const b = s.bridge[i];
     if (b && !st.bridge[i] && runAcross(W, H, walk, b.x, b.y, b.orient) < 3) return 'narrow bridge';
