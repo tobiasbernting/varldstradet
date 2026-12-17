@@ -6,9 +6,9 @@
 import { ELEMENT_NAMES, FIGHT_UI, HUGIN_T, MOB_FLAG, POWER_NAMES, PIP_MAX, SAGA_BOSSES, TILE, fmt, isHomeKey, isSagaKey } from '@varldstradet/shared';
 import { huginCanvas, type HuginPose } from '@art/hugin.ts';
 import { calm, prefs } from '../a11y.ts';
-import { HUGIN, TIPS, TipQueue, lessonKey, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, recoveryTip, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
 import { myRun } from '../run.ts';
-import { FLAG, inSaga, myClass, pipsOf, sagaSnap } from '../saga.ts';
+import { FLAG, inSaga, myClass, pipsOf, potionCount, sagaSnap } from '../saga.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { tone } from '../sound.ts';
 import { announce } from './access.ts';
@@ -92,6 +92,9 @@ const FLY_IN = 850;
 const FLY_OUT = 700;
 
 class Hugin {
+  private lastMarkHit = -Infinity;
+  private wasDown = false;
+  private bossNearlyDefeated = false;
   readonly queue = new TipQueue(tipStore, () => prefs().hugin);
   private root = h('div', { class: 'hugin', hidden: true });
   private bird = h('div', { class: 'hugin-bird', 'aria-hidden': 'true' });
@@ -128,6 +131,9 @@ class Hugin {
     document.addEventListener('vt:prefs', () => {
       if (!prefs().hugin) {
         this.queue.clear();
+        this.lastMarkHit = -Infinity;
+        this.wasDown = false;
+        this.bossNearlyDefeated = false;
         this.thank();
       }
     });
@@ -192,6 +198,9 @@ class Hugin {
     if (context !== this.context) {
       this.context = context;
       this.queue.clear();
+      this.lastMarkHit = -Infinity;
+      this.wasDown = false;
+      this.bossNearlyDefeated = false;
       this.thank();
     }
     if (this.up) {
@@ -324,6 +333,9 @@ class Hugin {
     bus.on('welcome', lobby);
     bus.on('area', () => {
       this.queue.clear();
+      this.lastMarkHit = -Infinity;
+      this.wasDown = false;
+      this.bossNearlyDefeated = false;
       lobby();
     });
     bus.on('medal', () => this.offer('medal'));
@@ -333,7 +345,10 @@ class Hugin {
       else if (c.t === 'spell' && c.by === client.me && c.spell === 'skoldmur') this.offer('parry');
       else if (c.t === 'hit' && c.kind === 'near' && c.on === client.me) this.offer('near');
       else if (c.t === 'hit' && c.weak && myRun()) this.offer('weak', { element: ELEMENT_NAMES[myRun()!.weak] ?? '' });
-      else if (c.t === 'hit' && c.mark && c.on === client.me && (c.kind === 'dmg' || c.kind === 'block')) this.offer('mark', { n: c.n });
+      else if (c.t === 'hit' && c.mark && c.on === client.me && (c.kind === 'dmg' || c.kind === 'block')) {
+        if (c.kind === 'dmg' && c.n > 0) this.lastMarkHit = performance.now();
+        this.offer('mark', { n: c.n });
+      }
       else if (c.t === 'hit' && c.kind === 'combo' && c.by) {
         const name = (id: string): string => (id.startsWith('pet:') ? FIGHT_UI.petName : (client.world?.players[id]?.name ?? ''));
         this.offer('samslag', { a: name(c.by[0]), b: name(c.by[1]) });
@@ -361,7 +376,17 @@ class Hugin {
         if (z.kind === 'orb') this.offer('orb');
         else if (z.kind === 'gold') this.offer('ring');
       }
-      if ((snap.f[client.me]?.[2] ?? 0) & FLAG.down && (myRun()?.level ?? 0) >= 2) this.offer('wipe');
+      const boss = snap.b && snap.m[snap.b.id];
+      if (boss && boss[1] > 0 && boss[0] > 0 && boss[0] / boss[1] <= 0.2) this.bossNearlyDefeated = true;
+      const down = !!((snap.f[client.me]?.[2] ?? 0) & FLAG.down);
+      if (down && !this.wasDown) {
+        const tip = recoveryTip({ bossNearlyDefeated: !!snap.b && this.bossNearlyDefeated, recentMark: performance.now() - this.lastMarkHit < 15000, potionAvailable: potionCount() > 0 });
+        if (tip) this.offer(tip);
+        else if ((myRun()?.level ?? 0) >= 2) this.offer('wipe');
+        this.lastMarkHit = -Infinity;
+        this.bossNearlyDefeated = false;
+      }
+      this.wasDown = down;
       // Stjärnmonster, Hornet, Gillet, Skogen rör sig
       const me = myPlayer();
       if (me && Object.values(animals).some((a) => !!a.stars && Math.hypot(a.x - me.x, a.y - me.y) < 10 * TILE)) this.offer('star');

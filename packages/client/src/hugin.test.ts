@@ -2,7 +2,7 @@
 // each, held back by a mark about to land, a boss that has just woken and an open window, with a breath between two).
 import { describe, expect, it } from 'vitest';
 import { CLASS_IDS } from '@varldstradet/shared';
-import { HUGIN, TIPS, TipQueue, lessonKey, tipFor, type Guards, type TipStore } from './hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, recoveryTip, tipFor, type Guards, type TipStore } from './hugin.ts';
 
 const free: Guards = { markSoon: false, bossYoung: false, windowOpen: false };
 const store = (): TipStore & { ids: Set<string> } => {
@@ -12,7 +12,7 @@ const store = (): TipStore & { ids: Set<string> } => {
 
 describe('the registry', () => {
   it('covers what the fight has now', () => {
-    expect(TIPS.map((t) => t.id)).toEqual(['menu', 'auto', 'pips3', 'combo', 'interrupt', 'open', 'shield', 'dunk', 'mark', 'skull', 'orb', 'ring', 'samslag', 'medal', 'wipe', 'star', 'horn', 'dish', 'weak', 'parry', 'near', 'ambush']);
+    expect(TIPS.map((t) => t.id)).toEqual(['menu', 'auto', 'pips3', 'combo', 'interrupt', 'open', 'shield', 'dunk', 'mark', 'skull', 'orb', 'ring', 'samslag', 'medal', 'fallBoss', 'fallPotion', 'fallMark', 'wipe', 'star', 'horn', 'dish', 'weak', 'parry', 'near', 'ambush']);
     expect(new Set(TIPS.map((t) => t.id)).size).toBe(TIPS.length);
   });
   it('every tip has one picture and one short sentence with nothing left to fill in, for every class and for none', () => {
@@ -125,5 +125,15 @@ describe('lesson ownership', () => {
     expect(lessonKey('Ada', 'krigare', 'menu')).not.toBe(lessonKey('Bo', 'krigare', 'menu'));
     expect(lessonKey('Ada', 'krigare', 'menu')).toBe(lessonKey('Ada', 'magiker', 'menu'));
     expect(lessonKey('Ada', 'krigare', 'pips3')).not.toBe(lessonKey('Ada', 'magiker', 'pips3'));
+  });
+});
+
+
+describe('recovery lesson selection', () => {
+  it('uses the strongest observed evidence and otherwise stays quiet', () => {
+    expect(recoveryTip({ bossNearlyDefeated: true, recentMark: true, potionAvailable: true })).toBe('fallBoss');
+    expect(recoveryTip({ bossNearlyDefeated: false, recentMark: true, potionAvailable: true })).toBe('fallMark');
+    expect(recoveryTip({ bossNearlyDefeated: false, recentMark: false, potionAvailable: true })).toBe('fallPotion');
+    expect(recoveryTip({ bossNearlyDefeated: false, recentMark: false, potionAvailable: false })).toBeNull();
   });
 });
