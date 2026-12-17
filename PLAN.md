@@ -8,6 +8,7 @@
 | 2 | [Playing together](plans/02-playing-together.md) | Each player chooses whether to join and can see the consequences of shared decisions. | Agree on arch layout with plan 1. Voting and shop work can start independently. |
 | 3 | [Routes and encounters](plans/03-routes-and-encounters.md) | Forks communicate meaningful differences. Both Vulkan branches reconnect. | Geometry can ship independently. Reuse plan 2’s voting behavior for new events. |
 | 4 | [Rewards, discoveries and replay](plans/04-rewards-and-replay.md) | Players can follow collection goals and understand repeated victories and changing routes. | Shipped; family and device checks remain. |
+| 5 | [Less clutter, more saga](plans/05-ui-redesign.md) | The combat screen shows one route chip, one message and six illustrated numbered slots, with no function lost. | Function inventory first. V3 prototype as visual reference. |
 
 The linked plans record shipped work and outstanding checks. Keep experiments isolated until their playtest criteria are met.
 
