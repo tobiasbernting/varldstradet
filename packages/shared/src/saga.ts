@@ -6,6 +6,7 @@
 import { NEW_SAGA_MOBS } from './mobs.ts';
 import { PETS } from './pets.ts';
 import type { NodeKind } from './run.ts';
+import type { RoomShape } from './roomshape.ts';
 import type { Outfit, PlayerState, Terrain } from './types.ts';
 import type { LookOwn, LookWear } from './looks.ts';
 
@@ -751,6 +752,16 @@ export interface SagaRoom {
   stars?: (0 | 1 | 2)[][];
   /** The way into this room is closed until the mid-boss falls. */
   gated?: boolean;
+  /** The room's outline inside its rectangle (roomshape.ts); left out: the whole rectangle, as every hand-made dungeon is. */
+  shape?: RoomShape;
+  /** Salt of a cave's outline. */
+  shapeSeed?: number;
+  /** Where each pack stands (tile of the pack's middle; its members stand round it): `spots[pack]`. Left out: along the room's long side. */
+  spots?: { x: number; y: number }[];
+  /** A landmark of 4 × 4 tiles in the room: the object kind and the tile of its top-left corner. */
+  landmark?: { kind: string; x: number; y: number };
+  /** Tiles nothing may stand within two tiles of (the exit room's rune places). */
+  clear?: { x: number; y: number }[];
 }
 
 export interface SagaDungeonDef {
@@ -770,6 +781,8 @@ export interface SagaDungeonDef {
   rooms: SagaRoom[];
   /** Corridors between rooms (room indices), carved three tiles wide. */
   links: [number, number][];
+  /** The way of each corridor as corner points (straight lines between them, from the middle of one room to the middle of the other). Left out: routed around the rooms. */
+  paths?: [number, number][][];
   mini: string;
   boss: string;
   /** Things to put around the rooms (object kinds). */
