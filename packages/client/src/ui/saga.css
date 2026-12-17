@@ -2543,3 +2543,19 @@ body.dev-pad .saga-explain .key.p {
     font-size: 26px;
   }
 }
+
+/* a short screen (640×360, largest text): the own frame has to show the whole name and "163 / 163" next to the dish button: wider, tighter */
+@media (max-height: 480px) {
+  html body.in-run .saga-party > .saga-member.me {
+    width: min(210px, 38vw);
+  }
+  html body .saga-member.me {
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  html body .saga-party .saga-member.me .hp span {
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+}

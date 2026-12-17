@@ -146,3 +146,12 @@ html body .run-vote :focus:not(:focus-visible) {
   bottom: calc(var(--r) + 6px);
   flex-direction: column-reverse;
 }
+
+/* a short screen: while the roads are being chosen the lane's banners stay clear of the rings and their labels (they are in the log and
+   read aloud all the same; only their picture is withheld) */
+@media (max-height: 500px) {
+  body.run-route .msg-lane {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
