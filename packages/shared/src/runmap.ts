@@ -43,6 +43,7 @@ import {
   type RunLevel,
 } from './run.ts';
 import { layoutStop, stopStreams, type Rect, type RunLook, type StopStreams } from './stoplayout.ts';
+export { stopStreams } from './stoplayout.ts';
 export type { RunLook, StopStreams } from './stoplayout.ts';
 import { STOP_INTROS, STOP_NAMES } from './sv.ts';
 import { type Terrain, type WeatherKind, type WorldState } from './types.ts';

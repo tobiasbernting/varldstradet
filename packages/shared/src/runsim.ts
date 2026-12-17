@@ -687,7 +687,7 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
     replay = true;
   }
   const clears = readRun(p).clears[boss] ?? 1;
-  const plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT, last: readRun(p).last?.[boss] });
+  const plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT, last: p.bot ? undefined : readRun(p).last?.[boss] });
   const run: RunState = {
     id: `run${++counter}`,
     seed,
