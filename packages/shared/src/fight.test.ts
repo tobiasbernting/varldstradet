@@ -36,6 +36,8 @@ import {
   botStep,
   buffsOf,
   castSpell,
+  chooseSpell,
+  heroSpells,
   classSpells,
   drinkPotion,
   generateRun,
@@ -52,6 +54,7 @@ import {
   type Change,
   type ClassId,
   type MobRole,
+  type PlayerState,
   type RunEffect,
   type RunLevel,
   type SagaMob,
@@ -1021,5 +1024,69 @@ describe('what the clients are told', () => {
     expect(T.sagaTargetHint).toContain('Tab');
     expect(T.sagaTargetHintTouch).toContain('Tryck på ett monster');
     expect(T.sagaTargetHintPad).toContain('styrkorset');
+  });
+});
+
+describe('Jordskalv: the Magiker can choose it in place of Åskregn', () => {
+  it('is button 3 only for a hero who chose it, at Kämpastenen and never inside a dungeon', () => {
+    expect(heroSpells('magiker')).toEqual(['runsmall', 'isspjut', 'askregn', 'blink']);
+    expect(heroSpells('magiker', ['jordskalv'])).toEqual(['runsmall', 'isspjut', 'jordskalv', 'blink']);
+    // (a choice for another class's button changes nothing)
+    expect(heroSpells('krigare', ['jordskalv'])).toEqual(CLASSES.krigare.spells);
+    const party = makeParty(['magiker', 'krigare'], { seed: 3 });
+    const [mage, warrior] = party.players as [PlayerState, PlayerState];
+    expect(chooseSpell(party.world, mage.id, 'jordskalv').length).toBeGreaterThan(0);
+    expect(mage.saga!.alts).toEqual(['jordskalv']);
+    expect(chooseSpell(party.world, warrior.id, 'jordskalv')).toEqual([]);
+    expect(warrior.saga!.alts).toBeUndefined();
+    // Åskregn's own id puts it back
+    chooseSpell(party.world, mage.id, 'askregn');
+    expect(mage.saga!.alts).toBeUndefined();
+    const g = lab(['magiker']);
+    expect(chooseSpell(g.party.world, g.p.id, 'jordskalv')).toEqual([expect.objectContaining({ t: 'toast' })]);
+    expect(g.p.saga!.alts).toBeUndefined();
+  });
+
+  it('hurts everything within 3 tiles of the monster, dazes the small ones for a second, gives a pip, and only hurts a boss', () => {
+    const g = lab(['magiker']);
+    g.mute();
+    const t = g.place('skelett', 4);
+    expect(press(g, 'jordskalv', t.id)).toEqual([]);
+    g.p.saga!.alts = ['jordskalv'];
+    expect(press(g, 'askregn', t.id)).toEqual([]);
+    const near = g.place('skelett', 6.8);
+    const far = g.place('skelett', 7.5);
+    const boss = g.place('skelett', 4, { kind: 'boss', dy: 1 });
+    g.f.pips = 0;
+    const out = press(g, 'jordskalv', t.id);
+    expect(out.some((c) => c.t === 'spell' && c.spell === 'jordskalv')).toBe(true);
+    for (const m of [t, near, boss]) expect(hitsOn(out, m.id).length).toBe(1);
+    expect(hitsOn(out, far.id)).toEqual([]);
+    for (const m of [t, near]) {
+      expect(m.stunUntil).toBe(g.party.now + SPELLS.jordskalv!.ms!);
+      expect(m.stunBy).toBe(g.p.id);
+    }
+    expect(boss.stunUntil ?? 0).toBeLessThan(g.party.now);
+    expect(far.stunUntil ?? 0).toBeLessThan(g.party.now);
+    expect(g.f.pips).toBe(1);
+    expect(g.f.cd.jordskalv).toBe(g.party.now + SPELLS.jordskalv!.cd);
+  });
+
+  it('takes the path and the runor that change Åskregn', () => {
+    const plain = lab(['magiker']);
+    const rune = lab(['magiker'], { effect: { spell: { askregn: 0.35 }, mods: { askregn: { radius: 1 } } } });
+    const blows = (l: Lab): { n: number; wide: number } => {
+      l.mute();
+      l.p.saga!.alts = ['jordskalv'];
+      const t = l.place('skelett', 3);
+      const edge = l.place('skelett', 6.6);
+      const out = press(l, 'jordskalv', t.id);
+      return { n: hitsOn(out, t.id)[0]!, wide: hitsOn(out, edge.id).length };
+    };
+    const a = blows(plain);
+    const b = blows(rune);
+    expect(b.n / a.n).toBeCloseTo(1.35, 1);
+    expect(a.wide).toBe(0);
+    expect(b.wide).toBe(1);
   });
 });

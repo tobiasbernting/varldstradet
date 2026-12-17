@@ -6,6 +6,7 @@ import {
   ATTACK_KINDS,
   BLOCK_SPECIES,
   CLASSES,
+  heroSpells,
   GCD_MS,
   MOB_FLAG,
   PIP_AUTO_EVERY,
@@ -74,6 +75,11 @@ export const classOf = (p: PlayerState | undefined): ClassDef | null => {
   return cls ? CLASSES[cls] : null;
 };
 export const myClass = (): ClassDef | null => classOf(myPlayer());
+/** Your four buttons: your class's spells with the choices you made at Kämpastenen (Jordskalv for Åskregn). */
+export const mySpells = (): string[] => {
+  const prog = readProgress(myPlayer());
+  return prog.cls ? heroSpells(prog.cls, prog.alts) : [];
+};
 
 /** A player's hero level (every player has one; experience comes from every monster beaten). */
 export const levelOf = (p: PlayerState | undefined): number => heroLevel(p?.saga);
@@ -264,7 +270,7 @@ function canAct(): boolean {
 
 /** Presses spell button `slot` (0–3) of your class. */
 export function castSlot(slot: number): void {
-  const spell = myClass()?.spells[slot];
+  const spell = mySpells()[slot];
   if (spell) cast(spell);
 }
 

@@ -18,7 +18,7 @@ export const CLASS_IDS: readonly ClassId[] = ['vaktare', 'helare', 'krigare', 'm
 export const isClassId = (s: unknown): s is ClassId => typeof s === 'string' && (CLASS_IDS as readonly string[]).includes(s);
 export type Role = 'tank' | 'healer' | 'dps';
 
-export type SpellKind = 'melee' | 'bolt' | 'heal' | 'hot' | 'taunt' | 'bash' | 'wall' | 'revive' | 'charge' | 'whirl' | 'rage' | 'lance' | 'storm' | 'blink' | 'spend';
+export type SpellKind = 'melee' | 'bolt' | 'heal' | 'hot' | 'taunt' | 'bash' | 'wall' | 'revive' | 'charge' | 'whirl' | 'rage' | 'lance' | 'storm' | 'quake' | 'blink' | 'spend';
 
 export interface SpellDef {
   id: string;
@@ -72,6 +72,9 @@ export const SPELLS: Record<string, SpellDef> = {
   runsmall: { id: 'runsmall', name: 'Runsmäll', icon: '💥', kind: 'spend', cd: 1000, range: 8, power: 11, radius: 2, text: 'En smäll av runkraft som blir större av Gnistor. Med 3 Gnistor träffar den alla nära!' },
   isspjut: { id: 'isspjut', name: 'Isspjut', icon: '❄️', kind: 'lance', cd: 8000, range: 8, power: 14, ms: 3000, offGcd: true, text: 'Ett spjut av is som gör monstret långsamt i 3 sekunder. Avbryter bossens stora attacker!' },
   askregn: { id: 'askregn', name: 'Åskregn', icon: '⚡', kind: 'storm', cd: 9000, range: 8, power: 28, radius: 2.4, text: 'Blixtar slår ner på ett ställe och träffar alla där.' },
+  // Jordskalv: the Magiker's choice instead of Åskregn (`SPELL_ALTS`). Less damage, a larger area, and every small monster hit falls over dazed
+  // for a second (a Samslag for the friends, a double Jättehugg for a Krigare, Runsmäll shatters it). Bosses and the Mellanboss are only hurt.
+  jordskalv: { id: 'jordskalv', name: 'Jordskalv', icon: '🪨', kind: 'quake', cd: 12000, range: 8, power: 24, radius: 3, ms: 1000, text: 'Marken skakar där monstret står. Alla nära ramlar och blir yra en stund.' },
   blink: { id: 'blink', name: 'Blink', icon: '🌀', kind: 'blink', cd: 10000, range: 4, power: 0, offGcd: true, text: 'Hoppar några steg framåt. Bra för att komma undan.' },
 };
 
@@ -116,6 +119,18 @@ export const aimOf = (spellId: string): 'mob' | 'friend' | 'self' => {
 export const attackSpellOf = (cls: ClassId): string => CLASSES[cls].auto;
 /** A class's main button (slot 1, the big "Slå" button, E and space): its spender. */
 export const mainSpellOf = (cls: ClassId): string => CLASSES[cls].spells[0];
+/**
+ * Spell choices: a spell a hero can choose at Kämpastenen in place of one of the class's own buttons (alternative -> the spell it replaces).
+ * It takes the replaced spell's slot, and the path's and the runor's changes to that spell (`spellTwin`).
+ */
+export const SPELL_ALTS: Record<string, string> = { jordskalv: 'askregn' };
+/** The spell whose path and runa changes a spell uses: the one it replaces for a chosen alternative, else itself. */
+export const spellTwin = (spellId: string): string => SPELL_ALTS[spellId] ?? spellId;
+/** The alternatives for one of a class's spells. */
+export const altsFor = (spellId: string): string[] => Object.keys(SPELL_ALTS).filter((a) => SPELL_ALTS[a] === spellId);
+/** A hero's four buttons: the class's own, with the alternatives they chose (`SagaProgress.alts`) in their places. */
+export const heroSpells = (cls: ClassId, alts?: readonly string[]): [string, string, string, string] =>
+  CLASSES[cls].spells.map((id) => alts?.find((a) => SPELL_ALTS[a] === id) ?? id) as [string, string, string, string];
 /** Every spell a class has: the four buttons and the auto-attack (a path changes all five). */
 export const classSpells = (cls: ClassId): string[] => [CLASSES[cls].auto, ...CLASSES[cls].spells];
 
@@ -2014,6 +2029,8 @@ export interface SagaProgress {
   done: string[];
   /** Dungeon loot this player has had: pets, mounts, clothes and weapons come once each while there are new ones. */
   found: string[];
+  /** Spell choices made at Kämpastenen (alternative spell ids, `SPELL_ALTS`); each takes the place of the class spell it replaces. */
+  alts?: string[];
   /** What the hero wears in a fight (item ids, taken out of the bag while equipped). Missing in saves from before Act II. */
   gear?: Partial<Record<GearSlot, string>>;
   /** Walking the world as the class: spells on the keys, the weapon drawn, the hero outfit on. */

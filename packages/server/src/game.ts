@@ -9,6 +9,7 @@ import {
   markMob,
   blowHorn,
   chooseClass,
+  chooseSpell,
   devEnterSaga,
   devTrophy,
   devDecor,
@@ -519,6 +520,7 @@ export class Game {
         break;
       case 'saga':
         if (msg.a === 'class') changes = chooseClass(this.world, pid, String(msg.cls ?? ''));
+        else if (msg.a === 'spell') changes = chooseSpell(this.world, pid, String(msg.spell ?? ''));
         else if (msg.a === 'treasure') changes = setTreasureGoal(me, msg.piece);
         else if (msg.a === 'chapter') changes = sagaChapter(this.world, pid);
         else if (msg.a === 'quest') changes = sagaQuestAct(this.world, pid, String(msg.id ?? ''));

@@ -508,6 +508,8 @@ export class SagaView {
         return this.burstRing(c.by, from, [1, 0.3, 0.1], 30, 0.5);
       case 'askregn':
         return this.storm(to ?? from, (SPELLS.askregn?.radius ?? 2.4) * TILE);
+      case 'jordskalv':
+        return this.quake(to ?? from, (SPELLS.jordskalv?.radius ?? 3) * TILE);
       case 'blink':
         return this.blink(from, to ?? from);
       case 'potion':
@@ -834,6 +836,53 @@ export class SagaView {
         drawLineList(pts, W(4), col(0.45, 0.65, 1, 0.6 * (1 - age)));
         drawLineList(pts, W(1.3), col(1, 1, 1, 1 - age));
         drawSprite(this.art.glow, s.x, s.y, 26, 14, 0, rgba(0.7, 0.85, 1, 1 - age));
+      }
+    }, at);
+  }
+
+  /** Jordskalv: glowing cracks run out from where the monster stands, stones jump up and a ring of dust rolls out to the edge of the area. */
+  private quake(at: { x: number; y: number }, radius: number): void {
+    const cracks = [...Array(7)].map((_, i) => {
+      const a = (i / 7) * TAU + Math.random() * 0.5;
+      const pts: [number, number][] = [[at.x, at.y]];
+      for (let j = 1; j <= 5; j++) {
+        const d = (j / 5) * radius * (0.75 + Math.random() * 0.25);
+        const w = a + (Math.random() - 0.5) * 0.5;
+        pts.push([at.x + Math.cos(w) * d, at.y + Math.sin(w) * d * 0.7]);
+      }
+      return pts;
+    });
+    const stones = [...Array(9)].map(() => {
+      const a = Math.random() * TAU;
+      const d = Math.random() * radius * 0.8;
+      return { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d * 0.7, h: 10 + Math.random() * 14, s: 2 + Math.random() * 2.5, at: Math.random() * 0.15 };
+    });
+    if (!calm()) cameraShake(0.35);
+    this.add(0.8, (layer, _f, k) => {
+      const t = k * 0.8;
+      if (layer === 'ground') {
+        // the dust rolls out, and the cracks grow from the middle and fade
+        this.ring(at.x, at.y, radius * Math.min(1, 0.3 + k * 1.4), 2, col(0.62, 0.5, 0.36, 0.7 * (1 - k)));
+        const grow = Math.min(1, t / 0.25);
+        for (const pts of cracks) {
+          const n = Math.max(2, Math.ceil(pts.length * grow));
+          const line = pts.slice(0, n).map(([x, y]) => P(x, y));
+          drawLineList(line, W(3), col(0.25, 0.17, 0.1, 0.9 * (1 - k * 0.6)));
+          drawLineList(line, W(1.2), col(1, 0.62, 0.25, 0.9 * (1 - k)));
+        }
+        return;
+      }
+      if (layer === 'light') {
+        drawSprite(this.art.glow, at.x, at.y, radius * 2.4, radius * 1.6, 0, light(1, 0.6, 0.3, 0.5 * (1 - k)));
+        return;
+      }
+      if (layer !== 'bright') return;
+      // stones hop up and fall back
+      for (const st of stones) {
+        const u = (t - st.at) / 0.5;
+        if (u < 0 || u > 1) continue;
+        const y = st.y - Math.sin(u * Math.PI) * st.h;
+        drawSprite(this.art.glow, st.x, y, st.s * 2, st.s * 2, 0, rgba(0.55, 0.45, 0.35, 1 - u * 0.5));
       }
     }, at);
   }

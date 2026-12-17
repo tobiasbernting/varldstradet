@@ -124,6 +124,7 @@ export type ClientMsg =
   | { t: 'potion' }
   /** The saga: pick a class at Kämpastenen, hear or hand in Völvan's chapter, take or hand in a villager's quest. */
   | { t: 'saga'; a: 'class'; cls: string }
+  | { t: 'saga'; a: 'spell'; spell: string }
   | { t: 'saga'; a: 'chapter' }
   | { t: 'saga'; a: 'treasure'; piece: string | null }
   | { t: 'saga'; a: 'quest'; id: string }

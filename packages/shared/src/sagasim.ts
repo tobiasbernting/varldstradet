@@ -19,6 +19,9 @@ import {
   DOWN_MS,
   attackSpellOf,
   mainSpellOf,
+  heroSpells,
+  spellTwin,
+  SPELL_ALTS,
   COMPANION_HEAL_CD,
   MARK_DEFAULT,
   MARK_NOVA,
@@ -166,7 +169,10 @@ export const partyOf = (h: Here): PlayerState[] => Object.values(h.area.players)
 const ZERO_BUFFS: RunBuffs = noBuffs();
 const buffsOf = (h: Here, id: string): RunBuffs => h.inst.run?.buffs[id] ?? ZERO_BUFFS;
 /** Cooldown left after the run's reductions (never below 40 %). */
-const cdOf = (rb: RunBuffs, spellId: string, cd: number): number => cd * (1 - Math.max(-0.5, Math.min(0.6, rb.cd + (rb.spellCd[spellId] ?? 0) + (rb.mods[spellId]?.cd ?? 0))));
+const cdOf = (rb: RunBuffs, spellId: string, cd: number): number => {
+  const k = spellTwin(spellId); // (a chosen alternative takes the replaced spell's changes)
+  return cd * (1 - Math.max(-0.5, Math.min(0.6, rb.cd + (rb.spellCd[k] ?? 0) + (rb.mods[k]?.cd ?? 0))));
+};
 
 const upright = (h: Here, p: PlayerState): boolean => {
   const f = h.inst.fighters[p.id];
@@ -351,6 +357,24 @@ export function chooseClass(world: WorldState, playerId: string, cls: string): C
   }
   out.push(playerChange(p));
   return out;
+}
+
+/**
+ * Kämpastenen: a spell choice. An alternative (`SPELL_ALTS`, Jordskalv) takes the place of the class spell it replaces; the class spell's own
+ * id puts that one back. Only between runs, like the class.
+ */
+export function chooseSpell(world: WorldState, playerId: string, spellId: string): Change[] {
+  const p = farmOf(world).players[playerId];
+  const prog = p?.saga;
+  if (!p || !prog?.cls) return [];
+  if (isSagaKey(p.area)) return [toast(p.id, T.sagaClassChange)];
+  const base = SPELL_ALTS[spellId] ?? spellId;
+  if (!CLASSES[prog.cls].spells.includes(base)) return [];
+  const alts = (prog.alts ?? []).filter((a) => SPELL_ALTS[a] !== base);
+  if (spellId !== base) alts.push(spellId);
+  if (alts.length) prog.alts = alts;
+  else delete prog.alts;
+  return [toast(p.id, fmt(T.sagaSpellChosen, { spell: SPELLS[spellId]?.name ?? spellId })), playerChange(p)];
 }
 
 const FIRST_POTIONS = 3;
@@ -671,7 +695,8 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
   if (!p || !h || !f || !sp) return [];
   const cdef = CLASSES[f.cls];
   const isAuto = spellId === cdef.auto;
-  if (!isAuto && !cdef.spells.includes(spellId)) return [];
+  const buttons = heroSpells(f.cls, p.saga?.alts);
+  if (!isAuto && !buttons.includes(spellId)) return [];
   const now = ctx.now;
   // the reactions (offGcd) and the auto-attack neither wait for the shared pause nor start it
   const free = isAuto || !!sp.offGcd;
@@ -683,18 +708,20 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
   let landed = 0;
   const rb = buffsOf(h, p.id);
   // the hero's path (paths.ts): what it changes in this spell, and the berserk trait below half health
-  const mod: SpellMod = rb.mods[spellId] ?? {};
+  // (a chosen alternative, Jordskalv, takes the changes of the spell it replaces: `spellTwin`)
+  const twin = spellTwin(spellId);
+  const mod: SpellMod = rb.mods[twin] ?? {};
   const berserk = rb.traits.low && f.hp < f.max * 0.5 ? rb.traits.low : 0;
   const reach = sp.range + (mod.range ?? 0);
   const radius = (sp.radius ?? 0) + (mod.radius ?? 0);
-  const gear = spellPower(p, f.strong, now) * (1 + rb.power + (rb.spell[spellId] ?? 0) + (mod.power ?? 0) + berserk) * (f.howl && now < f.howl.until ? 1 + f.howl.mul : 1);
+  const gear = spellPower(p, f.strong, now) * (1 + rb.power + (rb.spell[twin] ?? 0) + (mod.power ?? 0) + berserk) * (f.howl && now < f.howl.until ? 1 + f.howl.mul : 1);
   const power = (base: number): { n: number; crit: boolean } => {
     const crit = ctx.rnd() < CRIT_CHANCE + rb.crit;
     return { n: base * gear * (f.rage !== undefined && now < f.rage ? 1.5 : 1) * (crit ? 1.5 : 1), crit };
   };
   const raging = f.rage !== undefined && now < f.rage;
   // Svagheter: the spell's own element, else the one the path gives it, else the hero's (two runor of a tag); a chain's jumps are lightning
-  const element: Element | undefined = rb.elements?.[spellId] ?? SPELL_ELEMENT[spellId] ?? rb.element;
+  const element: Element | undefined = rb.elements?.[twin] ?? SPELL_ELEMENT[spellId] ?? rb.element;
   const strike = (m: SagaMob, base: number, extras = true, elem: Element | undefined = element): void => {
     landed++;
     const pw = power(base);
@@ -767,6 +794,20 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
       const at = { ...mobAt(m) };
       out.push(spellFx(h, p.id, sp.id, p, at));
       for (const o of mobsNear(h, at, radius || 2)) strike(o, sp.power, false);
+      break;
+    }
+    case 'quake': {
+      // Jordskalv: the ground heaves where the monster stands; every small monster hit falls over dazed (bosses and the Mellanboss are only hurt)
+      const m = pickMob(h, p, f, reach, wantMob, true);
+      if (!m) return noTarget();
+      f.target = m.id;
+      const at = { ...mobAt(m) };
+      out.push(spellFx(h, p.id, sp.id, p, at));
+      for (const o of mobsNear(h, at, radius || 3)) {
+        strike(o, sp.power, false);
+        const live = h.inst.mobs[o.id];
+        if (live && live.kind !== 'boss' && live.kind !== 'mini') stun(h, live, (sp.ms ?? 1000) + (mod.ms ?? 0), now, out, p.id);
+      }
       break;
     }
     case 'whirl': {
@@ -922,7 +963,7 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
       f.autoHits = 0;
       f.pips = Math.min(PIP_MAX, f.pips + 1);
     }
-  } else if (landed > 0 && (spellId === cdef.spells[1] || spellId === cdef.spells[2])) f.pips = Math.min(PIP_MAX, f.pips + 1);
+  } else if (landed > 0 && (spellId === buttons[1] || spellId === buttons[2])) f.pips = Math.min(PIP_MAX, f.pips + 1);
   // a path's shields: for the caster, and for the friends near
   if (mod.shield) giveShield(f, mod.shield, now);
   if (mod.partyShield)

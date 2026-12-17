@@ -212,6 +212,7 @@ export const T = {
   sagaNeedClass: 'Du behöver välja en väg först. Prata med Völvan Sigrun här i Gården!',
   sagaClassChange: 'Du kan bara byta väg utanför fängelsehålorna.',
   sagaClassChosen: 'Du är nu {cls}! Du slår av dig själv. Dina 4 besvärjelser ligger på knapparna 1–4.',
+  sagaSpellChosen: '{spell} ligger nu på din knapp.',
   sagaAllDone: 'Sagan är slut, och Världsträdet är räddat. Tack, hjälte!',
   sagaChapter: 'Kapitel {n}: {title}',
   sagaChapterDone: '{title}: klart!',
@@ -303,6 +304,7 @@ export const T = {
   // the saga's windows and the dungeon HUD
   sagaStoneTitle: 'Kämpastenen',
   sagaStoneIntro: 'Välj din väg! Du får klassens kläder, och kan byta när du vill (fast inte inne i en fängelsehåla).',
+  sagaSpellChoice: 'Välj vad knappen gör',
   sagaPick: 'Välj',
   sagaMine: 'Din väg',
   sagaHealth: '{hp} hälsa',
@@ -522,6 +524,7 @@ export const SPELL_LABEL: Record<string, string> = {
   eldboll: 'Eldboll',
   isspjut: 'Isspjut',
   askregn: 'Åska',
+  jordskalv: 'Skalv',
   blink: 'Blink',
 };
 
@@ -844,12 +847,12 @@ export const RUNA_TEXT: Record<string, string> = {
   v_tjock: 'Skydd +8 %', v_hugg: 'Hugg och Dunderslag +25 %', v_ropet: 'Utmana laddar 30 % snabbare', v_mur: 'Sköldmur laddar 25 % snabbare', v_slag: 'Sköldslag +40 %', v_hjarta: 'Hälsa +15 %', v_trots: 'Monstren vill slåss med dig +30 %', v_lugn: 'Du tar 10 % mindre skada',
   h_runa: 'Läkerunan och Solstrålen +25 %', h_ring: 'Läkekretsen läker 35 % mer', h_pil: 'Ljuspilen +40 %', h_vack: 'Väck upp! ger 25 % mer hälsa', h_snabb: 'Trollformler laddar 12 % snabbare', h_flod: 'All läkning +15 %', h_ro: 'Hälsan kommer 50 % fortare', h_skydd: 'Skydd +6 %',
   k_yx: 'Yxhugg och Jättehugg +30 %', k_storm: 'Stormsteg laddar 35 % snabbare', k_virvel: 'Virvelvind +35 %', k_raseri: 'Raseriet laddar 30 % snabbare', k_glupsk: 'Du läker 8 % av din skada', k_hjarta: 'Hälsa +12 %', k_kraft: 'Trollformler +10 %', k_egg: 'Fler kritiska träffar +10 %',
-  m_eld: 'Eldboll och Runsmäll +30 %', m_is: 'Isspjut +35 %', m_ask: 'Åskregn +35 %', m_blink: 'Blink laddar 40 % snabbare', m_snabb: 'Trollformler laddar 12 % snabbare', m_kraft: 'Trollformler +10 %', m_tur: 'Fler kritiska träffar +12 %', m_skal: 'Du tar 8 % mindre skada',
+  m_eld: 'Eldboll och Runsmäll +30 %', m_is: 'Isspjut +35 %', m_ask: 'Åskregn och Jordskalv +35 %', m_blink: 'Blink laddar 40 % snabbare', m_snabb: 'Trollformler laddar 12 % snabbare', m_kraft: 'Trollformler +10 %', m_tur: 'Fler kritiska träffar +12 %', m_skal: 'Du tar 8 % mindre skada',
   p_hjarta: 'Allas hälsa +10 %', p_vila: 'Vilostenar läker 60 % fortare', p_kraft: 'Allas trollformler +8 %', p_flaska: '2 läkedrycker var, dryck +15 %', p_vakna: 'Fallna vaknar 40 % fortare', p_fro: 'Sagafrön +25 %',
   v_taggar: 'Den som slår dig får 30 % tillbaka', v_skyddar: 'Utmana! ger de nära 6 % skydd', v_skjuts: 'Sköldslag +30 % och yr 0,8 s längre', v_eko: 'Hugget träffar 1 fiende till', v_vakt: 'Hälsa +8 %, skydd +3 %', v_titan: 'Sköldmur 4 s längre, skyddar alla',
   h_ranka: 'Ljuspilen saktar ner i 2 s', h_efter: 'Läkerunan läker 50 % till efteråt', h_stjarna: 'Läkekretsen når 1 steg längre', h_skal: 'Läkekretsen ger alla 6 % skydd', h_under: 'Väck upp! 40 % snabbare, +25 % hälsa', h_livsflod: 'Läkekretsen +50 % och mycket större',
   k_hammare: 'Stormsteg yr 0,6 s längre', k_skar: 'Virvelvind når 0,8 steg längre', k_eldyxa: 'Yxhugget bränner 60 % till', k_dubbel: 'Yxhugget träffar 1 fiende till', k_mod: 'Fler kritiska +6 %, hälsa +5 %', k_ragnarok: 'Raseriet 4 s längre, 50 % snabbare',
-  m_glod: 'Eldbollen bränner 50 % till', m_frost: 'Eldbollen saktar ner i 1,5 s', m_kedja: 'Eldbollen hoppar till 1 fiende till', m_sprak: 'Åskregn större och 25 % snabbare', m_isskal: 'Blink ger dig 12 % skydd', m_stormen: 'Åskregn +60 %, större och brinner',
+  m_glod: 'Eldbollen bränner 50 % till', m_frost: 'Eldbollen saktar ner i 1,5 s', m_kedja: 'Eldbollen hoppar till 1 fiende till', m_sprak: 'Åskregn och Jordskalv större och 25 % snabbare', m_isskal: 'Blink ger dig 12 % skydd', m_stormen: 'Åskregn och Jordskalv +60 %, större och brinner',
   p_mod: 'Allas skydd +4 %', p_hast: 'Allas trollformler laddar 6 % snabbare', p_lycka: 'Allas kritiska träffar +6 %', p_sang: 'All läkning +10 %', p_djur: 'Allas hälsa +6 % och 30 % mer läkning', p_yggdrasil: 'Allas hälsa +15 %, kraft +10 %',
 };
 /** Rarities (a word and a stars row on the card, and a border pattern: colour is never the only sign), tags, and the set bonuses of two and four runor of a tag. */
@@ -1044,9 +1047,9 @@ export const PATH_TEXT: Record<string, string> = {
 };
 /** What a path does to each of its class's five spells (the auto-attack and the four buttons), by spell id: one short line each. */
 export const PATH_SPELLS: Record<string, Record<string, string>> = {
-  eld: { eldboll: 'Eldbollen brinner kvar.', runsmall: 'Runsmällen bränner också.', isspjut: 'Isspjutet bränner också.', askregn: 'Åskregnet blir större och brinner.', blink: 'Blink laddar snabbare och hoppar längre.' },
-  frost: { eldboll: 'Eldbollen gör monstret långsamt.', runsmall: 'Runsmällen gör monstren långsamma.', isspjut: 'Isspjutet fryser fast monstret och ger dig skydd.', askregn: 'Åskregnet saktar ner alla.', blink: 'Blink ger dig ett isskal.' },
-  aska: { eldboll: 'Eldbollen hoppar till ett monster till och laddar snabbare.', runsmall: 'Runsmällen hoppar till ett monster till.', isspjut: 'Isspjutet hoppar till två till.', askregn: 'Åskregnet är större och laddar snabbare.', blink: 'Blink laddar snabbt och hoppar långt.' },
+  eld: { eldboll: 'Eldbollen brinner kvar.', runsmall: 'Runsmällen bränner också.', isspjut: 'Isspjutet bränner också.', askregn: 'Åskregnet blir större och brinner.', jordskalv: 'Jordskalvet blir större och lämnar glöd i sprickorna.', blink: 'Blink laddar snabbare och hoppar längre.' },
+  frost: { eldboll: 'Eldbollen gör monstret långsamt.', runsmall: 'Runsmällen gör monstren långsamma.', isspjut: 'Isspjutet fryser fast monstret och ger dig skydd.', askregn: 'Åskregnet saktar ner alla.', jordskalv: 'Jordskalvet fryser marken så alla blir långsamma.', blink: 'Blink ger dig ett isskal.' },
+  aska: { eldboll: 'Eldbollen hoppar till ett monster till och laddar snabbare.', runsmall: 'Runsmällen hoppar till ett monster till.', isspjut: 'Isspjutet hoppar till två till.', askregn: 'Åskregnet är större och laddar snabbare.', jordskalv: 'Jordskalvet är större och laddar snabbare.', blink: 'Blink laddar snabbt och hoppar långt.' },
   barsark: { yxhugg: 'Yxhugget är starkare och snabbare.', jattehugg: 'Jättehugget slår hårdare.', stormsteg: 'Stormsteget slår hårdare och laddar snabbare.', virvelvind: 'Virvelvinden når längre och slår hårdare.', raseri: 'Raseriet varar längre och laddar snabbare.' },
   vapen: { yxhugg: 'Yxhugget är mycket starkare, men långsammare.', jattehugg: 'Jättehugget når längre och slår hårdare.', stormsteg: 'Stormsteget stoppar länge och slår hårt.', virvelvind: 'Virvelvinden gör fienderna yra.', raseri: 'Raseriet är kortare men laddar mycket snabbare.' },
   murvakt: { hugg: 'Hugget är starkare och ger dig skydd.', dunderslag: 'Dunderslaget slår hårdare och ger dig skydd.', utmana: 'Utmana! räcker längre och skyddar de nära.', skoldslag: 'Sköldslaget ger dig skydd.', skoldmur: 'Sköldmuren varar längre och skyddar alla nära.' },

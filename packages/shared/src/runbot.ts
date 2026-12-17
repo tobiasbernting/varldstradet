@@ -8,7 +8,7 @@
 import { runHooks } from './runhooks.ts';
 import { applyMove, farmOf, isSolidForPlayer, lineOfSight, performAction, type SimCtx } from './sim.ts';
 import { SLOW_MUL, castSpell, drinkPotion, inZone, markMob, setTarget } from './sagasim.ts';
-import { CLASSES, REST_RADIUS, SAGA_BOSSES, SPELLS, type ClassId, type SagaMob } from './saga.ts';
+import { CLASSES, heroSpells, REST_RADIUS, SAGA_BOSSES, SPELLS, type ClassId, type SagaMob } from './saga.ts';
 import { PLAYER_SPEED, TILE, type AnimalState, type Facing, type PlayerState, type WorldState } from './types.ts';
 import type { Change } from './protocol.ts';
 
@@ -132,7 +132,7 @@ const marked = (area: WorldState, x: number, y: number, now: number): boolean =>
 /** What a person would do: the healer's spell on the hurt one, etc. True if a spell went. */
 function cast(farm: WorldState, p: PlayerState, mind: BotMind, spell: string, target: number | string | undefined, ctx: SimCtx, out: Change[]): boolean {
   // (a bot that only presses some of its buttons)
-  const slot = mind.slots && p.saga?.cls ? CLASSES[p.saga.cls].spells.indexOf(spell) : -1;
+  const slot = mind.slots && p.saga?.cls ? heroSpells(p.saga.cls, p.saga.alts).indexOf(spell) : -1;
   if (mind.slots && slot >= 0 && !mind.slots.includes(slot)) return false;
   const r = castSpell(farm, p.id, spell, target, ctx, { quiet: true });
   const did = r.some((c) => c.t !== 'toast');
@@ -278,7 +278,7 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
   } else target = ice ?? current ?? [...fighting].sort((a, b) => dist(where(a), p) - dist(where(b), p))[0];
   const hurt = friends.filter((x) => x.ff.down === undefined && x.ff.hp < x.ff.max * 0.7).sort((a, b) => a.ff.hp / a.ff.max - b.ff.hp / b.ff.max);
   const fallen = friends.filter((x) => x.ff.down !== undefined);
-  const spells = CLASSES[cls].spells;
+  const spells = heroSpells(cls, p.saga?.alts);
   const ready = (id: string): boolean => now >= (f.cd[id] ?? 0) && (!!SPELLS[id]?.offGcd || now >= f.gcd) && (!mind.slots || mind.slots.includes(spells.indexOf(id)));
   const go = (id: string, at?: number | string): boolean => {
     const did = cast(farm, p, mind, id, at, ctx, out);
@@ -353,8 +353,10 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
     }
     // magiker
     if (careful && d < 2 && f.hp < f.max * 0.6 && go('blink')) return true;
-    const clustered = fighting.filter((m) => dist(where(m), where(target)) <= 2.4);
-    if (clustered.length >= (careful ? 1 : 2) && go('askregn', target.id)) return true;
+    // button 3: Åskregn, or Jordskalv for a hero who chose it (larger, and it dazes)
+    const area = spells[2]!;
+    const clustered = fighting.filter((m) => dist(where(m), where(target)) <= (SPELLS[area]?.radius ?? 2.4));
+    if (clustered.length >= (careful ? 1 : 2) && go(area, target.id)) return true;
     if (f.pips >= 1 && ready(spend) && (full || !careful || open(target) || chilled(target))) {
       // the combo: Isspjut first, then the Runsmäll shatters the slowed monster
       if (careful && full && !save && target.kind !== 'ice' && !chilled(target) && ready('isspjut')) go('isspjut', target.id);

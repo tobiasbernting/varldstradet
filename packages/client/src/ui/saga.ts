@@ -46,6 +46,7 @@ import {
   SAGA_CHAPTERS,
   SAGA_QUESTS,
   SPELLS,
+  altsFor,
   SPELL_LABEL,
   T,
   TILE,
@@ -95,6 +96,7 @@ import { net } from '../net.ts';
 import {
   FLAG,
   castSlot,
+  mySpells,
   classOf,
   cooldown,
   cycleTarget,
@@ -663,7 +665,7 @@ export class SagaUi {
     document.body.classList.toggle('in-saga', here);
     document.body.classList.toggle('saga-fight', fight);
     const cls = myClass();
-    const want = fight && cls ? cls.id : '';
+    const want = fight && cls ? `${cls.id}:${mySpells().join(',')}` : '';
     if (want !== this.barFor) this.buildBar();
     this.renderUnits();
     if (!here) {
@@ -724,7 +726,7 @@ export class SagaUi {
     actBtn?.classList.remove('spend-empty', 'spend-glow');
     delete actBtn?.dataset.infoPic;
     const cls = myClass();
-    this.barFor = fightMode() && cls ? cls.id : '';
+    this.barFor = fightMode() && cls ? `${cls.id}:${mySpells().join(',')}` : '';
     this.bar.hidden = !this.barFor;
     if (!cls || !this.barFor) return;
     // the pad's buttons for each place on the bar (keys 1-6 on a keyboard)
@@ -743,7 +745,7 @@ export class SagaUi {
       this.bar.append(el);
       this.slots.push({ el, sweep, num, id, wasCooling: false, last: '', tag, name, text });
     };
-    cls.spells.forEach((id, i) => {
+    mySpells().forEach((id, i) => {
       const sp = SPELLS[id]!;
       // slot 1 is the spender (its card tells the combo too); the reactions say that they never wait
       const spender = i === 0;
@@ -1477,9 +1479,28 @@ export class SagaUi {
     body.append(tabs);
     const c = CLASSES[pick];
     const spells = h('div', { class: 'saga-spells' });
-    c.spells.forEach((id, i) => {
+    // your own class shows your choices: a button with an alternative (Åskregn or Jordskalv) gets a picker, chosen between runs
+    const shown = pick === mine ? mySpells() : c.spells;
+    c.spells.forEach((base, i) => {
+      const id = shown[i] ?? base;
       const sp = SPELLS[id]!;
-      spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
+      const row = h('div', { class: 'sp' }, h('span', { class: 'ic' }, sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text)));
+      const alts = altsFor(base);
+      if (alts.length && pick === mine) {
+        const choice = h('div', { class: 'sp-choice', role: 'group', 'aria-label': T.sagaSpellChoice });
+        for (const opt of [base, ...alts]) {
+          const o = SPELLS[opt]!;
+          const b = h('button', { class: `sp-opt${opt === id ? ' on' : ''}`, type: 'button', 'aria-pressed': String(opt === id) }, h('span', { class: 'ic' }, o.icon), h('span', null, o.name));
+          onTap(b, () => {
+            if (opt === id) return;
+            net.send({ t: 'saga', a: 'spell', spell: opt });
+            SAGA_SFX.spell(opt);
+          });
+          choice.append(b);
+        }
+        row.append(choice);
+      }
+      spells.append(row);
     });
     const choose = h('button', { class: 'pick', disabled: pick === mine }, pick === mine ? `✓ ${T.sagaMine}` : `${T.sagaPick}: ${c.emoji} ${c.name}`);
     onTap(choose, () => {

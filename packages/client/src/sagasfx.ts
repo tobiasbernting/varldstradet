@@ -108,6 +108,13 @@ const SPELL_SOUNDS: Record<string, () => void> = {
     tone(60, 0.5, 'square', 0.05, -20);
     for (let i = 0; i < 3; i++) later(80 + i * 90, () => sweep(0.08, 4000, 1500, 0.06, 'highpass'));
   },
+  jordskalv: () => {
+    // a deep rumble and a crack of stone
+    tone(45, 0.7, 'square', 0.06, -15);
+    noise(0.5, 0.08);
+    later(60, () => boom(0.35));
+    later(180, () => sweep(0.12, 900, 200, 0.05, 'lowpass'));
+  },
   blink: () => {
     tone(600, 0.16, 'sine', 0.05, 1400);
     later(90, () => tone(1800, 0.14, 'triangle', 0.035, 600));
