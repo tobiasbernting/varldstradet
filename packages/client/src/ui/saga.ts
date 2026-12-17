@@ -1530,23 +1530,31 @@ export class SagaUi {
   private renderJournal(body: HTMLElement): void {
     const prog = readProgress(myPlayer());
     this.renderLevels(body);
-    const collection = h('div', { class: 'saga-dungeon' }, h('div', { class: 'top' }, h('b', null, `✨ ${T.adventureCollection}`)));
-    const groups = [
-      [T.adventureOutfits, LOOK_SETS, false],
-      [T.adventurePets, PET_LOOK_SETS, true],
-    ] as const;
-    for (const [label, sets, pet] of groups) {
-      const entries = sets.map((set) => {
-        const owned = set.pieces.filter((piece) => pet ? petGearTier(myPlayer()!, piece.id) > 0 : tierOf(prog, piece.id) > 0).length;
+    const me = myPlayer()!;
+    const outfits = LOOK_SETS.flatMap((set) => set.pieces);
+    const pets = PET_LOOK_SETS.flatMap((set) => set.pieces);
+    const total = (label: string, count: number, all: number): string => `${label} ${count}/${all}`;
+    const summary = [
+      total(T.adventureOutfits, outfits.filter((piece) => tierOf(prog, piece.id) > 0).length, outfits.length),
+      total(T.adventureWeapons, SIGNATURE_WEAPONS.filter((piece) => tierOf(prog, piece.id) > 0).length, SIGNATURE_WEAPONS.length),
+      total(T.adventurePets, pets.filter((piece) => petGearTier(me, piece.id) > 0).length, pets.length),
+    ].join(' · ');
+    const collection = h('details', { class: 'saga-dungeon adventure-collection' },
+      h('summary', null, h('b', null, `✨ ${T.adventureCollection}`), h('div', { class: 'tx' }, summary)));
+    for (const id of DUNGEON_IDS) {
+      const sets = [...LOOK_SETS, ...PET_LOOK_SETS].filter((set) => set.dungeon === id);
+      const weapons = SIGNATURE_WEAPONS.filter((weapon) => weapon.dungeon === id);
+      if (!sets.length && !weapons.length) continue;
+      collection.append(h('div', { class: 'saga-head' }, DUNGEONS[id].name));
+      for (const set of sets) {
+        const owned = set.pieces.filter((piece) => set.pet ? petGearTier(me, piece.id) > 0 : tierOf(prog, piece.id) > 0).length;
         const picture = h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(set.pieces[0]!.id, 1)), alt: '', draggable: 'false' });
-        return h('div', { class: 'row' }, picture, h('span', null, owned ? set.name : T.adventureUnknown, ` · ${owned}/${set.pieces.length}`));
-      });
-      collection.append(h('div', { class: 'saga-head' }, label), ...entries);
-    }
-    collection.append(h('div', { class: 'saga-head' }, T.adventureWeapons));
-    for (const weapon of SIGNATURE_WEAPONS) {
-      const owned = tierOf(prog, weapon.id) > 0;
-      collection.append(h('div', { class: 'row' }, h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(weapon.id, 1)), alt: '', draggable: 'false' }), h('span', null, owned ? weapon.name : T.adventureUnknown));
+        collection.append(h('div', { class: 'row' }, picture, h('span', null, `${set.pet ? T.adventurePets : T.adventureOutfits}: ${owned ? set.name : T.adventureUnknown} · ${owned}/${set.pieces.length}`)));
+      }
+      for (const weapon of weapons) {
+        const owned = tierOf(prog, weapon.id) > 0;
+        collection.append(h('div', { class: 'row' }, h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(weapon.id, 1)), alt: '', draggable: 'false' }), h('span', null, `${T.adventureWeapons}: ${owned ? weapon.name : T.adventureUnknown}`)));
+      }
     }
     collection.append(h('div', { class: 'tx' }, T.adventureDiscoveries.replace('{n}', String(prog.discovered?.length ?? 0))));
     body.append(collection);
@@ -1558,8 +1566,7 @@ export class SagaUi {
       if (i === ACT_TWO) chapters.append(h('div', { class: 'act' }, `🌀 ${T.sagaActTwo}`));
       const done = i < prog.chapter;
       const name = i === 0 ? ch.title : fmt(T.sagaChapter, { n: i, title: ch.title });
-      const field = ch.field && prog.heard ? ` · ${Math.min(prog.quests[`field:${i}`] ?? 0, ch.field.count)}/${ch.field.count}` : '';
-      const need = h('span', { class: 'need' }, done ? ch.done[0]! : prog.heard ? ch.goal + field : T.sagaVisitVolva);
+      const need = h('span', { class: 'need' }, done ? ch.done[0]! : prog.heard ? ch.goal : T.sagaVisitVolva);
       chapters.append(
         h(
           'div',

@@ -2174,3 +2174,5 @@ body:has(.saga-panel.loot) .saga-yell {
 /* Illustrations in the personal collection, including undiscovered silhouettes. */
 .saga-panel .adventure-picture { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; flex: none; }
 .saga-panel .adventure-picture.silhouette { filter: brightness(0); opacity: .55; }
+
+.saga-panel .adventure-collection summary { cursor: pointer; min-height: 48px; }
