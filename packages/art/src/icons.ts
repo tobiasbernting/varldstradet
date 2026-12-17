@@ -2,6 +2,7 @@
 import { ITEMS, type ItemDef } from '@varldstradet/shared';
 import { drawAnimal } from './animals.js';
 import { sagaIcons } from './saga.ts';
+import { runaIcons } from './runor.ts';
 import { drawCharacter, HEADROOM } from './characters.js';
 import { Px, shade } from './px.js';
 import { OUTLINE, PAINT_COLORS, type ObjectArt } from './world.js';
@@ -594,5 +595,6 @@ export function drawIcons(objects: Record<string, ObjectArt>): Record<string, Px
   icons.floor_wood = floorTile('#b07a44', '#8a5c30');
   icons.floor_stone = floorTile('#b9b6ad', '#8e8b83');
   Object.assign(icons, sagaIcons());
+  Object.assign(icons, runaIcons());
   return icons;
 }
