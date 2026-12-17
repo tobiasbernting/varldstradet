@@ -87,6 +87,7 @@ three round buttons bottom left.
 
 - [ ] Three button tiers (gold primary, framed secondary, icon-only), one window frame, one close button position.
 - [ ] Icon set: every rune, item, spell, destination and pet has an `@art` sprite. Emoji only as fallback.
+- [x] Rune sprites: every runa has a pixel-art sprite in `@art` (motif + tint), with the emoji kept as fallback.
 - [ ] Tag component for *Dig* / *Hela laget* / *Lagets silver*.
 - [ ] Dark Nordic palette, serif titles and gold primary button from V3, checked for 4.5:1 contrast.
 
