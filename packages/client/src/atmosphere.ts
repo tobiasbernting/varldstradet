@@ -68,8 +68,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   loke: [
     CLEAR,
-    { ambientScale: 0.85, lampReachScale: 1, fog: 0, tint: null, particles: 'aurora' },
-    { ambientScale: 0.55, lampReachScale: 0.8, fog: 0, tint: null, particles: 'stars' },
+    { ambientScale: 0.85, lampReachScale: 1, fog: 0.04, tint: null, particles: 'aurora' },
+    { ambientScale: 0.62, lampReachScale: 0.7, fog: 0, tint: null, particles: 'stars' },
   ],
 };
 
