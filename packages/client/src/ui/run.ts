@@ -12,6 +12,7 @@ import {
   RUN_LEVEL_DEFAULT,
   AFFIX_IDS,
   MODIFIER_ICON,
+  MODIFIER_SEEDS,
   MODIFIER_NAMES,
   MODIFIER_TEXT,
   SPELLS,
@@ -122,6 +123,13 @@ function atArch(): { me: PlayerState | undefined; party: PlayerState[]; extra: P
     .filter((q) => q.id !== me.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && at(q) <= RUN_JOIN_RADIUS)
     .sort((a, b) => a.name.localeCompare(b.name));
   return { me, party: [me, ...others.slice(0, RUN_PARTY_MAX - 1)], extra: others.slice(RUN_PARTY_MAX - 1), near };
+}
+
+function replaySummary(run: RunSnap, detailed: boolean): string {
+  const modifiers = run.modifiers.filter((id) => !AFFIX_IDS.includes(id));
+  if (!modifiers.length) return '';
+  const rules = modifiers.map((id) => detailed ? MODIFIER_TEXT[id] : MODIFIER_NAMES[id]).join(' · ');
+  return fmt(RUN_UI.replayActive, { rules, bonus: Math.round(modifiers.length * MODIFIER_SEEDS * 100) });
 }
 
 export class RunUi {
@@ -340,6 +348,8 @@ export class RunUi {
         if (this.win === 'fard') this.close(true);
         this.gotEnded = false;
         this.leaving = false;
+        const summary = replaySummary(run, false);
+        if (summary) say(summary, { kind: 'run', icon: '🎲', priority: 'tip' });
       }
       if (!run && was && !this.gotEnded && this.leaving) setTimeout(() => this.leaveSummary(), 600);
       if (!run && this.win && ['offer', 'path', 'rest', 'shop', 'event', 'map', 'runor', 'leave'].includes(this.win)) this.close(true);
@@ -904,6 +914,10 @@ export class RunUi {
       body.append(h('div', { class: 'actions' }, t));
     }
 
+    if (cleared.includes(this.dungeon)) {
+      body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
+    }
+
     const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
     const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
     this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
@@ -1204,7 +1218,10 @@ export class RunUi {
       s.append(g);
     }
     for (let r = 1; r <= ROWS; r++) s.append(svg('text', { x: 20 + (r - 1) * colW, y: 14, 'text-anchor': 'middle', class: 'rownum' }, String(r)));
-    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint), h('div', { class: 'route-wrap' }, s));
+    body.append(h('p', { class: 'intro' }, RUN_UI.replayRoad), h('div', { class: 'route-wrap' }, s));
+    const summary = replaySummary(run, true);
+    if (summary) body.append(h('p', { class: 'intro' }, '🎲 ', summary));
+    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint));
     const legend = h('div', { class: 'legend' });
     for (const k of ['flock', 'elite', 'treasure', 'event', 'shop', 'rest', 'mini', 'boss'] as NodeKind[]) {
       const b = h('button', { class: 'alt legend-btn' }, `${KIND_ICON[k]} ${STOP_WORDS[k]}`);
