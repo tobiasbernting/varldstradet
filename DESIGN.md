@@ -108,13 +108,45 @@ Each stop is its own 64 by 64 tile map, built by `buildStop` in `runmap.ts` with
 (`sagamap.ts`), in the dungeon's own look (floor, walls, light, decor and monsters). The party is moved in by an instant
 swap and the old map is dropped.
 
-| Stop | Layout |
+Every stop is generated, not drawn from a template: `layoutStop` in `stoplayout.ts` rolls it from the run's **layout stream**
+(a stream of its own, so a run's look, story and terrain never move a room). The same seed and look always give the same stops,
+and two runs differ at (nearly) every stop. A stop has the rooms of its kind, in this order and with these roles:
+
+| Stop | Rooms |
 | --- | --- |
-| Flock, Stark vakt, Skatt | One of seven room templates (`ZONE_TEMPLATES`: skog, trask, berg, strand, svamp, is, vulkan; mirrored at random): start room, two rooms of packs, exit room behind the gate. |
+| Flock, Stark vakt, Skatt | Start room, two rooms of packs, the exit room behind the gate (the packs' room before it holds the last pack). |
 | Vilosten | Start room, a room with the rest stone, and the exit room. No gate, no packs. |
 | Köpman, Händelse | The same, but the middle room is a glade with no stone and nobody fights. |
-| Mellanboss | Start room, a room of three packs (two on Mycket lätt and Lätt), the dungeon's own mid-boss hall, the exit room behind the gate it opens. |
-| Boss | Start room, a room of three packs, the boss hall. On a replay with the *Vakten* modifier a guard room comes before the hall. |
+| Mellanboss | Start room, a room of packs, the dungeon's own mid-boss hall, the exit room behind the gate it opens. |
+| Boss | Start room, a room of packs, the boss hall. On a replay with the *Vakten* modifier a guard room comes before the hall. |
+
+**Room plan.** The rooms are placed by one of seven plans: straight, zigzag, U-bend, descent, diagonal, hub (the second room in the
+middle, the others round it) and loop (two ways between the start and the exit's room, before the gate only; a Flock's loop drives the
+Vulkan branch HUD). A Vilosten, Köpman, Händelse and the Boss use the five chain plans. A run shuffles the seven into a **deck** from the
+seed (`dealDeck`), deals the next plan that fits the stop's rooms (`planFits`) and is not the plan of a stop leading to it (rule 7).
+Corridors are explicit: corner points, three tiles wide, carved by the same `carve` that builds the world (`SagaDungeonDef.paths`).
+
+**Outlines and kits.** Each chapter has a kit (`kits.ts`: floor, walls, decor, light, halls, outlines, landmarks). A room is a
+rectangle, oval, octagon, cross, cave or gallery (`roomshape.ts`; a kit lists the ones it uses, the base kit only rectangles).
+A shaped room grows until it has the floor its rectangle would have had, and the halls keep today's floor (`MIN_HALL_FLOOR`) plus
+the landmark and decor. Torches and decor stand on the room's real edges.
+
+**Landmark.** One blocking object of 4 × 4 tiles with its own light stands in the stop's main room (hall, else Vilosten or glade, else
+the last room of packs), never on a corridor mouth; the chapter's landmarks follow one another through the rows of a run.
+
+**Packs.** A pack stands at a spot inside its (shaped) room, at least 4 tiles from the other packs (5 where it fits) and clear of the
+landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
+are rolled first, from their own draws).
+
+**Pacing.** The generated corridors are about 18 % shorter than the old templates', so Mycket lätt and Lätt runs are about 13 % faster (bot means 22.3 to 19.1 and 21.2 to 18.5 minutes); Medel is unchanged (13.7 to 13.6). Evidence in GAMEPLAY-MAP.md.
+
+**Rules every stop keeps** (`checkStop` in `stopcheck.ts`, run over 200 seeds of every chapter in the tests): (1) every room, the rune
+places and the exit are reachable from the start; (2) with the gate shut the exit room cannot be reached, with it open it can; (3) every
+room's middle is reached by a path three tiles wide, and nothing stands within two tiles of a corridor mouth, the spawn or a
+rune place; (5) a hall keeps at least today's floor; (7) no two stops in a row share a plan, and the same stop of two runs
+in a row has other floor; (8) building a stop twice gives the same world. A stop that fails is regenerated from the next attempt of the
+layout stream (a deterministic counter, `StopPlan.attempts`; nearly every stop passes at once, a stop that fails 80 times throws:
+there is no fallback layout). If `generateRun` still throws when a run starts, `startRun` logs it and retries on up to three derived seeds, then refuses the start with a message.
 
 Packs in a Flock: three in each of the two rooms, 4 to 5 members each (a pack is never more than 6). From the third row on a
 pack may hold one of the dungeon's big monsters (`BIG_CHANCE`: 60 % of the packs of rows 3 and 4, so about one pack in three of

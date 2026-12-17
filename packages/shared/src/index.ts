@@ -21,6 +21,8 @@ export * from './saga.ts';
 export * from './looks.ts';
 export * from './mobpacks.ts';
 export * from './sagamap.ts';
+export * from './roomshape.ts';
+export * from './kits.ts';
 export * from './sagasim.ts';
 export * from './paths.ts';
 export * from './runor.ts';

@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   classSpells,
   RUN_LEVEL_MEDEL,
-  BOSS_STOP,
-  MINI_STOP,
-  REST_STOP,
+  ROOM_PLANS,
+  roomSpecs,
+  plansOf,
   homeKey,
   createPlayer,
   newSagaProgress,
@@ -38,7 +38,6 @@ import {
   RUNOR,
   RUNA_NAMES,
   RUNA_TEXT,
-  RUN_BIOMES,
   RUN_MAX_MS,
   RUN_NUDGE_MS,
   RUN_SEEDS,
@@ -75,7 +74,6 @@ import {
   XP_LEVELS,
   equipGear,
   fighterMax,
-  ZONE_TEMPLATES,
   STOP_NAMES,
   STOP_WORDS,
   MODIFIER_NAMES,
@@ -287,17 +285,28 @@ describe('the route generator (generateRoute)', () => {
     for (const id of [4, 5]) expect(plan.route.nodes[id]!.next).toEqual([6, 7]);
   });
 
-  it('reports Vulkan branch progress in both clear orders', () => {
+  /** A seed, a stop and a plan of a flock-like stop in room plan `loop` (two ways round a block of rock before the gate). */
+  const loopStop = (): { seed: number; node: number } => {
+    for (let seed = 1; seed <= 80; seed++) {
+      const plan = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL });
+      const z = plan.stops.find((q) => q.plan === 'loop' && (q.kind === 'flock' || q.kind === 'elite' || q.kind === 'treasure') && q.row > 1);
+      if (z) return { seed, node: z.node };
+    }
+    throw new Error('no loop stop in 80 seeds');
+  };
+
+  it('reports the loop plan\'s branch progress in both clear orders', () => {
+    const { seed, node } = loopStop();
     for (const first of [0, 1]) {
-      const party = makeParty(['krigare'], { seed: 1 });
-      startRun(party.world, party.players[0]!.id, { seed: 1, level: RUN_LEVEL_MEDEL, companion: false }, party.ctx());
+      const party = makeParty(['krigare'], { seed });
+      startRun(party.world, party.players[0]!.id, { seed, level: RUN_LEVEL_MEDEL, companion: false }, party.ctx());
       const run = runOf(party.world)!;
-      const changes = enterStop(party.world, run, 7, party.ctx());
+      const changes = enterStop(party.world, run, node, party.ctx());
       const state = (out: Change[]) => out.filter((c) => c.t === 'run' && c.ev === 'state' && c.run).map((c) => c.t === 'run' && c.ev === 'state' ? c.run : null).at(-1)!;
       expect(state(changes).branches?.done).toEqual([false, false]);
       const area = party.world.areas![run.key]!;
       const inst = area.saga!;
-      const counts = run.plan.stops[7]!.def.rooms.slice(1, 3).map((r) => r.packs!.length);
+      const counts = run.plan.stops[node]!.def.rooms.slice(1, 3).map((r) => r.packs!.length);
       const clear = (branch: number) => {
         const offset = branch === 0 ? 0 : counts[0]!;
         for (const pk of inst.packs.slice(offset, offset + counts[branch]!)) {
@@ -315,26 +324,25 @@ describe('the route generator (generateRoute)', () => {
     }
   });
 
-  it('connects Vulkan pack rooms in all four mirrored fixtures', () => {
-    const mirrors = new Set<string>();
-    for (const [seed, node] of [[1, 7], [2, 1], [3, 10], [6, 16]] as const) {
-      const plan = generateRun(seed, { boss: 'draug', level: RUN_LEVEL_MEDEL });
-      const stop = plan.stops[node]!;
-      const area = buildStop(plan, node, 'saga:test-vulkan');
-      const [start, a, b] = stop.def.rooms;
-      const center = (r: typeof stop.def.rooms[number]) => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
-      const across = reach(area, center(a!), start);
-      expect(near(across, center(b!))).toBe(true);
-      expect(near(across, area.saga!.exit)).toBe(false);
-      checkStop(plan, node, 'saga:test-gate');
-      expect(stop.layout).toBe('vulkan');
-      mirrors.add(`${stop.flipX}:${stop.flipY}`);
-      expect(stop.def.links).toContainEqual([1, 2]);
-      expect(stop.def.links).toContainEqual([1, stop.endRoom]);
-      expect(stop.def.rooms[stop.endRoom]!.gated).toBe(true);
-      expect(stop.required.length).toBe(stop.def.rooms.slice(1, 3).flatMap((room) => room.packs ?? []).length);
+  it('connects the two pack rooms of a loop stop without a way past the gate, and ties them in a ring with the start', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const plan = generateRun(seed, { boss: DUNGEON_IDS[seed % DUNGEON_IDS.length]!, level: RUN_LEVEL_MEDEL });
+      for (const stop of plan.stops.filter((q) => q.plan === 'loop')) {
+        const area = buildStop(plan, stop.node, 'saga:test-loop');
+        const [start, a, b] = stop.def.rooms;
+        const center = (r: typeof stop.def.rooms[number]) => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
+        // the first room of packs is reached without the second (the way through the ring), and the exit room behind the gate is not reached
+        const across = reach(area, center(a!), start);
+        expect(near(across, center(b!)), `seed ${seed} node ${stop.node}`).toBe(true);
+        expect(near(across, area.saga!.exit), `seed ${seed} node ${stop.node}`).toBe(false);
+        expect(stop.def.links).toContainEqual([0, 1]);
+        expect(stop.def.links).toContainEqual([0, 2]);
+        expect(stop.def.links).toContainEqual([1, 2]);
+        // only the exit room has a gate in front of it, and one way in
+        expect(stop.def.rooms[stop.endRoom]!.gated).toBe(true);
+        expect(stop.def.links.filter(([, c]) => c === stop.endRoom)).toHaveLength(1);
+      }
     }
-    expect(mirrors.size).toBe(4);
   });
 
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {
@@ -359,7 +367,7 @@ describe('the route generator (generateRoute)', () => {
     }
   });
 
-  it('lays a Flock out in the rooms of one of the seven biome templates, in the chapter’s own look and with its monsters', () => {
+  it('lays a Flock out in start, two rooms of packs and the exit room behind the gate, in the chapter’s own look and with its monsters, in every one of the seven room plans', () => {
     const used = new Set<string>();
     for (let seed = 1; seed < 80; seed++) {
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
@@ -368,30 +376,37 @@ describe('the route generator (generateRoute)', () => {
       const species = new Set([...mobs.small, ...mobs.medium, ...mobs.big]);
       expect([...species].every((m) => (DUNGEONS[boss].rooms.flatMap((r) => r.packs ?? []).flat() as string[]).includes(m))).toBe(true);
       for (const z of plan.stops) {
-        // (every member stands in a slot of the dungeon: one of its original species or that one's mate, mobs.ts)
+        // (every member stands in a slot of the dungeon: one of its original species or that one's mate, mobpacks.ts)
         for (const r of z.def.rooms) for (const pk of r.packs ?? []) for (const m of pk) expect(species.has(mobBase(m)), `${boss} ${z.kind}: ${m}`).toBe(true);
+        expect(plansOf(z.kind, false)).toContain(z.plan);
         if (z.kind !== 'flock') continue;
-        const t = ZONE_TEMPLATES[z.layout!];
-        used.add(z.layout!);
-        // start, two rooms of packs, the exit room: the template's rooms (mirrored or not), the rest stone and the side room left out
+        used.add(z.plan);
+        // the rooms and their roles as they always were; the sizes are at least as big as the rooms of the old templates
         expect(z.def.rooms.map((r) => r.kind)).toEqual(['start', 'pack', 'pack', 'pack']);
-        const sizes = z.def.rooms.map((r) => `${r.w}x${r.h}`);
-        expect(sizes).toEqual([t.rooms[0], t.rooms[1], t.rooms[2], t.rooms[4]].map((r) => `${r.w}x${r.h}`));
         expect(z.def.rooms[3]!.gated).toBe(true);
         expect(z.def.rooms[3]!.packs).toBeUndefined();
+        expect(z.endRoom).toBe(3);
+        for (const r of z.def.rooms) {
+          expect(r.w).toBeGreaterThanOrEqual(10);
+          expect(r.h).toBeGreaterThanOrEqual(10);
+        }
+        // each pack has a spot of its own inside its room
+        for (const r of z.def.rooms) expect(r.spots ?? []).toHaveLength(r.packs?.length ?? 0);
       }
     }
-    expect([...used].sort()).toEqual([...RUN_BIOMES].sort());
+    expect([...used].sort()).toEqual([...ROOM_PLANS].filter((p) => plansOf('flock', false).includes(p)).sort());
   });
 
-  it('gives every kind of stop its sizes: a Flock of two rooms of packs by wing, the Mellanboss in the dungeon’s own hall, the boss’s hall behind a gate', () => {
+  it('gives every kind of stop its rooms: a Flock of two rooms of packs by wing, the Mellanboss in a hall at least as big as the dungeon’s own, the boss’s hall behind a gate', () => {
     for (const boss of DUNGEON_IDS) {
       const plan = generateRun(7, { boss });
       const d = DUNGEONS[boss];
       const mini = plan.stops.find((z) => z.kind === 'mini')!;
       const hall = mini.def.rooms.find((r) => r.kind === 'mini')!;
       const own = d.rooms.find((r) => r.kind === 'mini')!;
-      expect([hall.w, hall.h]).toEqual([own.w, own.h]);
+      expect(hall.w).toBeGreaterThanOrEqual(own.w);
+      expect(hall.h).toBeGreaterThanOrEqual(own.h);
+      expect(mini.def.rooms.map((r) => r.kind)).toEqual(['start', 'pack', 'mini', 'pack']);
       expect(mini.gate).toBe('mini');
       expect(mini.required).toEqual([]);
       expect(mini.def.rooms.at(-1)!.gated).toBe(true);
@@ -399,6 +414,10 @@ describe('the route generator (generateRoute)', () => {
       expect(last.kind).toBe('boss');
       expect(last.def.rooms.at(-1)!.kind).toBe('boss');
       expect(last.def.rooms.at(-1)!.gated).toBe(true);
+      const bossRoom = last.def.rooms.at(-1)!;
+      const ownBoss = d.rooms.find((r) => r.kind === 'boss')!;
+      expect(bossRoom.w).toBeGreaterThanOrEqual(ownBoss.w);
+      expect(bossRoom.h).toBeGreaterThanOrEqual(ownBoss.h);
       expect(last.gate).toBe('packs');
       expect(last.required.length).toBe(last.def.rooms.flatMap((r) => r.packs ?? []).length);
       const rest = plan.stops.find((z) => z.kind === 'rest')!;
@@ -411,34 +430,31 @@ describe('the route generator (generateRoute)', () => {
     }
   });
 
-  it('keeps every template and fixed layout inside the map with the rooms apart, and the exit room last', () => {
-    const apartAll = (rooms: { x: number; y: number; w: number; h: number }[], name: string): void => {
-      rooms.forEach((a, i) => {
-        expect(a.x, name).toBeGreaterThanOrEqual(3);
-        expect(a.y, name).toBeGreaterThanOrEqual(3);
-        expect(a.x + a.w, name).toBeLessThanOrEqual(61);
-        expect(a.y + a.h, name).toBeLessThanOrEqual(61);
-        rooms.forEach((b, j) => {
-          if (j <= i) return;
-          const apart = a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
-          expect(apart, `${name}: rooms ${i} and ${j}`).toBe(true);
-        });
-      });
-    };
-    for (const t of Object.values(ZONE_TEMPLATES)) {
-      expect(t.rooms.map((r) => r.role)).toEqual(['start', 'pack', 'pack', 'rest', 'exit', 'side']);
-      apartAll(t.rooms, t.biome);
-      expect(t.links.some(([, c]) => c === 4)).toBe(true);
-      for (const [p, c] of t.links) expect(p).not.toBe(c);
-    }
-    apartAll(Object.values(REST_STOP), 'rest stop');
+  it('keeps every stop inside the map, and every kind of stop has its room roles (start, packs, rest, glade, hall, exit) in the order the packs are filled', () => {
+    for (const guard of [false, true])
+      for (const kind of NODE_KINDS) {
+        const specs = roomSpecs(kind, guard);
+        expect(specs[0]!.role).toBe('start');
+        expect(specs.filter((r) => r.role === 'start')).toHaveLength(1);
+        expect(plansOf(kind, guard).length).toBeGreaterThanOrEqual(4);
+      }
     for (const boss of DUNGEON_IDS) {
-      const d = DUNGEONS[boss];
-      const mini = d.rooms.find((r) => r.kind === 'mini')!;
-      const hall = d.rooms.find((r) => r.kind === 'boss')!;
-      apartAll([MINI_STOP.start, MINI_STOP.pack, { ...MINI_STOP.hall, w: mini.w, h: mini.h }, MINI_STOP.exit], `mini stop ${boss}`);
-      apartAll([BOSS_STOP.start, BOSS_STOP.pack, { ...BOSS_STOP.hall, w: Math.min(hall.w, BOSS_STOP.hall.w), h: Math.min(hall.h, BOSS_STOP.hall.h) }], `boss stop ${boss}`);
-      apartAll([BOSS_STOP.start, BOSS_STOP.pack, BOSS_STOP.guard], 'boss stop guard');
+      const plan = generateRun(11, { boss, replay: true, modifiers: ['vakten'] });
+      for (const z of plan.stops)
+        for (const [i, a] of z.def.rooms.entries()) {
+          expect(a.x, `${boss} ${z.node}`).toBeGreaterThanOrEqual(3);
+          expect(a.y).toBeGreaterThanOrEqual(3);
+          expect(a.x + a.w).toBeLessThanOrEqual(61);
+          expect(a.y + a.h).toBeLessThanOrEqual(61);
+          for (const [j, b] of z.def.rooms.entries()) {
+            if (j <= i) continue;
+            const apart = a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
+            expect(apart, `${boss} stop ${z.node}: rooms ${i} and ${j}`).toBe(true);
+          }
+        }
+      // the replay's guard room comes before the boss's hall
+      const last = plan.stops.at(-1)!;
+      expect(last.def.rooms.map((r) => r.kind)).toEqual(['start', 'pack', 'mini', 'boss']);
     }
   });
 

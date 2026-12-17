@@ -1,4 +1,4 @@
-import { DUNGEONS, SAGA_BOSSES, SAGA_ITEMS, SAGA_MOBS, VOLVA_ID, VOLVA_SPOT } from './saga.ts';
+import { DUNGEONS, DUNGEON_IDS, SAGA_BOSSES, SAGA_ITEMS, SAGA_MOBS, VOLVA_ID, VOLVA_SPOT } from './saga.ts';
 import { TILE, type Achievement, type AnimalDef, type ItemDef, type NpcDef, type ObjectDef } from './types.ts';
 
 // ---------- Items ----------
@@ -213,6 +213,10 @@ addO(O('saga_snowdrift', { solid: false, flat: true, breakWith: undefined }));
 addO(O('saga_anvil', { breakWith: undefined }));
 addO(O('saga_brazier', { breakWith: undefined, light: true }));
 addO(O('saga_lavacrack', { solid: false, flat: true, breakWith: undefined, light: true }));
+// Landmarks of the run chapters' stops: one 4 × 4 object with a light of its own, in the main room of every stop. A chapter's
+// generic one is `landmark_base_<id>`; Surts smedja's own two are drawn already and wait for its kit.
+for (const id of DUNGEON_IDS) addO(O(`landmark_base_${id}`, { w: 4, h: 4, breakWith: undefined, light: true }));
+for (const id of ['landmark_surt_forge', 'landmark_surt_giant']) addO(O(id, { w: 4, h: 4, breakWith: undefined, light: true }));
 built('solruna', { light: true });
 built('yggdrasil', { light: true, interact: 'yggdrasil' });
 // Act II: the puzzle rooms' plates (variant 0 dark, 1 lit) and each new dungeon's things to see

@@ -2,31 +2,21 @@
 // returns what is wrong with it (empty: fine). It walks on the real collision of a player (`isSolidForPlayer`, the one bots and the
 // Hirdmannen use too) and treats the saga gate as shut until a rule opens it. Each message starts with `rule <n>:`.
 //
-// Rules 4 (hazards never cut the only way), 6 (pack counts, sizes, species, roles and stars equal the tables) and 7 (no two stops in a
-// row share a room plan) come with the PRs that add hazards, shapes and room plans; today's stops have none of them to break.
+// Rule 4 (hazards never cut the only way) comes with the PR that adds hazards (the base kits have none). Rule 6 (pack counts, sizes,
+// species, roles and stars equal the tables) is pinned by packcounts.test.ts. Rule 7 (no two stops in a row share a room plan, and a stop
+// differs from the same stop of the run before) is `checkRoomPlans` and `layoutDiffers`, run level checks.
 import { MAP_H, MAP_W, TILE, type WorldState } from './types.ts';
 import { objectAt } from './map.ts';
+import { objectDef } from './data.ts';
 import { isSolidForPlayer } from './sim.ts';
 import { buildStop, type RunPlan } from './runmap.ts';
-import type { DungeonId } from './saga.ts';
+import { carve } from './sagamap.ts';
+import { inRoom } from './roomshape.ts';
+import { runeSlots } from './stoplayout.ts';
+import { MIN_HALL_FLOOR } from './kits.ts';
+export { MIN_HALL_FLOOR } from './kits.ts';
 
 type Tile = { x: number; y: number };
-
-/**
- * Rule 5: the least open floor (walkable tiles inside the rectangle) of a Mellanboss's hall and of the boss's hall, per dungeon, as
- * today's stops give it (measured over seeds 1-200 at run levels 0 and 2). A hall of a new generator may not be smaller.
- */
-export const MIN_HALL_FLOOR: Record<DungeonId, { mini: number; boss: number }> = {
-  draug: { mini: 165, boss: 387 },
-  frost: { mini: 206, boss: 470 },
-  surt: { mini: 206, boss: 430 },
-  hel: { mini: 206, boss: 475 },
-  dvarg: { mini: 236, boss: 350 },
-  orm: { mini: 252, boss: 347 },
-  alv: { mini: 206, boss: 495 },
-  fenrir: { mini: 236, boss: 519 },
-  loke: { mini: 191, boss: 398 },
-};
 
 const key = (x: number, y: number): number => y * MAP_W + x;
 
@@ -72,19 +62,19 @@ function eroded(solid: (x: number, y: number) => boolean): (x: number, y: number
 }
 
 /** Walkable tiles inside the room `r` with the gate open. */
-export function hallFloor(world: WorldState, r: { x: number; y: number; w: number; h: number }): number {
+export function hallFloor(world: WorldState, r: { x: number; y: number; w: number; h: number; shape?: import('./roomshape.ts').RoomShape; shapeSeed?: number }): number {
   const solid = playerSolid(world, true);
   let n = 0;
-  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (!solid(x, y)) n++;
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (inRoom(r, x, y) && !solid(x, y)) n++;
   return n;
 }
 
 /** The hall of a Mellanboss's or boss's stop (the room the mid-boss or boss stands in); undefined for the other kinds. */
-export function hallOf(plan: RunPlan, node: number): { kind: 'mini' | 'boss'; x: number; y: number; w: number; h: number } | undefined {
+export function hallOf(plan: RunPlan, node: number): { kind: 'mini' | 'boss'; x: number; y: number; w: number; h: number; shape?: import('./roomshape.ts').RoomShape; shapeSeed?: number } | undefined {
   const z = plan.stops[node]!;
-  const rect = (i: number): { x: number; y: number; w: number; h: number } => {
-    const { x, y, w, h } = z.def.rooms[i]!;
-    return { x, y, w, h };
+  const rect = (i: number): { x: number; y: number; w: number; h: number; shape?: import('./roomshape.ts').RoomShape; shapeSeed?: number } => {
+    const { x, y, w, h, shape, shapeSeed } = z.def.rooms[i]!;
+    return { x, y, w, h, ...(shape ? { shape } : {}), ...(shapeSeed !== undefined ? { shapeSeed } : {}) };
   };
   if (z.kind === 'boss') return { kind: 'boss', ...rect(z.endRoom) };
   if (z.kind === 'mini') return { kind: 'mini', ...rect(z.endRoom - 1) };
@@ -138,12 +128,56 @@ export function checkStop(plan: RunPlan, node: number): string[] {
     if (inst.gate.some((g) => objectAt(world, g.x, g.y)?.kind !== 'saga_gate')) problems.push('rule 2: a gate tile has no gate on it');
   }
 
-  // 3. a path three tiles wide from the start to the exit room's centre
+  // 1 (cont.). every rune place of the exit room can be reached (for one, two and three ways on)
+  if (z.kind !== 'boss')
+    for (const n of [1, 2, 3])
+      runeSlots(exitRoom, n).forEach((t, i) => {
+        if (!seen[key(t.x, t.y)]) problems.push(`rule 1: rune ${i} of ${n} at ${t.x},${t.y} cannot be reached`);
+      });
+
+  // 3. a path three tiles wide from the start to the middle of every room (the exit room's centre, the hall's, ...; the rest stone stands on its room's middle)
   const wide = eroded(open);
   if (wide(start.x, start.y)) problems.push(`rule 3: the start ${start.x},${start.y} has no three-tile-wide floor round it`);
-  else if (wide(mid.x, mid.y) || !reachable(wide, start)[key(mid.x, mid.y)]) problems.push(`rule 3: no three-tile-wide path from the start to the exit room centre ${mid.x},${mid.y}`);
+  else {
+    const reach = reachable(wide, start);
+    z.def.rooms.forEach((r, i) => {
+      if (r.kind === 'rest') return;
+      const m = { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
+      if (wide(m.x, m.y) || !reach[key(m.x, m.y)]) problems.push(`rule 3: no three-tile-wide path from the start to the middle ${m.x},${m.y} of room ${i}`);
+    });
+  }
+  // 3 (cont.). no blocker, prop or monster stands within two tiles of a corridor mouth, a rune place or the spawn point
+  {
+    const carved = carve(z.def);
+    const near: Tile[] = [start];
+    for (let k = 0; k < carved.floor.length; k++) {
+      if (carved.floor[k] !== 2) continue;
+      const x = k % MAP_W;
+      const y = Math.floor(k / MAP_W);
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => carved.roomOf[(y + dy!) * MAP_W + x + dx!]! >= 0)) near.push({ x, y });
+    }
+    if (z.kind !== 'boss') for (const n of [1, 2, 3]) near.push(...runeSlots(exitRoom, n));
+    const close = (x: number, y: number): Tile | undefined => near.find((t) => Math.abs(t.x - x) <= 2 && Math.abs(t.y - y) <= 2);
+    for (const o of Object.values(world.objects)) {
+      if (o.kind === 'saga_wall' || o.kind === 'saga_gate') continue;
+      const def = objectDef(o.kind);
+      for (let dy = 0; dy < def.h; dy++)
+        for (let dx = 0; dx < def.w; dx++) {
+          const t = close(o.x + dx, o.y + dy);
+          if (t) {
+            problems.push(`rule 3: ${o.kind} at ${o.x + dx},${o.y + dy} is within two tiles of ${t.x},${t.y} (a corridor mouth, a rune place or the spawn point)`);
+            dy = def.h;
+            break;
+          }
+        }
+    }
+    for (const a of Object.values(world.animals)) {
+      const t = close(Math.floor(a.x / TILE), Math.floor(a.y / TILE));
+      if (t) problems.push(`rule 3: ${a.species} at ${Math.floor(a.x / TILE)},${Math.floor(a.y / TILE)} is within two tiles of ${t.x},${t.y}`);
+    }
+  }
 
-  // (rules 4, 6 and 7: see the top of the file)
+  // (rule 4: no hazards yet; rule 6: packcounts.test.ts; rule 7: checkRoomPlans and layoutDiffers below)
 
   // 5. the halls keep at least today's open floor
   const hall = hallOf(plan, node);
@@ -157,4 +191,26 @@ export function checkStop(plan: RunPlan, node: number): string[] {
   if (fingerprint(world) !== fingerprint(buildStop(plan, node, `saga:check${node}`))) problems.push('rule 8: building the stop twice gives different worlds');
 
   return problems;
+}
+
+/** Rule 7 (first half): no two stops in a row of a run share a room plan: every stop differs from each stop that leads to it. */
+export function checkRoomPlans(plan: RunPlan): string[] {
+  const problems: string[] = [];
+  for (const n of plan.route.nodes)
+    for (const m of n.next) if (plan.stops[n.id]!.plan === plan.stops[m]!.plan) problems.push(`rule 7: stops ${n.id} and ${m} in a row share the room plan ${plan.stops[n.id]!.plan}`);
+  return problems;
+}
+
+/** The walkable tiles of a stop as a string of 0 and 1 (what a player could stand on, before anything else is put there). */
+function floorOf(plan: RunPlan, node: number): string {
+  const world = buildStop(plan, node, `saga:floor${node}`);
+  const open = playerSolid(world, true);
+  let out = '';
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) out += open(x, y) ? '0' : '1';
+  return out;
+}
+
+/** Rule 7 (second half): stop `node` of `a` has other walkable tiles than the same stop of `b` (the run before). */
+export function layoutDiffers(a: RunPlan, b: RunPlan, node: number, nodeB: number = node): boolean {
+  return floorOf(a, node) !== floorOf(b, nodeB);
 }

@@ -237,8 +237,26 @@ export function lampForAnimal(species: string): LampSpec | null {
   }
 }
 
+/** The colour of the light each landmark of a run chapter's stops gives off (the glow its picture is drawn with). */
+const LANDMARK_LIGHT: Record<string, string> = {
+  landmark_base_draug: '#9cff8a',
+  landmark_base_frost: '#a8e8ff',
+  landmark_base_surt: '#ffb04a',
+  landmark_base_hel: '#9cffd0',
+  landmark_base_dvarg: '#ffcc66',
+  landmark_base_orm: '#8af0ff',
+  landmark_base_alv: '#d0a0ff',
+  landmark_base_fenrir: '#bcd8ff',
+  landmark_base_loke: '#f0d0ff',
+  landmark_surt_forge: '#ffb04a',
+  landmark_surt_giant: '#ff9a2a',
+};
+
 /** The lamp an object carries, if any. */
 export function lampFor(kind: string, variant: number | undefined): LampSpec | null {
+  // a landmark of 4 × 4 tiles in the main room of a stop: a wide, steady light, so it is found in the dark
+  const landmark = LANDMARK_LIGHT[kind];
+  if (landmark) return { color: hexLight(landmark), radius: 5.5, strength: 0.9, flicker: 0.3, glow: 3, always: true };
   switch (kind) {
     case 'torch':
     case 'cave_torch':

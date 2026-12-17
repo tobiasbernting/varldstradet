@@ -8,6 +8,7 @@ import { addSpecies, spawnSkin } from './mobpacks.ts';
 import { mobSkins, mobVariant } from './mobs.ts';
 import { DUNGEONS, SAGA_BOSSES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
 import { mobRoleName } from './sv.ts';
+import { edgeTiles, inRoom } from './roomshape.ts';
 import { MAP_H, MAP_W, STANDARD_MAP, TILE, type AnimalState, type Terrain, type WorldState } from './types.ts';
 
 /** What is outside the rooms: rock nobody walks on (the sea around the temple, the starry sky under Bifrost). */
@@ -110,6 +111,99 @@ function route(from: { x: number; y: number }, to: { x: number; y: number }, blo
   return tiles.reverse();
 }
 
+/** What the rooms and corridors of a plan carve out of the rock. */
+export interface Carved {
+  /** 0 rock, 1 room, 2 corridor. */
+  floor: Uint8Array;
+  /** The room (index) a tile is floor of, or -1. */
+  roomOf: Int16Array;
+  /** 1 where a corridor was carved (also inside a room). */
+  corridor: Uint8Array;
+  /** The corridor tiles of each link that are outside every room. */
+  corridorTiles: Set<number>[];
+}
+
+/** The tiles of a corridor given as corner points: every tile on the straight lines between them. */
+export function pathTiles(pts: readonly (readonly [number, number])[]): number[] {
+  const out: number[] = [];
+  let [x, y] = pts[0]!;
+  out.push(tileIndex(STANDARD_MAP, x, y));
+  for (const [tx, ty] of pts.slice(1)) {
+    while (x !== tx || y !== ty) {
+      if (x !== tx) x += Math.sign(tx - x);
+      else y += Math.sign(ty - y);
+      out.push(tileIndex(STANDARD_MAP, x, y));
+    }
+  }
+  return out;
+}
+
+/**
+ * Carves a plan's rooms (their outlines) and its corridors three tiles wide. A link with a `path` follows it; a link without one
+ * (a hand-made dungeon) is routed from the middle of one room to the middle of the other, around the other rooms and corridors,
+ * with as few turns as possible, so no corridor makes a shortcut past the gate.
+ */
+export function carve(def: Pick<SagaDungeonDef, 'rooms' | 'links' | 'paths'>): Carved {
+  const floor = new Uint8Array(MAP_W * MAP_H);
+  const roomOf = new Int16Array(MAP_W * MAP_H).fill(-1);
+  def.rooms.forEach((r, i) => {
+    for (let y = r.y; y < r.y + r.h; y++)
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (!inRoom(r, x, y)) continue;
+        const k = tileIndex(STANDARD_MAP, x, y);
+        floor[k] = 1;
+        roomOf[k] = i;
+      }
+  });
+  const corridorTiles: Set<number>[] = [];
+  const corridor = new Uint8Array(MAP_W * MAP_H);
+  def.links.forEach(([ia, ib], li) => {
+    let path: number[];
+    const given = def.paths?.[li];
+    if (given) path = pathTiles(given);
+    else {
+      const blocked = new Uint8Array(MAP_W * MAP_H);
+      const own = (x: number, y: number): boolean =>
+        [def.rooms[ia]!, def.rooms[ib]!].some((r) => x >= r.x - 2 && y >= r.y - 2 && x < r.x + r.w + 2 && y < r.y + r.h + 2);
+      for (let y = 0; y < MAP_H; y++)
+        for (let x = 0; x < MAP_W; x++) {
+          const k = tileIndex(STANDARD_MAP, x, y);
+          if (x < 2 || y < 2 || x >= MAP_W - 2 || y >= MAP_H - 2) blocked[k] = 1;
+          else if (own(x, y)) continue;
+          else
+            for (let dy = -2; dy <= 2 && !blocked[k]; dy++)
+              for (let dx = -2; dx <= 2; dx++) {
+                const j = tileIndex(STANDARD_MAP, Math.min(MAP_W - 1, Math.max(0, x + dx)), Math.min(MAP_H - 1, Math.max(0, y + dy)));
+                if (roomOf[j]! >= 0 || corridor[j]) {
+                  blocked[k] = 1;
+                  break;
+                }
+              }
+        }
+      path = route(centre(def.rooms[ia]!), centre(def.rooms[ib]!), blocked);
+    }
+    const set = new Set<number>();
+    for (const k of path) {
+      const x0 = k % MAP_W;
+      const y0 = Math.floor(k / MAP_W);
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = x0 + dx;
+          const y = y0 + dy;
+          if (!inBounds(STANDARD_MAP, x, y)) continue;
+          const j = tileIndex(STANDARD_MAP, x, y);
+          if (floor[j] === 0) floor[j] = 2;
+          if (roomOf[j] === -1) {
+            set.add(j);
+            corridor[j] = 1;
+          }
+        }
+    }
+    corridorTiles.push(set);
+  });
+  return { floor, roomOf, corridor, corridorTiles };
+}
+
 /** Puts a monster (or a boss) on the map and gives it its fight record. */
 export function spawnSagaMob(world: WorldState, inst: SagaInstance, species: string, x: number, y: number, kind: SagaMob['kind'], pack: number, role?: MobRole | null, stars?: 0 | 1 | 2): AnimalState {
   // a boss's helper may be the helper's mate, where that suits the boss (mobs.ts)
@@ -172,67 +266,9 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
   world.players = {};
   const T = world.terrain;
   T.fill(solid);
-  /** 0 rock, 1 room, 2 corridor. */
-  const floor = new Uint8Array(MAP_W * MAP_H);
-  const roomOf = new Int16Array(MAP_W * MAP_H).fill(-1);
+  const { floor, roomOf, corridorTiles } = carve(def);
   const isFloor = (x: number, y: number): boolean => inBounds(STANDARD_MAP, x, y) && floor[tileIndex(STANDARD_MAP, x, y)]! > 0;
-
-  def.rooms.forEach((r, i) => {
-    for (let y = r.y; y < r.y + r.h; y++)
-      for (let x = r.x; x < r.x + r.w; x++) {
-        const k = tileIndex(STANDARD_MAP, x, y);
-        floor[k] = 1;
-        roomOf[k] = i;
-        T[k] = r.kind === 'boss' ? def.bossFloor : def.floor;
-      }
-  });
-
-  // Corridors: three wide, from the middle of one room to the middle of the next, around the other rooms
-  // and corridors (so no corridor makes a shortcut past the gate), with as few turns as possible.
-  const corridorTiles: Set<number>[] = [];
-  const corridor = new Uint8Array(MAP_W * MAP_H);
-  for (const [ia, ib] of def.links) {
-    const blocked = new Uint8Array(MAP_W * MAP_H);
-    const own = (x: number, y: number): boolean =>
-      [def.rooms[ia]!, def.rooms[ib]!].some((r) => x >= r.x - 2 && y >= r.y - 2 && x < r.x + r.w + 2 && y < r.y + r.h + 2);
-    for (let y = 0; y < MAP_H; y++)
-      for (let x = 0; x < MAP_W; x++) {
-        const k = tileIndex(STANDARD_MAP, x, y);
-        if (x < 2 || y < 2 || x >= MAP_W - 2 || y >= MAP_H - 2) blocked[k] = 1;
-        else if (own(x, y)) continue;
-        else
-          for (let dy = -2; dy <= 2 && !blocked[k]; dy++)
-            for (let dx = -2; dx <= 2; dx++) {
-              const j = tileIndex(STANDARD_MAP, Math.min(MAP_W - 1, Math.max(0, x + dx)), Math.min(MAP_H - 1, Math.max(0, y + dy)));
-              if (roomOf[j]! >= 0 || corridor[j]) {
-                blocked[k] = 1;
-                break;
-              }
-            }
-      }
-    const path = route(centre(def.rooms[ia]!), centre(def.rooms[ib]!), blocked);
-    const set = new Set<number>();
-    for (const k of path) {
-      const x0 = k % MAP_W;
-      const y0 = Math.floor(k / MAP_W);
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const x = x0 + dx;
-          const y = y0 + dy;
-          if (!inBounds(STANDARD_MAP, x, y)) continue;
-          const j = tileIndex(STANDARD_MAP, x, y);
-          if (floor[j] === 0) {
-            floor[j] = 2;
-            T[j] = def.floor;
-          }
-          if (roomOf[j] === -1) {
-            set.add(j);
-            corridor[j] = 1;
-          }
-        }
-    }
-    corridorTiles.push(set);
-  }
+  for (let k = 0; k < floor.length; k++) if (floor[k]) T[k] = roomOf[k]! >= 0 && def.rooms[roomOf[k]!]!.kind === 'boss' ? def.bossFloor : def.floor;
 
   // Walls: every rock tile that touches the floor.
   for (let y = 0; y < MAP_H; y++)
@@ -330,16 +366,32 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
           }
         if (best && addObject(world, 'saga_plate', best.x, best.y, { variant: 0 })) inst.plates.push({ ...best, lit: false });
       }
-    // torches on the top wall, every few tiles
-    for (let x = r.x + 1; x < r.x + r.w - 1; x += 4) if (free(x, r.y) && !nearMouth(x, r.y)) addObject(world, 'saga_torch', x, r.y, { variant: def.wall });
+    const shaped = !!r.shape && r.shape !== 'rect';
+    // nothing stands within two tiles of the way in (the runes of the exit room), or of where you arrive
+    const keep = [...(r.clear ?? []), ...(r.kind === 'start' ? [c] : [])];
+    const clearOf = (x: number, y: number): boolean => !keep.some((k) => Math.abs(k.x - x) <= 2 && Math.abs(k.y - y) <= 2);
+    // a landmark of 4 × 4 tiles with a light of its own
+    if (r.landmark) addObject(world, r.landmark.kind, r.landmark.x, r.landmark.y, { variant: 0 });
+    // torches on the top wall, every few tiles (on a shaped room: on the tiles that have a wall above them)
+    if (!shaped) {
+      for (let x = r.x + 1; x < r.x + r.w - 1; x += 4) if (free(x, r.y) && !nearMouth(x, r.y) && clearOf(x, r.y)) addObject(world, 'saga_torch', x, r.y, { variant: def.wall });
+    } else {
+      const placed: { x: number; y: number }[] = [];
+      for (const t of edgeTiles(r).filter((e) => !inRoom(r, e.x, e.y - 1)).sort((a, b) => a.x - b.x || a.y - b.y)) {
+        if (placed.some((q) => Math.abs(q.x - t.x) < 4 && Math.abs(q.y - t.y) < 4)) continue;
+        if (free(t.x, t.y) && !nearMouth(t.x, t.y) && clearOf(t.x, t.y) && addObject(world, 'saga_torch', t.x, t.y, { variant: def.wall })) placed.push(t);
+      }
+    }
     // things along the walls
     const along: { x: number; y: number }[] = [];
-    for (let x = r.x; x < r.x + r.w; x++) along.push({ x, y: r.y + r.h - 1 });
-    for (let y = r.y + 1; y < r.y + r.h - 1; y++) along.push({ x: r.x, y }, { x: r.x + r.w - 1, y });
+    if (!shaped) {
+      for (let x = r.x; x < r.x + r.w; x++) along.push({ x, y: r.y + r.h - 1 });
+      for (let y = r.y + 1; y < r.y + r.h - 1; y++) along.push({ x: r.x, y }, { x: r.x + r.w - 1, y });
+    } else along.push(...edgeTiles(r).filter((e) => inRoom(r, e.x, e.y - 1)));
     const want = r.kind === 'boss' ? 10 : r.kind === 'rest' ? 2 : 4;
     for (let n = 0, tries = 0; n < want && tries < 60; tries++) {
       const s = along[Math.floor(rnd() * along.length)]!;
-      if (!free(s.x, s.y) || nearMouth(s.x, s.y)) continue;
+      if (!free(s.x, s.y) || nearMouth(s.x, s.y) || !clearOf(s.x, s.y)) continue;
       const kind = def.decor[Math.floor(rnd() * def.decor.length)]!;
       if (addObject(world, kind, s.x, s.y, { variant: randInt(rnd, 0, 2) })) n++;
     }
@@ -348,8 +400,13 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       const next = centre(def.rooms[def.links.find(([a]) => a === ri)?.[1] ?? 1]!);
       const dx = Math.sign(next.x - c.x);
       const dy = dx === 0 ? Math.sign(next.y - c.y) : 0;
-      const ex = c.x - dx * (Math.floor(r.w / 2) - 1);
-      const ey = c.y - dy * (Math.floor(r.h / 2) - 1);
+      let ex = c.x - dx * (Math.floor(r.w / 2) - 1);
+      let ey = c.y - dy * (Math.floor(r.h / 2) - 1);
+      // (a shaped room may not reach so far: as far as its floor goes)
+      while (!inRoom(r, ex, ey) && (ex !== c.x || ey !== c.y)) {
+        ex -= Math.sign(ex - c.x);
+        ey -= Math.sign(ey - c.y);
+      }
       addObject(world, 'saga_exit', ex, ey, { variant: def.wall });
       inst.exit = { x: ex, y: ey };
       inst.start = { x: c.x, y: c.y };
@@ -361,12 +418,13 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
     if (r.kind === 'treasure') addObject(world, 'saga_chest', c.x, c.y - 1, { variant: 0 });
     if (r.kind === 'mini') inst.mini = spawnSagaMob(world, inst, def.mini, px(c.x), px(c.y), 'mini', -1).id;
     if (r.kind === 'boss') inst.boss = spawnSagaMob(world, inst, def.boss, px(c.x), px(c.y), 'boss', -1).id;
-    // monster groups spread along the room's long side
+    // monster groups: at the spots the layout chose, else spread along the room's long side
     const packs = r.packs ?? [];
     packs.forEach((members, pi) => {
       const f = (pi + 1) / (packs.length + 1);
-      const mx = r.w >= r.h ? r.x + Math.round(r.w * f) : c.x;
-      const my = r.w >= r.h ? c.y : r.y + Math.round(r.h * f);
+      const spot = r.spots?.[pi];
+      const mx = spot ? spot.x : r.w >= r.h ? r.x + Math.round(r.w * f) : c.x;
+      const my = spot ? spot.y : r.w >= r.h ? c.y : r.y + Math.round(r.h * f);
       const pack = { members: [] as number[], dead: false };
       const index = inst.packs.length;
       inst.packs.push(pack);
