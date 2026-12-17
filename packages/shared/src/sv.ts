@@ -1176,6 +1176,9 @@ export const RUN_UI = {
   finder: 'Stigfinnare',
   voteTitle: 'Välj väg!',
   voteNone: 'Gå ut på en vägruna',
+  // plan 5 · vote
+  voteHint: 'Ställ dig i en ring för att rösta',
+  voteFinderTie: 'Vid lika avgör {name}',
   voteLeft: '{n} s',
   cardsTitle: 'Välj en runa!',
   cardsReopen: 'Välj runa',
