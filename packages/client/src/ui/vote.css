@@ -1,0 +1,148 @@
+/* plan 5.3: the route vote. The rings in the world carry the picture, the name and the count (.label.voteRing); the panel is one
+   quiet line: what to do, the clock, and (with more than one voter) who breaks a tie. */
+html body .hud-center > .run-vote,
+html body .run-vote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: auto;
+  max-width: min(100%, 560px);
+  padding: 4px 14px;
+  gap: 0 10px;
+  background: #241a30;
+  border: 1px solid rgba(200, 169, 90, 0.55);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.run-vote .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  font-size: max(16px, calc(17px * var(--txt, 1)));
+  font-weight: 800;
+  line-height: 1.5;
+  color: #fff;
+}
+.run-vote .left {
+  color: #ffe08a;
+  font-variant-numeric: tabular-nums;
+}
+.run-vote .finder,
+.run-vote .same-note {
+  color: #d9cfe8;
+  font-weight: 700;
+}
+/* the full text of each road: out of sight, in the reading order for screen readers */
+.run-vote .roads {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- the rings in the world ---- */
+/* one zero-height anchor on the ring's middle; the picture sits on the ring, the label and the friends hang under it */
+.label.voteRing {
+  height: 0;
+  width: 0;
+  pointer-events: none;
+  text-shadow: none;
+  z-index: 2;
+}
+.voteRing .pic {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--d) * 0.62);
+  line-height: 1;
+  background: radial-gradient(circle, rgba(20, 14, 30, 0.9) 55%, rgba(20, 14, 30, 0.55) 100%);
+  box-shadow: 0 0 calc(var(--d) * 0.35) color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--c) 80%, transparent);
+}
+.voteRing .tag {
+  position: absolute;
+  left: 0;
+  top: calc(var(--r) + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.voteRing .name {
+  background: rgba(32, 22, 40, 0.92);
+  border: 2px solid color-mix(in srgb, var(--c) 80%, #fff 0%);
+  border-radius: 10px;
+  padding: 1px 10px;
+  color: #fff;
+  font-size: max(16px, calc(17px * var(--txt, 1)));
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.voteRing.on .name {
+  background: color-mix(in srgb, var(--c) 38%, #241a30);
+}
+.voteRing .next {
+  font-size: max(16px, calc(16px * var(--txt, 1)));
+  color: #fff;
+  background: rgba(32, 22, 40, 0.8);
+  border-radius: 8px;
+  padding: 0 8px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.voteRing .faces {
+  display: flex;
+  gap: 3px;
+}
+.voteRing .faces img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #241a30;
+  border: 2px solid var(--c);
+}
+.voteRing .faces .ini {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: #241a30;
+  font-size: 16px;
+}
+
+/* product-owner rule: no thick white/blue ring. Keyboard and pad focus is a soft gold glow that hugs the element's own radius, and
+   nothing shows after a tap or click. (The panel has nothing to focus today; this keeps it so if something is added.) */
+html body .run-vote :focus-visible,
+html body .run-vote .pad-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 213, 90, 0.55), 0 0 12px rgba(255, 213, 90, 0.7);
+}
+html body .run-vote :focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.voteRing.up .tag {
+  top: auto;
+  bottom: calc(var(--r) + 6px);
+  flex-direction: column-reverse;
+}
