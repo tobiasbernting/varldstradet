@@ -37,7 +37,6 @@ import {
 import { getArt } from '@art/textures.ts';
 import { h } from './dom.ts';
 import { whoForTag, whoOfRuna } from './whofor.ts';
-import './inputmode.ts';
 import './runstops.css';
 
 /** What the pick windows need from the run window (ui/run.ts): tapping that respects the ? button, and the info card. */
