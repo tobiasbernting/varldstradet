@@ -595,26 +595,36 @@ function propBarricade(): Px {
   return p;
 }
 
-/** Wreckage (16×16): 0 a smashed crate, 1 a split barrel, 2 a broken cart wheel and planks. */
+/** Wood a step brighter than the ground it lies on (dark floors swallow WOOD.d..b), for wreckage. */
+const WRECK = pal(WOOD.b, WOOD.l, WOOD.l2, '#ecc890', '#fff0d0');
+
+/** Wreckage (16×16): 0 a smashed crate, 1 a split barrel, 2 a broken cart wheel and planks. Pale wood, a dark outline and a lit rim. */
 function propWreck(v: number): Px {
   const p = new Px(16, 16);
   if (v === 0) {
-    block(p, 2, 8, 9, 6, WOOD, 91, 0.4);
-    p.line(2, 8, 10, 13, WOOD.d).line(3, 8, 11, 13, WOOD.l);
-    p.line(8, 5, 14, 9, WOOD.l).line(8, 6, 14, 10, WOOD.d).line(0, 12, 6, 15, WOOD.b).line(10, 11, 15, 14, WOOD.l);
-    p.rect(12, 12, 3, 2, WOOD.b).px(4, 6, WOOD.l2).px(5, 5, WOOD.l);
+    block(p, 2, 8, 9, 6, WRECK, 91, 0.4);
+    p.line(2, 8, 10, 13, WOOD.d).line(3, 8, 11, 13, WRECK.l2);
+    p.line(8, 5, 14, 9, WRECK.l2).line(8, 6, 14, 10, WOOD.b).line(0, 12, 6, 15, WRECK.l).line(10, 11, 15, 14, WRECK.l2);
+    p.rect(12, 12, 3, 2, WRECK.b).px(4, 6, WRECK.l2).px(5, 5, WRECK.l);
+    p.px(4, 10, IRON.l2).px(8, 12, IRON.l2);
   } else if (v === 1) {
-    p.ellipse(1, 6, 9, 9, WOOD.b).ellipse(2, 7, 7, 7, WOOD.d2);
-    p.rect(1, 9, 9, 1, IRON.b).rect(1, 12, 9, 1, IRON.b);
-    for (let y = 7; y < 14; y += 2) p.px(3, y, WOOD.l);
-    p.line(10, 9, 15, 6, WOOD.l).line(10, 11, 15, 12, WOOD.d).line(11, 13, 14, 15, WOOD.b);
-    p.px(13, 9, IRON.l);
+    p.ellipse(1, 6, 9, 9, WRECK.b).ellipse(2, 7, 7, 7, WOOD.b);
+    p.rect(1, 9, 9, 1, IRON.l).rect(1, 12, 9, 1, IRON.l);
+    for (let y = 7; y < 14; y += 2) p.px(3, y, WRECK.l2);
+    p.line(10, 9, 15, 6, WRECK.l2).line(10, 11, 15, 12, WRECK.l).line(11, 13, 14, 15, WRECK.b);
+    p.px(13, 9, IRON.l2).px(5, 8, WRECK.l2);
   } else {
-    paint(p, 1, 3, 12, 12, (x, y) => { const r = Math.hypot(x + 0.5 - 7, y + 0.5 - 9); return r > 5.5 || r < 3 ? null : r > 4.5 ? WOOD.d : WOOD.b; });
-    p.line(7, 9, 7, 4, WOOD.d).line(7, 9, 12, 9, WOOD.d).line(7, 9, 4, 13, WOOD.d).px(7, 9, IRON.l);
-    p.rect(0, 13, 9, 2, WOOD.l).rect(0, 13, 9, 1, WOOD.l2).rect(10, 14, 6, 2, WOOD.b).px(10, 14, WOOD.l);
+    paint(p, 1, 3, 12, 12, (x, y) => { const r = Math.hypot(x + 0.5 - 7, y + 0.5 - 9); return r > 5.5 || r < 3 ? null : r > 4.5 ? WOOD.b : WRECK.b; });
+    p.line(7, 9, 7, 4, WRECK.l).line(7, 9, 12, 9, WRECK.l).line(7, 9, 4, 13, WRECK.l).px(7, 9, IRON.l2);
+    p.rect(0, 13, 9, 2, WRECK.l2).rect(0, 13, 9, 1, WRECK.l2).rect(10, 14, 6, 2, WRECK.l).px(10, 14, WRECK.l2);
   }
-  return p.outline(OUTLINE);
+  p.outline('#14100a');
+  // a lit rim on the upper left, so the pile stands out from a dark floor
+  const d = p.ctx.getImageData(0, 0, 16, 16);
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < 16 && y < 16 && d.data[(y * 16 + x) * 4 + 3]! > 0;
+  const isOutline = (x: number, y: number) => solid(x, y) && d.data[(y * 16 + x) * 4] === 0x14 && d.data[(y * 16 + x) * 4 + 1] === 0x10;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (solid(x, y) && !isOutline(x, y) && (isOutline(x, y - 1) || isOutline(x - 1, y))) p.px(x, y, WRECK.l2);
+  return p;
 }
 
 /** A wounded survivor (16×20 at oy -4): kneeling, one arm bandaged, the other raised to wave; two frames. */
