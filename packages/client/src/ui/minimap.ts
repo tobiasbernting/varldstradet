@@ -35,6 +35,8 @@ const COLORS: Record<string, string> = {
   moon: '#bdbdc6',
   space: '#0a0a1a',
   chasm: '#08080e',
+  bridge: '#7a6a58',
+  crust: '#4a4440',
   crypt: '#6a6e62',
   forge: '#3a2226',
   bifrost: '#e8e5f4',

@@ -42,6 +42,8 @@ export function edgeGroup(t: Terrain): ((n: Terrain | undefined) => boolean) | n
       return (n) => n !== 'space';
     case 'void':
       return (n) => n === 'void' || n === undefined;
+    case 'chasm': // (the same rule as dungeonterrain.ts's chasmEdgeGroup)
+      return (n) => n === 'chasm' || n === undefined;
     default:
       return null;
   }
@@ -1152,7 +1154,6 @@ export function addBiomeTerrain(add: (p: Px) => number): BiomeTerrain {
         case 'candy':
           return weighted(candy, W.candy, h);
         case 'space':
-        case 'chasm': // placeholder: a dark void until the cliff-edge art lands
           return weighted(space, W.space, h);
         case 'void':
           return (m ? voidT[m]![h % 2]! : weighted(voidT[0]!, W.void, h))[f]!;
