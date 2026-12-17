@@ -79,7 +79,7 @@ import { treasureGoal } from './treasure.ts';
 import { dungeonOfPiece, lookPiece } from '@varldstradet/shared';
 import './run.css';
 import './fardporten.css';
-import { arrowFocus, portalUrl } from './fardporten.ts';
+import { arrowFocus, heroSize, petSprite, portalSize, portalUrl, stageScale } from './fardporten.ts';
 
 /** One picture for each chapter's dungeon. */
 const DUNGEON_ICON: Record<DungeonId, string> = { draug: '💀', frost: '❄️', surt: '🔥', hel: '👻', dvarg: '⛏️', orm: '🐍', alv: '🧚', fenrir: '🐺', loke: '🌈' };
@@ -270,8 +270,11 @@ export class RunUi {
           list[(at + (e.shiftKey ? -1 : 1) + list.length) % list.length]!.focus();
         }
       } else if (e.key === 'Escape') {
-        if (cards.shown) this.hideInfo();
-        else this.close();
+        // one Escape closes an open picker of the arch together with the info card a focused card shows
+        const had = cards.shown;
+        if (had) this.hideInfo();
+        if (this.win === 'fard' && this.picker) this.close();
+        else if (!had) this.close();
       } else if (this.win === 'fard' && arrowFocus(e, this.focusables().filter((el) => !el.classList.contains('close') && !el.classList.contains('explain')))) {
         // the arrows walk the icon row or the cards of a picker
       } else if (this.win === 'offer' && runClient.offer) {
@@ -838,15 +841,20 @@ export class RunUi {
     const lvl = levelInfo(this.level);
     const pet = activePet(me);
     const petName = me.pets?.active ? (me.pets.owned[me.pets.active]?.name || PETS[me.pets.active]?.name || '') : '';
+    // plan 5.4 (V3 #07): the portal and the hero are the picture of the window, in whole-pixel scales so the art stays crisp
+    const k = stageScale();
+    const hs = heroSize(k);
+    const ps = portalSize(k);
+    const sprite = pet && me.pets?.active ? petSprite(me, me.pets.active, hs.h) : null;
     body.append(
       h('div', { class: 'fp-head' },
         h('div', { class: 'fp-eyebrow' }, `${RUN_UI.fardport} · ${lvl.name}`),
         h('div', { class: 'fp-title' }, dungeonName(this.dungeon)),
       ),
       h('div', { class: 'fp-stage' },
-        h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: portraitUrl(me.appearance, me.outfit, 4), alt: '' }), h('span', { class: 'fp-cap' }, me.name)),
-        h('img', { class: 'fp-portal', src: portalUrl(), alt: '' }),
-        h('div', { class: 'fp-side' }, h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
+        h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: portraitUrl(me.appearance, me.outfit, k), alt: '', style: { width: `${hs.w}px`, height: `${hs.h}px` } }), h('span', { class: 'fp-cap' }, me.name)),
+        h('img', { class: 'fp-portal', src: portalUrl(), alt: '', style: { width: `${ps.w}px`, height: `${ps.h}px` } }),
+        h('div', { class: 'fp-side' }, sprite ? h('img', { class: 'fp-petpic', src: sprite.url, alt: '', style: { width: `${sprite.w}px`, height: `${sprite.h}px` } }) : h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
       ),
     );
 

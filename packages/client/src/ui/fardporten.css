@@ -86,19 +86,18 @@
   gap: 2px;
   min-width: 0;
 }
-.fp-hero {
-  height: clamp(72px, calc(30 * var(--u)), 150px);
-  width: auto;
+.fp-hero,
+.fp-portal,
+.fp-petpic {
+  max-width: none;
   image-rendering: pixelated;
+  flex: none;
 }
 .fp-portal {
-  height: clamp(96px, calc(42 * var(--u)), 200px);
-  width: auto;
-  image-rendering: pixelated;
   filter: drop-shadow(0 0 14px rgba(255, 200, 90, 0.5));
 }
 .fp-pet {
-  font-size: clamp(44px, calc(18 * var(--u)), 88px);
+  font-size: 88px;
   line-height: 1.1;
 }
 .fp-cap {
@@ -214,7 +213,7 @@
   display: flex;
   align-items: center;
   gap: max(8px, calc(2 * var(--u)));
-  margin-bottom: calc(2 * var(--u));
+  margin-bottom: max(10px, calc(2 * var(--u)));
 }
 .fp-pickhead h3 {
   margin: 0;
@@ -316,11 +315,9 @@
   border: 2px solid #ffe08a;
 }
 
-/* small windows: the portal and the party shrink so the main view still fits without scrolling */
-@media (max-height: 800px) {
-  .fp-hero { height: clamp(64px, calc(24 * var(--u)), 110px); }
-  .fp-portal { height: clamp(88px, calc(34 * var(--u)), 150px); }
-  .fp-pet { font-size: clamp(40px, calc(14 * var(--u)), 64px); }
+/* small windows: the stage is drawn at 2x instead of 4x (fardporten.ts stageScale), and gone on very short ones */
+@media (max-height: 699px) {
+  .fp-pet { font-size: 48px; }
 }
 @media (max-height: 480px) {
   .fp-stage { display: none; }
