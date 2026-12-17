@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
+    "illustrated": "pnpm --filter @varldstradet/clientljs exec vite --host 127.0.0.1 --port 5180 --strictPort",
     "dev": "pnpm -r --parallel --stream run dev",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",

@@ -1,0 +1,74 @@
+"""With pnpm illustrated running, use Playwright to exercise the actual controls."""
+from pathlib import Path
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+out = Path(__file__).parent / "screenshots"
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto("http://127.0.0.1:5180/illustrated.html")
+    page.wait_for_selector('#bar button')
+    def shot(name):
+        page.wait_for_timeout(200)
+        page.screenshot(path=out / (name+'.jpg'), quality=93)
+        print(name, flush=True)
+
+    def click(label):
+        page.get_by_role('button', name=label, exact=True).click(timeout=4000)
+
+    press = page.keyboard.press
+    shot('town')
+    page.keyboard.down('s')
+    page.wait_for_function("document.querySelector('#home').textContent==='Tinget'", timeout=15000)
+    page.keyboard.up('s')
+    shot('bifrost')
+    click('Tinget')
+    for location, name in [('Völvan i väster', 'sigrun'), ('Sagahallen i öster', 'hall'),
+                           ('Smedjan', 'forge'), ('Långelden', 'hearth')]:
+        press('Escape')
+        click('Budkavlen')
+        click(location)
+        shot(name)
+    click('Min holme')
+    page.set_viewport_size({'width': 1024, 'height': 768})
+    shot('tablet')
+    page.set_viewport_size({'width': 1366, 'height': 768})
+    shot('holme')
+    page.locator('#bar button').last.click()
+    shot('longhouse')
+    click('Gå ut')
+    click('Tinget')
+    press('h')
+    click('Krigare')
+    press('k')
+    click('Vinghjälm')
+    shot('warrior')
+    press('k')
+    click('Utan hjälm')
+    press('h')
+    click('Magiker')
+    press('e')
+    click('Starta färden')
+    shot('entrance')
+    for wave, choice in enumerate(['Gå vidare', 'Eld • +45 % kraft', 'Tillbaka till Tinget']):
+        press('Tab')
+        for i in range(150):
+            if page.locator('dialog').is_visible():
+                break
+            for key in ['Space', '2', '3', '1']:
+                press(key)
+            if i == 0 and wave:
+                shot('hrolf' if wave == 2 else 'spells')
+            if i == 19 and wave == 2:
+                shot('duel')
+            page.wait_for_timeout(240)
+        if wave:
+            shot('victory' if wave == 2 else 'rune')
+        click(choice)
+    page.get_by_text('Tinget vid Asken', exact=False).first.wait_for()
+    assert not errors, errors
+    browser.close()

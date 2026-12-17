@@ -1,5 +1,7 @@
 # Sagan om Världsträdet
 
+**Illustrated experiment** · [Local setup, screenshots and art workflow](illustrated/README.md)
+
 A co-op Norse-mythology roguelike for a family, played in the browser. Kids (the youngest is 7) and their friends play on
 tablets, adults on computers. The UI is in Swedish and the pixel art is drawn in code. Up to four heroes go through a
 dungeon together (the Hirdmannen fills in for a missing healer or tank when the party is small), take personal runor
