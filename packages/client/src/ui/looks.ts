@@ -257,7 +257,7 @@ const petTierOf = (me: NonNullable<ReturnType<typeof myPlayer>>, piece: string):
 const petName = (me: NonNullable<ReturnType<typeof myPlayer>>, kind: string): string => me.pets?.owned[kind]?.name || PETS[kind]?.name || kind;
 
 /** The pet as it looks now, drawn from its table entry and what it wears, as a picture. */
-function petPicture(me: NonNullable<ReturnType<typeof myPlayer>>, kind: string, scale: number): HTMLElement {
+export function petPicture(me: NonNullable<ReturnType<typeof myPlayer>>, kind: string, scale: number): HTMLElement {
   const def = PETS[kind]!;
   const wear: Partial<Record<PetAnchor, string>> = {};
   for (const a of PET_ANCHORS) {

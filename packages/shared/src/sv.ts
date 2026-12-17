@@ -1,5 +1,5 @@
 // All player-facing Swedish strings.
-import { SAGA_BOSSES, SAGA_ITEMS, SAGA_MOBS, type ClassId, type MobRole } from './saga.ts';
+import { SAGA_BOSSES, SAGA_ITEMS, SAGA_MOBS, type ClassId, type DungeonId, type MobRole } from './saga.ts';
 
 export const ITEM_NAMES: Record<string, string> = {
   clock: 'Klocka',
@@ -1132,6 +1132,26 @@ export const RUN_UI = {
   whoComes: 'Vilka följer med?',
   whoToday: 'Vem är du i dag?',
   start: 'Starta färden!',
+  // plan 5 · fardporten
+  pickDungeon: 'Färd',
+  pickLevel: 'Svårhet',
+  pickClass: 'Roll',
+  pickPet: 'Djur',
+  pickDish: 'Mat',
+  pickPower: 'Horn',
+  pickHelper: 'Hirdmannen',
+  pickBack: 'Tillbaka',
+  fpPicks: 'Dina val inför färden',
+  fpOpen: '{what}: {value}. Ändra',
+  fpOpenHint: 'Tryck för att byta.',
+  fpNone: 'Ingen',
+  fpNoPet: 'Inget djur',
+  fpOn: 'Med',
+  fpOff: 'Utan',
+  fpParty: 'Laget vid porten',
+  fpWaiting: 'Väntar',
+  fpNearby: 'Nära porten',
+  fpHelperOffText: 'Ni går själva, utan hjälpare.',
   join: 'Hänga på!',
   running: 'Det pågår en färd',
   step: 'Steg {n} av {max}',
@@ -2011,3 +2031,16 @@ export const HUGIN_T = {
 
 // (the fight page of the help window: see HELP_FIGHT above)
 if (!HELP.some((t) => t.id === HELP_FIGHT.id)) HELP.push(HELP_FIGHT);
+
+/** The three atmosphere options of each chapter's stops (plans/06, 6.5), by option; the looks themselves are in client/src/atmosphere.ts. */
+export const ATMOSPHERE_NAMES: Record<DungeonId, readonly [string, string, string]> = {
+  draug: ['Stilla', 'Gravdimma', 'Släckta ljus'],
+  frost: ['Klart', 'Snöyra', 'Polarnatt'],
+  surt: ['Klar luft', 'Rök', 'Askregn'],
+  hel: ['Själsljus', 'Dimma', 'Mörker'],
+  dvarg: ['Lampsken', 'Damm', 'Mörkt schakt'],
+  orm: ['Solstrimmor', 'Havsdimma', 'Storm'],
+  alv: ['Månsken', 'Sporregn', 'Dimskog'],
+  fenrir: ['Klart', 'Snöstorm', 'Skymning'],
+  loke: ['Stjärnljus', 'Norrsken', 'Tomrummet'],
+};

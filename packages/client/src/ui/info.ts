@@ -422,7 +422,8 @@ class InfoCards {
       (e) => {
         if (e.key === 'Escape' && this.shown) {
           this.hide();
-          e.stopPropagation();
+          // in a picker of the arch the same Escape also closes the picker (run.ts), so the card must not swallow it
+          if (!document.querySelector('.run-panel.fard .fp-pickhead')) e.stopPropagation();
         } else if ((e.key === '?' || (e.key === 'F10' && e.shiftKey)) && document.activeElement instanceof HTMLElement && own(document.activeElement) && !(e.target instanceof HTMLInputElement)) {
           this.show(own(document.activeElement)!);
           e.stopPropagation();

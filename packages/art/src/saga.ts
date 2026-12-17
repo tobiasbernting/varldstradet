@@ -5,9 +5,7 @@
 // 4 Svartalfheims gruvor, 5 Havsormens tempel, 6 Alvernas lund, 7 Fenrisklyftan, 8 Bifrost). Light comes from the
 // top-left like everywhere else. Spooky-cute, never gory: skulls are round and smile.
 import { Px, hash2, rgbToHex, shade } from './px.js';
-// (the same outline as world.ts's OUTLINE: kept here so this file does not import world.ts, which imports
-// dungeonkit.ts and dungeonterrain.ts, which use this file's `pal` while they load)
-const OUTLINE = '#2b2419';
+import { OUTLINE } from './px.js';
 
 type SetArt = (kind: string, frames: Px[], ox?: number, oy?: number, animated?: boolean) => void;
 

@@ -37,7 +37,8 @@ const CAP = 140;
 const FOG_BANKS = 5;
 
 export class Atmosphere {
-  private look: AtmosphereLook = atmosphereLook('draug', 0);
+  /** The look now (read-only for the view). */
+  look: AtmosphereLook = atmosphereLook('draug', 0);
   private ps: P[] = [];
   private acc: Partial<Record<Kind, number>> = {};
   /** Fades the particles and the fog in and out when the look changes (0..1). */
@@ -219,7 +220,7 @@ export class Atmosphere {
         const x = vx + vw * (t * 1.15 - 0.075);
         const y = base + Math.sin(now * 0.3 + t * 5 + i * 1.7) * vh * 0.07;
         const w = 0.5 + 0.5 * Math.sin(now * 0.45 + t * 3 + i);
-        drawSprite(a.blob, x, y, vw * 0.4, vh * 0.2, 0, rgba(r, g, b, 0.07 * (0.6 + 0.4 * w) * f));
+        drawSprite(a.blob, x, y, vw * 0.4, vh * 0.2, 0, rgba(r, g, b, 0.05 * (0.6 + 0.4 * w) * f));
       }
     }
   }

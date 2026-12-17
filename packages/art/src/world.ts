@@ -1,6 +1,6 @@
 // Terrain tiles, world objects, crops and effects — all drawn in code.
 import { type Terrain } from '@varldstradet/shared';
-import { Px, hash2, shade } from './px.js';
+import { OUTLINE, Px, hash2, shade } from './px.js';
 import { drawSaga } from './saga.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
 import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
@@ -8,7 +8,7 @@ import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
 import { drawHouse } from './house.ts';
 import { addBiomeTerrain, edgeGroup } from './terrain2.ts';
 
-export const OUTLINE = '#2b2419';
+export { OUTLINE };
 const WOOD = '#9a6a3a';
 const WOOD_D = '#6f4a26';
 const WOOD_L = '#c58f55';

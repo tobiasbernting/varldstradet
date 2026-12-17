@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEON_IDS } from '@varldstradet/shared';
-import { ATMOSPHERES, ATMOSPHERE_OPTIONS, atmosphereLook } from './atmosphere.ts';
+import { ATMOSPHERE_NAMES, DUNGEON_IDS } from '@varldstradet/shared';
+import { ATMOSPHERES, ATMOSPHERE_OPTIONS, atmosphereLook, runAtmosphere, scaledAmbient } from './atmosphere.ts';
 
 describe('atmosphere options', () => {
   it('covers all nine run dungeons with three options each', () => {
@@ -16,9 +16,9 @@ describe('atmosphere options', () => {
   it('has unique names within a chapter and in range values', () => {
     for (const id of DUNGEON_IDS) {
       const looks = ATMOSPHERES[id];
-      expect(new Set(looks.map((l) => l.name)).size).toBe(ATMOSPHERE_OPTIONS);
+      expect(new Set(ATMOSPHERE_NAMES[id]).size).toBe(ATMOSPHERE_OPTIONS);
+      for (const n of ATMOSPHERE_NAMES[id]) expect(n.length).toBeGreaterThan(0);
       for (const l of looks) {
-        expect(l.name.length).toBeGreaterThan(0);
         expect(l.fog).toBeGreaterThanOrEqual(0);
         expect(l.fog).toBeLessThanOrEqual(1);
         // dark options must stay playable
@@ -33,6 +33,21 @@ describe('atmosphere options', () => {
   it('falls back to option 0 for a missing or bad option', () => {
     expect(atmosphereLook('surt', undefined)).toBe(ATMOSPHERES.surt[0]);
     expect(atmosphereLook('surt', 7)).toBe(ATMOSPHERES.surt[0]);
-    expect(atmosphereLook('surt', 2).name).toBe('Askregn');
+    expect(atmosphereLook('surt', 2)).toBe(ATMOSPHERES.surt[2]);
+    expect(ATMOSPHERE_NAMES.surt[2]).toBe('Askregn');
+  });
+  it('option 0 leaves the ambient colour and the lamps exactly as they are', () => {
+    for (const id of DUNGEON_IDS) {
+      const look = runAtmosphere({ boss: id, look: { atmosphere: 0 } });
+      expect(scaledAmbient([0.31, 0.27, 0.4], look)).toEqual([0.31, 0.27, 0.4]);
+      expect(look.lampReachScale).toBe(1);
+    }
+  });
+  it('the snapshot\'s look drives the look; no run is option 0', () => {
+    expect(runAtmosphere({ boss: 'hel', look: { atmosphere: 2 } })).toBe(ATMOSPHERES.hel[2]);
+    expect(runAtmosphere({ boss: 'surt', look: { atmosphere: 1 } })).toBe(ATMOSPHERES.surt[1]);
+    expect(runAtmosphere(null).ambientScale).toBe(1);
+    const dark = scaledAmbient([0.4, 0.4, 0.4], runAtmosphere({ boss: 'hel', look: { atmosphere: 2 } }));
+    expect(dark[0]).toBeLessThan(0.4);
   });
 });
