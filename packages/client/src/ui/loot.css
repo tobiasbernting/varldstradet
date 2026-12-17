@@ -305,3 +305,148 @@
   color: #3a2400;
   border-color: #c9a45a;
 }
+
+/* the summary, compact (plan 5.3): header, one row of chips, the seeds as one line, the trophy, the pieces, one muted line */
+.run-panel.summary .outcome {
+  margin-bottom: 4px;
+  gap: 2px;
+}
+.run-panel.summary .outcome .big {
+  font-size: 44px;
+  line-height: 1;
+}
+.run-panel.summary .outcome b {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: calc(24px * var(--txt, 1));
+  color: #fff3d0;
+}
+.run-panel.summary .outcome .where {
+  font-size: calc(16px * var(--txt, 1));
+}
+.sum-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.sum-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 12px;
+  background: #1b2354;
+  border: 2px solid #3a4486;
+  border-radius: 999px;
+  font-size: calc(16px * var(--txt, 1));
+  color: #f3ecd8;
+  white-space: nowrap;
+}
+.run-panel.summary .trail {
+  justify-content: center;
+  margin-top: 0;
+  font-size: calc(16px * var(--txt, 1));
+}
+.run-panel.summary .sum-group {
+  margin-top: 8px;
+}
+.run-panel.summary .muted {
+  display: block;
+  margin: 0;
+  font-size: calc(16px * var(--txt, 1));
+  color: #cdd0ee;
+}
+.run-panel.summary .seeds-big {
+  text-align: center;
+  margin-bottom: 6px;
+}
+.run-panel.summary .seeds-big b {
+  display: block;
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: calc(30px * var(--txt, 1));
+  color: #ffe9b8;
+  line-height: 1.2;
+}
+.run-panel.summary .sum-trophy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  padding: 6px 10px;
+  background: #1b2354;
+  border: 2px solid #c9a45a;
+  border-radius: 12px;
+}
+.run-panel.summary .sum-trophy .pic {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+}
+.run-panel.summary .sum-trophy .pic img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.run-panel.summary .sum-trophy b {
+  display: block;
+  font-size: calc(18px * var(--txt, 1));
+  color: #fff3d0;
+}
+.run-panel.summary .look-summary {
+  margin: 6px 0 0;
+  gap: 6px;
+}
+.run-panel.summary .look-summary .hd {
+  flex-basis: 100%;
+}
+.saga-panel.loot.loot-v3 .coins .col {
+  flex: 1;
+}
+
+/* a landscape tablet: the same card, tighter, so it fits without scrolling for a typical run */
+@media (max-height: 820px) {
+  .run-panel.summary .outcome {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+  }
+  .run-panel.summary .outcome .big {
+    font-size: 32px;
+  }
+  .sum-chips {
+    margin: 4px 0;
+  }
+  .sum-chip {
+    min-height: 32px;
+  }
+  .run-panel.summary .sum-group {
+    margin-top: 4px;
+    padding: 2px 10px 6px;
+  }
+  .run-panel.summary .sum-group h3 {
+    margin: 4px 0;
+  }
+  .run-panel.summary .seeds-big {
+    margin-bottom: 2px;
+  }
+  .run-panel.summary .seeds-big b {
+    font-size: calc(26px * var(--txt, 1));
+    line-height: 1.1;
+  }
+  .run-panel.summary .sum-trophy {
+    margin: 4px 0;
+    padding: 2px 10px;
+  }
+  .run-panel.summary .look-summary .chip {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+  .run-panel.summary .look-summary .hd {
+    display: none;
+  }
+}

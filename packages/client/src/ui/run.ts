@@ -1305,30 +1305,17 @@ export class RunUi {
     if (!e) return;
     const last = runClient.last;
     const lvl = levelInfo(e.level ?? last?.level ?? RUN_LEVEL_DEFAULT);
-    body.append(h('div', { class: `outcome ${e.outcome}` }, h('span', { class: 'big' }, RUN_UI.outcomes[e.outcome] ?? '🏁'), h('b', null, RUN_T.ended[e.outcome] ?? ''), last ? h('span', { class: 'where' }, `${DUNGEON_ICON[last.boss]} ${dungeonName(last.boss)}`) : null));
-    const stat = (icon: string, label: string, value: string | HTMLElement): HTMLElement => h('div', { class: 'stat' }, h('span', { class: 'ic' }, icon), h('span', { class: 'lb' }, label), h('b', { class: 'val' }, value));
-    const path = h('span', { class: 'path' }, (e.path ?? []).map((k) => h('span', { title: STOP_NAMES[k] }, KIND_ICON[k])));
-    const runor = h('span', { class: 'path' }, e.runor.length ? e.runor.map((id) => h('span', { title: runaName(id) }, runa(id)?.icon ?? '🔹')) : '–');
-    // plan 5.3: what lasts apart from what ends with the run. The stats of the run itself come first, with no heading.
-    const group = (cls: string, title: string, ...rows: (HTMLElement | null)[]): HTMLElement => h('section', { class: `sum-group ${cls}`, 'aria-label': title }, h('h3', null, title), ...rows);
-    body.append(
-      h(
-        'div',
-        { class: 'stats' },
-        stat('⏱', RUN_UI.time, ms(e.ms)),
-        stat('👣', RUN_UI.steps, `${e.path?.length ?? 0}`),
-        stat(lvl.icon, RUN_UI.level, lvl.name),
-        stat('🌟', RUN_UI.spiritsUsed, `${e.spiritUsed ?? 0}`),
-        // Runmärken: how many of each the party won (never who was hit)
-        ...(e.medals && e.medals.some((n) => n > 0) ? [stat('🏅', FIGHT_UI.medalsTitle, h('span', { class: 'medal-counts' }, ...[3, 2, 1].map((m) => h('span', { class: `mc m${m}`, 'aria-label': `${RUN_T.medalNames[m]}: ${e.medals![m - 1]}` }, fmt(FIGHT_UI.medalCount, { icon: RUN_T.medalIcons[m]!, n: e.medals![m - 1]! })))))] : []),
-      ),
-    );
-    if (e.path?.length) body.append(h('div', { class: 'trail' }, h('span', null, '👣'), path));
-    // lasting: seeds (the silver left over turns into seeds), the trophy, the looks and what the friends found
-    const keep: (HTMLElement | null)[] = [
-      h('div', { class: 'stats' }, stat('🌱', RUN_UI.seeds, `+${e.seeds}`), ...(e.silver === undefined ? [] : [stat('🌱', RUN_UI.seedRun, `+${e.seeds - seedsFromSilver(e.silver)}`), stat('🪙', RUN_UI.seedSilver, `+${seedsFromSilver(e.silver)} (${e.silver})`)])),
-    ];
-    if (e.trophy) keep.push(h('div', { class: 'stat trophy' }, h('span', { class: 'ic' }, itemIcon(e.trophy, '🏆')), h('span', { class: 'lb' }, RUN_UI.trophy), h('b', { class: 'val' }, `${itemName(e.trophy)} (${RUN_UI.trophyWhere[e.trophyWhere ?? 'bag'] ?? ''})`)));
+    // plan 5.3: a header, ONE row of small chips, then what comes home (big) and what does not (one muted line). No tiles.
+    body.append(h('div', { class: `outcome ${e.outcome}` }, h('span', { class: 'big' }, RUN_UI.outcomes[e.outcome] ?? '🏁'), h('b', null, RUN_T.ended[e.outcome] ?? ''), h('span', { class: 'where' }, [last ? `${DUNGEON_ICON[last.boss]} ${dungeonName(last.boss)}` : '', `${lvl.icon} ${lvl.name}`].filter(Boolean).join(' · '))));
+    const chip = (text: string, label: string): HTMLElement => h('span', { class: 'sum-chip', 'aria-label': label }, text);
+    const chips = h('div', { class: 'sum-chips', role: 'group', 'aria-label': RUN_UI.summary }, chip(`⏱ ${ms(e.ms)}`, `${RUN_UI.time}: ${ms(e.ms)}`), chip(`👣 ${fmt(LOOK_T.sumSteps, { n: e.path?.length ?? 0 })}`, `${RUN_UI.steps}: ${e.path?.length ?? 0}`), chip(`🌟 ${fmt(LOOK_T.sumSpirits, { n: e.spiritUsed ?? 0 })}`, `${RUN_UI.spiritsUsed}: ${e.spiritUsed ?? 0}`));
+    // Runmärken: how many of each the party won (never who was hit)
+    if (e.medals && e.medals.some((n) => n > 0)) chips.append(h('span', { class: 'sum-chip medal-counts', role: 'group', 'aria-label': FIGHT_UI.medalsTitle }, ...[3, 2, 1].map((m) => h('span', { class: `mc m${m}`, 'aria-label': `${RUN_T.medalNames[m]}: ${e.medals![m - 1]}` }, fmt(FIGHT_UI.medalCount, { icon: RUN_T.medalIcons[m]!, n: e.medals![m - 1]! })))));
+    body.append(chips);
+    if (e.path?.length) body.append(h('div', { class: 'trail', title: LOOK_T.sumWay }, h('span', null, `👣 ${LOOK_T.sumWay}`), h('span', { class: 'path' }, e.path.map((k) => h('span', { title: STOP_NAMES[k] }, KIND_ICON[k])))));
+    // lasting: the seeds as one big line (the silver left over turns into seeds), the trophy, the looks and what the friends found
+    const keep: (HTMLElement | null)[] = [h('div', { class: 'seeds-big' }, h('b', null, `+${e.seeds} 🌱 ${LOOK_T.sumSeeds}`), e.silver === undefined ? null : h('span', { class: 'muted' }, fmt(LOOK_T.sumSeedsFrom, { run: e.seeds - seedsFromSilver(e.silver), seeds: seedsFromSilver(e.silver), silver: e.silver })))];
+    if (e.trophy) keep.push(h('div', { class: 'sum-trophy' }, h('span', { class: 'pic' }, itemIcon(e.trophy, '🏆')), h('div', null, h('b', null, itemName(e.trophy).replace(/^Trofé: /, `${RUN_UI.trophy}: `)), h('span', { class: 'muted' }, RUN_UI.trophyWhere[e.trophyWhere ?? 'bag'] ?? ''))));
     keep.push(e.outcome === 'win' ? lookSummary() : null);
     for (const discovery of e.discoveries ?? []) {
       const piece = lookPiece(discovery.piece);
@@ -1341,9 +1328,10 @@ export class RunUi {
       const suggestion = SEED_TREE.find((n) => plantError(save, n.id) === null);
       if (suggestion) keep.push(h('p', { class: 'intro' }, fmt(RUN_UI.treeSuggestion, { name: treeName(suggestion.id), cost: suggestion.cost })));
     }
+    const group = (cls: string, title: string, ...rows: (HTMLElement | null)[]): HTMLElement => h('section', { class: `sum-group ${cls}`, 'aria-label': title }, h('h3', null, title), ...rows);
     body.append(group('keep', `💾 ${LOOK_T.lootKeep}`, ...keep));
     // ending with the run: the runor held and the team's silver (its seed worth is already counted above)
-    body.append(group('gone', `⏳ ${LOOK_T.lootGone}`, h('div', { class: 'stats' }, stat('🎴', RUN_UI.runor, e.runor.length ? `${e.runor.length}` : '–'), ...(e.silver === undefined ? [] : [stat('🪙', LOOK_T.lootSilver, `${e.silver}`)])), e.runor.length ? h('div', { class: 'trail' }, h('span', null, '🎴'), runor) : null));
+    body.append(group('gone', `⏳ ${LOOK_T.lootGone}`, h('p', { class: 'muted' }, LOOK_T.sumGone)));
     const home = h('button', { class: 'go' }, `🏠 ${RUN_UI.backHome}`);
     this.tap(home, () => this.close());
     const tree = h('button', { class: 'alt' }, `🌳 ${RUN_UI.treeBtn}`);

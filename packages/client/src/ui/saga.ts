@@ -1808,7 +1808,7 @@ export class SagaUi {
             h('span', { class: 'pic' }, itemIcon(item)),
             h('div', { class: 'col' }, h('b', { class: 'nm' }, `${itemName(item)}${count > 1 ? ` × ${count}` : ''}`), h('span', { class: 'rar' }, RARITY_NAMES[rar]), d?.text ? h('div', { class: 'tx' }, d.text) : null),
           ),
-          { '--r': RARITY_COLORS[rar] },
+          { '--r': rar === 'common' ? '#cfc9b2' : RARITY_COLORS[rar] },
         ),
       );
     }
@@ -1858,12 +1858,12 @@ export class SagaUi {
       }
       for (const t of lk.titles) rows.append(h('div', { class: 'loot title' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '👑')), h('div', { class: 'col' }, h('b', { class: 'nm' }, fmt(LOOK_T.lootTitle, { title: t })))));
     }
-    if (stars > 0) rows.append(h('div', { class: 'loot coins' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '⭐')), h('b', { class: 'stars' }, `+${stars} ⭐`)));
+    if (stars > 0) rows.append(h('div', { class: 'loot coins' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '⭐')), h('div', { class: 'col' }, h('b', { class: 'nm' }, LOOK_T.lootStars)), h('b', { class: 'stars' }, `+${stars} ⭐`)));
     const rar = RARITY_ORDER[best]!;
     // the day's second (and later) chest from a boss: a plainer one, no rays and no fireworks
     panel.classList.add(`best-${rar}`);
     if (replay) panel.classList.add('replay');
-    panel.style.setProperty('--r', RARITY_COLORS[rar]);
+    panel.style.setProperty('--r', rar === 'common' ? '#cfc9b2' : RARITY_COLORS[rar]);
 
     if (this.lootStep === 'reveal') {
       panel.classList.add('reveal-step');

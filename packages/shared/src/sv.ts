@@ -1653,7 +1653,13 @@ export const LOOK_T = {
   lootKeep: 'Följer med hem',
   lootGone: 'Försvinner när färden slutar',
   lootPetFor: 'Till {pet}',
-  lootSilver: 'Lagets silver',
+  lootStars: 'Stjärnor',
+  sumSteps: '{n} steg',
+  sumSpirits: '{n} sagoande',
+  sumWay: 'Vägen ni gick',
+  sumSeeds: 'sagafrön',
+  sumSeedsFrom: '{run} från färden · {seeds} från {silver} silver',
+  sumGone: 'Runor och lagets silver stannar i färden.',
 };
 
 // ---------------------------------------------------------------------------
