@@ -5,6 +5,7 @@ import { drawKitFrost } from './kits/frost.ts';
 import { drawSaga } from './saga.ts';
 import { drawKitHel } from './kits/hel.ts';
 import { drawTinget } from './tinget.ts';
+import { drawKitDvarg } from './kits/dvarg.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
 import { drawKitDraug } from './kits/draug.ts';
 import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
@@ -744,6 +745,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   drawSaga(set);
   drawKitHel(set);
   drawTinget(set);
+  drawKitDvarg(set);
   drawDungeonKit(set);
   drawKitDraug(set);
   drawDungeonTerrainObjects(set);
