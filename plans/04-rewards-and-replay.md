@@ -7,6 +7,7 @@ These changes help a child playing Mycket lätt with an NPC or with family under
 ## 4.1 Collection, shine and the next reward
 
 - [x] Separate outfit pieces from shine, and preview the next dungeon reward using the same class priority as the award roll. Show the final missing piece, signature guarantee and wardrobe progress. See [#66](https://github.com/tobiasbernting/varldstradet/pull/66), [wardrobe](../packages/client/src/ui/looks.ts) and [reward rules](../packages/shared/src/looks.ts).
+Each clear gives one missing piece if available and raises shine on previously owned pieces. A typical four-piece set is complete after four clears and fully shining after eight; Helheim has two sets, so collecting both takes longer. A signature weapon has a 10% chance per clear and is guaranteed by the eighth, on any difficulty. These looks are cosmetic; tree upgrades provide persistent power.
 - [ ] Watch players explain the difference between a new piece and shine, and find the next reward without help.
 
 ## 4.2 A tip after a fall
@@ -27,7 +28,8 @@ These changes help a child playing Mycket lätt with an NPC or with family under
 ## 4.5 Shuffled routes and replay rewards
 
 - [x] Announce actual replay modifiers and seed bonus at low priority; show their effects and fixed boss landmarks on the map, and explain replay challenges when starting a cleared dungeon. See [#70](https://github.com/tobiasbernting/varldstradet/pull/70) and [run UI](../packages/client/src/ui/run.ts).
-- [ ] Ask players why a familiar route changed, where the boss remains and why a replay gives more seeds. Compare solo NPC and family play.
+The ten-row route keeps the start on row 1, miniboss on row 5, rest on row 9 and boss on row 10. Replays add one to three seeded modifiers, each adding a 15% seed bonus. The boss base payout can decrease, so the bonus does not guarantee a larger total payout.
+- [ ] Ask players why a familiar route changed, where the boss remains and how the modifier bonus works. Compare solo NPC and family play.
 
 ## 4.6 Victory discoveries shared with the party
 

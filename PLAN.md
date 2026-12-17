@@ -1,6 +1,6 @@
 # Browser gameplay implementation plan
 
-**Status — gameplay changes shipped; family and hardware playtests remain open.** See the [combined UX review and seed results](gameplay-review/implementation.md). Family and hardware playtests remain open. Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
+**Status — gameplay changes merged; family and hardware playtests remain open.** See the [combined UX review and seed results](gameplay-review/implementation.md). Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
 
 | Order | Plan | First playable result | Depends on |
 |---|---|---|---|
