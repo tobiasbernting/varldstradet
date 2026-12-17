@@ -1,4 +1,4 @@
-// The validator of a built stop (plans/05-dungeon-layouts.md, 5.3): `checkStop` builds stop `node` of a run with `buildStop` and
+// The validator of a built stop (plans/06-dungeon-layouts.md, 6.3): `checkStop` builds stop `node` of a run with `buildStop` and
 // returns what is wrong with it (empty: fine). It walks on the real collision of a player (`isSolidForPlayer`, the one bots and the
 // Hirdmannen use too) and treats the saga gate as shut until a rule opens it. Each message starts with `rule <n>:`.
 //

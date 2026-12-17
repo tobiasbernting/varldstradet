@@ -1,4 +1,4 @@
-// A guard for the move of the stop layout into stoplayout.ts (plans/05-dungeon-layouts.md, PR 1): for seeds 1-50, every dungeon and
+// A guard for the move of the stop layout into stoplayout.ts (plans/06-dungeon-layouts.md, PR 1): for seeds 1-50, every dungeon and
 // run levels 0 and 2, the plan of a run and (seeds 1-10) every built stop must stay byte-identical. One hash per (dungeon, level)
 // was captured from the code before the move. PR 3 replaces the generator on purpose and then replaces this file with it.
 // To print fresh hashes: SNAPSHOT_PRINT=1 pnpm --filter @varldstradet/shared exec vitest run src/stoplayout.snapshot.test.ts

@@ -1,4 +1,4 @@
-// The geometry of a stop (plans/05-dungeon-layouts.md): which rooms it has, where, how they are linked, which room is the exit and
+// The geometry of a stop (plans/06-dungeon-layouts.md): which rooms it has, where, how they are linked, which room is the exit and
 // what opens the gate before it. Pure functions of the stop's kind and the few dice `planStop` has drawn (the flip, the biome
 // template); no random stream of its own, so the draws of `planStop` stay in the order they always had. `planStop` (runmap.ts)
 // walks the rooms in order and fills each room's packs from the table named by its `pack` slot.

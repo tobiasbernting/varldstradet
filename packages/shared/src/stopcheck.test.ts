@@ -1,4 +1,4 @@
-// The validator on today's layouts (plans/05-dungeon-layouts.md, PR 1): the baseline every later generator must beat.
+// The validator on today's layouts (plans/06-dungeon-layouts.md, PR 1): the baseline every later generator must beat.
 // A stop takes about 30 ms to build and check, so the 200 seeds are sampled, one stop per seed and dungeon (see `sample`); the
 // whole runs of the first seeds, all stops, are in stopcheck.runs.test.ts. Both files together stay inside about a minute each.
 import { describe, expect, it } from 'vitest';
@@ -15,7 +15,7 @@ function sample(plan: ReturnType<typeof generateRun>, seed: number): number {
 
 /**
  * Rule 3 FAILS on some of today's stops: a prop (decor) stands in the row next to a corridor mouth, so the room's way into the
- * corridor has no 3 × 3 free block (a body three tiles wide cannot be sure to pass). Plan 5.3 rule 3 forbids exactly that
+ * corridor has no 3 × 3 free block (a body three tiles wide cannot be sure to pass). Plan 6.3 rule 3 forbids exactly that
  * ("no blocker, prop or hazard within two tiles of a corridor mouth"), and the new generator (PR 3) must keep it. The rule is not weakened:
  * the exact cases are listed here as `dungeon:seed:level:node`, the test fails if a stop outside the list fails or a listed one starts to pass.
  */
