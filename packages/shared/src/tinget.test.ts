@@ -90,8 +90,8 @@ describe('a holme (home greybox)', () => {
 
   it('floats in the void, and the yard reaches the bridge home', () => {
     expect(borderLand(holme)).toEqual([]);
-    const r = reach(holme, 32, 28);
-    expect(near(holme, r, 32, 62)).toBe(true);
-    expect(near(holme, r, 27, 23)).toBe(true);
+    const r = reach(holme, 32, 33);
+    expect(near(holme, r, 32, 1)).toBe(true);
+    expect(near(holme, r, 24, 35)).toBe(true);
   });
 });

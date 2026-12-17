@@ -88,6 +88,7 @@ import {
   dungeonSpecies,
   mobVariant,
   RUN_LEVELS,
+  HOLME_T,
 } from '@varldstradet/shared';
 import { getArt, portraitUrl } from '@art/textures.ts';
 import { drawAnimal } from '@art/animals.ts';
@@ -431,6 +432,8 @@ export class SagaUi {
   private standObj: number | null = null;
   /** A line over the wardrobe (Smed-Stina's). */
   private looksNote: string | null = null;
+  /** The wardrobe opened from Klädkistan (only clothes) or Hundkojan (only pets): no other tabs. */
+  private looksOnly: 'clothes' | 'pets' | 'saga' | null = null;
 
   private bar = h('div', { class: 'saga-bar six' });
   /** Beside the bar's right end, stacked: Märk, the horn and the small "?" (they are not slots: the six slots stay in a fixed order). */
@@ -542,6 +545,14 @@ export class SagaUi {
       if (c.ui === 'sagaClass') this.open('class');
       else if (c.ui === 'saga') this.open('volva');
       else if (c.ui === 'looks') this.openLooks(c.id ?? null);
+      else if (c.ui === 'petGear') this.openLooks(null, { tab: 'pet', only: 'pets' }); // Hundkojan on your holme
+      else if (c.ui === 'clothes') this.openLooks(null, { tab: 'wear', only: 'clothes' }); // Klädkistan on your holme
+      else if (c.ui === 'journal') {
+        // Sagaboken in the house: the saga alone, without the wardrobe's tab
+        this.close(true);
+        this.looksOnly = 'saga';
+        this.open('journal');
+      }
     });
     bus.on('change', (c) => this.fromServer(c));
     bus.on('me', () => {
@@ -1384,10 +1395,11 @@ export class SagaUi {
   // ---- windows ----
 
   /** Garderoben (the wardrobe of looks); `stand`: the gear stand in the house it is picking a look for. */
-  openLooks(stand: number | null = null, opts: { tab?: 'wear' | 'set' | 'pet'; note?: string } = {}): void {
+  openLooks(stand: number | null = null, opts: { tab?: 'wear' | 'set' | 'pet'; note?: string; only?: 'clothes' | 'pets' } = {}): void {
     this.close(true);
     this.standObj = stand;
     this.looksNote = opts.note ?? null;
+    this.looksOnly = opts.only ?? null;
     resetLooksWindow(undefined, opts.tab);
     this.open('gear');
   }
@@ -1423,6 +1435,7 @@ export class SagaUi {
     this.win = null;
     this.standObj = null;
     this.looksNote = null;
+    this.looksOnly = null;
     this.onChange(false);
     // treasure that came while another window was open
     if (this.loots.length) setTimeout(() => this.nextLoot(), 250);
@@ -1441,7 +1454,7 @@ export class SagaUi {
       journal: `📖 ${T.sagaJournalTitle}`,
       family: `👪 ${T.familyTitle}`,
       loot: '',
-      gear: `👕 ${LOOK_T.title}`,
+      gear: this.looksOnly === 'pets' ? `🐾 ${HOLME_T.hutTitle}` : this.looksOnly === 'clothes' ? `🧥 ${HOLME_T.chestTitle}` : `👕 ${LOOK_T.title}`,
     };
     const body = h('div', { class: 'body' });
     const panel = h('div', { class: `panel saga-panel ${this.win}` });
@@ -1453,7 +1466,7 @@ export class SagaUi {
       // the journal, the wardrobe (Garderoben) and the discoveries are tabs of one book (the wardrobe with a class or a look)
       const pages: [Win, string][] = [['journal', T.sagaJournalTab]];
       pages.push(['gear', `👕 ${LOOK_T.title}`]);
-      if (this.standObj === null) {
+      if (this.standObj === null && !this.looksOnly) {
         const tabs = h('div', { class: 'tabs' });
         for (const [w, label] of pages) {
           const b = h('button', { class: this.win === w ? 'on' : '' }, label);
@@ -1467,7 +1480,7 @@ export class SagaUi {
         }
         panel.insertBefore(tabs, body);
       }
-      if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, clothes: () => { this.close(); this.menus.open('wardrobe'); } }, body);
+      if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, only: this.looksOnly === 'saga' ? null : this.looksOnly }, body);
       else this.renderJournal(body);
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);

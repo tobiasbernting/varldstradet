@@ -9,6 +9,7 @@ import { HOUSE_ROOM, HOUSE_EXIT, HOUSE_H, HOUSE_W, homeKey, isHomeKey, ownerOfHo
 import { TILE } from './types.ts';
 import { HOUSE_T, ITEM_TEXTS, LOOK_T, T, TROPHY_LEVEL_NAMES, TROPHY_TEXT, fmt, houseTitle, itemName } from './sv.ts';
 import { REACH, farmOf, fx, getArea, giveItems, giveStack, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { isTinget, leaveHouseToHolme } from './holme.ts';
 import type { Change } from './protocol.ts';
 import type { ItemStack, PlayerState, WorldObject, WorldState } from './types.ts';
 
@@ -46,12 +47,27 @@ export function generateHome(ownerId: string): WorldState {
       else addObject(world, 'wall_wood', x, y, { by: HOUSE_FIXED });
     }
   addObject(world, 'hearth', HOUSE_EXIT.x - 1, R.y + 1, { by: HOUSE_FIXED });
+  ensureLectern(world);
   // the starter set, once (it is theirs: they may pick it up and move it)
   addObject(world, 'bed', R.x + 2, R.y + 2, { by: ownerId });
   addObject(world, 'table', HOUSE_EXIT.x - 1, R.y + 6, { by: ownerId });
   addObject(world, 'chair', HOUSE_EXIT.x - 2, R.y + 6, { by: ownerId });
   addObject(world, 'lamp', R.x + R.w - 3, R.y + 2, { by: ownerId });
   return world;
+}
+
+/** Where Sagaboken stands: by the back wall, right of the hearth and clear of the windows (or the first of these that is free). */
+const LECTERN_SPOTS: readonly (readonly [number, number])[] = [
+  [HOUSE_ROOM.x + 11, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 12, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 14, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 5, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 1, HOUSE_ROOM.y + 8],
+];
+/** Every house has Sagaboken, the lectern with the saga's book, fixed in place (older houses get it the next time they load). */
+export function ensureLectern(house: WorldState): void {
+  if (Object.values(house.objects).some((o) => o.kind === 'saga_lectern')) return;
+  for (const [x, y] of LECTERN_SPOTS) if (!objectAt(house, x, y) && addObject(house, 'saga_lectern', x, y, { by: HOUSE_FIXED })) return;
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +116,8 @@ export function leaveHouse(world: WorldState, playerId: string): Change[] {
   const p = farm.players[playerId];
   if (!p || !isHomeKey(p.area)) return [];
   const out: Change[] = [];
+  // in the town, a house stands on its owner's holme: out through the longhouse's door
+  if (isTinget(farm) && leaveHouseToHolme(farm, p, ownerOfHome(p.area), out)) return out;
   placeIn(farm, p, 'farm', HOUSE_DOOR.x, HOUSE_DOOR.y + 1, 'down', out);
   return out;
 }

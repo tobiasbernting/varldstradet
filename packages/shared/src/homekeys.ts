@@ -5,6 +5,11 @@ export const homeKey = (ownerId: string): string => `house:${ownerId}`;
 export const isHomeKey = (k: string | undefined): boolean => !!k && k.startsWith('house:');
 export const ownerOfHome = (k: string): string => k.slice('house:'.length);
 
+/** A hero's holme, the islet outside the house in Ginnungagap (DESIGN.md 7.5), keyed `holme:<player id>` (see holme.ts). */
+export const holmeKey = (ownerId: string): string => `holme:${ownerId}`;
+export const isHolmeKey = (k: string | undefined): boolean => !!k && k.startsWith('holme:');
+export const ownerOfHolme = (k: string): string => k.slice('holme:'.length);
+
 /** The house map's size and the room in it (tiles). Everything outside the room is dark. */
 export const HOUSE_W = 22;
 export const HOUSE_H = 17;

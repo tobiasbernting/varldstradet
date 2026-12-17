@@ -6,14 +6,16 @@ import { ACHIEVEMENTS, ANIMALS, ITEMS, NPCS, item, objectDef } from './data.ts';
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
-import { generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
-import { isHomeKey, ownerOfHome } from './homekeys.ts';
+import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
+import { isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
+import { holmeAct, holmeName, tickHolme, tickTownBifrost } from './holme.ts';
+import { generateHolme } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
 import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
 import { addItem, makeInventory, moveStack, removeItem, sortInventory, takeFromSlot } from './inventory.ts';
 import { SPAWN, addObject, inBounds, isHouseDoor, mapH, mapW, objectAt, tileIndex } from './map.ts';
 
-import { ACHIEVEMENT_TEXT, SPECIES_NAMES, T, fmt } from './sv.ts';
+import { ACHIEVEMENT_TEXT, HOLME_T, SPECIES_NAMES, T, fmt } from './sv.ts';
 import type { Change, SlotRef } from './protocol.ts';
 import { tickWeather } from './weather.ts';
 import { WALL_TERRAIN } from './types.ts';
@@ -352,6 +354,7 @@ export function performAction(world: WorldState, playerId: string, tx: number, t
   const home = houseAct(world, p, tx, ty);
   if (home) return home;
   if (isHomeKey(world.area)) return homeFloorAct(world, p, tx, ty, ctx, out);
+  if (isHolmeKey(world.area)) return holmeAct(world, p, tx, ty);
   if (isFarm(world)) return lobbyAct(world, p, tx, ty, ctx, out);
   // (the old wild maps, caves and villages cannot be reached any more: nothing to do on them)
   return out;
@@ -363,6 +366,7 @@ function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number,
   const obj = objectAt(world, tx, ty);
   if (obj) {
     if (objectDef(obj.kind).interact === 'stand') standAct(world, p, obj, held, out);
+    else if (objectDef(obj.kind).interact === 'lectern') out.push({ t: 'open', to: p.id, ui: 'journal' });
     return out;
   }
   const def = held ? item(held.item) : null;
@@ -834,9 +838,14 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
       const owner = farm.players[ownerOfHome(keyStr)];
       if (!owner || owner.bot) return null;
       a = generateHome(owner.id);
+    } else if (isHolmeKey(keyStr)) {
+      const owner = farm.players[ownerOfHolme(keyStr)];
+      if (!owner || owner.bot) return null;
+      a = generateHolme(undefined, owner.id);
     } else return null;
     farm.areas[keyStr] = a;
   }
+  if (isHomeKey(keyStr)) ensureLectern(a);
   linkToFarm(a, farm);
   return a;
 }
@@ -844,6 +853,7 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
 export const areaName = (keyStr: string, world?: WorldState): string => {
   if (keyStr === 'farm') return T.lobbyName;
   if (isHomeKey(keyStr)) return world ? houseName(farmOf(world), keyStr) : T.enteredHouse;
+  if (isHolmeKey(keyStr)) return world ? holmeName(farmOf(world), keyStr) : HOLME_T.myHolme;
   const sagaId = dungeonOfKey(keyStr);
   return sagaId ? DUNGEONS[sagaId].name : T.lobbyName;
 };
@@ -1024,6 +1034,7 @@ function tickOtherAreas(world: WorldState, dtMs: number, ctx: SimCtx, out: Chang
     tickAnimals(a, dtMs, ctx, local);
     tickDrops(a, local);
     if (isHomeKey(k)) tickHome(a, out);
+    if (isHolmeKey(k)) tickHolme(a, out);
     out.push(...tagArea(local, k));
   }
 }
@@ -1039,6 +1050,7 @@ export function tick(world: WorldState, dtMs: number, ctx: SimCtx): Change[] {
   tickWeather(world, ctx, out);
   tickOtherAreas(world, dtMs, ctx, out);
   tickHouseDoor(world, out);
+  tickTownBifrost(world, out);
   out.push(...tickRuns(world, dtMs, ctx));
   for (const p of Object.values(world.players)) {
     if (p.emote && p.emote.until < ctx.now) delete p.emote;

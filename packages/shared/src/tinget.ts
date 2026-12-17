@@ -5,6 +5,7 @@ import { NPCS } from './data.ts';
 import { addObject, emptyWorld, inBounds, mapH, mapW, objectAt, removeObject, tileIndex } from './map.ts';
 import { mulberry32, randInt } from './rng.ts';
 import { VOLVA_ID } from './saga.ts';
+import { holmeKey } from './homekeys.ts';
 import type { Terrain, WorldState } from './types.ts';
 
 /** Where the town's villagers stand (the preview moves them there; the lobby keeps its own spots). */
@@ -164,39 +165,50 @@ export function generateTown(seed = 7): WorldState {
 }
 
 /** One hero's holme: the longhouse, wardrobe, kennel, the sagaträd cutting, Sagastigen, Grinden and its bridge. */
-export function generateHolme(seed = 11): WorldState {
+/**
+ * A holme. With `ownerId` it is that hero's own (area `holme:<id>`): the yard as it starts, the Sagastigen plates dark until
+ * the keepsakes are won. Without, the greybox shown as the lobby (LOBBY_PREVIEW=holme), dressed with sample loot.
+ */
+export function generateHolme(seed = 11, ownerId?: string): WorldState {
   const world = emptyWorld();
+  if (ownerId) world.area = holmeKey(ownerId);
+  const sample = !ownerId;
   const K = kit(world, seed);
   const { set, islet, box, bridge, add } = K;
-  islet(32, 25, 12.5, 9.5);
-  box(25, 20, 36, 24, 'path_stone');
-  box(31, 25, 33, 33, 'path_dirt');
-  bridge(31, 34, 31, 63, 'bifrost', 3);
-  add('longhouse', 27, 20);
-  add('sea_chest', 35, 21);
-  add('hound_hut', 38, 22);
-  add('raven_perch', 24, 21);
-  add('mead_barrel', 36, 23);
-  // the owner's loot can stand outside too
-  add('gear_stand', 23, 23);
-  add('viking_shield', 22, 25);
-  add('trophy_draugkung', 38, 25, 3);
-  add('trophy_rimturs', 39, 25, 1);
+  islet(32, 36, 13, 10);
+  // Bifrost comes in from the north (you keep walking the way you came), through Grinden and down the path to the yard
+  bridge(31, 0, 31, 28, 'bifrost', 3);
+  box(31, 28, 33, 37, 'path_dirt');
+  add('yard_gate', 32, 28);
+  // the longhouse, its door to the south onto a stone yard (HOLME_DOOR in holme.ts is the step in front of it)
+  add('longhouse', 22, 33);
+  box(20, 35, 30, 37, 'path_stone');
+  add('raven_perch', 20, 34);
+  add('mead_barrel', 29, 34);
+  add('sea_chest', 36, 32);
+  add('hound_hut', 39, 33);
+  if (sample) {
+    // the owner's loot can stand outside too
+    add('gear_stand', 21, 39);
+    add('viking_shield', 22, 41);
+    add('trophy_draugkung', 41, 35, 3);
+    add('trophy_rimturs', 42, 35, 1);
+  }
   // the cutting of Asken on a little stone floor
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]] as const) set(26 + dx, 28 + dy, 'path_stone');
-  add('yggdrasil', 26, 28, 2);
-  // Sagastigen: a plinth per chapter, its keepsake once won (four here), a dark rune plate until then
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]] as const) set(26 + dx, 41 + dy, 'path_stone');
+  add('yggdrasil', 26, 41, 2);
+  // Sagastigen: a plinth per chapter, its keepsake once won (four in the preview), a dark rune plate until then
   ['solruna', 'hels_lykta', 'dvargstaty', 'ormtand', 'alvlykta', 'fenrislanka', 'bifrostbit'].forEach((k, i) => {
     const x = 35 + (i % 4) * 2;
-    const y = 28 + Math.floor(i / 4) * 3;
+    const y = 38 + Math.floor(i / 4) * 3;
     set(x, y, 'path_stone');
-    if (i < 4) add(k, x, y);
+    if (sample && i < 4) add(k, x, y);
     else add('saga_plate', x, y, 0);
   });
-  add('yard_gate', 32, 33);
-  // the färdport is the town's; this one only stops the run code from placing one here
-  add('fardport', 0, 0);
+  // (as the lobby: the färdport is the town's; this one only stops the run code from placing one here)
+  if (sample) add('fardport', 0, 0);
   K.dress(0.8);
-  for (const o of Object.values(world.objects)) if (o.kind === 'grass_tuft' && o.y < 20) removeObject(world, o.id);
+  // nothing grows under the longhouse's roof
+  for (const o of Object.values(world.objects)) if (o.kind === 'grass_tuft' && o.y >= 29 && o.y <= 32 && o.x >= 20 && o.x <= 29) removeObject(world, o.id);
   return world;
 }
