@@ -8,6 +8,7 @@ import { drawTinget } from './tinget.ts';
 import { drawKitDvarg } from './kits/dvarg.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
 import { drawKitDraug } from './kits/draug.ts';
+import { drawKitAlv } from './kits/alv.ts';
 import { drawDungeonTerrain, drawDungeonTerrainObjects, type DungeonTerrain } from './dungeonterrain.ts';
 import { drawKitFenrir } from './kits/fenrir.ts';
 import { crystalLamp, dragonEgg, mushroomLamp, wispJar } from './decor.ts';
@@ -748,6 +749,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   drawKitDvarg(set);
   drawDungeonKit(set);
   drawKitDraug(set);
+  drawKitAlv(set);
   drawDungeonTerrainObjects(set);
   drawKitFenrir(set);
   drawHouse(set);
