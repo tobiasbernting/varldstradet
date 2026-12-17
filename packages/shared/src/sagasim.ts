@@ -2583,10 +2583,9 @@ export function ensureLevelRewards(p: PlayerState, out?: Change[]): boolean {
   return changed;
 }
 
-/** What a player holds in the picture: their weapon while a hero (and in a dungeon), else what they have selected. */
+/** Outside dungeons, bag selection is for actions only. Wardrobe looks are drawn from the outfit. */
 export const shownHeld = (p: PlayerState): string | null => {
   const weapon = p.saga?.gear?.weapon;
-  if (weapon && isSagaKey(p.area)) return weapon;
-  return p.inventory[p.selected]?.item ?? null;
+  return weapon ?? (isSagaKey(p.area) ? p.inventory[p.selected]?.item ?? null : null);
 };
 

@@ -482,7 +482,7 @@
   align-content: center;
 }
 .slot-btn,
-.tile {
+:where(.looks) .tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -499,7 +499,7 @@
   height: 92px;
 }
 .slot-btn .pic,
-.tile .pic {
+:where(.looks) .tile .pic {
   flex: none;
   width: 48px;
   height: 48px;
@@ -512,7 +512,7 @@
   font-size: calc(28px * var(--txt));
 }
 .slot-btn .lbl,
-.tile .cap {
+:where(.looks) .tile .cap {
   font-size: calc(16px * var(--txt));
   line-height: 1.1;
   font-weight: 700;
@@ -520,15 +520,15 @@
   text-align: center;
 }
 .slot-btn.on,
-.tile.sel {
+:where(.looks) .tile.sel {
   border-color: #f2c33a;
   box-shadow: 0 0 0 3px #f2c33a, 0 0 12px 2px rgba(242, 195, 58, 0.5);
   background: #3a3f78;
 }
-.tile.worn {
+:where(.looks) .tile.worn {
   border-color: #62d67f;
 }
-.tile.worn.sel {
+:where(.looks) .tile.worn.sel {
   border-color: #f2c33a;
 }
 .dress-stage {
@@ -569,7 +569,7 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
 }
-.tile {
+:where(.looks) .tile {
   flex: none;
   width: 88px;
   min-height: 84px;
@@ -700,7 +700,7 @@
 .fx-set .fx.on,
 .ways .way.on,
 .slot-btn.on,
-.tile.sel,
+:where(.looks) .tile.sel,
 .look-card.sel:not(.worn),
 .look-card.worn {
   border-color: #f2c33a;
@@ -723,7 +723,7 @@
 .look-card.worn {
   border-color: #62d67f;
 }
-.tile.worn:not(.sel) {
+:where(.looks) .tile.worn:not(.sel) {
   border-color: #62d67f;
 }
 .dress-actions .wear-btn {

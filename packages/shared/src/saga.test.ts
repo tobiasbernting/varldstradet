@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CLASSES,
+  shownHeld,
   DOWN_MS,
   DUNGEONS,
   DUNGEON_IDS,
@@ -712,6 +713,15 @@ describe('Lokes list: puzzles and loot', () => {
 });
 
 describe('Lokes list: gear and levels', () => {
+  it('shows equipped gear in the lobby without changing the selected bag item', () => {
+    const p = family().players[0]!;
+    p.inventory[p.selected] = { item: 'healing_potion', count: 3 };
+    expect(shownHeld(p)).toBeNull();
+    p.saga = { cls: 'vaktare', chapter: 1, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], gear: { weapon: 'runsvard', offhand: 'traskold' } };
+    expect(shownHeld(p)).toBe('runsvard');
+    expect(p.inventory[p.selected]?.item).toBe('healing_potion');
+  });
+
   it('an old save puts on its best weapon; gear goes on and off by its rules', () => {
     const { world, players } = family();
     const p = players[0]!;

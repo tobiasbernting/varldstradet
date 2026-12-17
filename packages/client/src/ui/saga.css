@@ -852,7 +852,6 @@ body.touch .saga-hint {
 .saga-panel {
   width: calc(240 * var(--u));
 }
-.saga-panel.class,
 .saga-panel.journal,
 .saga-panel.volva {
   width: calc(270 * var(--u));
@@ -868,43 +867,76 @@ body.touch .saga-hint {
   font-weight: 900;
   color: #6a4a1a;
 }
+@container (min-width: 900px) {
+  :root:not(.a11y-big) .saga-classcard .fight-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 580px) {
+  .saga-panel.class .saga-classes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .saga-panel.class .saga-spells { grid-template-columns: 1fr; }
+  .saga-panel.class .fight-strip .row { flex-wrap: wrap; }
+}
 .saga-classes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: max(8px, calc(1.5 * var(--u)));
 }
-.saga-classes .cls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: calc(1.5 * var(--u));
-  background: var(--panel-dark);
-  color: var(--ink);
-  border-color: var(--ink);
-  position: relative;
+.saga-panel.class {
+  max-width: min(96vw, 1180px);
+  max-height: 94dvh;
+  line-height: 1.35;
 }
-.saga-classes .cls.on {
-  background: #fff8e0;
-  box-shadow:
-    0 0 0 calc(1 * var(--u)) var(--c),
-    0 var(--u) 0 var(--ink);
+.saga-panel.class .body {
+  padding: 6px;
+  container-type: inline-size;
+}
+.saga-panel.class .saga-intro,
+.saga-panel.class .tx {
+  color: var(--rc-sub);
+}
+.saga-panel.class .saga-head,
+.saga-classcard .top b {
+  color: #ffe9b8;
+  font-family: Georgia, serif;
+}
+.saga-panel.class .q-act {
+  justify-content: center;
+  margin: 0;
+  padding-bottom: 4px;
+}
+.saga-panel.class .pick {
+  background: linear-gradient(#ffe69a, #efb74b);
+  color: #30200c;
+  border-color: #9a6527;
+  min-width: min(100%, 240px);
+}
+.saga-panel.class .pick:disabled {
+  opacity: 1;
+  background: #232b5c;
+  color: var(--rc-ink);
+  border-color: #8f93c9;
 }
 .saga-classes .cls .em {
   font-size: max(var(--fs), calc(10 * var(--u) * var(--txt)));
   line-height: 1.1;
 }
+.saga-classes .cls.on .nm::before {
+  content: "✓ ";
+}
 .saga-classes .cls .nm {
   font-size: max(var(--fs), calc(4.4 * var(--u) * var(--txt)));
 }
 .saga-classes .cls .role {
+  padding: 1px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--c);
   font-size: max(var(--fs), calc(3.4 * var(--u) * var(--txt)));
-  color: #6a5a40;
+  color: var(--rc-sub);
 }
 .saga-classes .cls .mine {
-  position: absolute;
-  top: calc(-2 * var(--u));
-  right: calc(-1 * var(--u));
+  margin-top: 4px;
   font-size: max(var(--fs), calc(3 * var(--u) * var(--txt)));
   background: var(--accent);
   color: #fff;
@@ -913,8 +945,9 @@ body.touch .saga-hint {
 }
 .saga-classcard {
   margin-top: calc(2 * var(--u));
-  background: #fffaf0;
-  border: var(--u) solid var(--c);
+  background: #101636;
+  color: var(--rc-ink);
+  border: 2px solid #485489;
   border-radius: calc(3 * var(--u));
   padding: calc(2 * var(--u)) calc(3 * var(--u));
 }
@@ -930,6 +963,7 @@ body.touch .saga-hint {
   font-size: max(var(--fs), calc(7 * var(--u) * var(--txt)));
 }
 .saga-classcard .tags {
+  flex-wrap: wrap;
   display: flex;
   gap: max(8px, calc(2 * var(--u)));
   font-size: max(var(--fs), calc(4 * var(--u) * var(--txt)));
@@ -954,7 +988,7 @@ body.touch .saga-hint {
   display: flex;
   gap: max(8px, calc(1.5 * var(--u)));
   align-items: flex-start;
-  background: var(--panel-dark);
+  background: #232c59;
   border-radius: calc(2 * var(--u));
   padding: calc(1 * var(--u)) calc(1.5 * var(--u));
 }
