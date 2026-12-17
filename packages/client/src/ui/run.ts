@@ -123,6 +123,13 @@ function atArch(): { me: PlayerState | undefined; party: PlayerState[]; extra: P
   return { me, party: [me, ...others.slice(0, RUN_PARTY_MAX - 1)], extra: others.slice(RUN_PARTY_MAX - 1), near };
 }
 
+function replaySummary(run: RunSnap, detailed: boolean): string {
+  const modifiers = run.modifiers.filter((id) => !AFFIX_IDS.includes(id));
+  if (!modifiers.length) return '';
+  const rules = modifiers.map((id) => detailed ? MODIFIER_TEXT[id] : MODIFIER_NAMES[id]).join(' · ');
+  return fmt(RUN_UI.replayActive, { rules, bonus: Math.round(modifiers.length * MODIFIER_SEEDS * 100) });
+}
+
 export class RunUi {
   /** Called when a window of the run opens or closes (the game stops reading keys and taps meanwhile). */
   onChange: (open: boolean) => void = () => {};
@@ -339,11 +346,8 @@ export class RunUi {
         if (this.win === 'fard') this.close(true);
         this.gotEnded = false;
         this.leaving = false;
-        const replayModifiers = run.modifiers.filter((m) => !AFFIX_IDS.includes(m));
-        if (replayModifiers.length) {
-          const rules = replayModifiers.map((m) => `${MODIFIER_NAMES[m] ?? m}: ${MODIFIER_TEXT[m] ?? ''}`).join(' · ');
-          say(fmt(RUN_UI.replayActive, { rules, bonus: Math.round(replayModifiers.length * MODIFIER_SEEDS * 100) }), { kind: 'run', icon: '🎲' });
-        }
+        const summary = replaySummary(run, false);
+        if (summary) say(summary, { kind: 'run', icon: '🎲', priority: 'tip' });
       }
       if (!run && was && !this.gotEnded && this.leaving) setTimeout(() => this.leaveSummary(), 600);
       if (!run && this.win && ['offer', 'path', 'rest', 'shop', 'event', 'map', 'runor', 'leave'].includes(this.win)) this.close(true);
@@ -881,7 +885,7 @@ export class RunUi {
       });
       lv.append(t);
     }
-    body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb), h('p', { class: 'intro' }, RUN_UI.replayRoad), h('p', { class: 'intro' }, RUN_UI.replayRules));
+    body.append(lv, h('div', { class: 'blurb' }, levelInfo(this.level).blurb));
 
     // who comes
     body.append(h('div', { class: 'sect' }, `👪 ${RUN_UI.whoComes}`));
@@ -907,6 +911,10 @@ export class RunUi {
 
     if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
     else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
+
+    if (cleared.includes(this.dungeon)) {
+      body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
+    }
 
     // who am I today: the four classes, and what each spell does
     body.append(h('div', { class: 'sect' }, `🎭 ${RUN_UI.whoToday}`));
@@ -1170,9 +1178,10 @@ export class RunUi {
       s.append(g);
     }
     for (let r = 1; r <= ROWS; r++) s.append(svg('text', { x: 20 + (r - 1) * colW, y: 14, 'text-anchor': 'middle', class: 'rownum' }, String(r)));
-    const replayModifiers = run.modifiers.filter((m) => !AFFIX_IDS.includes(m));
-    const rules = replayModifiers.map((m) => `${MODIFIER_NAMES[m] ?? m}: ${MODIFIER_TEXT[m] ?? ''}`).join(' · ');
-    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint), h('p', { class: 'intro' }, RUN_UI.replayRoad), h('p', { class: 'intro' }, replayModifiers.length ? fmt(RUN_UI.replayActive, { rules, bonus: Math.round(replayModifiers.length * MODIFIER_SEEDS * 100) }) : RUN_UI.replayNone), h('div', { class: 'route-wrap' }, s));
+    body.append(h('p', { class: 'intro' }, RUN_UI.replayRoad), h('div', { class: 'route-wrap' }, s));
+    const summary = replaySummary(run, true);
+    if (summary) body.append(h('p', { class: 'intro' }, '🎲 ', summary));
+    body.append(h('p', { class: 'intro' }, RUN_UI.mapHint));
     const legend = h('div', { class: 'legend' });
     for (const k of ['flock', 'elite', 'treasure', 'event', 'shop', 'rest', 'mini', 'boss'] as NodeKind[]) {
       const b = h('button', { class: 'alt legend-btn' }, `${KIND_ICON[k]} ${STOP_WORDS[k]}`);
