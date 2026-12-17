@@ -322,7 +322,6 @@ export const T = {
   adventurePets: 'Djurens set',
   adventureWeapons: 'Särskilda vapen',
   adventureUnknown: 'Ännu oupptäckt',
-  adventureDiscoveries: 'Upptäckta platser: {n}',
   adventureWins: 'Segrar: {n}',
   sagaChapters: 'Kapitel',
   sagaChapterNow: 'nu',
