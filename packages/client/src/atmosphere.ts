@@ -63,8 +63,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   fenrir: [
     CLEAR,
-    { ambientScale: 0.9, lampReachScale: 0.9, fog: 0.4, tint: [0.85, 0.92, 1, 0.08], particles: 'snow' },
-    { ambientScale: 0.7, lampReachScale: 0.9, fog: 0, tint: [0.75, 0.4, 0.55, 0.09], particles: 'glints' },
+    { ambientScale: 0.9, lampReachScale: 0.9, fog: 0.52, tint: [0.85, 0.92, 1, 0.08], particles: 'snow' },
+    { ambientScale: 0.73, lampReachScale: 0.8, fog: 0, tint: [0.75, 0.4, 0.55, 0.09], particles: 'glints' },
   ],
   loke: [
     CLEAR,
