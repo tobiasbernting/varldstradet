@@ -19,9 +19,10 @@ function sample(plan: ReturnType<typeof generateRun>, seed: number): number[] {
 beforeEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 describe('checkStop on the generated stops: 200 seeds × nine dungeons', () => {
-  it.each(DUNGEON_IDS)('%s passes rules 1, 2, 3, 5, 7 and 8 on every stop it checks', (boss) => {
+  // (each half of the seeds is a test of its own, a few seconds, so a slow runner stays far from vitest's limits)
+  it.each(DUNGEON_IDS.flatMap((boss) => [[boss, 1], [boss, 101]] as [DungeonId, number][]))('%s passes rules 1, 2, 3, 5, 7 and 8 on every stop it checks (seeds from %i)', (boss, from) => {
     const problems: string[] = [];
-    for (let seed = 1; seed <= 200; seed++) {
+    for (let seed = from; seed < from + 100; seed++) {
       const level: RunLevel = seed % 2 ? 0 : 2;
       const plan = generateRun(seed, { boss: boss as DungeonId, level });
       for (const p of checkRoomPlans(plan)) problems.push(`${boss}:${seed}:${level} ${p}`);
