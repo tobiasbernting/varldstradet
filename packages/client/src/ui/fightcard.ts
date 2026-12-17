@@ -58,12 +58,12 @@ export function setPips(row: HTMLElement, n: number, quiet = false, half = false
  * as the bag, `itemIcon` in saga.ts). A spell with no entry, or whose item has no drawn icon yet, keeps its emoji (`SPELLS[id].icon`).
  */
 export const SPELL_ART: Record<string, string> = {
+  // only where the sprite says the action at a glance: a hammer, a horn for the shout, two shields, an axe, the potion bottle.
+  // The rest (rune, tree, spear, ice, coal, lantern ...) read as something else, so they keep their emoji.
   dunderslag: 'mjolner', utmana: 'heimdallshorn', skoldslag: 'traskold', skoldmur: 'offhand_helskold',
-  solstrale: 'solruna', lakerunan: 'yggdrasil', lakekrets: 'amulet_alvsten', vackupp: 'alvlykta',
-  jattehugg: 'draugyxa', stormsteg: 'gungner', virvelvind: 'isyxa', raseri: 'glodkol',
-  runsmall: 'solruna', isspjut: 'frostbett', askregn: 'mjolner', blink: 'bifrostskarva',
-  /** (not spells: the potion slot and the aim slot) */
-  potion: 'healing_potion', aim: 'amulet_vegvisir',
+  jattehugg: 'draugyxa',
+  /** (not spells: the potion slot) */
+  potion: 'healing_potion',
 };
 
 // ---------------------------------------------------------------------------------------------------------------- the special monsters

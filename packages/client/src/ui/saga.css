@@ -2185,7 +2185,7 @@ body:has(.saga-panel.loot) .saga-yell {
 }
 .saga-bar.six {
   --d: max(56px, min(calc(clamp(56px, 9vmin, 68px) * var(--hk, 1)), 84px));
-  --cw: calc(var(--d) + 14px);
+  --cw: calc(var(--d) + 14px + (var(--txt, 1) - 1) * 60px);
   --lbh: calc(var(--fs) * 1.25 + 8px);
 }
 html body .saga-bar.six,
@@ -2269,13 +2269,10 @@ html body .saga-bar.six .saga-spell.spender .ic {
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(var(--cw) + 16px);
   padding: 0 6px;
   border-radius: 8px;
   background: rgba(13, 10, 18, 0.82);
   line-height: 1.25;
-  text-overflow: ellipsis;
-  overflow: hidden;
 }
 /* a word instead of the name while something is wrong (a shape and a word, never only a colour) */
 .saga-bar.six .saga-spell .tag {
@@ -2511,9 +2508,38 @@ body.dev-pad .saga-explain .key.p {
 .saga-member.me .nm {
   font-weight: 900;
 }
-.saga-member.me .hp {
-  height: calc(4.5 * var(--u));
+.saga-party .saga-member.me .hp {
+  height: max(calc(4.5 * var(--u)), calc(var(--fs) * 1.8));
+  min-height: calc(var(--fs) * 1.8);
 }
 .saga-member.me .em {
   font-size: max(calc(var(--fs) * 1.25), calc(7 * var(--u) * var(--txt)));
+}
+/* a short screen (a phone held sideways): the three round buttons are a 2 × 2 block to the left of the bar, not a column up to the
+   top bar and the message lane */
+@media (max-height: 480px) {
+  html body .saga-side {
+    right: 100%;
+    bottom: auto;
+    top: 0;
+    margin-right: 4px;
+    display: grid;
+    grid-template-columns: 48px 48px;
+    gap: 8px;
+  }
+  html body .saga-side .saga-skull,
+  html body .saga-side .saga-horn,
+  html body .saga-side .saga-explain {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+  html body .saga-side .saga-skull .skull-mark {
+    width: 26px;
+    height: 26px;
+  }
+  html body .saga-side .saga-horn .ic {
+    font-size: 26px;
+  }
 }
