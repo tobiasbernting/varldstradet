@@ -26,6 +26,8 @@ import {
   STAR,
 } from './saga.ts';
 import { sagaCheckpoint } from './sagamap.ts';
+import { inRoom } from './roomshape.ts';
+import type { SagaRoom } from './saga.ts';
 import { CLEARED_STAT, usePower, wakeMob } from './sagasim.ts';
 import { spawnSagaMob } from './sagamap.ts';
 import { hashInts, mulberry32 } from './rng.ts';
@@ -437,7 +439,7 @@ function snap(farm: WorldState, run: RunState): RunSnap {
   const z = run.plan.stops[run.node]!;
   const inst = farm.areas?.[run.key]?.saga;
   const rooms = z.def.rooms;
-  const branches = z.layout === 'vulkan' && inst ? (() => {
+  const branches = z.plan === 'loop' && isFlockLike(z.kind) && inst ? (() => {
     let offset = 0;
     const done = rooms.slice(1, 3).map((room) => {
       const indices = (room.packs ?? []).map(() => offset++);
@@ -1556,7 +1558,7 @@ function watchStop(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
     const k = `${run.node}:pack:${i}`;
     if (pk.dead && !run.paid.has(k)) {
       run.paid.add(k);
-      if (z.layout === 'vulkan' && z.required.includes(i)) branchChanged = true;
+      if (z.plan === 'loop' && isFlockLike(z.kind) && z.required.includes(i)) branchChanged = true;
       pay(farm, run, RUN_SEEDS.pack, out);
       run.purse += silverFor(run, packSilver(pk.members.length));
     }
@@ -1649,11 +1651,25 @@ function victory(farm: WorldState, run: RunState): Change[] {
   return out;
 }
 
+/** The tile nearest (`tx`, `ty`) that is floor of the room and has nothing standing on it (a shaped room's edge, the landmark): where a mob may be put. */
+function freeTileIn(world: WorldState, room: SagaRoom, tx: number, ty: number): { x: number; y: number } {
+  for (let r = 0; r <= 8; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = tx + dx;
+        const y = ty + dy;
+        if (inRoom(room, x, y) && !objectAt(world, x, y)) return { x, y };
+      }
+  return { x: room.x + Math.floor(room.w / 2), y: room.y + Math.floor(room.h / 2) };
+}
+
 /** An ice target uses the boss's breakable-ice rules and a friendly silhouette. */
 function spawnRescueIce(farm: WorldState, run: RunState, inst: SagaInstance, out: Change[]): number {
   const area = farm.areas![run.key]!;
   const room = run.plan.stops[run.node]!.def.rooms[1]!;
-  const ice = spawnSagaMob(area, inst, 'frusen_van', (room.x + Math.floor(room.w / 2)) * TILE + TILE / 2, (room.y + Math.floor(room.h / 2)) * TILE + TILE / 2, 'ice', -1);
+  const at = freeTileIn(area, room, room.x + Math.floor(room.w / 2), room.y + Math.floor(room.h / 2));
+  const ice = spawnSagaMob(area, inst, 'frusen_van', at.x * TILE + TILE / 2, at.y * TILE + TILE / 2, 'ice', -1);
   inst.mobs[ice.id]!.state = 'fight';
   inst.mobs[ice.id]!.rescueTarget = true;
   out.push({ t: 'animal', id: ice.id, animal: ice, area: run.key });
@@ -1764,7 +1780,8 @@ function tickAmbush(farm: WorldState, run: RunState, area: WorldState, inst: Sag
     const f = (i + 1) / (size + 1);
     const tx = side === 0 ? room.x + 1 : side === 1 ? room.x + room.w - 2 : room.x + 1 + Math.floor((room.w - 2) * f);
     const ty = side === 2 ? room.y + 1 : side === 3 ? room.y + room.h - 2 : room.y + 1 + Math.floor((room.h - 2) * f);
-    const a = spawnSagaMob(area, inst, sp, tx * TILE + TILE / 2, ty * TILE + TILE / 2, 'mob', pack, i === size - 1 ? role : null, i === 0 && !(i === size - 1 && role) ? stars : 0);
+    const at = freeTileIn(area, room, tx, ty);
+    const a = spawnSagaMob(area, inst, sp, at.x * TILE + TILE / 2, at.y * TILE + TILE / 2, 'mob', pack, i === size - 1 ? role : null, i === 0 && !(i === size - 1 && role) ? stars : 0);
     inst.packs[pack]!.members.push(a.id);
     amb.mobs.push(a.id);
     out.push({ t: 'animal', id: a.id, animal: a, area: run.key });

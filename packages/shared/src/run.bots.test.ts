@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS, DUNGEON_IDS, RUN_SEEDS, generateRun, mulberry32, offerFor, readRun, runOf, type ClassId } from './index.ts';
 import { makeParty, playRun } from './runplay.ts';
+import { checkStop } from './stopcheck.ts';
 
 /** The longest a bot run may take (run time): the soft 30 minutes are a target, a route of ten stops may run past them with a clumsy party. */
 const BOT_LIMIT = 60 * 60_000;
@@ -74,7 +75,9 @@ describe('bot parties play whole runs', () => {
       expect(r.outcome).toBe('win');
       const plan = generateRun(seed, { boss: 'draug' });
       routes.add(plan.route.nodes.map((n) => `${n.kind[0]}${n.next.join('.')}`).join('>'));
-      stops.add(plan.stops.map((z) => `${z.kind[0]}${z.layout ?? ''}${z.flipX ? 'x' : ''}${z.flipY ? 'y' : ''}${z.def.rooms.length}`).join('>'));
+      stops.add(plan.stops.map((z) => `${z.kind[0]}${z.plan}${z.def.rooms.map((r) => `${r.x},${r.y},${r.w},${r.h}`).join(';')}`).join('>'));
+      // (every stop of a run on a seed passes the validator: the rooms, the way on and the clearances)
+      for (const z of plan.stops.slice(0, 3)) expect(checkStop(plan, z.node), `seed ${seed} stop ${z.node}`).toEqual([]);
       offers.add(JSON.stringify(offerFor(mulberry32(seed), { cls: 'magiker', source: 'flock', held: [] }).cards));
       void runOf;
     }

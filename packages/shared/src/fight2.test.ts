@@ -634,7 +634,13 @@ describe('Dunk: a brute slams the ground round itself', () => {
   it('the careful bot stops it with its interrupt when nothing else needs that, else steps out; the masher is hit', () => {
     const play = (style: 'careful' | 'masher', withHealer: boolean) => {
       const l = lab(['krigare'], { level: 2 });
-      const m = l.place('skelett', 1.2);
+      // (the slam is staggered by the monster's id, which moves with every object the stop put down first: take the id the test was written for)
+      let m = l.place('skelett', 1.2);
+      while (m.id % 5 !== 0) {
+        delete l.inst.mobs[m.id];
+        delete l.area.animals[m.id];
+        m = l.place('skelett', 1.2);
+      }
       m.pulledAt = l.party.now;
       if (withHealer) l.place('gravrotta', 3, { role: 'healer' }).roleAt = NEVER;
       l.f.cd.raseri = NEVER;
