@@ -2075,3 +2075,33 @@ export const ATMOSPHERE_NAMES: Record<DungeonId, readonly [string, string, strin
   fenrir: ['Klart', 'Snöstorm', 'Skymning'],
   loke: ['Stjärnljus', 'Norrsken', 'Tomrummet'],
 };
+
+// ---------------------------------------------------------------------------
+// Berättelsen: the Story roll's three options of each chapter (plans/06-dungeon-layouts.md 6.5, storyspecs.ts) and the survivor
+// ---------------------------------------------------------------------------
+
+/** The name of each chapter's three story options, in the order of the roll: a camp, a guard, an aftermath. Proposals to be reviewed. */
+export const STORY_NAMES: Record<string, readonly [string, string, string]> = {
+  draug: ['Gravplundrarna', 'Vakten', 'Efter striden'],
+  frost: ['Jaktlägret', 'Borgvakten', 'Den frusna fången'],
+  surt: ['Smedjan i arbete', 'Belägringen', 'Efter utbrottet'],
+  hel: ['Likvakan', 'Grindvakterna', 'Den vilsna själen'],
+  dvarg: ['Skiftet', 'Spärrarna', 'Raset'],
+  orm: ['Vraklägret', 'Tempelväktarna', 'Den strandade'],
+  alv: ['Festen', 'Nätvaktarna', 'Den bortrövade'],
+  fenrir: ['Vargflocken', 'Brovakten', 'Den fastfrusna'],
+  loke: ['Lokes lekstuga', 'Spegelvakterna', 'Den fångade'],
+};
+/** What the story props are called when a hero stands next to one (the survivor is a hurt traveller; its sentence is the offer). */
+export const STORY_PROP_NAMES: Record<string, string> = {
+  fire: 'Lägereld',
+  barricade: 'Barrikad',
+  wreck: 'Vrakdelar',
+  survivor: 'Sårad vandrare',
+};
+export const SURVIVOR_TEXT = {
+  name: 'Sårad vandrare',
+  offer: 'Någon ligger skadad bland vraken. Hjälp den, om ni vill.',
+  saved: 'Vandraren är räddad! Den ger er hacksilver.',
+  fallback: 'Vandraren kom undan på egen hand. Inget är förlorat.',
+} as const;
