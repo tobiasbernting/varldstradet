@@ -238,9 +238,6 @@ body.touch.dev-touch .saga-spell .key {
 .saga-spell.tagged .tag {
   display: block;
 }
-.saga-spell.tagged .key {
-  display: none !important;
-}
 .saga-spell.held,
 .saga-spell.press {
   transform: scale(0.92);
@@ -2176,3 +2173,373 @@ body:has(.saga-panel.loot) .saga-yell {
 .saga-panel .adventure-picture.silhouette { filter: brightness(0); opacity: .55; }
 
 .saga-panel .adventure-collection summary { cursor: pointer; min-height: 48px; }
+
+/* ---- plan 5.1 · the round action bar (V3 #09) ----
+   Six round slots in a fixed order: the four abilities, the potion, the next monster. A slot is a round button with a picture; its
+   short name stands under it, the number (or pad button) is a badge on its corner, the wait is a ring that fills round it and the
+   seconds in the middle. Every state the square slot had stays on the slot: far (dashed ring + a word), off, empty, kick now, free
+   mark, the pips and the star. The bar's other buttons (Märk, the horn and the small "?") stand in .saga-side over its right end.
+   The selectors are long on purpose: hud.css, run.css and a11y.css style .saga-spell with :not() chains that must give way. */
+.saga-bar[hidden] {
+  display: none !important;
+}
+.saga-bar.six {
+  --d: max(56px, min(calc(clamp(56px, 9vmin, 68px) * var(--hk, 1)), 84px));
+  --cw: calc(var(--d) + 14px + (var(--txt, 1) - 1) * 60px);
+  --lbh: calc(var(--fs) * 1.25 + 8px);
+}
+html body .saga-bar.six,
+html body.touch .saga-bar.six {
+  display: flex;
+  grid-template-columns: none;
+  gap: 0;
+  padding: 10px 8px calc(var(--lbh) + 6px);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  width: max-content;
+}
+html body .saga-bar.six.rows2,
+html body.touch .saga-bar.six.rows2 {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cw));
+  grid-auto-rows: auto;
+  row-gap: calc(var(--lbh) + 4px);
+  padding-bottom: calc(var(--lbh) + 6px);
+}
+/* a slot is the round button; the cell around it is as wide as its name needs */
+html body .saga-bar.six .saga-spell.saga-spell.saga-spell,
+html body.touch .saga-bar.six .saga-spell.saga-spell.saga-spell,
+html body .saga-bar.six.rows2 .saga-spell.saga-spell.saga-spell,
+html body.touch .saga-bar.six.rows2 .saga-spell.saga-spell.saga-spell {
+  width: var(--d);
+  height: var(--d);
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  margin: 0 calc((var(--cw) - var(--d)) / 2);
+  order: 0;
+  grid-row: auto;
+  grid-column: auto;
+  border-radius: 50%;
+  overflow: visible;
+  justify-content: center;
+  --ring: #e8b84a;
+}
+html body .saga-bar.six.rows2 .saga-spell.saga-spell.saga-spell {
+  margin: 0;
+  justify-self: center;
+}
+.saga-bar.six .saga-spell {
+  border-color: var(--ring, #c8a95a);
+  border-width: 4px;
+  box-shadow: 0 0 0 2px #0d0a12, 0 3px 0 2px #0d0a12;
+}
+.saga-bar.six .saga-spell[data-slot='1'] { --ring: #3fd3d0; }
+.saga-bar.six .saga-spell[data-slot='2'] { --ring: #a77bf0; }
+.saga-bar.six .saga-spell[data-slot='3'] { --ring: #ff7a5c; }
+.saga-bar.six .saga-spell.potion { --ring: #5fd38d; }
+.saga-bar.six .saga-spell.aim { --ring: #5fe0e0; }
+body:not(.touch) .saga-bar.six .saga-spell.aim {
+  display: flex;
+}
+/* the picture */
+.saga-bar.six .saga-spell .ic {
+  font-size: calc(var(--d) * 0.5);
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+.saga-bar.six .saga-spell .ic .em {
+  display: block;
+  line-height: 1;
+}
+.saga-bar.six .saga-spell .ic img {
+  width: calc(var(--d) * 0.62);
+  height: calc(var(--d) * 0.62);
+}
+html body .saga-bar.six .saga-spell.spender .ic {
+  margin: 0;
+  font-size: calc(var(--d) * 0.5);
+}
+/* the name stands under the round slot, on a dark chip so it reads on any floor */
+.saga-bar.six .saga-spell .lb {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(13, 10, 18, 0.82);
+  line-height: 1.25;
+}
+/* a word instead of the name while something is wrong (a shape and a word, never only a colour) */
+.saga-bar.six .saga-spell .tag {
+  top: calc(100% + 6px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  border-radius: 8px;
+  padding: 0 6px;
+  line-height: 1.25;
+  z-index: 5;
+}
+html body .saga-bar.six .saga-spell.spender .tag,
+html body .saga-bar.six .saga-spell.kick .tag {
+  top: calc(100% + 6px);
+  border-radius: 8px;
+}
+.saga-bar.six .saga-spell.tagged .lb {
+  visibility: hidden;
+}
+/* the number badge on the corner (a pad button on a gamepad; nothing on a touch screen, see the rule above) */
+.saga-bar.six .saga-spell .key {
+  left: -8px;
+  top: -8px;
+  z-index: 6;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 13px;
+  border: 2px solid #c8a95a;
+  background: #0d0a12;
+  text-align: center;
+  line-height: 22px;
+  font-size: max(16px, var(--fs));
+}
+body.dev-key .saga-bar.six .saga-spell .key.k,
+body.dev-mouse .saga-bar.six .saga-spell .key.k,
+body.dev-pad .saga-bar.six .saga-spell .key.p {
+  display: block;
+}
+body.touch.dev-touch .saga-bar.six .saga-spell .key {
+  display: none;
+}
+/* the wait: a ring that fills round the slot (--p, set on the slot), a dim veil over what is left, the seconds in the middle */
+.saga-bar.six .saga-spell .sweep {
+  border-radius: 50%;
+}
+.saga-bar.six .saga-spell .ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  display: none;
+  pointer-events: none;
+  background: conic-gradient(#fff3b0 var(--p, 0%), transparent var(--p, 0%));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+.saga-bar.six .saga-spell.cooling .ring {
+  display: block;
+}
+.saga-bar.six .saga-spell .cd {
+  font-size: calc(var(--d) * 0.4);
+}
+/* the potion's count: the corner opposite the number */
+.saga-bar.six .saga-spell.potion::after {
+  right: -6px;
+  top: -8px;
+  bottom: auto;
+  z-index: 6;
+  border: 2px solid #fff;
+  padding: 0 6px;
+}
+.saga-bar.six .saga-spell.off::before,
+.saga-bar.six .saga-spell.far::before {
+  border-radius: 50%;
+}
+/* Märk, the horn and "?": round, in a column over the bar's right end (the target's frame stands over its middle) */
+.saga-side {
+  position: absolute;
+  right: 8px;
+  bottom: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+html body .saga-side .saga-skull,
+html body .saga-side .saga-horn,
+.saga-explain {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: 4px solid #c8a95a;
+  background: radial-gradient(circle at 50% 35%, #5a4a78, #2a2038 70%);
+  box-shadow: 0 0 0 2px #0d0a12, 0 3px 0 2px #0d0a12;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+html body .saga-side .saga-skull .lb {
+  display: none;
+}
+html body .saga-side .saga-skull .skull-mark {
+  width: 32px;
+  height: 32px;
+}
+html body .saga-side .saga-horn .horn {
+  display: none !important;
+}
+html body .saga-side .saga-horn .ic {
+  font-size: 30px;
+}
+/* the key's letter on the corner (computer only), like the slots' numbers */
+html body .saga-side .saga-skull .key,
+html body .saga-side .saga-horn .key {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  min-width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 13px;
+  border: 2px solid #c8a95a;
+  background: #0d0a12;
+  text-align: center;
+  line-height: 22px;
+  font-size: max(16px, var(--fs));
+  color: #ffe9a8;
+  font-weight: 900;
+  display: none !important;
+}
+body.dev-key .saga-side .saga-skull .key,
+body.dev-mouse .saga-side .saga-skull .key,
+body.dev-key .saga-side .saga-horn .key,
+body.dev-mouse .saga-side .saga-horn .key {
+  display: block !important;
+}
+/* the horn glows when it is ready */
+html body .saga-side .saga-horn.full {
+  border-color: #ffd23f;
+  animation: horn-ready 1.2s ease-in-out infinite alternate;
+}
+@keyframes horn-ready {
+  from {
+    box-shadow: 0 0 0 2px #0d0a12, 0 0 6px 2px rgba(255, 210, 63, 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 2px #0d0a12, 0 0 16px 7px rgba(255, 210, 63, 0.95);
+  }
+}
+.a11y-calm .saga-side .saga-horn.full {
+  animation: none;
+  box-shadow: 0 0 0 2px #0d0a12, 0 0 0 5px #ffd23f;
+}
+html body .saga-side .saga-horn.used::after,
+html body .saga-side .saga-horn.none::after {
+  left: 6px;
+  right: 6px;
+}
+html body .saga-side .saga-skull[aria-pressed='true'] {
+  border-color: #fff;
+  background: #8a1f1a;
+  box-shadow: 0 0 0 2px #0d0a12, 0 0 0 5px #fff;
+}
+/* "?": the explain mode (a tap on a slot then explains it instead of using it); a long press or a hover explains without it */
+.saga-explain {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  min-width: 48px;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  color: #fff;
+  background: radial-gradient(circle at 50% 35%, #3a5a78, #1c2a3c 70%);
+}
+.saga-explain .q {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 #000;
+}
+.saga-explain .key {
+  display: none;
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  min-width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 13px;
+  border: 2px solid #c8a95a;
+  background: #0d0a12;
+  text-align: center;
+  line-height: 22px;
+  font-size: max(16px, var(--fs));
+  color: #ffe9a8;
+  font-weight: 900;
+}
+body.dev-pad .saga-explain .key.p {
+  display: block;
+}
+.saga-explain.on,
+.saga-explain[aria-pressed='true'] {
+  border-color: #fff;
+  background: #2b7ad0;
+}
+.saga-explain:focus-visible,
+.saga-explain.pad-focus {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.saga-unit[hidden] {
+  display: none;
+}
+/* you: the first frame of the party, a little larger than the others (the only place your health shows in a fight) */
+.saga-member.me {
+  min-width: calc(70 * var(--u));
+  border-left-width: calc(2 * var(--u));
+  padding-top: calc(1.2 * var(--u));
+  padding-bottom: calc(1.2 * var(--u));
+  background: rgba(34, 26, 44, 0.9);
+}
+.saga-member.me .nm {
+  font-weight: 900;
+}
+.saga-party .saga-member.me .hp {
+  height: max(calc(4.5 * var(--u)), calc(var(--fs) * 1.8));
+  min-height: calc(var(--fs) * 1.8);
+}
+.saga-member.me .em {
+  font-size: max(calc(var(--fs) * 1.25), calc(7 * var(--u) * var(--txt)));
+}
+/* a short screen (a phone held sideways): the three round buttons are a 2 × 2 block to the left of the bar, not a column up to the
+   top bar and the message lane */
+@media (max-height: 480px) {
+  html body .saga-side {
+    right: 100%;
+    bottom: auto;
+    top: 0;
+    margin-right: 4px;
+    display: grid;
+    grid-template-columns: 48px 48px;
+    gap: 8px;
+  }
+  html body .saga-side .saga-skull,
+  html body .saga-side .saga-horn,
+  html body .saga-side .saga-explain {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+  html body .saga-side .saga-skull .skull-mark {
+    width: 26px;
+    height: 26px;
+  }
+  html body .saga-side .saga-horn .ic {
+    font-size: 26px;
+  }
+}

@@ -51,6 +51,21 @@ export function setPips(row: HTMLElement, n: number, quiet = false, half = false
   return before;
 }
 
+// ---------------------------------------------------------------------------------------------------------------- the action bar's pictures
+
+/**
+ * The picture of each ability on the action bar: the item sprite of the weapon or charm that looks like it (the same drawn icons
+ * as the bag, `itemIcon` in saga.ts). A spell with no entry, or whose item has no drawn icon yet, keeps its emoji (`SPELLS[id].icon`).
+ */
+export const SPELL_ART: Record<string, string> = {
+  // only where the sprite says the action at a glance: a hammer, a horn for the shout, two shields, an axe, the potion bottle.
+  // The rest (rune, tree, spear, ice, coal, lantern ...) read as something else, so they keep their emoji.
+  dunderslag: 'mjolner', utmana: 'heimdallshorn', skoldslag: 'traskold', skoldmur: 'offhand_helskold',
+  jattehugg: 'draugyxa',
+  /** (not spells: the potion slot) */
+  potion: 'healing_potion',
+};
+
 // ---------------------------------------------------------------------------------------------------------------- the special monsters
 
 const ROLE_ART: Record<MobRole, string> = {

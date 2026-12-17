@@ -826,40 +826,6 @@ body.dev-mouse .saga-skull .key {
     opacity: 0;
   }
 }
-/* a cleared stop's medal on its dot in the run bar's route: a small ring in the medal's colour and a corner mark (1, 2 or 3 pips) */
-.run-bar .dot[data-medal] {
-  position: relative;
-  box-shadow: 0 0 0 2px var(--medal, #c98a55);
-}
-.run-bar .dot[data-medal]::after {
-  content: '';
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--medal, #c98a55);
-  border: 1.5px solid #14101c;
-}
-.run-bar .dot[data-medal='2'] {
-  --medal: #d8dde6;
-}
-.run-bar .dot[data-medal='3'] {
-  --medal: #ffd23f;
-}
-.run-bar .dot[data-medal='3']::after {
-  border-radius: 0;
-  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
-  width: 13px;
-  height: 13px;
-  right: -5px;
-  bottom: -5px;
-  border: 0;
-}
-.run-bar .dot[data-medal='2']::after {
-  border-radius: 2px;
-}
 .medal-counts {
   display: inline-flex;
   gap: 10px;
@@ -1103,4 +1069,39 @@ body.dev-mouse .saga-horn .key {
   .saga-member .br {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------------------------------------ plan 5.1 · states on a round slot */
+/* the corner notch of a free (reaction) slot would fall outside a circle: a small diamond on the lower left instead (a shape) */
+html body .saga-bar.six .saga-spell .free-mark {
+  left: 2px;
+  right: auto;
+  top: auto;
+  bottom: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #14101c;
+  background: #7fd8ff;
+  transform: rotate(45deg);
+  z-index: 4;
+}
+/* the combo pips on the spender sit on its lower rim (the number badge has the upper left), the star and the bolt on the upper right */
+html body .saga-bar.six .saga-spell .pips-row.on-btn {
+  top: auto;
+  bottom: -3px;
+  --pip: clamp(13px, 2.4vmin, 17px);
+}
+html body .saga-bar.six .saga-spell.spender::before,
+html body .saga-bar.six .saga-spell.spender .sweep,
+html body .saga-bar.six .saga-spell.kick .sweep,
+html body .saga-bar.six .saga-spell.kick::before {
+  border-radius: 50%;
+}
+html body .saga-bar.six .saga-spell .star-badge.now {
+  right: -8px;
+  top: -8px;
+}
+html body .saga-bar.six .saga-spell.kick .bolt-badge.now {
+  right: -10px;
+  top: -10px;
 }
