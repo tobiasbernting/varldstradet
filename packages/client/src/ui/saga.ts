@@ -126,8 +126,8 @@ import {
   titleOf,
   webbed,
 } from '../saga.ts';
-import { PRIMER, isInterrupt, isReaction, newPips, primerHint, type SpendView } from '../fight.ts';
-import { boltBadge, fightExplain, fightStrip, pipRow, roleLine, roleMarker, setPips, skullMark, starBadge } from './fightcard.ts';
+import { PRIMER, fightSlotOfKey, isInterrupt, isReaction, newPips, primerHint, type SpendView } from '../fight.ts';
+import { SPELL_ART, boltBadge, fightExplain, fightStrip, pipRow, roleLine, roleMarker, setPips, skullMark, starBadge } from './fightcard.ts';
 import { myRun, pathOf } from '../run.ts';
 import { TIPS } from '../hugin.ts';
 import { seenTips, tipPic, tipStore } from './hugin.ts';
@@ -425,9 +425,12 @@ export class SagaUi {
   /** A line over the wardrobe (Smed-Stina's). */
   private looksNote: string | null = null;
 
-  private bar = h('div', { class: 'saga-bar' });
+  private bar = h('div', { class: 'saga-bar six' });
+  /** Beside the bar's right end, stacked: Märk, the horn and the small "?" (they are not slots: the six slots stay in a fixed order). */
+  private side = h('div', { class: 'saga-side' });
   private slots: Slot[] = [];
-  private explainBtn: HTMLElement | null = null;
+  /** "Förklara" is one small round "?" (long press or hover on any slot explains that slot; the pad's R3 and the ? key toggle this too). */
+  private explainBtn = h('button', { class: 'saga-explain', type: 'button', 'aria-label': A11Y_T.explain, 'aria-pressed': 'false' }, h('span', { class: 'q', 'aria-hidden': 'true' }, '?'), h('span', { class: 'key p' }, 'R3'));
   /** The big "Slå" button's pip row and star (it spends the pips too), and the red ring of a mark hit. */
   private actPips: HTMLElement | null = null;
   private actStar: HTMLElement | null = null;
@@ -480,7 +483,15 @@ export class SagaUi {
     private menus: Menus,
     social: HTMLElement,
   ) {
-    this.units.append(this.meFrame.el, this.targetFrame.el, this.skullBtn, this.hornBtn);
+    this.units.append(this.meFrame.el, this.targetFrame.el);
+    this.side.append(this.skullBtn, this.hornBtn, this.explainBtn);
+    this.bar.append(this.side);
+    cards.info(this.explainBtn, '❔', A11Y_T.explain, `${A11Y_T.explainBar} ${FIGHT_UI.explainHint}`);
+    onTap(this.explainBtn, () => {
+      if (cards.suppressed()) return;
+      this.setExplain(!cards.mode);
+    });
+    this.bar.hidden = true;
     this.hornBtn.hidden = true;
     cards.info(this.hornBtn, '📯', RUN_T.hornName, RUN_T.hornText);
     cards.tap(this.hornBtn, () => blowHorn());
@@ -575,7 +586,7 @@ export class SagaUi {
   }
 
   /**
-   * Keys: 1–4 spells and 5 a potion in a fight (a dungeon, or hero mode out in the world), Tab the next monster,
+   * Keys: 1–4 spells, 5 a potion and 6 (or Tab) the next monster in a fight (a dungeon, or hero mode out in the world),
    * J the saga's journal, G the gear window. True if used.
    */
   key(e: KeyboardEvent): boolean {
@@ -586,8 +597,9 @@ export class SagaUi {
     // no hotbar in a fight: the number keys are spells, even with the backpack open
     if (fightMode() && /^[1-8]$/.test(e.key)) {
       if (this.menus.isOpen()) return true;
-      // (the spell bar decides: it goes off, or while the explain mode is on its card comes up)
-      if (e.key <= '5') document.dispatchEvent(new CustomEvent('vt:spell', { detail: Number(e.key) - 1 }));
+      // (the spell bar decides: it goes off, or while the explain mode is on its card comes up; 6 is the next monster, as Tab is)
+      const slot = fightSlotOfKey(e.key);
+      if (slot !== null) document.dispatchEvent(new CustomEvent('vt:spell', { detail: slot }));
       return true;
     }
     // ? is the explain mode (the ❔ button); then 1-5 read a spell instead of casting it
@@ -708,8 +720,6 @@ export class SagaUi {
   private buildBar(): void {
     for (const s of this.slots) s.el.remove();
     this.slots = [];
-    this.explainBtn?.remove();
-    this.explainBtn = null;
     this.actPips?.remove();
     this.actStar?.remove();
     this.actPips = this.actStar = null;
@@ -722,13 +732,15 @@ export class SagaUi {
     this.barFor = fightMode() && cls ? cls.id : '';
     this.bar.hidden = !this.barFor;
     if (!cls || !this.barFor) return;
-    // the pad's buttons for each place on the bar (keys 1-5 on a keyboard)
+    // the pad's buttons for each place on the bar (keys 1-6 on a keyboard)
     const pad = ['X', 'Y', 'B', 'RB', 'LB'];
     const add = (id: string, icon: HTMLElement, key: string, padKey: string, label: string, name: string, text: string, act: () => void, extra = ''): void => {
       const sweep = h('i', { class: 'sweep' });
+      // the ring that fills round the slot as the wait runs out (--p is set on the slot), and the seconds in the middle
+      const ring = h('i', { class: 'ring' });
       const num = h('b', { class: 'cd' });
       const tag = h('span', { class: 'tag' });
-      const el = h('button', { class: `saga-spell${extra}`, type: 'button', 'aria-label': name }, h('span', { class: 'ic' }, icon), h('span', { class: 'lb' }, label), sweep, num, h('span', { class: 'key k' }, key), h('span', { class: 'key p' }, padKey), tag);
+      const el = h('button', { class: `saga-spell${extra}`, type: 'button', 'aria-label': name }, h('span', { class: 'ic' }, icon), h('span', { class: 'lb' }, label), sweep, ring, num, h('span', { class: 'key k' }, key), h('span', { class: 'key p' }, padKey), tag);
       cards.info(el, '', name, text);
       el.dataset.infoIcon = icon.textContent && !icon.querySelector('img') ? icon.textContent : '';
       cards.press(el, act);
@@ -741,7 +753,7 @@ export class SagaUi {
       // slot 1 is the spender (its card tells the combo too); the reactions say that they never wait
       const spender = i === 0;
       const text = spender ? `${sp.text} ${COMBO_TEXT[cls.id]}` : isReaction(id) ? `${sp.text} ${FIGHT_UI.reactionText}` : sp.text;
-      add(id, h('span', null, sp.icon), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
+      add(id, SPELL_ART[id] ? itemIcon(SPELL_ART[id]!, sp.icon) : h('span', { class: 'em' }, sp.icon), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
       const s = this.slots[this.slots.length - 1]!;
       if (spender) {
         s.pips = pipRow(cls.id, 'on-btn');
@@ -758,18 +770,10 @@ export class SagaUi {
       actBtn.append(this.actPips, this.actStar);
       actBtn.dataset.infoPic = cls.id;
     }
-    add('potion', itemIcon('healing_potion', '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
-    // touch screens have no Tab key: a button for the next monster
-    add('aim', h('span', null, '🎯'), 'Tab', '◀ ▶', A11Y_T.aim, T.sagaAimName, T.sagaAimText, cycleTarget, ' aim');
-    // "Förklara": while it is on a tap tells what a button does instead of doing it
-    const ex = h('button', { class: 'saga-spell explain', type: 'button', 'aria-label': A11Y_T.explain, 'aria-pressed': String(cards.mode) }, h('span', { class: 'ic' }, h('span', null, '❔')), h('span', { class: 'lb' }, A11Y_T.explain), h('span', { class: 'key p' }, 'R3'));
-    cards.info(ex, '❔', A11Y_T.explain, A11Y_T.explainBar);
-    onTap(ex, () => {
-      if (cards.suppressed()) return;
-      this.setExplain(!cards.mode);
-    });
-    this.explainBtn = ex;
-    this.bar.append(ex);
+    add('potion', itemIcon(SPELL_ART.potion!, '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
+    // the sixth slot: the next monster (key 6 or Tab; touch screens have no keys, so it is a button)
+    add('aim', itemIcon(SPELL_ART.aim!, '🎯'), '6', '◀ ▶', A11Y_T.aim, T.sagaAimName, T.sagaAimText, cycleTarget, ' aim');
+    this.explainBtn.setAttribute('aria-pressed', String(cards.mode));
     this.refreshLabels();
   }
 
@@ -778,8 +782,8 @@ export class SagaUi {
     cards.setMode(on, on ? 10000 : 0);
     if (on) cards.note('❔', A11Y_T.explain, A11Y_T.explainBar);
     else cards.hide();
-    this.explainBtn?.setAttribute('aria-pressed', String(on));
-    this.explainBtn?.classList.toggle('on', on);
+    this.explainBtn.setAttribute('aria-pressed', String(on));
+    this.explainBtn.classList.toggle('on', on);
   }
 
   /** Cooldown and reach as numbers for a card. */
@@ -792,7 +796,7 @@ export class SagaUi {
     const dev = currentDevice();
     for (const s of this.slots) {
       const i = Number(s.el.dataset.slot);
-      const how = dev === 'pad' ? fmt(A11Y_T.padIs, { key: ['X', 'Y', 'B', 'RB', 'LB', ''][Math.min(i, 5)]! }) : dev === 'key' || dev === 'mouse' ? (s.id === 'aim' ? 'Tab.' : fmt(A11Y_T.keyIs, { key: String(Math.min(i + 1, 5)) })) : '';
+      const how = dev === 'pad' ? fmt(A11Y_T.padIs, { key: ['X', 'Y', 'B', 'RB', 'LB', ''][Math.min(i, 5)]! }) : dev === 'key' || dev === 'mouse' ? (s.id === 'aim' ? FIGHT_UI.aimKeys : fmt(A11Y_T.keyIs, { key: String(Math.min(i + 1, 6)) })) : '';
       const c = s.el.classList;
       const st = c.contains('cooling') ? fmt(A11Y_T.cooling, { n: s.num.textContent || '' }) : c.contains('far') ? A11Y_T.far : c.contains('off') ? A11Y_T.none : c.contains('empty') ? FIGHT_UI.spendEmpty : c.contains('kick') ? FIGHT_UI.kickNow : s.id === 'aim' ? '' : A11Y_T.ready;
       // the spender says its pips, and why it glows
@@ -803,13 +807,14 @@ export class SagaUi {
     }
   }
 
-  /** The gamepad's face buttons: a spell goes off, or while the explain mode is on its card comes up. i is 0-3 spells, 4 the potion. */
+  /** The gamepad's face buttons and the keys 1–6: a slot goes off, or while the explain mode is on its card comes up. i is 0-3 spells, 4 the potion, 5 the next monster. */
   private padPress(i: number): void {
     const s = this.slots[i];
     if (!s) return;
     if (cards.mode) cards.show(s.el);
     else if (i < 4) castSlot(i);
-    else drinkPotion();
+    else if (i === 4) drinkPotion();
+    else cycleTarget();
   }
 
   /** Is the spell's target out of reach (or none in reach at all)? */
@@ -857,7 +862,7 @@ export class SagaUi {
       // a reaction that is ready while the others wait for the shared pause
       const free = !!sp && isReaction(s.id) && shared && !cooling && !off;
       const state = `${+cooling}${+off}${+press}${+far}${+stop}${pots}${+empty}${+glow}${+prime}${+free}${+cd.shared}`;
-      if (cooling) s.sweep.style.setProperty('--p', `${(k * 100).toFixed(1)}%`);
+      if (cooling) s.el.style.setProperty('--p', `${(k * 100).toFixed(1)}%`);
       if (num !== s.num.textContent) {
         s.num.textContent = num;
         if (cooling && cd.left % 5000 < 300) this.refreshLabels();
@@ -1006,6 +1011,7 @@ export class SagaUi {
       // out in the world: your hearts, and the monster you aim at with its hearts
       this.units.hidden = !fightMode() || inSaga();
       if (this.units.hidden || !me) return;
+      this.meFrame.el.hidden = false;
       this.meFrame.set(cls?.emoji ?? '🙂', me.name, [Math.max(0, me.hearts), MAX_HEARTS, 0], cls?.color ?? '#ffe98a');
       const t = liveTarget();
       const a = typeof t === 'number' ? activeWorld()?.animals[t] : undefined;
@@ -1016,7 +1022,8 @@ export class SagaUi {
       return;
     }
     this.units.hidden = false;
-    this.meFrame.set(cls?.emoji ?? '🙂', me?.name ?? T.sagaYou, snap.f[client.me] ?? null, cls?.color ?? '#ffe98a');
+    // in a fight your health is the first frame of the party list (renderParty), not a second one over the bar
+    this.meFrame.el.hidden = true;
     this.renderHorn();
     // the skull button: there while there is a monster to mark; pressed while the one you aim at carries the mark
     const aim = typeof liveTarget() === 'number' ? (liveTarget() as number) : spendTarget();
@@ -1075,7 +1082,9 @@ export class SagaUi {
       }
       if (this.party.children[i] !== row.el) this.party.insertBefore(row.el, this.party.children[i] ?? null);
       const c = classOf(client.world?.players[id]);
-      row.set(pathOf(id) ? `${c?.emoji ?? ''}${pathIcon(pathOf(id))}` : (c?.emoji ?? '🙂'), name(id), snap!.f[id]!, c?.color ?? '#cccccc', false);
+      // (you: first and a bit larger, with your numbers; the one place your health shows in a fight)
+      row.set(pathOf(id) ? `${c?.emoji ?? ''}${pathIcon(pathOf(id))}` : (c?.emoji ?? '🙂'), name(id), snap!.f[id]!, c?.color ?? '#cccccc', id === client.me);
+      row.el.classList.toggle('me', id === client.me);
       const dishId = myRun()?.dishes?.[id];
       const dish = dishId ? dishDef(dishId) : undefined;
       row.bring(this.bringsOf(id), dish && dishId ? { icon: dish.icon, name: DISH_NAMES[dishId] ?? '', text: DISH_TEXT[dishId] ?? '' } : undefined);

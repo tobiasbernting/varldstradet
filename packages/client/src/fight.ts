@@ -174,3 +174,13 @@ export const poofCount = (j: Juice, big: boolean): number => Math.round((big ? 8
 
 /** The class a spender's number gets, by its pips ("BIG" at three). */
 export const spendClass = (pips: number): string => (pips >= PIP_MAX ? 'sp3' : pips === 2 ? 'sp2' : pips === 1 ? 'sp1' : '');
+
+/**
+ * The fight keys of the action bar: 1–4 the abilities, 5 the potion, 6 the next target (Tab does the same, outside this table).
+ * Slot numbers are the ones the bar uses: 0–3 abilities, 4 potion, 5 aim. Null for any other key.
+ */
+export const FIGHT_SLOTS = 6;
+export function fightSlotOfKey(key: string): number | null {
+  const n = /^[1-6]$/.test(key) ? Number(key) : 0;
+  return n >= 1 && n <= FIGHT_SLOTS ? n - 1 : null;
+}

@@ -1104,3 +1104,38 @@ body.dev-mouse .saga-horn .key {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------ plan 5.1 · states on a round slot */
+/* the corner notch of a free (reaction) slot would fall outside a circle: a small diamond on the lower left instead (a shape) */
+html body .saga-bar.six .saga-spell .free-mark {
+  left: 2px;
+  right: auto;
+  top: auto;
+  bottom: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #14101c;
+  background: #7fd8ff;
+  transform: rotate(45deg);
+  z-index: 4;
+}
+/* the combo pips on the spender sit on its lower rim (the number badge has the upper left), the star and the bolt on the upper right */
+html body .saga-bar.six .saga-spell .pips-row.on-btn {
+  top: auto;
+  bottom: -3px;
+  --pip: clamp(13px, 2.4vmin, 17px);
+}
+html body .saga-bar.six .saga-spell.spender::before,
+html body .saga-bar.six .saga-spell.spender .sweep,
+html body .saga-bar.six .saga-spell.kick .sweep,
+html body .saga-bar.six .saga-spell.kick::before {
+  border-radius: 50%;
+}
+html body .saga-bar.six .saga-spell .star-badge.now {
+  right: -8px;
+  top: -8px;
+}
+html body .saga-bar.six .saga-spell.kick .bolt-badge.now {
+  right: -10px;
+  top: -10px;
+}

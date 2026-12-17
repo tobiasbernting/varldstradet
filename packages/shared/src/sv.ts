@@ -1737,6 +1737,9 @@ export const FIGHT_UI = {
   // Märke, Samslag, Kraftklot, Guldringen and Runmärken on the screen
   skullBtn: 'Märk',
   skullKey: 'Z',
+  // plan 5 · actionbar
+  aimKeys: 'Tangent 6 eller Tab.',
+  explainHint: 'Håll in eller peka på en knapp så berättar den vad den gör.',
   skullOn: 'Märket sitter på {name}.',
   skullOff: 'Märket är borta.',
   samslagBy: '{a} + {b}',
