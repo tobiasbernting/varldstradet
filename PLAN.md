@@ -1,14 +1,15 @@
 # Browser gameplay implementation plan
 
-**Status — implementation in review.** See the [combined UX review and seed results](gameplay-review/implementation.md). Family and hardware playtests remain open. Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
+**Status — gameplay changes merged; family and hardware playtests remain open.** See the [combined UX review and seed results](gameplay-review/implementation.md). Based on the [gameplay review](GAMEPLAY-MAP.md) of `e85d105`. [DESIGN.md](DESIGN.md) describes shipped rules. Update it as changes land.
 
 | Order | Plan | First playable result | Depends on |
 |---|---|---|---|
 | 1 | [First adventure](plans/01-first-adventure.md) | A new player can start on Lätt, understand the first objective and mark a target safely. | Existing arch, Hugin and touch controls |
 | 2 | [Playing together](plans/02-playing-together.md) | Each player chooses whether to join and can see the consequences of shared decisions. | Agree on arch layout with plan 1. Voting and shop work can start independently. |
 | 3 | [Routes and encounters](plans/03-routes-and-encounters.md) | Forks communicate meaningful differences. Both Vulkan branches reconnect. | Geometry can ship independently. Reuse plan 2’s voting behavior for new events. |
+| 4 | [Rewards, discoveries and replay](plans/04-rewards-and-replay.md) | Players can follow collection goals and understand repeated victories and changing routes. | Shipped; family and device checks remain. |
 
-Start with the difficulty selector and first combat lesson. Each numbered section in the linked plans can ship separately. Keep experiments isolated until their playtest criteria are met.
+The linked plans record shipped work and outstanding checks. Keep experiments isolated until their playtest criteria are met.
 
 ## Release checks
 
