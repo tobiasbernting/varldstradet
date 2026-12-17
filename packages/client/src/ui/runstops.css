@@ -531,3 +531,9 @@ html[data-input='pointer'] .run-panel .runa-card.rc.armed:focus-visible:not(.pad
 .run-panel.event .offer-foot .timer i {
   background: #ffcf5a;
 }
+
+/* everywhere (Förklara, the close button, ...): a window that opens by a tap or a click focuses its first control from code, which the
+   browser counts as focus-visible; no glow then. Keyboard and gamepad (.pad-focus) keep a#83's gold glow. Cards set their own frame above. */
+html[data-input='pointer'] :focus-visible:not(.pad-focus) {
+  box-shadow: none !important;
+}
