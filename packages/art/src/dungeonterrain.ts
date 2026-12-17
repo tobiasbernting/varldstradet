@@ -20,7 +20,7 @@
 // the index function and `case 'chasm'` to edgeGroup.
 // Every hazard and blocker differs from the floor in brightness and outline, not only in hue.
 import { Px, hash2 } from './px.ts';
-import { OUTLINE } from './world.ts';
+import { OUTLINE } from './px.ts';
 import { eachEdge, lavaTile, rng, wobble } from './terrain2.ts';
 import {
   BARK, BONE, CORAL, EMBER, FROSTW, GOLD, IRON, OBSIDIAN, RAINBOW, ROCK, WOOD,
