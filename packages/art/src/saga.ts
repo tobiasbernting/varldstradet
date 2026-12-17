@@ -170,48 +170,48 @@ export function flame(p: Px, bx: number, by: number, w: number, h: number, lean:
 // ---------------------------------------------------------------------------
 
 /** Draugkryptan's stone: grey with a little green in it. */
-const CRYPT = pal('#262b27', '#3c433c', '#5a6257', '#788072', '#979f8e');
-const MOSS = pal('#24401f', '#365e28', '#4f8231', '#6ea443', '#98c862');
+export const CRYPT = pal('#262b27', '#3c433c', '#5a6257', '#788072', '#979f8e');
+export const MOSS = pal('#24401f', '#365e28', '#4f8231', '#6ea443', '#98c862');
 /** The ice of Frostjättens borg, and snow. */
-const ICE = pal('#2c5a86', '#4c82b2', '#84bae0', '#bfe1f5', '#eef9ff');
-const SNOW = pal('#9cb4cc', '#c4d8ea', '#e6f0f8', '#f6fbff', '#ffffff');
+export const ICE = pal('#2c5a86', '#4c82b2', '#84bae0', '#bfe1f5', '#eef9ff');
+export const SNOW = pal('#9cb4cc', '#c4d8ea', '#e6f0f8', '#f6fbff', '#ffffff');
 /** Surts smedja: black basalt, and the glow between its stones. */
-const BASALT = pal('#121014', '#1f1d23', '#302d35', '#45414c', '#5c5866');
-const EMBER = { d: '#7a2210', m: '#d8481a', h: '#ffa040', hot: '#fff0a0' };
-const IRON = pal('#24262c', '#3e4048', '#5e626c', '#8a8e9a', '#bcc0ca');
+export const BASALT = pal('#121014', '#1f1d23', '#302d35', '#45414c', '#5c5866');
+export const EMBER = { d: '#7a2210', m: '#d8481a', h: '#ffa040', hot: '#fff0a0' };
+export const IRON = pal('#24262c', '#3e4048', '#5e626c', '#8a8e9a', '#bcc0ca');
 const STEEL_PAL = pal('#596476', '#7c8798', '#b8c2d0', '#e2e8f0', '#ffffff');
-const GOLD = pal('#8a5a10', '#b8861a', '#e8b830', '#ffe27a', '#fff6c8');
-const WOOD = pal('#3e2614', '#5e3c20', '#86582f', '#b07c48', '#d4a46c');
-const BONE = pal('#8a7c60', '#b8aa88', '#e2d6b8', '#f4ecd8', '#fffaf0');
-const STONE = pal('#3a3a40', '#55555c', '#76767c', '#98989c', '#bcbcc0');
+export const GOLD = pal('#8a5a10', '#b8861a', '#e8b830', '#ffe27a', '#fff6c8');
+export const WOOD = pal('#3e2614', '#5e3c20', '#86582f', '#b07c48', '#d4a46c');
+export const BONE = pal('#8a7c60', '#b8aa88', '#e2d6b8', '#f4ecd8', '#fffaf0');
+export const STONE = pal('#3a3a40', '#55555c', '#76767c', '#98989c', '#bcbcc0');
 /** Helheim: dark teal stone, the walls' tops darker still. */
-const HEL = pal('#0e1c1e', '#1a3034', '#28464a', '#3c6264', '#5a8482');
+export const HEL = pal('#0e1c1e', '#1a3034', '#28464a', '#3c6264', '#5a8482');
 const HEL_TOP = pal('#0a1517', '#122326', '#1b3134', '#284346', '#385a5c');
 /** Svartalfheim: carved grey stone (the gold runs through it in veins). */
-const DWARF = pal('#26262c', '#3a3a42', '#55555e', '#74747e', '#9898a2');
+export const DWARF = pal('#26262c', '#3a3a42', '#55555e', '#74747e', '#9898a2');
 const DWARF_TOP = pal('#18181d', '#24242a', '#313138', '#42424a', '#585862');
 /** Havsormens tempel: blue stone grown over with barnacles, coral and pearls. */
-const SEA = pal('#0e2a40', '#184260', '#24608a', '#3a84ac', '#64aed0');
+export const SEA = pal('#0e2a40', '#184260', '#24608a', '#3a84ac', '#64aed0');
 const SEA_TOP = pal('#0a1e2e', '#112c42', '#1a3c58', '#265070', '#36688a');
-const CORAL = pal('#7a2034', '#b83a4e', '#e86a6e', '#ff9e94', '#ffd2c4');
-const PEARL = pal('#9a8ca8', '#c8bed4', '#ece6f2', '#faf6fc', '#ffffff');
+export const CORAL = pal('#7a2034', '#b83a4e', '#e86a6e', '#ff9e94', '#ffd2c4');
+export const PEARL = pal('#9a8ca8', '#c8bed4', '#ece6f2', '#faf6fc', '#ffffff');
 /** Alvernas lund: living wood with a violet shimmer, purple leaves, mushrooms that glow. */
-const BARK = pal('#1e1420', '#33222e', '#4c3442', '#6a4c5a', '#8c6c78');
-const ALV_LEAF = pal('#24163a', '#38245a', '#523a7e', '#7458a4', '#9c80c8');
-const SHROOM = { stem: '#ece2f4', stemD: '#b8a8c8', violet: '#b45ae8', violetL: '#e2acff', cyan: '#3ad0e4', cyanL: '#b4f6ff', pink: '#f06ab4', pinkL: '#ffc4e4' };
+export const BARK = pal('#1e1420', '#33222e', '#4c3442', '#6a4c5a', '#8c6c78');
+export const ALV_LEAF = pal('#24163a', '#38245a', '#523a7e', '#7458a4', '#9c80c8');
+export const SHROOM = { stem: '#ece2f4', stemD: '#b8a8c8', violet: '#b45ae8', violetL: '#e2acff', cyan: '#3ad0e4', cyanL: '#b4f6ff', pink: '#f06ab4', pinkL: '#ffc4e4' };
 /** Fenrisklyftan: rough grey rock with frost on it. */
-const ROCK = pal('#262a32', '#3a4049', '#545c68', '#727c88', '#98a2ae');
+export const ROCK = pal('#262a32', '#3a4049', '#545c68', '#727c88', '#98a2ae');
 const ROCK_TOP = pal('#181b22', '#242830', '#323842', '#444c58', '#5c6672');
-const FROSTW = '#eaf4ff';
+export const FROSTW = '#eaf4ff';
 /** Bifrost: black obsidian, and the bridge's own rainbow. */
-const OBSIDIAN = pal('#07060b', '#110e18', '#1d1828', '#2c2540', '#463c62');
-const RAINBOW = ['#ff6a7a', '#ffa64a', '#ffe45a', '#7ae070', '#5ac4ff', '#a07aff'];
+export const OBSIDIAN = pal('#07060b', '#110e18', '#1d1828', '#2c2540', '#463c62');
+export const RAINBOW = ['#ff6a7a', '#ffa64a', '#ffe45a', '#7ae070', '#5ac4ff', '#a07aff'];
 /** Bronze gone green in the sea. */
 const VERDIGRIS = pal('#163430', '#24544a', '#3a7a68', '#62a88c', '#9cd4b8');
 /** Each dungeon's glow: the crypt's ghostly green, the castle's frost blue, the forge's fire, Hel's pale green
  * ghost-light, the mines' amber lanterns, the temple's sea light, the grove's violet, the cleft's cold white-blue and
  * Bifrost's rainbow shimmer. */
-const GLOW: { outer: string; mid: string; core: string; light: string }[] = [
+export const GLOW: { outer: string; mid: string; core: string; light: string }[] = [
   { outer: '#2fae4a', mid: '#7cf06a', core: '#e4ffd0', light: '#9cff8a' },
   { outer: '#3a9ad8', mid: '#8ad8ff', core: '#f0fcff', light: '#a8e8ff' },
   { outer: '#e04a14', mid: '#ff9a2a', core: '#fff0a0', light: '#ffb04a' },
@@ -243,7 +243,7 @@ const RUNES: string[][] = [
   ['#.#', '##.', '#.#', '..#'],
   ['.#.', '#.#', '.#.', '#.#'],
 ];
-const rune = (p: Px, x: number, y: number, i: number, c: string): Px => p.tpl(x, y, RUNES[i % RUNES.length]!, { '#': c });
+export const rune = (p: Px, x: number, y: number, i: number, c: string): Px => p.tpl(x, y, RUNES[i % RUNES.length]!, { '#': c });
 
 // ---------------------------------------------------------------------------
 // Floors: Draugkryptan's flagstones and the forge's black slabs (16×16, seamless; terrain2.ts picks the variant)
