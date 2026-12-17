@@ -1,14 +1,14 @@
-// HUD: top chips, the three round buttons at the top right, hotbar, toasts, touch controls.
-import { A11Y_T, HOTBAR_SIZE, HOUSE_T, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
+// HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
+import { A11Y_T, GARDEN_T, HOTBAR_SIZE, HOUSE_T, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
 import { Minimap } from './minimap.ts';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
 import { bus, client, furnish, inOwnHouse, myPlayer, serverNow } from '../state.js';
 import { clear, h, icon, onTap } from './dom.js';
-import { levelOf, showsLevel } from '../saga.ts';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
-import { attachLogDot, createLogButton } from './log.ts';
+import { attachLogDot } from './log.ts';
+import { currentObjective } from './objective.ts';
 import { myRun } from '../run.ts';
 import { prefs } from '../a11y.ts';
 import { TouchPress, touchFeedback } from './touch-press.ts';
@@ -41,6 +41,9 @@ export function slotEl(stack: ItemStack | null, opts: { selected?: boolean; pick
 export class Hud {
   root: HTMLElement;
   private top: HTMLElement;
+  /** What is drawn anew with every state: the little icons, hearts, the house, the boost (the objective chip, in `objSlot`, is the saga's: ui/saga.ts). */
+  private chips: HTMLElement;
+  private arch: HTMLElement;
   private hotbar: HTMLElement;
   private heldName: HTMLElement;
   private joy: HTMLElement;
@@ -56,11 +59,12 @@ export class Hud {
     private openMenu: (ui: 'inventory') => void,
   ) {
     this.root = h('div', { class: 'hud' });
-    this.top = h('div', { class: 'hud-top' });
-    // the top row is drawn anew with every state: the level chip's tap (it opens the journal's level page) is caught here
-    onTap(this.top, (ev) => {
-      if ((ev.target as HTMLElement | null)?.closest?.('.chip.level')) document.dispatchEvent(new Event('vt:journal'));
-    });
+    // the top left out of a run (plan 5.4): ONE objective chip (the saga puts it in `.hud-obj`), then small passive icons (the time of day,
+    // the season, the weather) and, only when they apply, hearts, whose house it is and the pizza power
+    this.chips = h('div', { class: 'hud-chips' });
+    this.top = h('div', { class: 'hud-top' }, h('div', { class: 'hud-obj' }), this.chips);
+    // the arrow that points to the place of the objective the chip names (never a button of its own)
+    this.arch = h('div', { class: 'hud-arch', hidden: true, role: 'img', 'aria-label': GARDEN_T.archArrow }, h('span', { class: 'ar', 'aria-hidden': 'true' }, '➤'), h('span', { class: 'wd', 'aria-hidden': 'true' }, GARDEN_T.archWord));
     this.hotbar = h('div', { class: 'hotbar' });
     this.heldName = h('div', { class: 'hud-name' });
     this.joyKnob = h('i');
@@ -80,24 +84,23 @@ export class Hud {
       setRun(true);
     });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) run.addEventListener(ev, () => setRun(false));
-    // The top right: out of a run three round buttons: the Logg (it carries the unread dot), the map (the little map of where you
-    // are) and ☰, which opens the menu with everything else (ui/hudmenu.ts). In a run only the map of the road and ☰ stay (ui/run.css):
-    // the Logg is a tile in the menu and its dot sits on ☰. ☰ stands in the corner, where it is easiest to hit.
+    // The top right: two round buttons, in a run as out of one: the map (the little map of where you are; in a run the map of the road)
+    // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu and its unread dot sits on ☰.
+    // ☰ stands in the corner, where it is easiest to hit.
     const mapBtn = this.roundBtn('🧭', () => this.minimap.toggle(), A11Y_T.map, A11Y_T.btnMap);
     mapBtn.classList.add('map-btn');
     const routeBtn = this.roundBtn('🗺️', () => document.dispatchEvent(new Event('vt:runmap')), RUN_UI.route, RUN_UI.infoMap);
     routeBtn.classList.add('route-btn');
     // (onTap, not cards.tap: while "Förklara" is on the menu still opens, and the mode is turned off in it)
     const menuBtn = (this.menuBtn = h('button', { class: 'round hud-menu-btn', type: 'button', 'aria-label': MENU_T.title, 'aria-haspopup': 'dialog' }, '☰'));
-    cards.info(menuBtn, '☰', MENU_T.title, MENU_T.btnInfo);
+    cards.info(menuBtn, '☰', MENU_T.title, `${MENU_T.btnInfo} ${GARDEN_T.menuKeyInfo}`);
     onTap(menuBtn, () => document.dispatchEvent(new Event('vt:menu')));
-    // in a run the Logg button is hidden (ui/run.css) and its unread dot is on ☰
-    const syncLogDot = attachLogDot(menuBtn, () => !!myRun());
+    const syncLogDot = attachLogDot(menuBtn, () => true);
     bus.on('state', syncLogDot);
-    const right = h('div', { class: 'hud-right' }, createLogButton(), mapBtn, routeBtn, menuBtn);
+    const right = h('div', { class: 'hud-right' }, mapBtn, routeBtn, menuBtn);
     this.minimap = new Minimap();
     document.addEventListener('vt:minimap', () => this.minimap.toggle());
-    this.root.append(this.top, right, this.hotbar, this.heldName, zone, act, run, this.minimap.el);
+    this.root.append(this.top, right, this.arch, this.hotbar, this.heldName, zone, act, run, this.minimap.el);
     centerColumn(this.root);
     ui.append(this.root);
     this.setupJoystick(zone);
@@ -108,6 +111,9 @@ export class Hud {
     bus.on('day', () => this.renderTop());
     // long ones (how to let the microphone in) stay long enough to be read: the lane times a message by its length
     bus.on('toast', (text) => this.toast(text));
+    // the arch's arrow follows you as you walk (it is only worked out while it is shown)
+    bus.on('me', () => this.placeArch());
+    window.setInterval(() => this.placeArch(), 200);
     this.render();
   }
 
@@ -146,7 +152,10 @@ export class Hud {
     // nothing to hold (no tools any more): no bar either
     const hasStuff = me.inventory.slice(0, HOTBAR_SIZE).some(Boolean);
     this.hotbar.hidden = !hasStuff;
-    for (let i = 0; hasStuff && i < HOTBAR_SIZE; i++) {
+    // plan 5.1: only the slots in use and one empty one after them (to put something in); the keys 1–8 and LB/RB still count all eight
+    const lastUsed = me.inventory.slice(0, HOTBAR_SIZE).reduce((n, st, i) => (st ? i + 1 : n), 0);
+    const shown = Math.min(HOTBAR_SIZE, Math.max(lastUsed + 1, me.selected + 1));
+    for (let i = 0; hasStuff && i < shown; i++) {
       const s = me.inventory[i] ?? null;
       this.hotbar.append(
         slotEl(s, {
@@ -173,34 +182,74 @@ export class Hud {
 
   renderTop(): void {
     const me = myPlayer();
-    clear(this.top);
+    clear(this.chips);
+    const chips = this.chips;
+    // the time of day and the season are small passive icons: they tell, nothing to press (the level and the stars are in the objective chip's details)
+    const icon = (glyph: string, label: string): void => void chips.append(h('span', { class: 'hud-icon', role: 'img', 'aria-label': label, title: label }, glyph));
     const f = client.timeMs / (10 * 60 * 1000);
-    const clock = f < 0.3 ? '🌅' : f < 0.65 ? '☀️' : f < 0.8 ? '🌇' : '🌙';
-    this.top.append(h('div', { class: 'chip' }, clock));
-    // (no purse: nothing in the game spends kronor any more; the shop, the smithy and the crafts are gone)
-    if (me && me.stars > 0) this.top.append(h('div', { class: 'chip' }, `⭐ ${me.stars}`));
-    // the hero level, for anyone past the first or with a class; a tap opens the journal's level page
-    if (me && showsLevel(me)) {
-      this.top.append(h('div', { class: 'chip level', title: T.sagaLevelChipTip }, `⭐ ${fmt(T.sagaLevelChip, { n: levelOf(me) })}`));
-    }
-    // pizza power, or a berserker's rage in a dungeon
-    if (me && me.boostUntil !== undefined && me.boostUntil > serverNow()) this.top.append(isSagaKey(me.area) ? h('div', { class: 'chip', title: SPELLS.raseri?.name }, '🔥💨') : h('div', { class: 'chip', title: T.pizzaPower }, '🍕💨'));
-    // hearts: in the cave, when hurt, and always while walking the world as a hero
-    if (me && me.hearts < MAX_HEARTS) this.top.append(h('div', { class: 'chip hearts' }, '❤️'.repeat(Math.max(0, me.hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - me.hearts))));
-    if (me && isHomeKey(me.area)) {
-      // whose house this is
-      const owner = client.world?.players[ownerOfHome(me.area)];
-      this.top.append(h('div', { class: 'chip house' }, `🏠 ${owner && owner.id !== me.id ? houseTitle(owner.name) : HOUSE_T.myHouse}`));
-    } else if (me && isSagaKey(me.area)) this.top.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
-
+    const part = f < 0.3 ? 0 : f < 0.65 ? 1 : f < 0.8 ? 2 : 3;
+    icon(['🌅', '☀️', '🌇', '🌙'][part]!, fmt(GARDEN_T.dayTime, { name: GARDEN_T.dayNames[part]! }));
     if (client.season !== 'none') {
       const glyph = { halloween: '🎃', jul: '🎄', pask: '🐣', midsommar: '🌸', none: '' }[client.season];
-      this.top.append(h('div', { class: 'chip' }, glyph));
+      icon(glyph, fmt(GARDEN_T.seasonName, { name: GARDEN_T.seasons[client.season] ?? '' }));
     }
     for (const extra of this.topExtras) {
       const el = extra();
-      if (el) this.top.append(el);
+      if (el) chips.append(el);
     }
+    // (no purse: nothing in the game spends kronor any more; the shop, the smithy and the crafts are gone)
+    // pizza power, or a berserker's rage in a dungeon
+    if (me && me.boostUntil !== undefined && me.boostUntil > serverNow()) chips.append(isSagaKey(me.area) ? h('div', { class: 'chip', title: SPELLS.raseri?.name }, '🔥💨') : h('div', { class: 'chip', title: T.pizzaPower }, '🍕💨'));
+    // hearts: in the cave, when hurt, and always while walking the world as a hero
+    if (me && me.hearts < MAX_HEARTS) chips.append(h('div', { class: 'chip hearts' }, '❤️'.repeat(Math.max(0, me.hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - me.hearts))));
+    if (me && isHomeKey(me.area)) {
+      // whose house this is
+      const owner = client.world?.players[ownerOfHome(me.area)];
+      chips.append(h('div', { class: 'chip house' }, `🏠 ${owner && owner.id !== me.id ? houseTitle(owner.name) : HOUSE_T.myHouse}`));
+    } else if (me && isSagaKey(me.area)) chips.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
+  }
+
+  /**
+   * The arrow to the objective's place (plan 5.4): the SAME target the chip names (Völvan, the arch, the villager to hand in to), so a child
+   * has one goal at a time. It shows only when the place is off the screen, at the edge, pointing the way; on the screen there is nothing to
+   * point at (villagers carry their own ❗ marker), and a step with no one place (a task out in the world) has no arrow. The hero
+   * is drawn at the middle of the screen, so the way from there is the way to the target.
+   */
+  private placeArch(): void {
+    const me = myPlayer();
+    const target = me && me.area === 'farm' && !myRun() ? currentObjective(me).target : undefined;
+    const z = zoomPx();
+    const sx = target && me ? (target.x - me.x) * z : 0;
+    const sy = target && me ? (target.y - me.y) * z : 0;
+    // (screen coordinates; the HUD's own box may be larger than the window, so it is only used to turn them into its own)
+    const rootBox = this.root.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const topMargin = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-top')) || 96) + 36;
+    const left = 48;
+    const right = vw - 48;
+    const bottom = vh - 168;
+    const cx = vw / 2;
+    const cy = vh / 2;
+    let x = cx + sx;
+    let y = cy + sy;
+    // a villager or the arch on the screen needs no arrow (villagers have their own ❗ over the head, and it would hide them);
+    // the margin keeps it from flickering at the edge
+    const m = 40;
+    const onScreen = x >= left - m && x <= right + m && y >= topMargin - m && y <= bottom + m;
+    this.arch.hidden = !target || onScreen;
+    if (this.arch.hidden || !target) return;
+    // off the screen: along the line from the hero, at the edge
+    const angle = Math.atan2(sy, sx);
+    const t = Math.min(sx === 0 ? Infinity : (sx > 0 ? right - cx : left - cx) / sx, sy === 0 ? Infinity : (sy > 0 ? bottom - cy : topMargin - cy) / sy);
+    x = cx + sx * t;
+    y = cy + sy * t;
+    this.arch.style.left = `${Math.round(x - rootBox.left)}px`;
+    this.arch.style.top = `${Math.round(y - rootBox.top)}px`;
+    this.arch.style.setProperty('--ang', `${angle}rad`);
+    const wd = this.arch.querySelector('.wd');
+    if (wd && wd.textContent !== target.name) wd.textContent = target.name;
+    this.arch.setAttribute('aria-label', fmt(GARDEN_T.pointerTo, { name: target.name }));
   }
 
   private setupJoystick(zone: HTMLElement): void {

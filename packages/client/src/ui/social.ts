@@ -1,6 +1,6 @@
-// 2D game: chat with everyone in the world, buttons that tell your pets to stay or whistle for them,
-// and the weather chip.
-import { A11Y_T, CHAT_MAX_LEN, CHAT_PHRASES, PET_T, PETS, T, activePet, ownedPetIds, WEATHER_EMOJI, WEATHER_NAMES, isHomeKey, isCallable, noWeatherHere, type Change } from '@varldstradet/shared';
+// 2D game: chat with everyone in the world, the bottom-left buttons (chat, the pet, a phone while you are in a call), the commands that tell
+// your pets to stay or whistle for them, and the weather icon.
+import { CHAT_MAX_LEN, GARDEN_T, fmt, CHAT_PHRASES, PET_T, PETS, activePet, ownedPetIds, WEATHER_EMOJI, WEATHER_NAMES, isHomeKey, isCallable, noWeatherHere, type Change } from '@varldstradet/shared';
 import { net } from '../net.js';
 import { bus, client, myPlayer } from '../state.js';
 import { SFX } from '../sound.ts';
@@ -119,25 +119,20 @@ export function myCallables(): { name: string; species: string }[] {
   return out;
 }
 
-/** Bottom-left buttons: chat, and (once you have a pet or horse) stay and whistle. */
+/**
+ * Bottom-left buttons (plan 5.4): chat and the pet button, and next to them a small phone while you are in a call or the microphone is off
+ * (ui/voice.ts decides when it shows). Stay, whistle, the family list and voice are tiles in ☰ now (ui/hudmenu.ts); X, V and P still work.
+ */
 export class SocialButtons {
   readonly el: HTMLElement;
-  private stay: HTMLElement;
-  private come: HTMLElement;
   /** The pet in or out (pets.ts): one clear button, with a label and an info card (ui/run.ts shows it on a long press, focus or the pad). */
   private pet: HTMLElement;
   private petIc = h('span', null, '🐾');
   private petTx = h('i', null, PET_T.btnIn);
-  private moreBtn: HTMLElement;
-  private pop: HTMLElement;
 
   constructor(root: HTMLElement, chat: Chat, voice?: VoiceUi) {
     const talk = h('div', { class: 'round small', title: 'Prata med alla (Enter eller T)' }, '💬');
     onTap(talk, () => chat.toggle());
-    this.stay = h('div', { class: 'round small pet-btn', title: `${T.petsStayBtn} (X)` }, h('span', null, '✋'), h('i', null, T.petsStayBtn));
-    onTap(this.stay, () => petCommand('stay'));
-    this.come = h('div', { class: 'round small pet-btn', title: `${T.petsComeBtn} (V)` }, h('span', null, '🎵'), h('i', null, T.petsComeBtn));
-    onTap(this.come, () => petCommand('come'));
     this.pet = h('div', { class: 'round small pet-btn pet-toggle', role: 'button', tabindex: '0', 'aria-label': PET_T.btnIn, 'data-info-icon': '🐾', 'data-info-name': PET_T.btnIn, 'data-info-text': PET_T.hint }, this.petIc, this.petTx);
     onTap(this.pet, () => petToggle());
     this.pet.addEventListener('keydown', (e) => {
@@ -146,17 +141,7 @@ export class SocialButtons {
         petToggle();
       }
     });
-    // on a short or narrow screen (hud.css) only chat, the pet and this button are in the row; the rest wait behind it, so the bottom left is
-    // one row of three buttons and not a block that runs into the other pieces
-    this.moreBtn = h('button', { class: 'round small more-btn', type: 'button', 'aria-label': A11Y_T.more, 'aria-expanded': 'false', 'data-info-icon': '⋯', 'data-info-name': A11Y_T.more, 'data-info-text': A11Y_T.moreInfo }, '⋯');
-    onTap(this.moreBtn, () => this.setMore(!this.el.classList.contains('open')));
-    this.pop = h('div', { class: 'social-more' }, voice?.btn, this.stay, this.come);
-    this.el = h('div', { class: 'social' }, talk, this.pet, this.moreBtn, this.pop);
-    // choosing one of them, or touching anything else, puts the row away again
-    this.pop.addEventListener('click', () => window.setTimeout(() => this.setMore(false), 0));
-    document.addEventListener('pointerdown', (e) => {
-      if (this.el.classList.contains('open') && !(e.target as HTMLElement).closest('.social')) this.setMore(false);
-    });
+    this.el = h('div', { class: 'social' }, talk, this.pet, voice?.btn);
     root.append(this.el);
     const refresh = () => this.refresh();
     bus.on('change', (c) => {
@@ -168,15 +153,7 @@ export class SocialButtons {
     refresh();
   }
 
-  private setMore(open: boolean): void {
-    this.el.classList.toggle('open', open);
-    this.moreBtn.setAttribute('aria-expanded', String(open));
-  }
-
   private refresh(): void {
-    const any = myCallables().length > 0;
-    this.stay.style.display = any ? '' : 'none';
-    this.come.style.display = any ? '' : 'none';
     // the pet button: there once you have a pet; the icon is the pet, the label what a press does
     const me = myPlayer();
     const owns = !!me && ownedPetIds(me).length > 0;
@@ -211,5 +188,7 @@ export function weatherChip(): HTMLElement | null {
   const me = myPlayer();
   if (!w || !me || noWeatherHere(me.area) || isHomeKey(me.area)) return null;
   const kind = w.kind;
-  return h('div', { class: 'chip weather', title: WEATHER_NAMES[kind] ?? '' }, `${WEATHER_EMOJI[kind] ?? ''} ${WEATHER_NAMES[kind] ?? ''}`);
+  // (plan 5.4: a small passive icon next to the time of day, not a chip with words; the word is the label)
+  const name = fmt(GARDEN_T.weatherIs, { name: WEATHER_NAMES[kind] ?? '' });
+  return h('span', { class: 'hud-icon weather', role: 'img', 'aria-label': name, title: name }, WEATHER_EMOJI[kind] ?? '');
 }

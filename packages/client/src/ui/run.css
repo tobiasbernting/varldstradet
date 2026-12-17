@@ -1434,11 +1434,7 @@ body.in-run .hud-right .map-btn {
 body.in-run .hud-right .route-btn {
   display: flex;
 }
-/* the Logg: a button out of a run, a tile in the menu in a run (the L key and the gamepad still open it) */
-body.in-run .hud-right .log-btn {
-  display: none;
-}
-/* ☰ carries the Logg's unread dot in a run */
+/* ☰ carries the Logg's unread dot (the Logg is a tile in the menu; the L key and the gamepad still open it) */
 .hud-menu-btn {
   position: relative;
 }
