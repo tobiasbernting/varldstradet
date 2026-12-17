@@ -17,7 +17,7 @@ const EDGE = 12;
 let started = false;
 let last = '';
 
-/** Below this the chat, pet and more buttons are one row of three and the rest waits behind the "more" button. */
+/** Below this the HUD uses its compact sizes (the bottom left is chat and the pet; the rest is in the ☰ menu). */
 export const compactScreen = (): boolean => window.innerWidth < 1240 || window.innerHeight <= 620;
 
 function fit(): void {

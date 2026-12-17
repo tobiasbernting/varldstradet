@@ -226,7 +226,7 @@ body.touch .hotbar {
 }
 
 /* ---------------------------------------------------------------------------------------------------------- the bottom at one side */
-/* chat, the pet and "more" in one row (the rest behind "more"); on a roomy screen the whole row. The chip for the runor stands on it. */
+/* chat, the pet and (only in a call, or with the microphone off) the little phone, in one row. The chip for the runor stands on it. */
 .social {
   left: max(var(--edge), env(safe-area-inset-left));
   bottom: max(var(--edge), env(safe-area-inset-bottom));
@@ -243,43 +243,6 @@ body.touch .hotbar {
 html.a11y-left body.touch .social {
   left: auto;
   right: max(var(--edge), env(safe-area-inset-right));
-}
-.social .more-btn {
-  display: none;
-  font-size: calc(28px * var(--txt));
-  font-weight: 900;
-  line-height: 1;
-  cursor: pointer;
-}
-.social-more {
-  display: contents;
-}
-body.hud-compact .social .more-btn {
-  display: flex;
-}
-body.hud-compact .social .social-more {
-  display: none;
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 12px);
-  flex-direction: row;
-  gap: 12px;
-  padding: 8px;
-  border-radius: 14px;
-  background: rgba(32, 22, 40, 0.94);
-  border: 2px solid #c8a95a;
-  z-index: 5;
-}
-body.hud-compact .social.open .social-more {
-  display: flex;
-}
-html.a11y-left body.touch.hud-compact .social .social-more {
-  left: auto;
-  right: 0;
-}
-.social .more-btn[aria-expanded='true'] {
-  background: #fff3c0;
-  outline: 3px solid #d9a52a;
 }
 /* the runor you hold: the icons on a roomy screen, one chip with the count on a small one */
 .run-runor {
@@ -389,4 +352,225 @@ html body .msg-lane .saga-banner.cleared .big {
 /* the map hangs from under the top chips, in the lobby as in a run */
 html body .minimap {
   top: var(--hud-top, 64px);
+}
+
+/* ---------------------------------------------------------------------------------------------------------- the top (plan 5.4, V3 #03) */
+/* Out of a run the top left is ONE chip, the next step in the saga ("❗ Prata med Völvan Sigrun"), in the run chip's look; a tap opens the
+   details under it. Next to it only small passive icons (time of day, season, weather) and, when they apply, hearts, whose house it is
+   and the pizza power. The top right is the two round buttons, as in a run. */
+html body .hud-top {
+  top: max(4px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  max-width: calc(100vw - var(--hud-right-w, 130px) - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html body .hud-right {
+  top: max(4px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+}
+.hud-chips {
+  display: contents;
+}
+.hud-obj {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+/* the saga's tracker element is only a frame now: the chip and the details are what is drawn */
+html body .hud-top .saga-tracker {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+  font-size: max(var(--fs), calc(18px * var(--txt)));
+}
+html body .hud-top .saga-tracker[hidden] {
+  display: none;
+}
+.obj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 48px;
+  min-height: var(--round, 56px);
+  box-sizing: border-box;
+  padding: 0 14px;
+  background: rgba(24, 16, 32, 0.92);
+  color: #fff;
+  border: 2px solid #c8a95a;
+  border-radius: 14px;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.obj-chip.done {
+  color: #9fff8a;
+}
+.obj-chip .ic {
+  flex: none;
+  line-height: 1;
+  font-size: calc(22px * var(--txt));
+}
+.obj-chip .lb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.obj-chip .ar {
+  flex: none;
+  font-size: max(16px, calc(16px * var(--txt)));
+  color: #ffe08a;
+}
+.obj-chip:focus,
+.obj-details .lv:focus {
+  outline: none;
+}
+/* keyboard and gamepad focus: a soft gold glow that follows the corners; nothing after a tap or click */
+.obj-chip:focus-visible,
+.obj-chip.pad-focus,
+.obj-details .lv:focus-visible,
+.obj-details .lv.pad-focus {
+  outline: none !important;
+  box-shadow: 0 0 12px 4px rgba(255, 200, 60, 0.95) !important;
+}
+/* the same glow on the round buttons of the HUD (top right, bottom left), keeping their own shadow */
+.hud-right .round:focus-visible,
+.hud-right .round.pad-focus,
+.social .round:focus-visible,
+.social .round.pad-focus {
+  outline: none !important;
+  box-shadow:
+    0 var(--u) 0 var(--ink),
+    0 0 12px 4px rgba(255, 200, 60, 0.95) !important;
+}
+.obj-details {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  width: max-content;
+  min-width: min(260px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 14px;
+  background: rgba(24, 16, 32, 0.96);
+  color: #f4ead8;
+  border: 2px solid #c8a95a;
+  border-radius: 14px;
+  font-size: max(var(--fs), calc(17px * var(--txt)));
+  line-height: 1.3;
+  white-space: normal;
+}
+.obj-details .head {
+  font-weight: 900;
+  color: #ffe08a;
+}
+.obj-details .line {
+  margin-top: 6px;
+}
+.obj-details .line b {
+  color: #fff;
+}
+.obj-details .line.done,
+.obj-details .line.done b {
+  color: #9fff8a;
+}
+.obj-details .lv {
+  display: block;
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 2px solid #c8a95a;
+  border-radius: 12px;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.a11y-contrast .obj-chip,
+.a11y-contrast .obj-details,
+.a11y-contrast .hud-chips .chip {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+html.a11y-contrast body .hud-top .saga-tracker {
+  background: none !important;
+  border: 0 !important;
+}
+/* the small passive icons: time of day, season, weather. They only tell; there is nothing to press */
+.hud-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(24, 16, 32, 0.78);
+  font-size: calc(22px * var(--txt));
+  line-height: 1;
+  pointer-events: none;
+}
+.hud-chips .chip {
+  min-height: 40px;
+  box-sizing: border-box;
+  background: rgba(24, 16, 32, 0.92);
+  border: 2px solid #c8a95a;
+  border-radius: 14px;
+}
+/* the arrow to the arch (only while the next step is a run) */
+.hud-arch {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-50%, -50%);
+  pointer-events: none !important;
+}
+.hud-arch[hidden] {
+  display: none;
+}
+.hud-arch .ar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(24, 16, 32, 0.92);
+  border: 3px solid #ffd23f;
+  color: #ffd23f;
+  font-size: 30px;
+  line-height: 1;
+  rotate: var(--ang, 0rad);
+  animation: hud-arch-pulse 0.9s ease-in-out infinite alternate;
+}
+.hud-arch .wd {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(24, 16, 32, 0.92);
+  color: #fff;
+  font-weight: 800;
+  font-size: max(var(--fs), calc(16px * var(--txt)));
+  white-space: nowrap;
+}
+@keyframes hud-arch-pulse {
+  to {
+    scale: 1.12;
+  }
 }

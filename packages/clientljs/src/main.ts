@@ -148,6 +148,12 @@ window.addEventListener('keydown', (e) => {
   // in a dungeon 1–5 are spells and a potion and Tab picks a monster; the saga's windows take their keys
   if (run.key(e)) return;
   if (saga.key(e)) return;
+  // § (the key left of 1) opens ☰; with ☰ open the menu's own handler (ui/hudmenu.ts) closes it again. Esc is not used: Hugin's thanks and the windows have it.
+  if (e.code === 'Backquote' && !e.ctrlKey && !e.metaKey && !e.altKey && !view.uiOpen) {
+    e.preventDefault();
+    document.dispatchEvent(new Event('vt:menu'));
+    return;
+  }
   if ((e.key === 'Enter' || e.key === 't' || e.key === 'T') && !menus.isOpen()) {
     e.preventDefault();
     chat.open();
@@ -165,7 +171,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'h' || e.key === 'H' || e.key === '?') menus.toggle('help');
   else if (e.key === 'b' || e.key === 'B') document.dispatchEvent(new Event('vt:journal'));
   else if (e.key === 'l' || e.key === 'L') document.dispatchEvent(new Event('vt:log'));
-  else if (e.key === 'g' || e.key === 'G') hud.toggleFurnish();
+  // Möblera has its own key (G is the wardrobe: ui/saga.ts takes it before this handler is reached); it only does anything in your own house
+  else if ((e.key === 'o' || e.key === 'O') && !menus.isOpen()) hud.toggleFurnish();
   else if (e.key === 'm' || e.key === 'M') hud.minimap.toggle();
   else if (/^[1-8]$/.test(e.key)) hud.select(Number(e.key) - 1);
 });
