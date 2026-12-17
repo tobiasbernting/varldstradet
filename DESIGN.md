@@ -138,13 +138,15 @@ the last room of packs), never on a corridor mouth; the chapter's landmarks foll
 landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
 are rolled first, from their own draws).
 
+**Pacing.** The generated corridors are about 18 % shorter than the old templates', so Mycket lätt and Lätt runs are about 13 % faster (bot means 22.3 to 19.1 and 21.2 to 18.5 minutes); Medel is unchanged (13.7 to 13.6). Evidence in GAMEPLAY-MAP.md.
+
 **Rules every stop keeps** (`checkStop` in `stopcheck.ts`, run over 200 seeds of every chapter in the tests): (1) every room, the rune
 places and the exit are reachable from the start; (2) with the gate shut the exit room cannot be reached, with it open it can; (3) every
 room's middle is reached by a path three tiles wide, and nothing stands within two tiles of a corridor mouth, the spawn or a
 rune place; (5) a hall keeps at least today's floor; (7) no two stops in a row share a plan, and the same stop of two runs
 in a row has other floor; (8) building a stop twice gives the same world. A stop that fails is regenerated from the next attempt of the
 layout stream (a deterministic counter, `StopPlan.attempts`; nearly every stop passes at once, a stop that fails 80 times throws:
-there is no fallback layout).
+there is no fallback layout). If `generateRun` still throws when a run starts, `startRun` logs it and retries on up to three derived seeds, then refuses the start with a message.
 
 Packs in a Flock: three in each of the two rooms, 4 to 5 members each (a pack is never more than 6). From the third row on a
 pack may hold one of the dungeon's big monsters (`BIG_CHANCE`: 60 % of the packs of rows 3 and 4, so about one pack in three of

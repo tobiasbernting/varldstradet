@@ -674,7 +674,7 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
   // the dungeon asked for (one cleared, or the next), else the chapter's, or a cleared one at random on a replay (or when all are cleared)
   const cleared = p.saga.cleared;
   // (the seed the arch showed the dishes of, when the caller gives none)
-  const seed = opts.seed ?? farm.nextRunSeed ?? Math.floor(ctx.rnd() * 0x7fffffff);
+  let seed = opts.seed ?? farm.nextRunSeed ?? Math.floor(ctx.rnd() * 0x7fffffff);
   delete farm.nextRunSeed;
   let boss = chapterBoss(cleared);
   let replay = false;
@@ -689,7 +689,17 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
     replay = true;
   }
   const clears = readRun(p).clears[boss] ?? 1;
-  const plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT, last: p.bot ? undefined : readRun(p).last?.[boss] });
+  // a seed whose stops cannot be laid out (practically never) is logged and replaced by a seed derived from it, three times; then the start is refused
+  let plan: RunPlan | undefined;
+  for (let retry = 0; retry <= 3 && !plan; retry++) {
+    if (retry) seed = hashInts(seed, retry, 0x5eed) & 0x7fffffff;
+    try {
+      plan = generateRun(seed, { boss, replay, clears, level: opts.level ?? RUN_LEVEL_DEFAULT, last: p.bot ? undefined : readRun(p).last?.[boss] });
+    } catch (e) {
+      console.error(`generateRun failed (seed ${seed}, boss ${boss}, level ${opts.level ?? RUN_LEVEL_DEFAULT}, try ${retry}):`, e);
+    }
+  }
+  if (!plan) return [toast(p.id, RUN_T.noLayout)];
   const run: RunState = {
     id: `run${++counter}`,
     seed,

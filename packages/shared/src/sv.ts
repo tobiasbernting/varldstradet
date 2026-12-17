@@ -989,6 +989,7 @@ export const RUN_T = {
   routeSub: 'Gå ut på en vägruna. Fler på samma vinner; lika går Stigfinnaren efter.',
   restHeal: 'Vilostenen läker er.',
   badDungeon: 'Den färden kan ni inte ge er ut på än.',
+  noLayout: 'Vägen var kringelkrokig och gick inte att rita upp. Försök igen!',
   warn: 'Snart dags att gå hem',
   warnSub: 'Ta det lugnt. Ni får behålla allt ni hittat.',
   late: 'Dags att gå hem?',

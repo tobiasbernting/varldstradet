@@ -74,6 +74,16 @@ Built a clean archive of the revision and ran the repository's [Chromium audit](
 | Lätt, clumsy | 36/36 | 16.8–26.4 min |
 | Medel, careful | 36/36 | 10.2–22.1 min |
 
+Generated stops (dungeon layouts PR 3, a deliberate pacing change). Same harness, setups and seeds, before and after the room generator replaced the fixed templates; no stalls and no wipes in either.
+
+| Standard game | Wins before | Wins after | Mean time before | Mean time after | Winning range after |
+|---|---:|---:|---:|---:|---:|
+| Mycket lätt, kid7 | 36/36 | 36/36 | 22.3 min | 19.1 min (−14 %) | 15.5–22.4 min |
+| Lätt, clumsy | 36/36 | 36/36 | 21.2 min | 18.5 min (−13 %) | 15.0–22.2 min |
+| Medel, careful | 36/36 | 36/36 | 13.7 min | 13.6 min | 9.5–23.1 min |
+
+Why faster: the corridors are shorter. Summed Manhattan distance between the rooms of a stop, over 60 seeds × 9 chapters at level 0, fell from 70.4 to 57.8 tiles (−18 %) with the same number of rooms; room area went up slightly (473 to 516 tiles). Walking dominates the two easy levels, fighting dominates Medel, so only the easy levels move. Pack counts and monsters are unchanged. Packs stand at least 3.5 tiles apart (the old rooms had them about 3 to 3.75 apart); at 5 tiles the Medel and Svår bands broke, which is why it is not wider.
+
 Matched comparison using the clumsy bot, solo Krigare, duo and trio above. Same six seeds. First two rows use shipped rules. Last two changed only the in-memory simulation.
 
 | Rules | Solo | Duo | Trio | Total wins |

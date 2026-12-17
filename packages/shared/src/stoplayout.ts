@@ -695,8 +695,12 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
 /** The reasons attempts failed, for the tests and tuning: the last call's, and how often each kind of reason came up since the start (digits left out). */
 export const layoutLog: { last: string[]; reasons: Record<string, number> } = { last: [], reasons: {} };
 
+/** Tests only: seeds whose stops all fail to lay out, to check that a run start survives it. Empty in production. */
+export const layoutFaults: { seeds: Set<number> } = { seeds: new Set() };
+
 /** The rooms, links, corridors, landmark and pack spots of one stop, from the first attempt of the layout stream that passes the checks. */
 export function layoutStop(inp: LayoutInput): StopGeometry {
+  if (layoutFaults.seeds.has(inp.seed)) throw new Error(`no layout for stop ${inp.node} of seed ${inp.seed} (forced by a test)`);
   const specs = roomSpecs(inp.kind, inp.guard);
   const why: string[] = [];
   for (let a = 0; a < MAX_ATTEMPTS; a++) {
