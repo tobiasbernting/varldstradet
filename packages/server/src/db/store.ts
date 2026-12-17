@@ -5,7 +5,7 @@ import { inArray, sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
+import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, generateTown, hideNpcs, useTownNpcSpots, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
 import * as s from './schema.ts';
 import { PgAccessStore } from './accessStore.ts';
 
@@ -21,8 +21,20 @@ export interface Store {
 
 /** In-memory store for development/tests without a database. */
 export class MemoryStore implements Store {
-  constructor(private seed = 1337) {}
+  constructor(
+    private seed = 1337,
+    /** A greybox to show as the lobby instead (LOBBY_PREVIEW; DESIGN.md 7.5). */
+    private preview?: 'town' | 'holme',
+  ) {}
   async load(): Promise<WorldState> {
+    if (this.preview === 'town') {
+      useTownNpcSpots();
+      return generateTown();
+    }
+    if (this.preview === 'holme') {
+      hideNpcs();
+      return generateHolme();
+    }
     return generateWorld(this.seed);
   }
   noteChanges(): void {}

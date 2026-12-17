@@ -1,6 +1,6 @@
 // The objective chip at the top left of Gården: one short line, and "go through the arch" only when the next step is a run.
 import { describe, expect, it } from 'vitest';
-import { GARDEN_T, SAGA_CHAPTERS, type PlayerState, type SagaProgress } from '@varldstradet/shared';
+import { GARDEN_T, SAGA_CHAPTERS, TILE, VOLVA_ID, type PlayerState, type SagaProgress, type WorldState } from '@varldstradet/shared';
 import { currentObjective } from './objective.ts';
 
 const hero = (saga: Partial<SagaProgress>): PlayerState =>
@@ -25,6 +25,12 @@ describe('the objective chip', () => {
     expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare' })).target?.name).toBe(GARDEN_T.archWord);
     // cleared: back to Völvan
     expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare', cleared: [SAGA_CHAPTERS[i]!.dungeon!] })).kind).toBe('volva');
+  });
+  it('points to Völvan and the arch where the world has them, not where Gården keeps them', () => {
+    const world = { npcs: { [VOLVA_ID]: { x: 100, y: 340 } }, objects: { 1: { kind: 'fardport', x: 31, y: 19 } } } as unknown as WorldState;
+    expect(currentObjective(hero({}), world).target).toMatchObject({ x: 100, y: 340 });
+    const i = SAGA_CHAPTERS.findIndex((c) => c.dungeon && !c.field);
+    expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare' }), world).target).toMatchObject({ x: 32.5 * TILE, y: 20 * TILE });
   });
   it('is a quiet "Sagan" without a player or once the story is told', () => {
     expect(currentObjective(undefined).kind).toBe('none');

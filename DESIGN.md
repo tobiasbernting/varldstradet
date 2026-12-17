@@ -850,6 +850,30 @@ gives one new piece of that dungeon's pet set and +1 shine on those owned, with 
 
 A new trick kind is a new variant of `PetTrick`, its row in `PET_TRICK_KINDS` and its implementation in `petsim.ts`.
 
+### 7.5 Tinget vid Asken and the holmar (coming; greybox only)
+
+The lobby will become the town **Tinget vid Asken**: Yggdrasil's roots floating in **Ginnungagap**, the void between the
+worlds. Every character will get a **holme**, a small islet of its own with a turf-roofed longhouse. Today both exist only as
+greybox maps (`generateTown`, `generateHolme` in `shared/src/tinget.ts`). The server builds one of them as the lobby only when it
+runs in memory with `LOBBY_PREVIEW=town` or `LOBBY_PREVIEW=holme`; the live lobby (7.1) is unchanged. The town stays the root
+world (area `farm`), so the run code needs no change; homes will be areas of their own (`home:<character>`). The plan:
+https://claude.ai/artifact/6uYQDgNvKkDrCTrVffbSTq
+
+**Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
+
+| Rule | What it means |
+| --- | --- |
+| Light | From the top-left, as everywhere else. Outline `OUTLINE` (`#2b2419`) on everything that stands up. |
+| Scale | A tile is 16 px; a hero is about 16 by 24. A longhouse is 6 tiles wide, Sagahallen 7, the trunk 22 by 15 with doors 20 by 34 px. Nothing is drawn at another pixel size. |
+| The void | Terrain `void`: blue-violet (`#141838` base), never black, with slow mist bands and twinkling stars. It is a wall, like `space`. It glows faintly next to land. |
+| Islet rims | Every edge of land against the void shows a thin lip; the south edge shows the islet's earth underside with hanging roots, so islets read as floating. One-tile holes and spurs are tidied away (`tidy` in `tinget.ts`). |
+| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) between islets, Bifrost (3 wide) as the way out south. A bridge paints only over void. |
+| Buildings | Norse and the saga's own: turf roofs, carved dragon gables, round shields on the walls. No ordinary houses, no forest, no farm fields: that is Lilla Gården's look, not this game's. |
+| The nine doors | Each root door shows a glimpse of its world (its sky, ground and glow, with moving motes), in the order of the chapters. |
+| Spooky-cute | As the dungeons: glow, runes and candles; nothing gory. |
+
+Before a phase is merged, tobias approves stills rendered from the real client.
+
 ## 8. Tuning with the bots
 
 `packages/shared/src/runtune.ts` plays bot runs and prints a row per party: wins, runs that ended on a wipe, Sagoandar used (and in how

@@ -217,7 +217,7 @@ export class Hud {
    */
   private placeArch(): void {
     const me = myPlayer();
-    const target = me && me.area === 'farm' && !myRun() ? currentObjective(me).target : undefined;
+    const target = me && me.area === 'farm' && !myRun() ? currentObjective(me, client.world ?? undefined).target : undefined;
     const z = zoomPx();
     const sx = target && me ? (target.x - me.x) * z : 0;
     const sy = target && me ? (target.y - me.y) * z : 0;
