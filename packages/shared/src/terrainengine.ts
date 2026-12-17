@@ -980,7 +980,7 @@ export function checkTerrain(grid: TerrainGrid, res: TerrainResult): string[] {
       }
   });
   // rule 3: nothing blocking within two tiles of a mouth, rune, the spawn, a rest stone, the gate (one of a pack spot)
-  for (let i = 0; i < W * H; i++) if ((st.haz[i] || st.occ[i]) && ctx.keep[i]) out.push(`blocks a kept tile at ${i % W},${(i / W) | 0}`);
+  for (let i = 0; i < W * H; i++) if ((st.haz[i] || st.occ[i]) && ctx.keep[i] && grid.floor[i]) out.push(`blocks a kept tile at ${i % W},${(i / W) | 0}`);
   // rule 1 and 3: the route and a 3-wide path
   const m = measure(ctx, st);
   ctx.musts.forEach((p, k) => {
