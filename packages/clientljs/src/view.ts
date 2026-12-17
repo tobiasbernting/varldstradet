@@ -88,6 +88,7 @@ import type { Scene } from './scene.ts';
 import { skyLight, type SkyLight } from './sky.ts';
 import { Ground } from './terrain.ts';
 import { Water } from './water.ts';
+import { drawBridgeRails, drawVoidDepth } from './void.ts';
 import { WeatherView } from './weather.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { runAtmosphere, scaledAmbient } from '@v1/atmosphere.ts';
@@ -1428,6 +1429,9 @@ export class View implements HudTarget {
     this.ground.draw(Math.floor(vx / TILE) - 1, Math.floor(vy / TILE) - 1, Math.ceil((vx + vw) / TILE), Math.ceil((vy + vh) / TILE), waterFrame);
     const sc = this.scene;
     if (sc) {
+      // the deep under the islets of the town and the holmar
+      drawVoidDepth(sc);
+      drawBridgeRails(sc);
       // lily pads, wet earth and puddles, fallen leaves; dew in the morning sun
       this.water.drawGround(sc);
       this.nature.drawGround(sc, this.leafyTrees(sc));

@@ -85,7 +85,7 @@ describe('a holme (home greybox)', () => {
 
   it('has the longhouse, the sagaträd, the gate and the keepsakes', () => {
     const k = kinds(holme);
-    for (const want of ['longhouse', 'yggdrasil', 'yard_gate', 'wardrobe', 'saga_plate']) expect(k).toContain(want);
+    for (const want of ['longhouse', 'yggdrasil', 'yard_gate', 'sea_chest', 'hound_hut', 'saga_plate']) expect(k).toContain(want);
   });
 
   it('floats in the void, and the yard reaches the bridge home', () => {

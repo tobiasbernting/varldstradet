@@ -249,10 +249,65 @@ function yardGate(f: number): Px {
   return halo(p, 24, 14, 8, '#ffd23f', f ? 0.2 : 0.12);
 }
 
+/** Klädkistan: the holme's wardrobe, a carved sea chest with iron bands and a rune on the lid (32x24). */
+function seaChest(f: number): Px {
+  const p = new Px(32, 24);
+  const wood = pal('#2e1e14', '#4a3220', '#6a4a2e', '#8c6840', '#b08a5a');
+  const iron = pal('#1e1e24', '#34343c', '#50505a', '#74747e', '#a0a0aa');
+  // the body, then the curved lid
+  paint(p, 2, 10, 28, 13, (x, y) => tone(wood, 0.45 + 0.3 * grain(x, y, 701) - (y > 19 ? 0.2 : 0)));
+  paint(p, 1, 3, 30, 8, (x, y) => {
+    const t = (x + 0.5 - 16) / 15;
+    if (y < 3 + 3 * t * t) return null;
+    return tone(wood, 0.75 - (y - 3) * 0.05 + 0.25 * grain(x, y, 702));
+  });
+  p.rect(1, 10, 30, 1, wood.d2);
+  // iron bands and the lock
+  for (const x of [5, 25]) p.rect(x, 4, 2, 19, iron.b).rect(x, 4, 1, 19, iron.l);
+  p.rect(14, 9, 4, 5, iron.b).rect(14, 9, 4, 1, iron.l).px(16, 12, '#1a120c');
+  // a rune on the lid that glows softly
+  const g = f ? '#ffe070' : '#f0b030';
+  p.px(11, 6, g).px(11, 7, g).px(11, 8, g).px(12, 6, g).px(13, 7, g);
+  p.px(19, 6, g).px(20, 7, g).px(21, 8, g).px(21, 6, g).px(19, 8, g);
+  // feet
+  p.rect(3, 22, 3, 2, wood.d2).rect(26, 22, 3, 2, wood.d2);
+  p.outline(OUTLINE);
+  return p;
+}
+
+/** Hundkojan: the pet's own little turf-roofed hut with a carved round door (32x32). */
+function houndHut(f: number): Px {
+  const p = new Px(32, 32);
+  const wood = pal('#2e1e14', '#4a3220', '#6a4a2e', '#8c6840', '#b08a5a');
+  const turf = pal('#1e3a1a', '#2e5426', '#447434', '#5e9444', '#86b85c');
+  const stone = pal('#3a3a40', '#55555e', '#74747e', '#9a9aa4', '#c0c0c8');
+  p.rect(2, 28, 28, 4, stone.b).rect(2, 28, 28, 1, stone.l);
+  paint(p, 4, 15, 24, 13, (x, y) => ((x - 4) % 4 === 0 ? wood.d2 : tone(wood, 0.5 + 0.3 * grain(x, y, 711))));
+  paint(p, 0, 2, 32, 15, (x, y) => {
+    const t = (x + 0.5 - 16) / 16;
+    if (y < 5 - 3 * (1 - t * t) || y > 15 + t * t) return null;
+    return tone(turf, 0.85 - ((y - 2) / 14) * 0.5 + 0.35 * grain(x, y, 712));
+  });
+  p.px(9, 4, '#ffd23f').px(22, 5, '#f0f0ff').px(15, 2, turf.l2);
+  p.rect(2, 15, 28, 1, '#1a120c');
+  // the round door, with a bowl beside it
+  p.circle(16, 23, 5, '#1a120c').rect(11, 23, 11, 5, '#1a120c');
+  p.circle(16, 23, 6, wood.l).circle(16, 23, 5, '#1a120c');
+  p.rect(11, 23, 11, 5, '#1a120c');
+  p.rect(24, 26, 5, 2, '#c43a2a').rect(25, 25, 3, 1, '#e8d8b0');
+  // a small dragon head over the door
+  lump(p, 14, 13, 4, 3, wood, 0.2, 713, 0.3);
+  p.px(17, 14, f ? '#ffe070' : '#f0b030');
+  p.outline(OUTLINE);
+  return p;
+}
+
 export function drawTinget(set: SetArt): void {
   set('ask_trunk', n(2, askTrunk), 0, 0, true);
   set('longhouse', n(2, longhouse), -16, -64, true);
   set('saga_hall', n(2, sagaHall), -16, -64, true);
   set('party_board', n(2, partyBoard), -16, -32, true);
   set('yard_gate', n(2, yardGate), -16, -32, true);
+  set('sea_chest', n(2, seaChest), 0, -8, true);
+  set('hound_hut', n(2, houndHut), 0, -16, true);
 }

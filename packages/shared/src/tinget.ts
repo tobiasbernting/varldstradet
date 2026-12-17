@@ -47,10 +47,19 @@ function kit(world: WorldState, seed: number) {
   const box = (x0: number, y0: number, x1: number, y1: number, t: Terrain) => {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, t);
   };
-  /** A straight bridge, `w` wide, over the void only (it never paints over ground). */
+  /**
+   * A straight bridge, `w` wide, over the void. It never paints over ground, except that a step of the bridge that is
+   * partly over void is laid full width (over the ragged grass of a rim), so the planks never jog.
+   */
   const bridge = (x0: number, y0: number, x1: number, y1: number, t: Terrain = 'floor_wood', w = 2) => {
-    for (let y = Math.min(y0, y1); y <= Math.max(y0, y1) + (x0 === x1 ? 0 : w - 1); y++)
-      for (let x = Math.min(x0, x1); x <= Math.max(x0, x1) + (x0 === x1 ? w - 1 : 0); x++) if (get(x, y) === 'void') set(x, y, t);
+    const vertical = x0 === x1;
+    const a0 = vertical ? Math.min(y0, y1) : Math.min(x0, x1);
+    const a1 = vertical ? Math.max(y0, y1) : Math.max(x0, x1);
+    for (let a = a0; a <= a1; a++) {
+      const step = Array.from({ length: w }, (_, i) => (vertical ? [x0 + i, a] : [a, y0 + i]) as [number, number]);
+      if (!step.some(([x, y]) => get(x, y) === 'void')) continue;
+      for (const [x, y] of step) if (get(x, y) === 'void' || get(x, y) === 'grass') set(x, y, t);
+    }
   };
   const add = (k: string, x: number, y: number, v?: number) => addObject(world, k, x, y, v === undefined ? {} : { variant: v });
   /** Fill one-tile holes in the void and trim one-tile spurs of grass, so a rim reads as a clean edge. */
@@ -164,8 +173,8 @@ export function generateHolme(seed = 11): WorldState {
   box(31, 25, 33, 33, 'path_dirt');
   bridge(31, 34, 31, 63, 'bifrost', 3);
   add('longhouse', 27, 20);
-  add('wardrobe', 35, 20);
-  add('kennel', 38, 22);
+  add('sea_chest', 35, 21);
+  add('hound_hut', 38, 22);
   add('raven_perch', 24, 21);
   add('mead_barrel', 36, 23);
   // the owner's loot can stand outside too

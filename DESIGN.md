@@ -867,8 +867,9 @@ https://claude.ai/artifact/6uYQDgNvKkDrCTrVffbSTq
 | Scale | A tile is 16 px; a hero is about 16 by 24. A longhouse is 6 tiles wide, Sagahallen 7, the trunk 22 by 15 with doors 20 by 34 px. Nothing is drawn at another pixel size. |
 | The void | Terrain `void`: blue-violet (`#141838` base), never black, with slow mist bands and twinkling stars. It is a wall, like `space`. It glows faintly next to land. |
 | Islet rims | Every edge of land against the void shows a thin lip; the south edge shows the islet's earth underside with hanging roots, so islets read as floating. One-tile holes and spurs are tidied away (`tidy` in `tinget.ts`). |
-| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) between islets, Bifrost (3 wide) as the way out south. A bridge paints only over void. |
-| Buildings | Norse and the saga's own: turf roofs, carved dragon gables, round shields on the walls. No ordinary houses, no forest, no farm fields: that is Lilla Gården's look, not this game's. |
+| Depth | The client draws a far layer over open void (`clientljs/src/void.ts`): stars, far-off islets, the dim roots of other worlds and mist, each moving slower than the ground, never over land. |
+| Bridges | Straight only, never diagonal: plank bridges (`floor_wood`, 2 wide) with rope rails, and Bifrost (3 wide, glowing crystal posts) as the way out south. A bridge is laid over void; a step that is partly over void is laid full width. |
+| Buildings | Norse and the saga's own: turf roofs, carved dragon gables, round shields on the walls. No ordinary houses, no forest, no farm fields: that is Lilla Gården's look, not this game's. A holme's wardrobe is Klädkistan (a carved chest, `sea_chest`), its kennel Hundkojan (`hound_hut`). |
 | The nine doors | Each root door shows a glimpse of its world (its sky, ground and glow, with moving motes), in the order of the chapters. |
 | Spooky-cute | As the dungeons: glow, runes and candles; nothing gory. |
 

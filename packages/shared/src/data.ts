@@ -277,6 +277,8 @@ addO(O('longhouse', { w: 6, h: 2, breakWith: undefined }));
 addO(O('saga_hall', { w: 7, h: 2, breakWith: undefined }));
 addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));
 addO(O('yard_gate', { solid: false, breakWith: undefined, light: true }));
+addO(O('sea_chest', { w: 2, h: 1, breakWith: undefined })); // Klädkistan, a holme's wardrobe (phase 3 wires it to the looks)
+addO(O('hound_hut', { w: 2, h: 1, breakWith: undefined })); // Hundkojan, a holme's kennel
 addO(O('wardrobe', { interact: 'wardrobe', breakWith: undefined }));
 
 export const objectDef = (kind: string): ObjectDef => {
