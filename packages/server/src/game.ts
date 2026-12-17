@@ -27,6 +27,7 @@ import {
   shownHeld,
   drinkPotion,
   isSagaKey,
+  ensureTrainingGate,
   isRunKey,
   rejoinRun,
   leaveRun,
@@ -167,6 +168,8 @@ export class Game {
     for (const p of Object.values(this.world.players)) p.online = false;
     // the färdport and the Yggdrasil shoot (a fresh farm, or one from before runs)
     ensureRunPlaces(this.world);
+    // Övningsgrinden beside Kämpastenen (a lobby from before Övningsholmen)
+    ensureTrainingGate(this.world);
     if (this.opts.autoStart !== false) {
       this.lastTick = Date.now();
       this.timers.push(setInterval(() => this.tick(), 1000 / TICK_HZ));

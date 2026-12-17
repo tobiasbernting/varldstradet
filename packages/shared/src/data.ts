@@ -200,6 +200,9 @@ addO(O('saga_exit', { solid: false, flat: true, interact: 'exit', breakWith: und
 addO(O('saga_rest', { interact: 'rest', breakWith: undefined, light: true }));
 addO(O('saga_chest', { interact: 'sagachest', breakWith: undefined }));
 addO(O('saga_stone', { interact: 'sagaclass', breakWith: undefined, light: true }));
+// Övningsholmen (training.ts): the gate to it in the lobby, and Vapenstället on it (borrow a class)
+addO(O('ovning_gate', { interact: 'ovning', breakWith: undefined }));
+addO(O('ovning_rack', { interact: 'sagaclass', breakWith: undefined }));
 // Runs: the arch in the lobby that starts one, and the way on at the end of a zone
 addO(O('fardport', { w: 3, h: 2, interact: 'fardport', breakWith: undefined, light: true }));
 addO(O('run_exit', { solid: false, flat: true, interact: 'runexit', breakWith: undefined, light: true }));

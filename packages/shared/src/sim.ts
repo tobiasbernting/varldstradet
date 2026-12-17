@@ -9,7 +9,8 @@ import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './run
 import { generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { isHomeKey, ownerOfHome } from './homekeys.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
-import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
+import { enterTraining, idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
+import { TRAINING_KEY, endBorrow, generateTraining } from './training.ts';
 import { addItem, makeInventory, moveStack, removeItem, sortInventory, takeFromSlot } from './inventory.ts';
 import { SPAWN, addObject, inBounds, isHouseDoor, mapH, mapW, objectAt, tileIndex } from './map.ts';
 
@@ -388,7 +389,7 @@ function footprintBlocked(world: WorldState, tx: number, ty: number, kind: strin
 }
 
 /** What can be used in the lobby: people, the wardrobe, the arch, the sagaträd, Kämpastenen, the kennel and your own pets. Nothing can be changed. */
-const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'kennel']);
+const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'kennel', 'ovning']);
 
 function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
   const npc = npcAt(world, tx, ty);
@@ -569,6 +570,9 @@ function interactObject(world: WorldState, p: PlayerState, obj: WorldObject, _he
       return;
     case 'sagaclass':
       out.push({ t: 'open', to: p.id, ui: 'sagaClass', id: obj.id });
+      return;
+    case 'ovning':
+      out.push(...enterTraining(world, p));
       return;
     case 'stand':
       standAct(world, p, obj, _held, out);
@@ -826,7 +830,8 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
   if (!farm.areas) farm.areas = {};
   let a = farm.areas[keyStr];
   if (!a) {
-    if (isSagaKey(keyStr)) {
+    if (keyStr === TRAINING_KEY) a = generateTraining();
+    else if (isSagaKey(keyStr)) {
       const id = dungeonOfKey(keyStr);
       if (!id) return null;
       a = generateSaga(id);
@@ -843,6 +848,7 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
 
 export const areaName = (keyStr: string, world?: WorldState): string => {
   if (keyStr === 'farm') return T.lobbyName;
+  if (keyStr === TRAINING_KEY) return T.trainingName;
   if (isHomeKey(keyStr)) return world ? houseName(farmOf(world), keyStr) : T.enteredHouse;
   const sagaId = dungeonOfKey(keyStr);
   return sagaId ? DUNGEONS[sagaId].name : T.lobbyName;
@@ -858,6 +864,8 @@ export function placeIn(world: WorldState, p: PlayerState, keyStr: string, tx: n
   const drove = ridden && ANIMALS[ridden.species]?.mount ? ridden : undefined;
   if (p.riding !== undefined) dismount(current, p, out);
   if (current !== farm) delete current.players[p.id];
+  // off Övningsholmen, by any way: a borrowed class goes back
+  if (p.area === TRAINING_KEY && keyStr !== TRAINING_KEY) endBorrow(p);
   p.area = keyStr;
   p.x = tx * TILE + TILE / 2;
   p.y = ty * TILE + TILE / 2;

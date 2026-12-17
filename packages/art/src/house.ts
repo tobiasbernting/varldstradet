@@ -104,6 +104,27 @@ const weaponRack = (): Px => {
   return p.outline(OUTLINE);
 };
 
+/** Övningsgrinden: a wooden gate with a round practice shield hanging from it and a tuft of straw (the way to Övningsholmen). */
+const ovningGate = (): Px => {
+  const p = new Px(20, 32);
+  // two posts and a crossbeam with curled ends
+  p.rect(2, 4, 2, 28, WOOD_D).rect(2, 4, 1, 28, WOOD).rect(16, 4, 2, 28, WOOD_D).rect(16, 4, 1, 28, WOOD);
+  p.rect(0, 3, 20, 3, WOOD).rect(0, 3, 20, 1, WOOD_L).px(0, 2, WOOD_L).px(19, 2, WOOD_L).px(0, 6, WOOD_D).px(19, 6, WOOD_D);
+  // the round shield on two ropes: red and white quarters with an iron boss and two crossed wooden swords
+  p.line(7, 6, 7, 9, '#c8a870').line(12, 6, 12, 9, '#c8a870');
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < 10; x++) {
+      const r = Math.hypot(x - 4.5, y - 4.5);
+      if (r > 4.8) continue;
+      p.px(5 + x, 9 + y, r > 4 ? '#5e626c' : (x < 5) !== (y < 5) ? '#b8402e' : '#e8dcc0');
+    }
+  p.rect(9, 13, 2, 2, '#bcc0ca');
+  // straw tufts tied to the posts
+  p.rect(1, 20, 4, 3, '#d4b048').px(0, 21, '#ecd27a').px(5, 22, '#a8822a');
+  p.rect(15, 20, 4, 3, '#d4b048').px(19, 21, '#ecd27a').px(14, 22, '#a8822a');
+  return p.outline(OUTLINE);
+};
+
 const drinkingHorn = (): Px => {
   const p = new Px(16, 16);
   // a little wooden cradle, and the horn curling from its wide gold-rimmed mouth (top right) down to the tip (left)
@@ -272,6 +293,9 @@ export function drawHouse(set: SetArt): void {
   set('viking_shield', [vikingShield()], 0, -6);
   set('rune_stone', [runeStone(0), runeStone(1)], 0, -8, true);
   set('weapon_rack', [weaponRack()], 0, -8);
+  // Övningsholmen: Vapenstället (borrow a class) and Övningsgrinden in the lobby
+  set('ovning_rack', [weaponRack()], 0, -8);
+  set('ovning_gate', [ovningGate()], -2, -16);
   set('drinking_horn', [drinkingHorn()]);
   set('viking_banner', [vikingBanner()], 0, -24);
   set('bear_rug', [bearRug()]);

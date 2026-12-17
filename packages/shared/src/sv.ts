@@ -211,6 +211,11 @@ export const T = {
   lobbyName: 'Hemma',
   sagaNeedClass: 'Du behöver välja en väg först. Prata med Völvan Sigrun här i Gården!',
   sagaClassChange: 'Du kan bara byta väg utanför fängelsehålorna.',
+  trainingName: 'Övningsholmen',
+  trainingIntro: 'Låna en klass vid Vapenstället och prova på halmdockorna. Inget här räknas, så prova allt!',
+  trainingBorrow: 'Du lånar {cls} så länge du är på Övningsholmen.',
+  trainingOwn: 'Du är {cls} igen.',
+  trainingNoClass: 'Du lämnade tillbaka den lånade klassen. Välj din egen vid Kämpastenen!',
   sagaClassChosen: 'Du är nu {cls}! Du slår av dig själv. Dina 4 besvärjelser ligger på knapparna 1–4.',
   sagaAllDone: 'Sagan är slut, och Världsträdet är räddat. Tack, hjälte!',
   sagaChapter: 'Kapitel {n}: {title}',
@@ -456,6 +461,8 @@ export const ACHIEVEMENT_TEXT: Record<string, { title: string; text: string }> =
 for (const s of SAGA_ITEMS) ITEM_NAMES[s.id] = s.name;
 OBJECT_NAMES.saga_portal = 'Valv';
 OBJECT_NAMES.saga_stone = 'Kämpastenen';
+OBJECT_NAMES.ovning_gate = 'Övningsholmen';
+OBJECT_NAMES.ovning_rack = 'Vapenstället';
 OBJECT_NAMES.fardport = 'Färdporten';
 OBJECT_NAMES.run_exit = 'Vägen vidare';
 OBJECT_NAMES.yggdrasil = 'Yggdrasils skott';

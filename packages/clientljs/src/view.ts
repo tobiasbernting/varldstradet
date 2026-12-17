@@ -23,6 +23,7 @@ import {
   HOUSE_ROOM,
   isMount,
   isSagaKey,
+  isTrainingKey,
   isHomeKey,
   objectAt,
   ITEMS,
@@ -380,7 +381,8 @@ export class View implements HudTarget {
     this.area = myArea();
     // a stop of a run (saga:run<n>z<i>) has the look of the chapter's dungeon, which its map carries
     this.saga = isSagaKey(this.area) ? (dungeonOfKey(this.area) ?? world.saga?.id ?? null) : null;
-    this.cave = this.saga !== null;
+    // (Övningsholmen is a fight map in the open air)
+    this.cave = this.saga !== null && !isTrainingKey(this.area);
     // a player's house: the longhouse room, lit inside, a little closer than the rest
     this.inside = isHomeKey(this.area);
     this.snowGround = this.wantSnowGround();

@@ -2591,3 +2591,64 @@ export const SAGA_OUTLINE: Record<string, string> = {
 
 /** How high a rider sits on the dungeons' mounts (the horse: 7). */
 export const SAGA_RIDE_LIFT: Record<string, number> = { sleipner: 8, gullinbursti: 5, havshast: 10, jattehjort: 10, fenrisulv_ridbar: 7, lokeshast: 9, ljushjort: 10 };
+
+// ---------------------------------------------------------------------------
+// Övningsholmen (shared/training.ts): the dummies that never fall
+// ---------------------------------------------------------------------------
+const STRAW = pal('#7a5a18', '#a8822a', '#d4b048', '#ecd27a', '#fff0b0');
+const SACK = pal('#5a4630', '#7e6646', '#a88c64', '#c8ae84', '#e4d0a8');
+/** A straw dummy on a stake: burlap head with a stitched face, straw arms on a crossbar, a rope belt. */
+function halmdocka(p: Px, f: number): void {
+  const sway = f ? 1 : 0;
+  // the stake
+  p.rect(8, 14, 2, 10, WOOD.d).rect(8, 14, 1, 10, WOOD.b);
+  // the crossbar arms with straw tufts at the ends
+  p.rect(1, 9 + sway, 15, 2, WOOD.b).rect(1, 9 + sway, 15, 1, WOOD.l);
+  for (const x of [0, 15]) p.rect(x, 8 + sway, 2, 4, STRAW.b).px(x, 7 + sway, STRAW.l).px(x + 1, 12 + sway, STRAW.d);
+  // body: a straw bundle
+  paint(p, 4, 8, 9, 9, (x, y) => (Math.abs(x - 8.5) > 4.2 - (y > 14 ? 1 : 0) ? null : (x + y) % 3 === 0 ? STRAW.l : (x * 7 + y) % 5 === 0 ? STRAW.d : STRAW.b));
+  p.rect(5, 13, 8, 1, '#8a5a30').px(8, 14, '#c88a50');
+  // straw sticking out at the bottom
+  for (const x of [5, 7, 10, 12]) p.px(x, 17, STRAW.l).px(x, 18, STRAW.b);
+  // the burlap head with a stitched face
+  p.ellipse(5, 1, 8, 8, SACK.b).rect(6, 2, 2, 2, SACK.l);
+  p.px(7, 4, K).px(10, 4, K);
+  p.line(6, 6, 11, 6, SACK.d2);
+  for (const x of [7, 9]) p.px(x, 7, SACK.d2);
+  p.rect(6, 8, 6, 1, '#8a5a30');
+  // a tuft of straw on top
+  p.px(8, 0, STRAW.l).px(9, 0, STRAW.b).px(10, 1, STRAW.l);
+}
+/** Sköldgubben: a straw dummy with a dented helmet, a round shield and a wooden sword that it swings. */
+function skoldgubbe(p: Px, f: number): void {
+  p.rect(10, 16, 2, 10, WOOD.d).rect(10, 16, 1, 10, WOOD.b);
+  paint(p, 5, 10, 12, 10, (x, y) => (Math.abs(x - 10.5) > 5 ? null : (x + y) % 3 === 0 ? STRAW.l : (x * 7 + y) % 5 === 0 ? STRAW.d : STRAW.b));
+  p.rect(6, 15, 10, 1, '#8a5a30');
+  // the head with a kettle helmet
+  p.ellipse(7, 3, 8, 8, SACK.b);
+  p.px(9, 7, K).px(12, 7, K).line(9, 9, 12, 9, SACK.d2);
+  p.rect(6, 2, 10, 3, IRON.b).rect(6, 2, 10, 1, IRON.l).rect(5, 5, 12, 1, IRON.d).px(11, 1, IRON.l2);
+  // a round shield on the left
+  paint(p, 0, 9, 8, 9, (x, y) => {
+    const r = Math.hypot(x + 0.5 - 4, y + 0.5 - 13.5);
+    return r > 4 ? null : r > 3.1 ? IRON.b : r < 1.1 ? IRON.l : Math.floor(Math.atan2(y - 13, x - 4) / (Math.PI / 2) + 4) % 2 ? '#b8402e' : '#e8dcc0';
+  });
+  // a wooden practice sword on the right, raised on frame 1
+  if (f) p.line(17, 11, 21, 2, WOOD.l).line(18, 11, 22, 3, WOOD.b).rect(16, 11, 4, 1, WOOD.d);
+  else p.line(17, 12, 22, 9, WOOD.l).line(17, 13, 22, 10, WOOD.b).rect(16, 11, 1, 3, WOOD.d);
+}
+/** Stendockan: a carved standing stone with a red rune that throws the red rings. */
+function stendocka(p: Px, f: number): void {
+  const S = pal('#3a3a42', '#55565f', '#767884', '#9a9ca8', '#c0c2cc');
+  paint(p, 2, 2, 14, 22, (x, y) => {
+    const w = 5.5 - Math.max(0, 6 - y) * 0.5;
+    if (Math.abs(x + 0.5 - 9) > w) return null;
+    return x < 6 ? S.d : x > 12 ? S.b : (x + y * 3) % 11 === 0 ? S.l : S.b;
+  });
+  p.rect(3, 22, 12, 2, S.d2);
+  const glow = f ? '#ff6a50' : '#ff3a30';
+  p.line(9, 8, 9, 17, glow).line(9, 9, 12, 12, glow).line(9, 12, 6, 15, glow);
+  halo(p, 9, 12, 4, '#ff5040', 0.25);
+}
+Object.assign(SAGA_DRAW, { halmdocka, skoldgubbe, stendocka });
+Object.assign(SAGA_ANIMAL_SIZE, { halmdocka: { w: 17, h: 25 }, skoldgubbe: { w: 23, h: 27 }, stendocka: { w: 18, h: 25 } });

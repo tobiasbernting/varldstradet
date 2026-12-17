@@ -21,6 +21,7 @@ export * from './looks.ts';
 export * from './mobpacks.ts';
 export * from './sagamap.ts';
 export * from './sagasim.ts';
+export * from './training.ts';
 export * from './paths.ts';
 export * from './runor.ts';
 export * from './events.ts';

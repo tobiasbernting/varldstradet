@@ -109,6 +109,7 @@ import {
   ENRAGE,
 } from './saga.ts';
 import { runHooks } from './runhooks.ts';
+import { TRAINING_KEY, TRAINING_START, borrowClass, isTrainingKey } from './training.ts';
 import { MOB_ARCHETYPE, mobBase } from './mobs.ts';
 import { awardPetLooks, giveClearPets, petSoak, rollPetDrops, tickPets } from './petsim.ts';
 import { sagaCheckpoint, spawnSagaMob } from './sagamap.ts';
@@ -241,6 +242,7 @@ function goInto(farm: WorldState, p: PlayerState, id: DungeonId, at: { x: number
 
 /** Leaves a dungeon by its way out: back in front of the arch. */
 export function leaveSaga(world: WorldState, p: PlayerState): Change[] {
+  if (isTrainingKey(p.area)) return leaveTraining(world, p);
   const id = dungeonOfKey(p.area);
   if (!id) return [];
   const farm = farmOf(world);
@@ -272,6 +274,12 @@ function forget(h: Here, playerId: string): void {
 export function rejoinSaga(world: WorldState, playerId: string): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
+  if (p && isTrainingKey(p.area)) {
+    // back on Övningsholmen (it may have been made anew): on the bridge
+    const out: Change[] = [];
+    placeIn(farm, p, TRAINING_KEY, TRAINING_START.x, TRAINING_START.y, 'right', out);
+    return out;
+  }
   const id = p ? dungeonOfKey(p.area) : null;
   if (!p || !id) return [];
   const area = getArea(farm, p.area);
@@ -334,6 +342,7 @@ export function chooseClass(world: WorldState, playerId: string, cls: string): C
   const farm = farmOf(world);
   const p = farm.players[playerId];
   if (!p || !isClassId(cls)) return [];
+  if (isTrainingKey(p.area)) return borrowAt(farm, p, cls);
   if (isSagaKey(p.area)) return [toast(p.id, T.sagaClassChange)];
   const prog = progressOf(p);
   const first = !prog.cls;
@@ -354,6 +363,44 @@ export function chooseClass(world: WorldState, playerId: string, cls: string): C
 }
 
 const FIRST_POTIONS = 3;
+
+// ---------------------------------------------------------------------------
+// Övningsholmen (training.ts): in by Övningsgrinden, a borrowed class at Vapenstället, out over the bridge
+// ---------------------------------------------------------------------------
+
+/** Övningsgrinden in the lobby: over the bridge to Övningsholmen. */
+export function enterTraining(world: WorldState, p: PlayerState): Change[] {
+  const farm = farmOf(world);
+  const out: Change[] = [];
+  if (!placeIn(farm, p, TRAINING_KEY, TRAINING_START.x, TRAINING_START.y, 'right', out)) return [];
+  out.push({ t: 'banner', to: p.id, area: TRAINING_KEY, text: T.trainingName, sub: T.trainingIntro, kind: 'enter' });
+  return out;
+}
+
+/** Back over the bridge: in front of Övningsgrinden, with your own class again (placeIn gives it back). */
+function leaveTraining(world: WorldState, p: PlayerState): Change[] {
+  const farm = farmOf(world);
+  const h = hereOf(world, p);
+  if (h) forget(h, p.id);
+  const gate = Object.values(farm.objects).find((o) => o.kind === 'ovning_gate');
+  const at = gate ? { x: gate.x, y: gate.y + 1 } : archFront(farm);
+  const out: Change[] = [];
+  const own = p.saga?.ownCls;
+  placeIn(farm, p, 'farm', at.x, at.y, 'down', out);
+  if (own !== undefined) out.push(toast(p.id, own ? fmt(T.trainingOwn, { cls: CLASSES[own].name }) : T.trainingNoClass));
+  return out;
+}
+
+/** Vapenstället: borrow a class for as long as you stay on the islet. Clothes, potions and your own class stay as they are. */
+function borrowAt(farm: WorldState, p: PlayerState, cls: ClassId): Change[] {
+  progressOf(p);
+  ensureGear(p);
+  borrowClass(p, cls);
+  // a fresh fighter of the new class (tickSaga makes it)
+  const area = farm.areas?.[TRAINING_KEY];
+  if (area?.saga) delete area.saga.fighters[p.id];
+  return [toast(p.id, fmt(T.trainingBorrow, { cls: CLASSES[cls].name })), fxOn(p.area, tileOf(p.x), tileOf(p.y), 'sparkle'), playerChange(p)];
+}
 
 const nearNpc = (farm: WorldState, p: PlayerState, npcId: string): boolean => {
   const n = NPCS[npcId];
@@ -449,6 +496,7 @@ export function sagaAct(world: WorldState, p: PlayerState, tx: number, ty: numbe
   if (!h) return [];
   const obj = objectAt(h.area, tx, ty);
   if (obj?.kind === 'saga_exit') return leaveSaga(world, p);
+  if (obj?.kind === 'ovning_rack') return [{ t: 'open', to: p.id, ui: 'sagaClass', id: obj.id }];
   if (obj?.kind === 'run_exit') return runHooks.exit?.(world, p, obj, ctx) ?? [];
   if (obj?.kind === 'saga_chest') return openChest(h, p, obj, ctx);
   if (obj?.kind === 'saga_rest') return [toast(p.id, T.sagaRestHint)];
@@ -1339,8 +1387,12 @@ export function hurtMob(h: Here, m: SagaMob, by: string, amount: number, threatM
   if (f) f.fightAt = ctx.now;
   out.push(weak ? { ...(hit(h, m.id, n, crit ? 'crit' : 'dmg') as Extract<Change, { t: 'hit' }>), weak: true } : hit(h, m.id, n, crit ? 'crit' : 'dmg'));
   if (m.hp <= 0) {
-    mobDown(h, m, ctx, out);
-    return;
+    // Övningsholmen's dummies never fall: full health again, and no rewards
+    if (h.inst.training) m.hp = m.max;
+    else {
+      mobDown(h, m, ctx, out);
+      return;
+    }
   }
   // a boss gets a new phase at each health mark: a shout and helpers
   const boss = SAGA_BOSSES[m.species];

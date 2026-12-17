@@ -270,6 +270,10 @@ export interface SagaMobDef {
 }
 
 export const SAGA_MOBS: Record<string, SagaMobDef> = {
+  // Övningsholmen's dummies (training.ts): they never fall, and only Sköldgubben hits back
+  halmdocka: { species: 'halmdocka', name: 'Halmdocka', hp: 1000, dmg: 0, atkMs: 60_000, reach: 0.1, speed: 0, aggro: 0 },
+  skoldgubbe: { species: 'skoldgubbe', name: 'Sköldgubben', hp: 2000, dmg: 6, atkMs: 1800, reach: 1.8, speed: 0, aggro: 0 },
+  stendocka: { species: 'stendocka', name: 'Stendockan', hp: 1000, dmg: 0, atkMs: 60_000, reach: 0.1, speed: 0, aggro: 0 },
   skelett: { species: 'skelett', name: 'Skelettkrigare', hp: 170, dmg: 7, atkMs: 1600, reach: 1.4, speed: 2.4, aggro: 4.5 },
   draugbage: { species: 'draugbage', name: 'Draugbågskytt', hp: 130, dmg: 6, atkMs: 2000, reach: 5, speed: 2.2, aggro: 6 },
   gravrotta: { species: 'gravrotta', name: 'Gravråtta', hp: 70, dmg: 4, atkMs: 1100, reach: 1.2, speed: 3.4, aggro: 4 },
@@ -2004,6 +2008,8 @@ export const sagaQuest = (id: string): SagaQuest | undefined => SAGA_QUESTS.find
 /** A player's saga: their class, where they are in Völvan's story, cleared dungeons, quests and titles. */
 export interface SagaProgress {
   cls?: ClassId;
+  /** On Övningsholmen with a borrowed class: the hero's own class, given back on leaving (null: none yet). */
+  ownCls?: ClassId | null;
   /** The chapter Völvan is on (index in SAGA_CHAPTERS), and whether she has told it yet. */
   chapter: number;
   heard: boolean;
@@ -2180,6 +2186,8 @@ export interface SagaZone {
 /** A dungeon while the family is in it. Rebuilt from scratch when nobody has been inside for a while. */
 export interface SagaInstance {
   id: DungeonId;
+  /** Övningsholmen (training.ts): dummies never fall and nothing is rewarded. */
+  training?: true;
   /** Tiles: where you arrive, the way out, the rest stones in order, the gate after the mid-boss. */
   start: { x: number; y: number };
   exit: { x: number; y: number };
