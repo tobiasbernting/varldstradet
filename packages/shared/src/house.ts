@@ -47,12 +47,27 @@ export function generateHome(ownerId: string): WorldState {
       else addObject(world, 'wall_wood', x, y, { by: HOUSE_FIXED });
     }
   addObject(world, 'hearth', HOUSE_EXIT.x - 1, R.y + 1, { by: HOUSE_FIXED });
+  ensureLectern(world);
   // the starter set, once (it is theirs: they may pick it up and move it)
   addObject(world, 'bed', R.x + 2, R.y + 2, { by: ownerId });
   addObject(world, 'table', HOUSE_EXIT.x - 1, R.y + 6, { by: ownerId });
   addObject(world, 'chair', HOUSE_EXIT.x - 2, R.y + 6, { by: ownerId });
   addObject(world, 'lamp', R.x + R.w - 3, R.y + 2, { by: ownerId });
   return world;
+}
+
+/** Where Sagaboken stands: by the back wall, right of the hearth and clear of the windows (or the first of these that is free). */
+const LECTERN_SPOTS: readonly (readonly [number, number])[] = [
+  [HOUSE_ROOM.x + 11, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 12, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 14, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 5, HOUSE_ROOM.y + 1],
+  [HOUSE_ROOM.x + 1, HOUSE_ROOM.y + 8],
+];
+/** Every house has Sagaboken, the lectern with the saga's book, fixed in place (older houses get it the next time they load). */
+export function ensureLectern(house: WorldState): void {
+  if (Object.values(house.objects).some((o) => o.kind === 'saga_lectern')) return;
+  for (const [x, y] of LECTERN_SPOTS) if (!objectAt(house, x, y) && addObject(house, 'saga_lectern', x, y, { by: HOUSE_FIXED })) return;
 }
 
 // ---------------------------------------------------------------------------

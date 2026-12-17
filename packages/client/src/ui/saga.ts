@@ -433,7 +433,7 @@ export class SagaUi {
   /** A line over the wardrobe (Smed-Stina's). */
   private looksNote: string | null = null;
   /** The wardrobe opened from Klädkistan (only clothes) or Hundkojan (only pets): no other tabs. */
-  private looksOnly: 'clothes' | 'pets' | null = null;
+  private looksOnly: 'clothes' | 'pets' | 'saga' | null = null;
 
   private bar = h('div', { class: 'saga-bar six' });
   /** Beside the bar's right end, stacked: Märk, the horn and the small "?" (they are not slots: the six slots stay in a fixed order). */
@@ -547,6 +547,12 @@ export class SagaUi {
       else if (c.ui === 'looks') this.openLooks(c.id ?? null);
       else if (c.ui === 'petGear') this.openLooks(null, { tab: 'pet', only: 'pets' }); // Hundkojan on your holme
       else if (c.ui === 'clothes') this.openLooks(null, { tab: 'wear', only: 'clothes' }); // Klädkistan on your holme
+      else if (c.ui === 'journal') {
+        // Sagaboken in the house: the saga alone, without the wardrobe's tab
+        this.close(true);
+        this.looksOnly = 'saga';
+        this.open('journal');
+      }
     });
     bus.on('change', (c) => this.fromServer(c));
     bus.on('me', () => {
@@ -1474,7 +1480,7 @@ export class SagaUi {
         }
         panel.insertBefore(tabs, body);
       }
-      if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, only: this.looksOnly }, body);
+      if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, only: this.looksOnly === 'saga' ? null : this.looksOnly }, body);
       else this.renderJournal(body);
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);

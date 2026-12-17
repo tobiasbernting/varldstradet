@@ -83,6 +83,21 @@ describe('the holme', () => {
     expect(Math.floor(a.y / TILE)).toBe(HOLME_DOOR.y + 1);
   });
 
+  it('every house has Sagaboken, fixed by the back wall; using it opens the saga', () => {
+    const { farm, a } = town();
+    const house = getArea(farm, homeKey(a.id))!;
+    const book = Object.values(house.objects).filter((o) => o.kind === 'saga_lectern');
+    expect(book).toHaveLength(1);
+    a.area = homeKey(a.id);
+    house.players[a.id] = a;
+    stand(a, book[0]!.x, book[0]!.y + 1);
+    expect(performAction(house, a.id, book[0]!.x, book[0]!.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'journal' });
+    // a house saved before the book existed gets it when it loads
+    for (const o of book) delete house.objects[o.id];
+    getArea(farm, homeKey(a.id));
+    expect(Object.values(house.objects).filter((o) => o.kind === 'saga_lectern')).toHaveLength(1);
+  });
+
   it('starts with the longhouse, Klädkistan and Hundkojan, no sample loot and no färdport', () => {
     const { farm, a } = town();
     const kinds = Object.values(getArea(farm, holmeKey(a.id))!.objects).map((o) => o.kind);

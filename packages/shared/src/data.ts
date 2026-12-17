@@ -283,6 +283,7 @@ addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));
 addO(O('yard_gate', { solid: false, breakWith: undefined, light: true }));
 addO(O('sea_chest', { w: 2, h: 1, interact: 'wardrobe', breakWith: undefined })); // Klädkistan, a holme's wardrobe
 addO(O('hound_hut', { w: 2, h: 1, interact: 'petgear', breakWith: undefined })); // Hundkojan: your pets' gear
+addO(O('saga_lectern', { interact: 'lectern', breakWith: undefined })); // Sagaboken in the house: opens Sagan
 addO(O('wardrobe', { interact: 'wardrobe', breakWith: undefined }));
 
 export const objectDef = (kind: string): ObjectDef => {

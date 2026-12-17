@@ -302,6 +302,30 @@ function houndHut(f: number): Px {
   return p;
 }
 
+/** Sagaboken: a carved lectern with the saga's book open on it, its runes glowing softly (16x32, in the house). */
+function sagaLectern(f: number): Px {
+  const p = new Px(16, 32);
+  const wood = pal('#2e1e14', '#4a3220', '#6a4a2e', '#8c6840', '#b08a5a');
+  // the foot and the carved post
+  p.rect(3, 28, 10, 3, wood.d).rect(3, 28, 10, 1, wood.l);
+  p.rect(6, 14, 4, 15, wood.b).rect(6, 14, 1, 15, wood.l).rect(9, 14, 1, 15, wood.d);
+  for (let y = 17; y < 27; y += 3) p.px(7, y, wood.d2).px(8, y + 1, wood.d2);
+  // the slanted desk
+  paint(p, 1, 8, 14, 7, (x, y) => (y >= 8 + Math.floor((15 - x) / 5) ? tone(wood, 0.55 + 0.3 * grain(x, y, 721)) : null));
+  // the open book: two cream pages with red and gold runes, a ribbon
+  paint(p, 2, 5, 12, 6, (x, y) => (y >= 5 + Math.floor((14 - x) / 6) ? (x === 7 || x === 8 ? '#c8b890' : '#efe4c4') : null));
+  const g = f ? '#ffe070' : '#f0b030';
+  // lines of runes on both pages (short strokes, never dots that could read as eyes), a gold one that glows
+  for (const [x0, x1] of [[3, 6], [10, 13]] as const)
+    for (const y of [7, 9]) for (let x = x0; x < x1; x++) if ((x + y) % 4 !== 0) p.px(x, y, y === 7 && x === x0 ? g : '#7a5a40');
+  p.px(8, 11, '#c43a2a').px(8, 12, '#c43a2a');
+  // a dragon head on the desk's front edge
+  lump(p, 12, 11, 4, 3, wood, 0.2, 722, 0.3);
+  p.px(14, 12, g);
+  p.outline(OUTLINE);
+  return halo(p, 8, 6, 7, '#ffd23f', f ? 0.18 : 0.1);
+}
+
 export function drawTinget(set: SetArt): void {
   set('ask_trunk', n(2, askTrunk), 0, 0, true);
   set('longhouse', n(2, longhouse), -16, -64, true);
@@ -310,4 +334,5 @@ export function drawTinget(set: SetArt): void {
   set('yard_gate', n(2, yardGate), -16, -32, true);
   set('sea_chest', n(2, seaChest), 0, -8, true);
   set('hound_hut', n(2, houndHut), 0, -16, true);
+  set('saga_lectern', n(2, sagaLectern), 0, -16, true);
 }

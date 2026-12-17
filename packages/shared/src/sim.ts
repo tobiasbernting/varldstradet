@@ -6,7 +6,7 @@ import { ACHIEVEMENTS, ANIMALS, ITEMS, NPCS, item, objectDef } from './data.ts';
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
-import { generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
+import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
 import { holmeAct, holmeName, tickHolme, tickTownBifrost } from './holme.ts';
 import { generateHolme } from './tinget.ts';
@@ -366,6 +366,7 @@ function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number,
   const obj = objectAt(world, tx, ty);
   if (obj) {
     if (objectDef(obj.kind).interact === 'stand') standAct(world, p, obj, held, out);
+    else if (objectDef(obj.kind).interact === 'lectern') out.push({ t: 'open', to: p.id, ui: 'journal' });
     return out;
   }
   const def = held ? item(held.item) : null;
@@ -844,6 +845,7 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
     } else return null;
     farm.areas[keyStr] = a;
   }
+  if (isHomeKey(keyStr)) ensureLectern(a);
   linkToFarm(a, farm);
   return a;
 }
