@@ -7,7 +7,7 @@
 // glint), so it reads without colour too. The landmarks cover exactly their 4×4 tiles: draw them at the top-left
 // tile with offset 0, 0. Nothing references these keys yet.
 import { Px, shade } from './px.ts';
-import { OUTLINE } from './world.ts';
+import { OUTLINE } from './px.ts';
 import {
   ALV_LEAF, BARK, BASALT, BONE, CORAL, CRYPT, DWARF, EMBER, FROSTW, GLOW, GOLD, HEL, ICE, IRON, MOSS, OBSIDIAN, PEARL, RAINBOW, ROCK, SEA, SHROOM, SNOW, STONE, WOOD,
   flame, glowOn, grain, halo, light, lump, paint, pal, rune, shard, tone, twinkle, type Pal,
