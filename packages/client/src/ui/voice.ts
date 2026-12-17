@@ -4,7 +4,7 @@
 // Voice is per room (see shared/voice.ts). Only the room's speaker device opens the microphone and plays the other
 // rooms' speakers, over WebRTC straight between the browsers; the server introduces them and relays the handshake.
 // Both sides use "perfect negotiation": the one `offers()` picks is impolite, the other gives way on a collision.
-import { T, mySpeaker, offers, voicePeers, type IceServer, type ServerMsg, type VoiceState } from '@varldstradet/shared';
+import { GARDEN_T, T, mySpeaker, offers, voicePeers, type IceServer, type ServerMsg, type VoiceState } from '@varldstradet/shared';
 import { net } from '../net.js';
 import { bus, client } from '../state.js';
 import { SFX } from '../sound.ts';
@@ -29,8 +29,15 @@ interface Peer {
   status: 'connecting' | 'connected' | 'failed';
 }
 
+/** Whether the parents allow voice for this player (the ☰ menu shows its Röstprat tile then; ui/hudmenu.ts). */
+export const voiceInfo = { allowed: false };
+
 export class VoiceUi {
-  /** The round 📞 button (SocialButtons puts it next to the chat). */
+  /**
+   * Plan 5.4: the 📞 button is a tile in ☰ (it asks for the window with the event 'vt:voice'). This round button next to the chat button is
+   * only the state: it shows while you are in a call (📞, green ring) or the microphone is off (📵, red ring), and a tap opens the window to
+   * speak, mute or hang up.
+   */
   readonly btn: HTMLElement;
   private box: HTMLElement;
   private body: HTMLElement;
@@ -56,11 +63,13 @@ export class VoiceUi {
   private quietSince = 0;
 
   constructor(root: HTMLElement) {
-    this.btn = h('div', { class: 'round small voice-btn', title: T.voiceBtn, style: { display: 'none' } }, '📞');
-    onTap(this.btn, () => {
+    this.btn = h('button', { class: 'round small voice-btn', type: 'button', title: T.voiceBtn, 'aria-label': T.voiceBtn, style: { display: 'none' } }, '📞');
+    const press = (): void => {
       this.ensureAudioContext(); // made on a tap, so the browser lets it play
       this.toggle();
-    });
+    };
+    onTap(this.btn, press);
+    document.addEventListener('vt:voice', press);
     this.body = h('div', { class: 'voice-body' });
     const close = h('button', { class: 'close' }, '✕');
     onTap(close, () => this.close());
@@ -73,6 +82,7 @@ export class VoiceUi {
       this.closePeers();
       // the server starts over (its first state comes with the next connection), so should the ringing
       this.state = null;
+      voiceInfo.allowed = false;
       this.render();
     });
   }
@@ -103,7 +113,7 @@ export class VoiceUi {
         const before = this.state;
         this.state = m.state;
         client.talking = new Set(m.state.talking);
-        this.btn.style.display = m.state.allowed ? '' : 'none';
+        voiceInfo.allowed = m.state.allowed;
         if (!m.state.allowed && this.wanted) this.wanted = false;
         if (!m.state.joined && this.wanted && before?.joined) this.wanted = false; // the parent hung up for us
         this.ringIfNew(before, m.state);
@@ -452,6 +462,12 @@ export class VoiceUi {
     this.btn.classList.toggle('on', !!st?.joined);
     this.btn.classList.toggle('muted', speaking && this.muted);
     this.btn.textContent = speaking && this.muted ? '📵' : '📞';
+    // only the state, only when there is something to tell: in a call, or the microphone is off
+    const tell = !!st?.allowed && (!!st.joined || (speaking && this.muted));
+    this.btn.style.display = tell ? '' : 'none';
+    const label = speaking && this.muted ? GARDEN_T.voiceMuted : GARDEN_T.voiceOn;
+    this.btn.setAttribute('aria-label', label);
+    this.btn.title = label;
     if (!this.isOpen()) return;
     clear(this.body);
     if (!st) {
