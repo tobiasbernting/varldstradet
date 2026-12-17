@@ -1,0 +1,328 @@
+/* Färdporten (plan 5.4, V3 #07 #08 #25): the arch window as a dark Nordic stage like the rune and shop windows. One main view (the dungeon's name,
+   the portal with hero and pet, the party, a row of icon picks) and one focused picker at a time. Scoped to .run-panel.fard so run.css's
+   light panels elsewhere do not change. Chosen = a tick, a word and a thick gold frame, never colour alone. */
+.run-panel.fard {
+  --rc-ink: #f3ecd8;
+  --rc-sub: #cdd0ee;
+  background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
+  color: var(--rc-ink);
+  border-color: #c9a45a;
+  width: calc(300 * var(--u));
+}
+.run-panel.fard h2 {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  color: #ffe9b8;
+  text-shadow: 0 2px 0 #3a2a10;
+}
+.run-panel.fard .body {
+  margin-block: 4px;
+}
+.run-panel.fard .sect,
+.run-panel.fard .intro {
+  color: #ffe9b8;
+}
+.run-panel.fard .hint {
+  color: var(--rc-sub);
+}
+.run-panel.fard .small,
+.run-panel.fard .runon b {
+  color: var(--rc-sub);
+}
+.run-panel.fard button.alt {
+  background: #232b5c;
+  color: var(--rc-ink);
+  border: 3px solid #8f93c9;
+  box-shadow: none;
+  min-height: 48px;
+}
+.run-panel.fard button.go {
+  background: linear-gradient(180deg, #ffc65a 0%, #f2a122 100%);
+  color: #2b1a00;
+  border: 3px solid #ffe3a1;
+  box-shadow: 0 3px 0 #8a5a10;
+  font-weight: 900;
+}
+.run-panel.fard button.go:disabled {
+  background: #4a4f78;
+  color: #e4e6f7;
+  border-color: #8f93c9;
+  box-shadow: none;
+}
+.run-panel.fard .foot {
+  border-top-color: #3a4488;
+}
+
+/* ---- the main view ---- */
+.fp-head {
+  text-align: center;
+}
+.fp-eyebrow {
+  font-size: max(var(--fs), calc(4 * var(--u) * var(--txt)));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e6b96a;
+  font-weight: 800;
+}
+.fp-title {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-weight: 900;
+  font-size: max(calc(28px * var(--txt)), calc(9 * var(--u) * var(--txt)));
+  line-height: 1.05;
+  color: #ffe9b8;
+  text-shadow: 0 3px 0 #3a2a10;
+  overflow-wrap: anywhere;
+}
+.fp-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: max(8px, calc(2 * var(--u)));
+  margin: calc(1.5 * var(--u)) 0;
+}
+.fp-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.fp-hero {
+  height: clamp(72px, calc(30 * var(--u)), 150px);
+  width: auto;
+  image-rendering: pixelated;
+}
+.fp-portal {
+  height: clamp(96px, calc(42 * var(--u)), 200px);
+  width: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px rgba(255, 200, 90, 0.5));
+}
+.fp-pet {
+  font-size: clamp(44px, calc(18 * var(--u)), 88px);
+  line-height: 1.1;
+}
+.fp-cap {
+  font-size: max(var(--fs), calc(3.8 * var(--u) * var(--txt)));
+  font-weight: 800;
+  color: var(--rc-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fp-party {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: max(8px, calc(1.5 * var(--u)));
+}
+.fp-mate {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 2px 2px;
+  border: 2px solid #8f93c9;
+  border-radius: 12px;
+  background: #1b2354;
+}
+.fp-mate.ok {
+  border-color: #62d67f;
+}
+.run-panel.fard .fp-mate .face {
+  flex-direction: row;
+  width: auto;
+  gap: 6px;
+  background: transparent;
+  padding: 0;
+  color: var(--rc-ink);
+}
+.run-panel.fard .fp-mate .face img {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  min-width: 40px;
+  min-height: 40px;
+}
+.run-panel.fard .fp-mate .face .nm {
+  background: transparent;
+  color: var(--rc-ink);
+}
+.run-panel.fard .fp-mate .face .rolew {
+  display: none;
+}
+.run-panel.fard .fp-mate .face .cls {
+  position: static;
+}
+.fp-state {
+  font-size: max(var(--fs), calc(3.6 * var(--u) * var(--txt)));
+  font-weight: 800;
+  color: var(--rc-sub);
+}
+.fp-mate.ok .fp-state {
+  color: #8ff0a8;
+}
+.run-panel.fard .fp-note {
+  margin-top: 4px;
+}
+
+/* the row of picks */
+.fp-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: max(8px, calc(1.5 * var(--u)));
+  margin-top: calc(2 * var(--u));
+}
+.fp-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  min-height: 48px;
+  padding: 4px 4px 6px;
+  background: linear-gradient(180deg, #1b2354 0%, #121842 100%);
+  color: var(--rc-ink);
+  border: 3px solid #8f93c9;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px #0b0f26, 0 4px 10px rgba(0, 0, 0, 0.4);
+  line-height: 1.1;
+  text-align: center;
+}
+.fp-pick .ic {
+  font-size: max(calc(30px * var(--txt)), calc(9 * var(--u) * var(--txt)));
+}
+.fp-pick .lb {
+  font-size: max(var(--fs), calc(3.4 * var(--u) * var(--txt)));
+  color: #e6b96a;
+  font-weight: 800;
+}
+.fp-pick .vl {
+  font-size: max(calc(17px * var(--txt)), calc(4 * var(--u) * var(--txt)));
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.fp-more {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(1.5 * var(--u));
+}
+.run-panel.fard .fp-more .tree-btn {
+  padding-inline: 16px;
+}
+
+/* ---- a picker ---- */
+.fp-pickhead {
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(2 * var(--u)));
+  margin-bottom: calc(2 * var(--u));
+}
+.fp-pickhead h3 {
+  margin: 0;
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: max(calc(22px * var(--txt)), calc(6.5 * var(--u) * var(--txt)));
+  color: #ffe9b8;
+}
+.fp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: max(8px, calc(1.5 * var(--u)));
+}
+.fp-cards.fp-dungeon {
+  grid-template-columns: repeat(3, 1fr);
+}
+.fp-cards.fp-level {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.run-panel.fard .tile.fp-card,
+.run-panel.fard .classcard.fp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(180deg, #1b2354 0%, #121842 100%);
+  color: var(--rc-ink);
+  border: 3px solid #8f93c9;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px #0b0f26, 0 4px 10px rgba(0, 0, 0, 0.4);
+  padding: calc(1.5 * var(--u)) calc(1.5 * var(--u));
+  text-align: center;
+  min-height: 48px;
+}
+.run-panel.fard .tile.fp-card .ic,
+.run-panel.fard .classcard.fp-card .ic {
+  font-size: max(calc(38px * var(--txt)), calc(11 * var(--u) * var(--txt)));
+  line-height: 1.1;
+}
+.run-panel.fard .tile.fp-card .st {
+  color: var(--rc-sub);
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.run-panel.fard .tile.fp-card.sel,
+.run-panel.fard .classcard.fp-card.sel {
+  background: linear-gradient(180deg, #3a3f86 0%, #1f2a66 100%);
+  border-color: #ffe08a;
+  box-shadow: 0 0 0 3px #ffe08a, 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.run-panel.fard .tile.fp-card.locked {
+  border-style: dashed;
+  opacity: 1;
+  background: #10152f;
+}
+.run-panel.fard .tile.fp-card.locked .st,
+.run-panel.fard .tile.fp-card.capped .st {
+  color: #ffd9a0;
+}
+.run-panel.fard .tile.fp-card.capped {
+  border-style: dashed;
+}
+.run-panel.fard .tile.fp-card .weak {
+  color: var(--rc-ink);
+}
+.run-panel.fard .classcard.fp-card .role {
+  background: #0b0f26;
+  color: var(--rc-ink);
+  border: 2px solid var(--c, #8f93c9);
+}
+.run-panel.fard .classcard.fp-card.look:not(.sel) {
+  border-color: #cdd0ee;
+}
+.run-panel.fard .spell.alt {
+  background: #232b5c;
+  color: var(--rc-ink);
+}
+.run-panel.fard .chapter-loot {
+  border-color: #8f93c9;
+  background: #141a3c;
+  color: var(--rc-sub);
+}
+.run-panel.fard .chapter-loot b {
+  color: #ffe9b8;
+}
+.run-panel.fard .power-none {
+  color: #ffd9a0;
+}
+.run-panel.fard .fp-focus:focus-visible,
+.run-panel.fard button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 2px;
+}
+.run-panel.fard .flash {
+  background: #0b0f26;
+  border: 2px solid #ffe08a;
+}
+
+/* small windows: the portal and the party shrink so the main view still fits without scrolling */
+@media (max-height: 800px) {
+  .fp-hero { height: clamp(64px, calc(24 * var(--u)), 110px); }
+  .fp-portal { height: clamp(88px, calc(34 * var(--u)), 150px); }
+  .fp-pet { font-size: clamp(40px, calc(14 * var(--u)), 64px); }
+}
+@media (max-height: 480px) {
+  .fp-stage { display: none; }
+  .fp-title { font-size: calc(22px * var(--txt)); }
+  .fp-picks { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .fp-pick .ic { font-size: calc(24px * var(--txt)); }
+}
+@media (max-width: 700px) {
+  .fp-cards.fp-dungeon { grid-template-columns: repeat(2, 1fr); }
+}
