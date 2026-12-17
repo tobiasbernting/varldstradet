@@ -1522,10 +1522,6 @@ export const LOOK_SLOT_EMOJI: Record<string, string> = { hat: '🪖', shoulders:
 
 export const LOOK_T = {
   title: 'Garderoben',
-  treasurePin: '📌 Gör till min skattjakt',
-  treasureRemove: 'Ta bort skattjakten',
-  treasureGoal: '📌 Min skattjakt: {piece}',
-  treasureWhere: 'Leta i {dungeon}',
   stinaLine: 'Samla hela uppsättningar! Varje färd ger dig något nytt ur dungeonens set, och det du har lyser starkare.',
   tabWear: 'Ta på',
   tabSet: 'Samling',
@@ -1546,6 +1542,10 @@ export const LOOK_T = {
   raise: 'Varje gång du klarar {dungeon} lyser den ett steg mer.',
   maxed: 'Den lyser så mycket den kan!',
   sigHow: 'Ett sällsynt vapen. Klara {dungeon} {n} gånger, så får du det säkert.',
+  treasurePin: '📌 Gör till min skattjakt',
+  treasureRemove: 'Ta bort skattjakten',
+  treasureGoal: '📌 Min skattjakt: {piece}',
+  treasureWhere: 'Leta i {dungeon}',
   sigCount: 'Klarat {n} av {max} gånger',
   sigOwned: 'Det lyser alltid med full effekt.',
   effectNow: 'Det gnistrar: {fx}',
