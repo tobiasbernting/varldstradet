@@ -9,7 +9,7 @@
 //
 // `say()` also writes the line to the log (the "Logg" window, ui/log.ts): the last few hundred lines of the page session, in memory
 // and in sessionStorage, so they survive an area change and a reconnect. Nothing is stored on the server.
-import { LOG_T } from '@varldstradet/shared';
+import { HOUSE_T, LOG_T, fmt } from '@varldstradet/shared';
 import { bus, client } from '../state.ts';
 import { announce } from './access.ts';
 import { h } from './dom.ts';
@@ -417,8 +417,28 @@ export function classifyToast(text: string, inRun: boolean): LogKind {
   return inRun ? 'run' : 'system';
 }
 
+// Trophies (plan 5.3): a run's end can give several at once, and the server sends one toast each. They are all written to the log,
+// but the lane gets ONE line: the toast itself if there was one, "3 nya troféer" if there were more.
+const TROPHY_PREFIXES = [HOUSE_T.trophyNew, HOUSE_T.trophyHome].map((t) => t.split('{boss}')[0]!);
+const TROPHY_WINDOW_MS = 1200;
+let trophyToasts: { text: string; o: SayOpts }[] = [];
+let trophyTimer: ReturnType<typeof setTimeout> | undefined;
+const isNewTrophy = (text: string): boolean => TROPHY_PREFIXES.some((p) => text.startsWith(p));
+
 /** Writes a line to the log and puts it in the lane. Returns the log line. */
 export function say(text: string, o: SayOpts = {}): LogLine | null {
+  if (isNewTrophy(text) && o.show !== false && o.log !== false) {
+    const line = say(text, { ...o, show: false, announce: false });
+    trophyToasts.push({ text, o });
+    clearTimeout(trophyTimer);
+    trophyTimer = setTimeout(() => {
+      const group = trophyToasts;
+      trophyToasts = [];
+      if (group.length === 1) say(group[0]!.text, { ...group[0]!.o, log: false });
+      else say(fmt(HOUSE_T.trophiesNew, { n: group.length }), { kind: 'loot', log: false, ...(group[0]!.o.icon ? { icon: group[0]!.o.icon } : {}) });
+    }, TROPHY_WINDOW_MS);
+    return line;
+  }
   const kind = o.kind ?? 'system';
   const icon = o.icon ?? KIND_ICON[kind];
   const line = o.log === false ? null : msglog.add({ kind, icon, text, ...(o.sub ? { sub: o.sub } : {}), ...(o.who ? { who: o.who } : {}) });

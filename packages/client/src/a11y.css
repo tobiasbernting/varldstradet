@@ -21,6 +21,11 @@
   position: relative;
   z-index: 2;
 }
+/* a window that opens by a tap or a click focuses its first control from code, which the browser counts as focus-visible: no glow then
+   (the last device used is the body's dev-* class, see a11y.ts); the keyboard and the pad keep it */
+body:is(.dev-touch, .dev-mouse) :focus-visible:not(.pad-focus) {
+  box-shadow: none !important;
+}
 .saga-spell:focus-visible,
 .saga-spell.pad-focus {
   overflow: visible;

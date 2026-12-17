@@ -666,10 +666,10 @@ function renderStand(host: LooksHost, body: HTMLElement): void {
 }
 
 /** A drop of the loot window: the new look with its effect playing, and a button to put it on. */
-export function lootLookCard(code: string, pieceId: string, lines: string[], onWear: (() => void) | null): HTMLElement {
+export function lootLookCard(code: string, pieceId: string, lines: string[], onWear: (() => void) | null, scale = 6): HTMLElement {
   const d = decodeLook(code);
   const el = h('div', { class: `loot-look tier-${d?.tier ?? 1}` });
-  el.append(lookPreview(code, 6));
+  el.append(lookPreview(code, scale));
   const col = h('div', { class: 'col' }, h('b', { class: 'nm' }, lookPiece(pieceId)?.name ?? ''));
   for (const l of lines) col.append(h('span', { class: 'ln' }, l));
   if (d) col.append(h('span', { class: 'stars', 'aria-hidden': 'true' }, stars(d.tier)));
@@ -684,6 +684,46 @@ export function lootLookCard(code: string, pieceId: string, lines: string[], onW
   }
   el.append(col);
   return el;
+}
+
+/** What the celebration shows: one or several new pieces (an outfit). */
+export interface RevealDrop {
+  piece: string;
+  tier: number;
+}
+
+/**
+ * The reveal of a new outfit or piece (plan 5.3, V3 #16): the hero on the wardrobe's glowing platform wearing it, its name in serif,
+ * the pieces in a row and "Ta på nu" / "Ta på senare". The pieces are already saved by the server; only wearing is a choice.
+ * The hero is drawn from what is worn now with the new pieces laid over (not from ownership, which may not have arrived yet).
+ */
+export function lootReveal(drops: RevealDrop[], cls: ClassId | undefined, go: { wear: (() => void) | null; later: () => void; skip: () => void }): HTMLElement {
+  const me = myPlayer();
+  const prog = readProgress(me);
+  const pieces = drops.map((d) => ({ d, p: lookPiece(d.piece) })).filter((x): x is { d: RevealDrop; p: LookPiece } => !!x.p);
+  const looks: Partial<Record<LookSlot, string>> = { ...(looksOutfit(prog, cls) ?? {}) };
+  for (const { d, p } of pieces) if (cls && wearableBy(p.id, cls)) looks[p.slot] = encodeLook(p.id, d.tier);
+  const outfit = { ...(me?.outfit ?? {}), looks } as NonNullable<typeof me>['outfit'];
+  const outfitSet = pieces.length > 1 ? setOfPiece(pieces[0]!.p.id) : undefined;
+  const name = outfitSet && pieces.every((x) => x.p.set === pieces[0]!.p.set) ? outfitSet.name : pieces.map((x) => x.p.name).join(', ');
+  const root = h('div', { class: 'reveal', role: 'group', 'aria-label': name });
+  root.append(h('p', { class: 'rv-kicker', role: 'status' }, pieces.length > 1 ? LOOK_T.lootRevealOutfit : LOOK_T.lootRevealPiece), h('h2', { class: 'rv-name' }, name));
+  root.append(h('div', { class: 'dress-stage rv-stage' }, me ? h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: fmt(LOOK_T.lootRevealStage, { piece: name }), draggable: 'false' }) : null, h('div', { class: 'platform', 'aria-hidden': 'true' })));
+  const row = h('div', { class: 'rv-row', 'aria-hidden': 'true' });
+  for (const { d } of pieces) row.append(h('img', { src: lookIconUrl(encodeLook(d.piece, d.tier)), alt: '', draggable: 'false' }));
+  root.append(row);
+  const later = h('button', { class: 'alt rv-later', type: 'button' }, LOOK_T.lootWearLater);
+  onTap(later, go.later);
+  const act = h('div', { class: 'rv-act' }, later);
+  if (go.wear) {
+    const now = h('button', { class: 'gold rv-now', type: 'button', 'aria-label': `${LOOK_T.lootWear}: ${name}` }, LOOK_T.lootWear);
+    onTap(now, go.wear);
+    act.append(now);
+  }
+  const skip = h('button', { class: 'rv-skip', type: 'button' }, LOOK_T.lootSkip);
+  onTap(skip, go.skip);
+  root.append(act, skip);
+  return root;
 }
 
 /** Sets the class the wardrobe dresses (the player's own, when it opens). */
@@ -705,7 +745,8 @@ export function lookSummary(): HTMLElement | null {
   if (!lastDrops || Date.now() - lastDrops.at > 30 * 60_000) return null;
   const { looks } = lastDrops;
   const row = h('div', { class: 'look-summary', role: 'group', 'aria-label': LOOK_T.lootHead });
-  row.append(h('b', { class: 'hd' }, `✨ ${LOOK_T.lootHead}`), h('span', null, LOOK_T.lootPermanent), h('span', null, LOOK_T.lootTemporary));
+  // (what lasts and what ends with the run is said by the summary's two headings, plan 5.3)
+  row.append(h('b', { class: 'hd' }, `✨ ${LOOK_T.lootHead}`));
   for (const d of looks.drops) {
     const p = lookPiece(d.piece);
     if (!p) continue;

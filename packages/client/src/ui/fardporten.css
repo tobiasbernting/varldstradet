@@ -301,15 +301,6 @@
 .run-panel.fard .power-none {
   color: #ffd9a0;
 }
-/* focus: run.css still draws a white ring on every `.run-modal :focus-visible` with !important, so inside this window the same gold glow
-   as a11y.css is repeated with more specificity (drop this block when run.css loses its ring). Nothing shows after a tap (:focus-visible only). */
-.run-panel.fard button:focus-visible,
-.run-panel.fard button.pad-focus,
-.run-panel.fard .tile:focus-visible,
-.run-panel.fard .tile.pad-focus {
-  outline: none !important;
-  box-shadow: 0 0 10px 4px rgba(255, 200, 60, 0.95) !important;
-}
 .run-panel.fard .flash {
   background: #0b0f26;
   border: 2px solid #ffe08a;
