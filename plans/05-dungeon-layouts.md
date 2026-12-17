@@ -2,7 +2,7 @@
 
 [Roadmap](../PLAN.md) · [Shipped rules](../DESIGN.md) · [Routes and encounters](03-routes-and-encounters.md)
 
-Players find the caves similar and sparse from inside the game. Two runs of the same chapter in a row should look and play differently at every stop. Each chapter should still be recognisable at a glance. This plan covers all nine chapters. It builds the shared systems on Surts smedja first, then fills in the other eight chapters' content on the same systems.
+Players find the caves similar and sparse from inside the game. Two runs of the same chapter in a row should look and play differently at every stop. Each chapter should still be recognisable at a glance. This plan covers all nine chapters. The new generator replaces today's layout generation for every stop kind. Nothing runs in parallel and nothing falls back to the old layouts. Surts smedja is the first chapter checked in each phase, and all nine switch over together.
 
 The evidence is the player's own feedback. Save data shows campaign progress and little repeat play for one hero, but it cannot say why rooms feel repetitive. The concept page ([Dungeon layouts: unique runs, nine styles](https://claude.ai/artifact/LaRfZW3U3TB1wkEEbMFGrP), private until shared) draws the proposed rules for all nine chapters with simple shapes, not the game's renderer. Use it as the reference for what each roll changes.
 
@@ -56,12 +56,13 @@ Store the three options of each hero's last run per chapter next to the hero's c
 - `packages/shared/src/kits.ts` (new): the nine chapter kits as data. Swedish names go in `sv.ts`.
 - `packages/shared/src/stoplayout.ts` (new): the layout generator and its checks, pure functions from (seed, node, kit, rolls) to a stop definition. `planStop` calls it for every stop kind and keeps the pack tables, required packs, gates and modifiers as they are.
 - `SagaRoom` gains an optional shape (rect, oval, octagon, cross, cave, gallery) and pack spots. `StopPlan` gains the stop's terrain features (hazard tiles, bridges, landmark, props) and its look (`terrain`, `atmosphere`, `story` option indexes).
-- `buildDungeon` carves shaped rooms and draws the features. Its walls, gates, rest stones, chests and bosses keep working as now. Saga dungeons outside runs keep their hand-made layouts.
+- `buildDungeon` carves shaped rooms and draws the features. Its walls, gates, rest stones, chests and bosses keep working as now. The hand-made saga dungeons outside runs are fixed content, not a second generator, and keep building through it.
+- Removed: `ZONE_TEMPLATES`, `RUN_BIOMES`, `REST_STOP`, `MINI_STOP`, `BOSS_STOP` and the stop's `layout` field, once nothing reads them.
 - The client reads the stop's look for ambient light, weather and particles (`lighting.ts`, `weather.ts`, `view.ts`).
 
 ## 5.3 Rules every generated stop must keep
 
-These are the checks a stop must pass before it is accepted. A failing stop is regenerated from the next terrain or story stream (the layout stays). Fall back to the current fixed layout if a stop still fails after six tries.
+These are the checks a stop must pass before it is accepted. A failing stop is regenerated: first from the next terrain or story stream, so the rooms stay, then from the next layout stream. There is no fallback layout. The test suite must show that every stop of every chapter, roll combination and test seed passes within a few tries, and must record the worst case.
 
 1. From the start, every required pack spot, the rest stone, the shop or event spot, the boss and every exit rune can be reached on foot. Check this for a solo player, a bot and the Hirdmannen, which all use the same collision.
 2. With the gate closed, the exit room cannot be reached. With it open, it can. This is the existing "no shortcut past the gate" rule. A room plan with two ways through may only join rooms before the gate.
@@ -74,11 +75,11 @@ These are the checks a stop must pass before it is accepted. A failing stop is r
 
 ## 5.4 Phases
 
-Each phase lands behind a development flag per chapter, as the Frost pilot does, until its checks pass. Surts smedja is the pilot chapter for every phase; the other eight follow inside the same phase once Surt passes.
+There are no feature flags. Each phase replaces what it covers for all nine chapters at once, so every chapter needs at least a basic kit before phase 1 lands: room shapes, hazard and three options per roll. Surts smedja is built and checked first in each phase; the other eight follow before the phase merges. Landmarks and chapter-specific props may ship later with generic stand-ins, as long as each chapter has its own hazard and room shapes.
 
 ### Phase 0 · Groundwork, no visible change
 
-- [ ] Split the layout from `planStop` into `stoplayout.ts`. It should still produce today's templates and fixed layouts. Add a snapshot test: seeds 1–50 for all nine chapters give byte-identical stops before and after.
+- [ ] Split the layout from `planStop` into `stoplayout.ts`. It should still produce today's templates and fixed layouts. Add a snapshot test: seeds 1–50 for all nine chapters give byte-identical stops before and after. The snapshot only guards this move. Phase 1 replaces it on purpose, because existing seeds will give new maps. Runs live in server memory only (`game.ts`), so a deploy already ends every run in progress.
 - [ ] Add the streams and the stop's look fields. Settle the pack-count draw (5.2) and document the choice.
 - [ ] Write the checks in 5.3 as a reusable validator, and run it on today's layouts as the baseline.
 
@@ -89,7 +90,7 @@ Each phase lands behind a development flag per chapter, as the Frost pilot does,
 - [ ] Generate every stop kind this way: Flock, Stark vakt, Skatt, Vilosten, Köpman, Händelse, Mellanboss and Boss. Keep the ten rows, the stop kinds and the room roles (start, packs, rest, glade, hall, exit) exactly as now.
 - [ ] Place one landmark in each stop's main room: the hall, otherwise the rest or glade room, otherwise the last pack room. Alternate the chapter's two landmarks through the run. A landmark is a blocking 4 × 4 object with its own light.
 - [ ] Pack spots inside the shaped rooms, spaced and clear of the mouths (story comes in phase 3).
-- [ ] Replace the template assertions in `run.test.ts` (about lines 330–441) and the stop signature in `run.bots.test.ts:77` with the validator. Rerun `route-sweep.ts`: pack counts must not change.
+- [ ] Delete the old templates and fixed layouts. Replace the template assertions in `run.test.ts` (about lines 330–441) and the stop signature in `run.bots.test.ts:77` with the validator. Rerun `route-sweep.ts`: pack counts must not change.
 
 ### Phase 2 · Terrain roll
 
@@ -115,10 +116,10 @@ Each phase lands behind a development flag per chapter, as the Frost pilot does,
 - [ ] Keep it cosmetic at first. Boss and monster marks, Guldringen, runes and health bars stay drawn above fog and darkness at full contrast. A dark option never hides a telegraph.
 - [ ] Respect reduced motion and the effects preference ([fxprefs.ts](../packages/client/src/fxprefs.ts)): particles off, fog as a still layer.
 
-### Phase 5 · Remaining chapters and the second pass
+### Phase 5 · Chapter art and the second pass
 
-- [ ] Fill in the kits, landmarks and props for the eight remaining chapters (5.5), one chapter at a time behind its flag. Run every phase's checks for each chapter.
-- [ ] Remove the flags chapter by chapter after the acceptance checks in 5.6 pass. Update DESIGN.md §2.1–2.4 as each one ships.
+- [ ] Replace the generic stand-ins with each chapter's own landmarks and props (5.5), and tune its kit after the acceptance checks in 5.6.
+- [ ] Update DESIGN.md §2.1–2.4 as each phase merges, since the shipped rules change for every chapter at once.
 
 ## 5.5 Chapter kits
 
@@ -126,7 +127,7 @@ Each phase lands behind a development flag per chapter, as the Frost pilot does,
 |---|---|---|---|---|---|
 | 1 · Draugkryptan | Hall, cross hall, octagon | **Sovande kryptan**: pillared aisles, carpet to the landmark · **Den översvämmade kryptan**: flooded channel and pools · **Den rasade kryptan**: rockfalls | Stilla · Gravdimma · Släckta ljus | Gravplundrarna (camp) · Vakten (guard) · Efter striden (aftermath) | Draugkungens tron · Gravväktaren i sten |
 | 2 · Frostjättens borg | Oval cave, cave, octagon | **Snödrivorna**: deep drifts · **Blankisen**: ice sheets · **Isgrottorna**: crevasse and crystals | Klart · Snöyra · Polarnatt | Jaktlägret · Borgvakten · Den frusna fången (the Frost rescue) | Den frusna jätten · Isjättens hjärta |
-| 3 · Surts smedja (pilot) | Hall, octagon, cross hall | **Glödande ässjan**: lava channels, iron bridges · **Den kallnade smedjan**: walkable crust, hot vents · **Det rasade gjuteriet**: two narrow cracks, rockfalls | Klar luft · Rök · Askregn | Smedjan i arbete · Belägringen · Efter utbrottet | Stora ässjan · Smedjejätten |
+| 3 · Surts smedja (built first) | Hall, octagon, cross hall | **Glödande ässjan**: lava channels, iron bridges · **Den kallnade smedjan**: walkable crust, hot vents · **Det rasade gjuteriet**: two narrow cracks, rockfalls | Klar luft · Rök · Askregn | Smedjan i arbete · Belägringen · Efter utbrottet | Stora ässjan · Smedjejätten |
 | 5 · Helheim | Cave, oval cave | **Gjöll svämmar över**: the river with bone bridges · **Klyftstigen**: a crevasse · **Bengården**: bone paths, graves | Själsljus · Dimma · Mörker | Likvakan · Grindvakterna · Den vilsna själen | Själastenarna · Dödsträdet |
 | 6 · Svartalfheims gruvor | Hall, gallery | **Guldådern**: gold in the walls · **Den översvämmade gruvan**: water channels, plank bridges · **Rasgruvan**: rubble, extra beams | Lampsken · Damm · Mörkt schakt | Skiftet · Spärrarna · Raset | Dvärgkungens staty · Malmådern |
 | 7 · Havsormens tempel | Octagon, oval, hall, as islands in water | **Högvatten**: causeways only · **Lågvatten**: walkable tide flats · **Korallväxten**: coral reefs as walls | Solstrimmor · Havsdimma · Storm | Vraklägret · Tempelväktarna · Den strandade | Ormens skalle · Pärlhelgedomen |
@@ -157,7 +158,7 @@ Every new object needs its look checked at tablet scale and without colour alone
 
 **In the game**, at desktop 1280 × 800 and tablet 1024 × 768:
 
-- [ ] Before and after screenshots: today's layout and two pilot seeds of the same stop, from inside the game at player scale.
+- [ ] Before and after screenshots: today's layout and two new seeds of the same Surts smedja stop, from inside the game at player scale.
 - [ ] Recognition: show players screenshots of stops with the HUD hidden. They can name the chapter and say whether two pictures are the same run.
 - [ ] Two Surt runs back to back, solo with the Hirdmannen and as a pair. Players say the second felt different and can say how. Nobody gets lost, everyone reaches the exit runes, and nobody needs an adult to find the way.
 - [ ] Each atmosphere: every telegraph, rune and health bar is readable. Reduced motion turns particles off.
@@ -165,14 +166,14 @@ Every new object needs its look checked at tablet scale and without colour alone
 
 ## 5.7 Decision points and later steps
 
-**After the Surt pilot** (phases 1–4 on one chapter), extend only if:
+**After Surts smedja is built in each phase**, before the other eight are filled in and the phase merges, check that:
 - the in-game checks above pass,
 - players notice the difference between two runs without being told, and
 - time to boss and wins stay inside the bands.
 
-If players notice layout and terrain but not atmosphere or story, ship those two first and keep the others behind flags.
+If players notice layout and terrain but not atmosphere or story, merge phases 1 and 2 first and rework phases 3 and 4 before they land.
 
-**Before chapter two**, these must be shared, not copied: the generator and validator, the stream split, the roll storage, the placement rules for camp, guard and aftermath, the survivor lifecycle and the client's look handling. Only kits, art and Swedish copy should be per chapter.
+**Before filling in the other eight chapters**, these must be shared, not copied: the generator and validator, the stream split, the roll storage, the placement rules for camp, guard and aftermath, the survivor lifecycle and the client's look handling. Only kits, art and Swedish copy should be per chapter.
 
 **Later**:
 - Tide that changes during a stop (Havsormens tempel's "regroup before the water returns" from plan 3 §3.4), using `terrain` messages.
@@ -186,4 +187,5 @@ If players notice layout and terrain but not atmosphere or story, ship those two
 - **Readability in darkness and fog.** Keep every combat signal above the atmosphere layer, and test the darkest option per chapter on a tablet.
 - **Bots and pathing.** Shaped rooms, bridges and blockers are new for `runbot.ts`. The validator checks reachability, but only bot runs show stalls.
 - **Art volume.** 18 landmarks plus props per chapter is most of the cost. Ship each chapter with generic props first if its landmarks are late, but never without its hazard and room shapes.
+- **All chapters at once.** Without flags, a weak kit in one chapter ships with the rest. The automated checks in 5.6 run for all nine before each merge, and the in-game checks cover at least the darkest and most hazardous option of each chapter.
 - **Gate shortcuts.** A loop plan, hazard or bridge must not open a way around the gate (rule 2).
