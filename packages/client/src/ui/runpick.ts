@@ -34,7 +34,10 @@ import {
   type RunOfferSnap,
   type RunSnap,
 } from '@varldstradet/shared';
+import { getArt } from '@art/textures.ts';
 import { h } from './dom.ts';
+import { whoForTag, whoOfRuna } from './whofor.ts';
+import './runstops.css';
 
 /** What the pick windows need from the run window (ui/run.ts): tapping that respects the ? button, and the info card. */
 export interface PickHost {
@@ -110,15 +113,36 @@ export interface RunaCardOpts {
   party?: boolean;
   /** Smaller, for the lists. */
   compact?: boolean;
+  /** Extra rows at the foot of the card (the shop's price and confirm). */
+  extra?: (HTMLElement | null)[];
 }
 
-/** The card of one runa: rarity as a word, stars and a border pattern (never only a colour), the tags with their set progress, one sentence with a number. */
+/** The sprite of a thing in a round glowing frame; a picture from @art when there is one, else its emoji (a frame either way, so the cards look alike). */
+export function artFrame(icon: string, spriteKey?: string): HTMLElement {
+  const url = spriteKey ? getArt().iconUrl[spriteKey] : undefined;
+  return h('span', { class: 'rc-frame', 'aria-hidden': 'true' }, url ? h('img', { class: 'rc-sprite', src: url, alt: '' }) : h('span', { class: 'rc-emoji' }, icon));
+}
+
+/** A sentence with its exact number picked out ("+30 %", "2 s", "0,8 s") so a child can find it at a glance; the number is bold as well as coloured. */
+export function numText(text: string): (HTMLElement | string)[] {
+  const out: (HTMLElement | string)[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/[+−-]?\d+(?:[.,]\d+)?\s?(?:%|s\b|steg)/g)) {
+    out.push(text.slice(last, m.index), h('b', { class: 'rc-num' }, m[0]));
+    last = (m.index ?? 0) + m[0].length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
+/** The card of one runa: an illustration in a glowing frame, rarity as a word, stars and a border pattern (never only a colour), the exact number of the effect in the rarity's colour, who it is for, the tags with their set progress. */
 export function runaCard(host: PickHost, tag: 'button' | 'div', o: RunaCardOpts, onTap?: () => void): HTMLElement {
   const def = runa(o.id);
   const rar = def ? heldRarity({ id: o.id, up: o.up ?? 0 }) : 'vanlig';
   const cls = def?.cls ? CLASSES[def.cls] : null;
   const counts = (o.counts ?? {}) as Record<string, number>;
   const tags = def?.tags ?? [];
+  const mine = !o.party && !!cls;
   // what taking this card does to the sets
   let setLine = '';
   const tagEls = tags.map((t) => {
@@ -129,18 +153,19 @@ export function runaCard(host: PickHost, tag: 'button' | 'div', o: RunaCardOpts,
     if (hit) setLine = `${TAG_ICON[t]} ${SET_NAMES[t]?.[after === SET_STEPS[0] ? 0 : 1]}: ${SET_TEXT[t]?.[after === SET_STEPS[0] ? 0 : 1]}`;
     return h('span', { class: `tag${hit ? ' hit' : ''}` }, `${TAG_ICON[t]} ${TAG_NAMES[t]} ${after}/${step}${hit ? ' ✔' : ''}`);
   });
+  const who = whoOfRuna(o.party || !cls);
   const card = h(
     tag,
-    { class: `runa-card rar-${rar}${o.chosen ? ' mine' : ''}${o.compact ? ' compact' : ''}${o.party ? ' party' : ''}`, 'aria-label': `${RUNA_RARITY_NAMES[rar]}. ${RUNA_NAMES[o.id] ?? o.id}. ${RUNA_TEXT[o.id] ?? ''}`, ...(tag === 'button' ? { 'aria-pressed': String(!!o.chosen) } : {}) },
+    { class: `runa-card rc rar-${rar}${o.chosen ? ' mine' : ''}${o.compact ? ' compact' : ''}${o.party ? ' party' : ''}`, 'aria-label': `${RUNA_RARITY_NAMES[rar]}. ${RUNA_NAMES[o.id] ?? o.id}. ${RUNA_TEXT[o.id] ?? ''}. ${who === 'dig' ? RUN_UI.whoYou : RUN_UI.whoTeam}${mine ? ` (${cls.name})` : ''}`, ...(tag === 'button' ? { 'aria-pressed': String(!!o.chosen) } : {}) },
     o.key ? h('span', { class: 'key' }, String(o.key)) : null,
     h('span', { class: 'rar' }, `${RUNA_RARITY_STARS[rar]} ${RUNA_RARITY_NAMES[rar]}${(o.up ?? 0) > 0 ? ` ⚒${o.up}` : ''}`),
-    h('span', { class: 'ic' }, def?.icon ?? '🔹'),
+    artFrame(def?.icon ?? '🔹', `runa_${o.id}`),
     h('span', { class: 'nm' }, RUNA_NAMES[o.id] ?? o.id),
-    h('span', { class: 'tx' }, RUNA_TEXT[o.id] ?? ''),
-    h('span', { class: 'tags' }, ...tagEls),
+    h('span', { class: 'tx' }, ...numText(RUNA_TEXT[o.id] ?? '')),
+    h('span', { class: 'tags' }, whoForTag(who), ...tagEls),
     setLine ? h('span', { class: 'set' }, setLine) : null,
     o.path && fitsPath(o.id, o.path) ? h('span', { class: 'fit' }, `✔ ${RUN_UI.fitsPath}`) : null,
-    h('span', { class: 'for' }, o.party ? `👪 ${RUN_UI.cardsAll}` : cls ? `${cls.emoji} ${cls.name}` : `👪 ${RUN_UI.cardsAll}`),
+    ...(o.extra ?? []),
     o.chosen ? h('span', { class: 'chosen' }, `✔ ${RUN_UI.pathDone}`) : null,
   );
   if (onTap) host.tap(card, onTap);
@@ -148,14 +173,18 @@ export function runaCard(host: PickHost, tag: 'button' | 'div', o: RunaCardOpts,
   return card;
 }
 
+/** Whether the "Dina runor" drawer was open (kept while the offer window redraws). */
+let runorDrawer = false;
+
 /** My own three cards (everyone picks at once; the choice can be changed until everyone has chosen or the clock ends). */
 export function renderOfferWindow(host: PickHost, body: HTMLElement, run: RunSnap, offer: RunOfferSnap, me: string, cls: ClassId | undefined, pick: (i: number) => void, reroll: () => void): { fill: HTMLElement; text: HTMLElement } {
   void cls;
   const names = new Map(run.party.map((p) => [p.id, p.name]));
   const hold = run.hold[me] ?? [];
   const counts = tagCounts(hold, run.runor);
+  body.classList.add('rc-stage');
   body.append(h('p', { class: 'intro' }, RUN_T.pickSub));
-  const cards = h('div', { class: 'runa-cards' });
+  const cards = h('div', { class: 'runa-cards rc-cards' });
   offer.cards.forEach((id, i) => {
     const card = runaCard(host, 'button', { id, key: i + 1, counts, path: run.paths[me], chosen: offer.picked === i }, () => pick(i));
     // Svagheter: a card whose tag is what the monsters here are weak to says so (a thumb, the element's picture and the words)
@@ -176,7 +205,18 @@ export function renderOfferWindow(host: PickHost, body: HTMLElement, run: RunSna
   const re = h('button', { class: 'alt', disabled: offer.rerolls <= 0 }, `🎲 ${offer.rerolls > 0 ? RUN_UI.cardsReroll : RUN_UI.cardsNoReroll}`);
   host.tap(re, reroll);
   foot.append(re);
-  body.append(foot);
+  // "Dina runor": what I hold so far, in a drawer under the cards so the clock keeps running and nothing is left (renderHoldWindow is the same list as the runor window)
+  const drawer = h('div', { class: 'rc-drawer', hidden: !runorDrawer });
+  renderHoldWindow(host, drawer, run, me);
+  const mineBtn = h('button', { class: 'alt rc-mine', type: 'button', 'aria-expanded': String(runorDrawer) }, `🎴 ${runorDrawer ? RUN_UI.yourRunorHide : RUN_UI.yourRunorBtn}`);
+  host.tap(mineBtn, () => {
+    runorDrawer = !runorDrawer;
+    drawer.hidden = !runorDrawer;
+    mineBtn.setAttribute('aria-expanded', String(runorDrawer));
+    mineBtn.textContent = `🎴 ${runorDrawer ? RUN_UI.yourRunorHide : RUN_UI.yourRunorBtn}`;
+  });
+  foot.append(mineBtn);
+  body.append(foot, drawer);
   if (offer.picked !== undefined && humans.some((p) => !done.has(p.id))) body.append(h('div', { class: 'hint' }, RUN_UI.cardsWaiting));
   return { fill, text };
 }

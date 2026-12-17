@@ -2,9 +2,9 @@
 // each, held back by a mark about to land, a boss that has just woken and an open window, with a breath between two).
 import { describe, expect, it } from 'vitest';
 import { CLASS_IDS } from '@varldstradet/shared';
-import { HUGIN, TIPS, TipQueue, lessonKey, recoveryTip, tipFor, type Guards, type TipStore } from './hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, mustLeave, recoveryTip, tipFor, type Guards, type TipStore } from './hugin.ts';
 
-const free: Guards = { markSoon: false, bossYoung: false, windowOpen: false };
+const free: Guards = { markSoon: false, bossYoung: false, windowOpen: false, banner: false };
 const store = (): TipStore & { ids: Set<string> } => {
   const ids = new Set<string>();
   return { ids, seen: (id) => ids.has(id), mark: (id) => void ids.add(id) };
@@ -80,6 +80,14 @@ describe('the queue', () => {
     expect(q.next(300, { ...free, windowOpen: true })).toBeNull();
     expect(q.current).toBeNull();
     expect(q.next(400, free)?.id).toBe('ring');
+  });
+  it('never stands on top of a lane banner: he waits for one and leaves when one comes up', () => {
+    const q = new TipQueue(store(), () => true);
+    q.offer('ring', 0);
+    expect(q.next(100, { ...free, banner: true })).toBeNull();
+    expect(q.next(200, free)?.id).toBe('ring');
+    expect(mustLeave(free)).toBe(false);
+    for (const g of [{ banner: true }, { markSoon: true }, { bossYoung: true }, { windowOpen: true }]) expect(mustLeave({ ...free, ...g })).toBe(true);
   });
   it('carries the moment with the tip', () => {
     const q = new TipQueue(store(), () => true);

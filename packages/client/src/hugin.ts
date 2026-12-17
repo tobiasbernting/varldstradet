@@ -104,7 +104,12 @@ export interface Guards {
   bossYoung: boolean;
   /** A window covers the game. */
   windowOpen: boolean;
+  /** A banner is up (or waiting) in the message lane: one message at a time on the screen, so he waits (plan 5.1). */
+  banner: boolean;
 }
+
+/** Must the tip on the screen go now? (The same things that hold a new one back.) */
+export const mustLeave = (g: Guards): boolean => g.markSoon || g.bossYoung || g.windowOpen || g.banner;
 
 export const HUGIN = {
   /** He stays this long unless he is thanked sooner. */
@@ -155,7 +160,7 @@ export class TipQueue {
    */
   next(now: number, g: Guards): { id: string; vars?: Record<string, string | number> } | null {
     this.waiting = this.waiting.filter((w) => now - w.at <= HUGIN.staleMs && !this.store.seen(w.id));
-    if (this.shown || !this.enabled() || now - this.idleFrom < HUGIN.gapMs || g.markSoon || g.bossYoung || g.windowOpen) return null;
+    if (this.shown || !this.enabled() || now - this.idleFrom < HUGIN.gapMs || mustLeave(g)) return null;
     const w = this.waiting.shift();
     if (!w) return null;
     this.shown = { id: w.id, since: now, vars: w.vars };

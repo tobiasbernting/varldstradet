@@ -4,13 +4,14 @@
 // and going home, which stands apart at the end and still asks before it does anything).
 // A window like the others: a dialog, Escape and the gamepad's B close it, the focus comes back to ☰. A key that opens a window
 // (G, Q, F, B or J, L, M, K, H) closes the menu and does its thing. While "Förklara" is on a tap on a tile tells what it does.
-import { A11Y_T, HOUSE_T, MENU_T, RUN_UI, T } from '@varldstradet/shared';
+import { A11Y_T, HOUSE_T, LOG_T, MENU_T, RUN_UI, T } from '@varldstradet/shared';
 import { myRun } from '../run.ts';
 import { isMuted, setMuted } from '../sound.ts';
 import { furnish, inOwnHouse } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
 import './hudmenu.css';
 import { cards } from './info.ts';
+import { msglog } from './lane.ts';
 
 export interface HudMenuActions {
   /** The bag, the feelings and the help are windows of ui/menus.ts. */
@@ -137,13 +138,14 @@ export class HudMenu {
     const body = h('div', { class: 'body' });
 
     /** A tile: a picture and one word (`shown` is the word with a soft hyphen in it); `key` is the keyboard's shortcut (shown on a computer), `stay` keeps the menu up (a switch). */
-    const tile = (id: string, icon: string, word: string, text: string, fn: () => void, o: { key?: string; pressed?: boolean; stay?: boolean; cls?: string; shown?: string } = {}): HTMLElement => {
+    const tile = (id: string, icon: string, word: string, text: string, fn: () => void, o: { key?: string; pressed?: boolean; stay?: boolean; cls?: string; shown?: string; unread?: boolean } = {}): HTMLElement => {
       const b = h(
         'button',
-        { class: `menu-tile ${o.cls ?? ''}`.trim(), type: 'button', 'data-key': id, 'aria-label': word, ...(o.pressed === undefined ? {} : { 'aria-pressed': String(o.pressed) }) },
+        { class: `menu-tile ${o.cls ?? ''}`.trim(), type: 'button', 'data-key': id, 'aria-label': o.unread ? `${word}. ${LOG_T.newDot}` : word, ...(o.pressed === undefined ? {} : { 'aria-pressed': String(o.pressed) }) },
         h('span', { class: 'ic', 'aria-hidden': 'true' }, icon),
         h('span', { class: 'lb' }, o.shown ?? word),
         o.key ? h('kbd', { class: 'kb', 'aria-hidden': 'true' }, o.key) : null,
+        o.unread ? h('i', { class: 'dot', 'aria-hidden': 'true' }) : null,
       );
       cards.info(b, icon, word, o.key ? `${text} ${MENU_T.keyIs.replace('{key}', o.key)}` : text);
       cards.tap(b, () => {
@@ -186,6 +188,8 @@ export class HudMenu {
         tile('bag', '🎒', T.inventory, A11Y_T.btnBag, () => this.act.open('inventory'), { key: 'Q' }),
         tile('emotes', '😊', A11Y_T.emotes, A11Y_T.btnEmotes, () => this.act.open('emotes'), { key: 'F' }),
         tile('journal', '📖', MENU_T.journal, A11Y_T.btnJournal, event('vt:journal'), { key: 'B' }),
+        // the Logg (plan 5.1): its button left the top right in a run; the L key and the gamepad still open it. A dot says something new was written
+        tile('log', '📜', LOG_T.btn, LOG_T.tileInfo, event('vt:log'), { key: 'L', unread: msglog.unread > 0 }),
         inOwnHouse() && tile('furnish', '🪑', HOUSE_T.furnish, A11Y_T.btnFurnish, () => this.act.furnish(), { pressed: furnish.on }),
       ),
       group(
