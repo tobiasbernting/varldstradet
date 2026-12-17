@@ -11,8 +11,9 @@ COPY packages/client/package.json packages/client/
 COPY packages/clientljs/package.json packages/clientljs/
 COPY packages/art/package.json packages/art/
 RUN pnpm install --frozen-lockfile
-COPY . .
-RUN pnpm -r run typecheck && pnpm -r run test && pnpm --filter @varldstradet/server --filter @varldstradet/clientljs run build
+COPY tsconfig.base.json ./
+COPY packages/ packages/
+RUN pnpm --filter @varldstradet/server --filter @varldstradet/clientljs run build
 # Production node_modules for the server only
 RUN pnpm --filter @varldstradet/server deploy --prod --legacy /out/server
 

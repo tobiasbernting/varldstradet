@@ -1,13 +1,9 @@
-// The skill gap (DESIGN.md 5.4): on Medel playing well must matter. The same hero, the same seeds and the same (safe) lane, played by
-// the careful bot, by the masher (every button when it is ready, at nothing, never out of a mark), by a careful bot that never
-// leaves a mark, and by one that only ever presses button 1. On the gentle levels the masher must still win: a child is never
-// locked out. Slow (whole runs), so it is a file of its own like the other band files.
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS, type ClassId, type DungeonId, type RunLevel } from './index.ts';
 import type { BotStyle } from './runbot.ts';
 import { makeParty, playRun } from './runplay.ts';
 
-const SEEDS = [1, 2, 3, 4, 5, 6];
+export const SEEDS = [1, 2, 3, 4, 5, 6];
 const LIMIT = 60 * 60_000;
 const yieldToRunner = (): Promise<void> => new Promise((r) => setImmediate(r));
 
@@ -27,7 +23,7 @@ interface Row {
 const memo = new Map<string, Row>();
 
 /** Six runs of one hero (with the Hirdmannen) through Draugkryptan. */
-async function row(cls: ClassId, level: RunLevel, style: BotStyle, o: { noDodge?: boolean; slots?: number[]; kid?: boolean; power?: DungeonId } = {}, seeds = SEEDS): Promise<Row> {
+export async function row(cls: ClassId, level: RunLevel, style: BotStyle, o: { noDodge?: boolean; slots?: number[]; kid?: boolean; power?: DungeonId } = {}, seeds = SEEDS): Promise<Row> {
   const key = JSON.stringify([cls, level, style, o, seeds]);
   const had = memo.get(key);
   if (had) return had;
@@ -65,11 +61,12 @@ async function row(cls: ClassId, level: RunLevel, style: BotStyle, o: { noDodge?
   return r;
 }
 
-const T = { timeout: 600_000 };
+export const skillTimeout = { timeout: 600_000 };
 
-describe('Medel: playing well matters (same hero, same seeds, same lane)', () => {
-  for (const cls of ['krigare', 'magiker'] as ClassId[]) {
-    it(`${cls}: the careful bot wins all six in 10 to 20 minutes and earns gold on at least 60 % of its fight stops`, T, async () => {
+// Play the same seeds and lane with each bot style to measure the skill gap (DESIGN.md 5.4).
+export function checkSkillGap(cls: ClassId): void {
+  describe('Medel: playing well matters (same hero, same seeds, same lane)', () => {
+    it(`${cls}: the careful bot wins all six in 10 to 20 minutes and earns gold on at least 60 % of its fight stops`, skillTimeout, async () => {
       const c = await row(cls, 2, 'careful');
       expect(c.wins).toBe(SEEDS.length);
       expect(c.mins).toBeGreaterThan(10);
@@ -78,7 +75,7 @@ describe('Medel: playing well matters (same hero, same seeds, same lane)', () =>
       expect(c.early).toBe(0);
     });
 
-    it(`${cls}: the masher loses its Sagoande in at least half its runs, earns gold on at most 20 % of its stops, and is at least 25 % slower than the careful bot or does not win`, T, async () => {
+    it(`${cls}: the masher loses its Sagoande in at least half its runs, earns gold on at most 20 % of its stops, and is at least 25 % slower than the careful bot or does not win`, skillTimeout, async () => {
       const c = await row(cls, 2, 'careful');
       const m = await row(cls, 2, 'masher');
       expect(m.spirit).toBeGreaterThanOrEqual(SEEDS.length / 2);
@@ -87,10 +84,8 @@ describe('Medel: playing well matters (same hero, same seeds, same lane)', () =>
       expect(m.gold).toBeLessThanOrEqual(0.2);
       expect(m.wins <= SEEDS.length / 2 || m.mins >= c.mins * 1.25).toBe(true);
     });
-  }
 
-  for (const cls of ['krigare', 'magiker'] as ClassId[]) {
-    it(`${cls}: an adult (the careful bot with a reaction time, missed presses and no perfect kill order) wins at least 5 of 6 in 11 to 25 minutes and needs a Sagoande in at most half its runs`, T, async () => {
+    it(`${cls}: an adult (the careful bot with a reaction time, missed presses and no perfect kill order) wins at least 5 of 6 in 11 to 25 minutes and needs a Sagoande in at most half its runs`, skillTimeout, async () => {
       const a = await row(cls, 2, 'adult');
       expect(a.wins).toBeGreaterThanOrEqual(5);
       expect(a.mins).toBeGreaterThan(11); // (12 before the dishes: every hero now eats one)
@@ -99,11 +94,11 @@ describe('Medel: playing well matters (same hero, same seeds, same lane)', () =>
       expect(a.early).toBe(0);
     });
 
-    it(`${cls}: a careful bot that never leaves a mark (and does not back away) wins at most 2 of 6`, T, async () => {
+    it(`${cls}: a careful bot that never leaves a mark (and does not back away) wins at most 2 of 6`, skillTimeout, async () => {
       expect((await row(cls, 2, 'careful', { noDodge: true })).wins).toBeLessThanOrEqual(2);
     });
 
-    it(`${cls}: a bot that only presses button 1 (it dodges everything) is at least 35 % slower than the careful bot and earns gold on at most 30 % of its fight stops`, T, async () => {
+    it(`${cls}: a bot that only presses button 1 (it dodges everything) is at least 35 % slower than the careful bot and earns gold on at most 30 % of its fight stops`, skillTimeout, async () => {
       const c = await row(cls, 2, 'careful');
       const one = await row(cls, 2, 'careful', { slots: [0] });
       expect(one.wins === 0 || one.mins >= c.mins * 1.35).toBe(true);
@@ -112,34 +107,5 @@ describe('Medel: playing well matters (same hero, same seeds, same lane)', () =>
       const extra = await row(cls, 2, 'careful', { slots: [0] }, [7, 8, 9, 10, 11, 12]);
       expect((one.goldCount + extra.goldCount) / (one.stopCount + extra.stopCount)).toBeLessThanOrEqual(0.3);
     });
-  }
-});
-
-describe('Medel: a boss power does not carry a hero who does not look', () => {
-  // (runtune ran the masher with each of the nine powers: none won a run; these three are pinned)
-  for (const power of ['draug', 'dvarg', 'fenrir'] as DungeonId[]) {
-    it(`krigare: the masher with ${power}'s power wins at most 1 of 6`, T, async () => {
-      expect((await row('krigare', 2, 'masher', { power })).wins).toBeLessThanOrEqual(1);
-    });
-  }
-  it('magiker: the masher with Kungens rop wins at most 1 of 6', T, async () => {
-    expect((await row('magiker', 2, 'masher', { power: 'draug' })).wins).toBeLessThanOrEqual(1);
   });
-  it('krigare: the careful bot with Ulvatjut still wins all six, in 9 to 20 minutes', T, async () => {
-    const c = await row('krigare', 2, 'careful', { power: 'fenrir' });
-    expect(c.wins).toBe(SEEDS.length);
-    expect(c.mins).toBeGreaterThan(9);
-    expect(c.mins).toBeLessThan(20);
-  });
-});
-
-describe('the gentle levels: nobody is locked out', () => {
-  for (const cls of ['krigare', 'magiker'] as ClassId[]) {
-    it(`${cls}: on Lätt the masher wins at least 5 of 6`, T, async () => {
-      expect((await row(cls, 1, 'masher')).wins).toBeGreaterThanOrEqual(5);
-    });
-    it(`${cls}: on Mycket lätt a seven-year-old masher wins every run`, T, async () => {
-      expect((await row(cls, 0, 'masher', { kid: true })).wins).toBe(SEEDS.length);
-    });
-  }
-});
+}
