@@ -24,8 +24,24 @@
 .run-panel.fard .hint {
   color: var(--rc-sub);
 }
-.run-panel.fard .small,
+.run-panel.fard .small {
+  color: var(--rc-sub);
+}
+/* "a run is on": dark card like the rest of the window (run.css gives it a pale yellow that the light text would vanish on) */
+.run-panel.fard .runon {
+  background: #1b2354;
+  border: 2px solid #8f93c9;
+  color: var(--rc-ink);
+}
 .run-panel.fard .runon b {
+  color: #ffe9b8;
+}
+.run-panel.fard .faces .face {
+  background: #1b2354;
+  color: var(--rc-ink);
+  border: 2px solid #8f93c9;
+}
+.run-panel.fard .faces .face .rolew {
   color: var(--rc-sub);
 }
 .run-panel.fard button.alt {
