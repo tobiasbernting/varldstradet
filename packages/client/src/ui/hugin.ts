@@ -6,7 +6,7 @@
 import { ELEMENT_NAMES, FIGHT_UI, HUGIN_T, MOB_FLAG, POWER_NAMES, PIP_MAX, SAGA_BOSSES, TILE, fmt, isHomeKey, isSagaKey } from '@varldstradet/shared';
 import { huginCanvas, type HuginPose } from '@art/hugin.ts';
 import { calm, prefs } from '../a11y.ts';
-import { HUGIN, TIPS, TipQueue, lessonKey, recoveryTip, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
+import { HUGIN, TIPS, TipQueue, lessonKey, mustLeave, recoveryTip, tipFor, type Guards, type Tip, type TipStore } from '../hugin.ts';
 import { myRun } from '../run.ts';
 import { FLAG, inSaga, myClass, pipsOf, potionCount, sagaSnap } from '../saga.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
@@ -137,6 +137,8 @@ class Hugin {
         this.thank();
       }
     });
+    // a banner coming up sends him off at once (not at the next frame): never a card on top of a banner
+    lane.onBanner = () => void this.thank();
     this.watch();
     const frame = (): void => {
       requestAnimationFrame(frame);
@@ -186,7 +188,7 @@ class Hugin {
       this.bossId = b?.id ?? -1;
       this.bossSince = performance.now();
     }
-    return { markSoon, bossYoung: !!b && performance.now() - this.bossSince < HUGIN.bossYoungMs, windowOpen: !!document.querySelector('.modal') || lane.busy() };
+    return { markSoon, bossYoung: !!b && performance.now() - this.bossSince < HUGIN.bossYoungMs, windowOpen: !!document.querySelector('.modal'), banner: lane.busy() };
   }
 
   // ---- every frame ----
@@ -205,7 +207,7 @@ class Hugin {
     }
     if (this.up) {
       const guards = this.guards();
-      if (guards.markSoon || guards.bossYoung || guards.windowOpen) this.thank();
+      if (mustLeave(guards)) this.thank();
     }
     if (this.phase === 'idle') {
       if (!this.queue.pending || !myPlayer()) return;

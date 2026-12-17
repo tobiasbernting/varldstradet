@@ -2,7 +2,7 @@
 //
 // Everything the game writes on the screen for a moment (toasts, the title banners of a saga or a stop, a boss's shout, the
 // aiming hint, the note after a boss) goes through `say()` / `lane.show()`. The lane is one column at the top centre, directly
-// under the run bar and the round buttons, and between the stacks of frames on the left and the quest tracker on the right. The
+// under the run chip and the round buttons, and between the stacks of frames on the left and the quest tracker on the right. The
 // panels that stay up (the boss bar, the vote on the way on, the button that brings a window back) sit in the same column
 // BELOW the lane (`.hud-center`), so a panel is never drawn over a message and a message never over a panel: the column grows
 // downwards and the panels move down with it. Several messages stack; what does not fit waits its turn.
@@ -13,7 +13,7 @@ import { LOG_T } from '@varldstradet/shared';
 import { bus, client } from '../state.ts';
 import { announce } from './access.ts';
 import { h } from './dom.ts';
-import { insertByPriority, yieldsTo, type LanePriority } from '../lane-priority.ts';
+import { LANE_MAX_SHOWN, TOAST_MS, insertByPriority, isBriefStatus, yieldsTo, type LanePriority } from '../lane-priority.ts';
 import './lane.css';
 
 // ---------------------------------------------------------------------------------------------------------------- the log
@@ -161,8 +161,10 @@ class Lane {
   limit = 9999;
   /** How low a second message may reach (a short screen keeps the middle, where the hero is, free). */
   soft = 9999;
-  maxShown = 3;
+  maxShown = LANE_MAX_SHOWN;
   onCount: (n: number) => void = () => {};
+  /** Told when a banner comes up (Hugin flies off: he never stands on top of a banner). */
+  onBanner: () => void = () => {};
 
   show(item: LaneItem): void {
     item.queuedAt = Date.now();
@@ -220,6 +222,7 @@ class Lane {
       this.shown.push({ item, timer: 0 });
       if (Number.isFinite(item.ms)) this.arm(item, item.ms);
       this.onCount(this.shown.length);
+      this.onBanner();
       try {
         item.onShow?.();
       } catch (e) {
@@ -305,29 +308,8 @@ export function underHud(r: DOMRect): boolean {
   return hudRects.some((h) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top);
 }
 
-/** The most the run bar folds (ui/run.css: the rules' words, the rules, the long step, the road, the stop's word, the sagafrön). */
-const MAX_FOLD = 6;
-let foldKey = '';
 /**
- * The run bar is one row: when its pieces do not fit in it, it folds a step at a time until they do. It starts again from nothing
- * folded when the room, the text size or what the bar says changes, so it unfolds when there is room again.
- */
-function foldRunBar(): void {
-  const bar = document.querySelector<HTMLElement>('.run-bar');
-  const line = bar?.querySelector<HTMLElement>('.line1');
-  if (!bar || !line || !visible(bar)) return;
-  const key = `${line.clientWidth}|${getComputedStyle(document.documentElement).getPropertyValue('--txt')}|${line.querySelectorAll('button').length}|${line.textContent?.length ?? 0}`;
-  let n = Number(bar.dataset.fold ?? 0);
-  if (key !== foldKey) {
-    foldKey = key;
-    n = 0;
-    bar.dataset.fold = '0';
-  }
-  while (n < MAX_FOLD && line.scrollWidth > line.clientWidth + 1) bar.dataset.fold = String(++n);
-}
-
-/**
- * Where the column goes: under the top row (the run bar in a run, the chips and the round buttons out of one), between whatever stands at the left (the minimap,
+ * Where the column goes: under the top row (the stop chip and the round buttons in a run, the chips and the round buttons out of one), between whatever stands at the left (the minimap,
  * the party's frames) and at the right (the quest tracker). Measured, not guessed, so it holds at every screen size and text size.
  */
 function layout(): void {
@@ -336,12 +318,11 @@ function layout(): void {
   const vh = window.innerHeight;
   const root = column.offsetParent instanceof HTMLElement ? column.offsetParent : document.body;
   const origin = root.getBoundingClientRect();
-  // the top row: in a run the run bar from edge to edge with the three round buttons at its end (the bar keeps that room free),
-  // out of a run the chips at the left and the three buttons at the right
+  // the top row: in a run the stop chip at the left and the two round buttons (map, ☰) at the right,
+  // out of a run the chips at the left and the buttons at the right
   const hudRight = document.querySelector('.hud-right');
   const root0 = document.documentElement.style;
   if (visible(hudRight)) root0.setProperty('--hud-right-w', `${Math.round(hudRight.getBoundingClientRect().width)}px`);
-  foldRunBar();
   let top = 8;
   for (const sel of ['.hud-top', '.hud-right', '.run-bar']) {
     const el = document.querySelector(sel);
@@ -380,8 +361,28 @@ function layout(): void {
   const side = ['.act-btn', '.run-btn'].map((s) => document.querySelector(s)).filter(visible).map((e) => e.getBoundingClientRect().top - 8);
   lane.limit = Math.min(lowest, ...side);
   lane.soft = vh < 700 ? vh * 0.42 : 9999;
-  lane.maxShown = vh < 520 ? 2 : 3;
   lane.pump();
+}
+
+// ---------------------------------------------------------------------------------------------------------------- toasts
+
+let toastEl: HTMLElement | null = null;
+let toastTimer = 0;
+/** A brief status line: one at a time, about two seconds, above the spell bar. Not in the lane, so it never waits behind or stacks with a banner. */
+export function toast(text: string, icon: string, ms = TOAST_MS): void {
+  if (!toastEl) {
+    toastEl = h('div', { class: 'hud-toast', 'aria-hidden': 'true', hidden: true });
+    (document.getElementById('ui') ?? document.body).append(toastEl);
+  }
+  const el = toastEl;
+  el.replaceChildren(h('span', { class: 'ic' }, icon), h('span', { class: 'tx' }, text));
+  el.hidden = false;
+  // restart the fade for a second toast in a row
+  el.classList.remove('in');
+  void el.offsetWidth;
+  el.classList.add('in');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => (el.hidden = true), ms);
 }
 
 // ---------------------------------------------------------------------------------------------------------------- say
@@ -421,7 +422,9 @@ export function say(text: string, o: SayOpts = {}): LogLine | null {
   const kind = o.kind ?? 'system';
   const icon = o.icon ?? KIND_ICON[kind];
   const line = o.log === false ? null : msglog.add({ kind, icon, text, ...(o.sub ? { sub: o.sub } : {}), ...(o.who ? { who: o.who } : {}) });
-  if (o.show !== false) {
+  if (o.show !== false && isBriefStatus(text, { kind, sub: o.sub, custom: !!(o.el || o.cls || o.onShow), priority: o.priority, ms: o.ms })) {
+    toast(text, icon);
+  } else if (o.show !== false) {
     const el = o.el ?? h('div', { class: `toast ${o.cls ?? ''}`.trim() }, h('span', { class: 'ic', 'aria-hidden': 'true' }, icon), h('span', { class: 'tx' }, text));
     if (!el.classList.contains('lane-item')) el.classList.add('lane-item');
     lane.show({ el, ms: o.ms ?? readMs(text, o.sub), key: `${kind}:${text}`, onShow: o.onShow, priority: o.priority ?? (kind === 'yell' ? 'danger' : kind === 'loot' || kind === 'level' ? 'reward' : 'objective') });

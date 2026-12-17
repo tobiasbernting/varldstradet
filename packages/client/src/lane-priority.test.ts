@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertByPriority, targetCueContext, targetCueText, yieldsTo, type LanePriority } from './lane-priority.ts';
+import { LANE_MAX_SHOWN, TOAST_MAX_CHARS, TOAST_MS, insertByPriority, isBriefStatus, targetCueContext, targetCueText, yieldsTo, type LanePriority } from './lane-priority.ts';
 
 describe('message lane priority', () => {
   it('orders danger, objectives, rewards and tips, preserving arrival order within each', () => {
@@ -13,6 +13,34 @@ describe('message lane priority', () => {
     expect(yieldsTo('reward', 'objective')).toBe(true);
     expect(yieldsTo('danger', 'tip')).toBe(false);
     expect(yieldsTo('objective', 'objective')).toBe(false);
+  });
+});
+
+describe('one banner, brief toasts', () => {
+  it('shows one banner at a time and keeps the order danger > objective > reward > tip for the ones that wait', () => {
+    expect(LANE_MAX_SHOWN).toBe(1);
+    const shown: LanePriority = 'tip';
+    // a tip is up: every more urgent kind takes its place, a peer or a lesser one waits
+    for (const p of ['danger', 'objective', 'reward'] as const) expect(yieldsTo(shown, p)).toBe(true);
+    expect(yieldsTo(shown, 'tip')).toBe(false);
+    // a reward is up: danger and objectives displace it, a tip waits
+    expect(yieldsTo('reward', 'objective')).toBe(true);
+    expect(yieldsTo('reward', 'tip')).toBe(false);
+  });
+  it('turns a short plain run or system line into a two-second toast', () => {
+    expect(TOAST_MS).toBe(2000);
+    expect(isBriefStatus('Hirdmannen följer med.', { kind: 'run' })).toBe(true);
+    expect(isBriefStatus('Färden börjar! Tio steg till bossen.', { kind: 'system' })).toBe(true);
+  });
+  it('keeps long lines, second lines, pictures, set lengths and urgent kinds in the lane', () => {
+    expect(isBriefStatus('x'.repeat(TOAST_MAX_CHARS + 1), { kind: 'run' })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'run', sub: 'mer' })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'run', custom: true })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'run', ms: 4500 })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'yell' })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'loot' })).toBe(false);
+    expect(isBriefStatus('Kort.', { kind: 'run', priority: 'danger' })).toBe(false);
+    expect(isBriefStatus('  ', { kind: 'run' })).toBe(false);
   });
 });
 

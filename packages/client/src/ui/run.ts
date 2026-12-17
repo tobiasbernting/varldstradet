@@ -443,56 +443,35 @@ export class RunUi {
     this.note.textContent = run.phase === 'victory' ? `🏆 ${RUN_UI.victory}` : '';
   }
 
+  /**
+   * The top left of a run is ONE chip: where we are ("Flock · Steg 1 av 10"). A tap, Enter or Space opens the map of the road. What
+   * the ten-step strip, the clock and the number chips said is in that map's "run details" (renderMap); the shop and the events show
+   * the silver themselves (ui/runshop.ts).
+   */
   private renderBar(run: RunSnap): void {
     const lvl = levelInfo(run.level);
-    const mine = run.earned[client.me] ?? 0;
     const cur = run.route.find((n) => n.id === run.node);
     clear(this.bar);
     this.bar.hidden = false;
-    const rail = h('div', { class: 'rail', role: 'img', 'aria-label': fmt(RUN_UI.step, { n: run.row, max: ROWS }) });
-    for (let row = 1; row <= ROWS; row++) {
-      const nodes = run.route.filter((n) => n.row === row);
-      const pathNode = run.path.map((id) => run.route.find((n) => n.id === id)).find((n) => n?.row === row);
-      const kinds = [...new Set(nodes.map((n) => n.kind))];
-      const kind: NodeKind | null = pathNode ? pathNode.kind : kinds.length === 1 ? kinds[0]! : null;
-      const state = row < run.row ? 'done' : row === run.row ? 'now' : 'next';
-      const dot = h('span', { class: `dot ${state}${kind ? '' : ' unknown'}`, title: kind ? STOP_NAMES[kind] : '' }, kind ? KIND_ICON[kind] : '·');
-      // Runmärken: the medal of a cleared stop sits on its dot (ui/fight.css: [data-medal])
-      const medal = pathNode ? run.medals?.[pathNode.id] : undefined;
-      if (medal) dot.dataset.medal = String(medal);
-      if (kind && state !== 'next') dot.style.setProperty('--c', KIND_COLOR[kind]);
-      rail.append(dot);
-    }
-    const chip = (cls: string, text: string | Node | Node[], label: string, i: Info): HTMLElement => {
-      const el = h('button', { class: `chip-btn ${cls}`, 'aria-label': label }, text);
-      this.tap(el, () => this.showInfo(el));
-      return this.info(el, i.icon, i.name, i.text);
-    };
-    // a chip is a picture and a word: the word folds away when the bar gets narrow (ui/lane.css), the picture and the info card stay
-    const two = (ic: string, word: string): Node[] => [h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), h('span', { class: 'lb' }, word)];
-    const spirit = chip('spirit', two('🌟', String(run.spirit)), `${RUN_UI.spirits}: ${run.spirit}`, { icon: '🌟', name: RUN_UI.spirits, text: RUN_UI.infoSpirit });
-    const purse = chip('purse', two('🪙', String(run.purse)), `${RUN_UI.purse}: ${run.purse}`, { icon: '🪙', name: RUN_UI.purse, text: RUN_UI.infoPurse });
-    const seeds = chip('seeds', two('🌱', String(mine)), `${RUN_UI.seeds}: ${mine}`, { icon: '🌱', name: RUN_UI.seeds, text: RUN_UI.infoSeeds });
     const myPath = run.paths[client.me];
-    const pathChip = myPath ? chip('path', two(pathIcon(myPath), pathName(myPath)), `${RUN_UI.pathMine}: ${pathName(myPath)}`, { icon: pathIcon(myPath), name: `${RUN_UI.pathMine}: ${pathName(myPath)}`, text: PATH_TEXT[myPath] ?? '' }) : null;
-    const level = chip('level', two(lvl.icon, lvl.name), `${RUN_UI.level}: ${lvl.name}`, { icon: lvl.icon, name: lvl.name, text: lvl.blurb });
-    const clock = chip('clockbox', h('span', null, '⏱ ', this.clockEl), RUN_UI.time, { icon: '⏱', name: RUN_UI.time, text: RUN_UI.infoClock });
     const affixList = run.modifiers.filter((m) => AFFIX_IDS.includes(m));
     const stopWord = cur ? STOP_WORDS[cur.kind] : '';
-    const stopLabel = `${stopWord} · ${fmt(RUN_UI.step, { n: run.row, max: ROWS })}`;
-    // the stop's card also says what the chips that folded away say: the difficulty, the path and the special rules
-    const more = [`${lvl.name}.`, myPath ? `${pathName(myPath)}.` : '', ...affixList.map((m) => `${MODIFIER_NAMES[m] ?? m}.`)].filter(Boolean).join(' ');
-    const stop = chip('stop', [h('span', { class: 'ic', 'aria-hidden': 'true' }, cur ? KIND_ICON[cur.kind] : '🧭'), h('span', { class: 'lb' }, stopWord), h('span', { class: 'st' }, ` · ${fmt(RUN_UI.step, { n: run.row, max: ROWS })}`), h('span', { class: 'st-s' }, `${run.row}/${ROWS}`)], stopLabel, { icon: cur ? KIND_ICON[cur.kind] : '🧭', name: cur ? (STOP_NAMES[cur.kind] ?? '') : '', text: `${cur ? RUN_UI.kinds[cur.kind] : ''} ${RUN_UI.infoStep} ${more}` });
-    const affixes = affixList.map((m) => chip('affix', two(ico(MODIFIER_ICON[m]), MODIFIER_NAMES[m] ?? m), MODIFIER_NAMES[m] ?? m, { icon: ico(MODIFIER_ICON[m]), name: MODIFIER_NAMES[m] ?? m, text: MODIFIER_TEXT[m] ?? '' }));
-    // ONE row at every width, read from the left: where we are (the stop, the step and the road), then the run's numbers as one group
-    // (time, Sagoandar, hacksilver, sagafrön), then the run's rules (difficulty, path, särdrag), which fold away first. The clock's
-    // bar is a thin line under it. The buttons are not here: the map is at the top right and the rest in the menu (ui/hudmenu.ts).
-    const nums = h('div', { class: 'nums', role: 'group', 'aria-label': RUN_UI.numbers }, clock, spirit, purse, seeds);
-    // Svagheter: the element this dungeon's monsters are weak to, with the run's rules (a down arrow and the element's picture)
-    const weakName = fmt(FIGHT_UI.weakAt, { element: ELEMENT_NAMES[run.weak] ?? run.weak });
-    const weak = run.weak ? chip('affix weak', two(`▼${ELEMENT_ICONS[run.weak] ?? ''}`, ELEMENT_NAMES[run.weak] ?? ''), weakName, { icon: ELEMENT_ICONS[run.weak] ?? '', name: weakName, text: fmt(RUN_T.weakText, { element: ELEMENT_NAMES[run.weak] ?? run.weak }) }) : null;
-    this.bar.append(h('div', { class: 'line1' }, stop, rail, nums, level, pathChip, weak, ...affixes), h('div', { class: 'clockbar' }, this.clockFill));
-    this.tickClock(run);
+    const stepWord = fmt(RUN_UI.step, { n: run.row, max: ROWS });
+    // the stop's card also says what the run's details say: the difficulty, the path, the weakness and the special rules
+    const weak = run.weak ? fmt(FIGHT_UI.weakAt, { element: ELEMENT_NAMES[run.weak] ?? run.weak }) : '';
+    const more = [`${lvl.name}.`, myPath ? `${pathName(myPath)}.` : '', weak ? `${weak}.` : '', ...affixList.map((m) => `${MODIFIER_NAMES[m] ?? m}.`)].filter(Boolean).join(' ');
+    const stop = h(
+      'button',
+      { class: 'chip-btn stop', type: 'button', 'aria-label': `${stopWord} · ${stepWord}. ${RUN_UI.stepOpen}`, 'aria-haspopup': 'dialog' },
+      h('span', { class: 'ic', 'aria-hidden': 'true' }, cur ? KIND_ICON[cur.kind] : '🧭'),
+      h('span', { class: 'lb' }, stopWord),
+      h('span', { class: 'st' }, ` · ${stepWord}`),
+      h('span', { class: 'st-s' }, ` · ${run.row}/${ROWS}`),
+    );
+    // (cards.tap: with "Förklara" on a tap explains the stop instead of opening the map)
+    this.tap(stop, () => document.dispatchEvent(new Event('vt:runmap')));
+    this.info(stop, cur ? KIND_ICON[cur.kind] : '🧭', cur ? (STOP_NAMES[cur.kind] ?? '') : '', `${cur ? RUN_UI.kinds[cur.kind] : ''} ${RUN_UI.infoStep} ${more}`);
+    this.bar.append(stop);
   }
 
   /** The small pictures of what a hero brings on the next run: the dish (the first one when none is chosen) and the boss power. */
@@ -507,11 +486,12 @@ export class RunUi {
     return h('span', { class: 'brings', role: 'img', 'aria-label': words, title: words }, dish?.icon ?? '', power ? BOSS_POWERS[power].icon : '');
   }
 
+  /** The run clock lives in the map's run details now: this keeps it ticking while that window is open (the elements are free-floating otherwise). */
   private tickClock(run: RunSnap): void {
     const t = runElapsed();
     this.clockEl.textContent = ms(t);
     this.clockFill.style.width = `${Math.min(100, (t / run.max) * 100)}%`;
-    this.bar.classList.toggle('late', t > run.max);
+    this.clockEl.closest('.detail')?.classList.toggle('late', t > run.max);
   }
 
   private renderRunor(run: RunSnap): void {
@@ -1220,10 +1200,13 @@ export class RunUi {
       const g = svg('g', { class: `node ${state}`, style: `--c:${KIND_COLOR[n.kind]}` });
       if (state === 'now') g.append(svg('text', { x, y: y - 19, 'text-anchor': 'middle', class: 'em' }, '📍'));
       g.append(svg('circle', { cx: x, cy: y, r: 15, ...(state === 'choice' ? { 'stroke-dasharray': '4 3' } : {}) }), svg('text', { x, y: y + 5, 'text-anchor': 'middle', class: 'em' }, KIND_ICON[n.kind]));
+      // Runmärken: the medal of a cleared stop (it sat on the bar's ten-step strip, which is gone); a picture, so never colour alone
+      const medal = run.medals?.[n.id];
+      if (medal && state === 'done') g.append(svg('text', { x: x + 12, y: y + 20, 'text-anchor': 'middle', class: 'medal' }, medal >= 3 ? '🥇' : medal === 2 ? '🥈' : '🥉'));
       s.append(g);
     }
     for (let r = 1; r <= ROWS; r++) s.append(svg('text', { x: 20 + (r - 1) * colW, y: 14, 'text-anchor': 'middle', class: 'rownum' }, String(r)));
-    body.append(h('p', { class: 'intro' }, RUN_UI.replayRoad), h('div', { class: 'route-wrap' }, s));
+    body.append(this.renderDetails(run), h('p', { class: 'intro' }, RUN_UI.replayRoad), h('div', { class: 'route-wrap' }, s));
     const summary = replaySummary(run, true);
     if (summary) body.append(h('p', { class: 'intro' }, '🎲 ', summary));
     body.append(h('p', { class: 'intro' }, RUN_UI.mapHint));
@@ -1234,6 +1217,36 @@ export class RunUi {
       legend.append(this.info(b, KIND_ICON[k], STOP_NAMES[k] ?? '', RUN_UI.kinds[k] ?? ''));
     }
     body.append(legend);
+  }
+
+  /** "Run details": what the combat screen no longer carries (the clock, Sagoandar, the shared silver, my sagafrön, and the run's rules). */
+  private renderDetails(run: RunSnap): HTMLElement {
+    const lvl = levelInfo(run.level);
+    const mine = run.earned[client.me] ?? 0;
+    const myPath = run.paths[client.me];
+    // a word and a number, never only a colour; a long press or "Förklara" tells what it is
+    const row = (cls: string, ic: string, name: string, value: string | Node, i: Info): HTMLElement => {
+      const el = h('div', { class: `detail ${cls}`, role: 'group', tabindex: '0', 'aria-label': [name, typeof value === 'string' ? value : (value.textContent ?? '')].filter(Boolean).join(': ') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic), h('span', { class: 'lb' }, name), h('b', { class: 'val' }, value));
+      return this.info(el, i.icon, i.name, i.text);
+    };
+    const rows = [
+      row('clock', '⏱', RUN_UI.time, this.clockEl, { icon: '⏱', name: RUN_UI.time, text: RUN_UI.infoClock }),
+      row('spirit', '🌟', RUN_UI.spirits, String(run.spirit), { icon: '🌟', name: RUN_UI.spirits, text: RUN_UI.infoSpirit }),
+      row('purse', '🪙', RUN_UI.purse, String(run.purse), { icon: '🪙', name: RUN_UI.purse, text: RUN_UI.infoPurse }),
+      row('seeds', '🌱', RUN_UI.seeds, String(mine), { icon: '🌱', name: RUN_UI.seeds, text: RUN_UI.infoSeeds }),
+      row('level', lvl.icon, RUN_UI.level, lvl.name, { icon: lvl.icon, name: lvl.name, text: lvl.blurb }),
+    ];
+    if (myPath) rows.push(row('path', pathIcon(myPath), RUN_UI.pathMine, pathName(myPath), { icon: pathIcon(myPath), name: `${RUN_UI.pathMine}: ${pathName(myPath)}`, text: PATH_TEXT[myPath] ?? '' }));
+    // Svagheter: the element this dungeon's monsters are weak to
+    if (run.weak) {
+      const weakName = fmt(FIGHT_UI.weakAt, { element: ELEMENT_NAMES[run.weak] ?? run.weak });
+      rows.push(row('weak', ELEMENT_ICONS[run.weak] ?? '', weakName, '', { icon: ELEMENT_ICONS[run.weak] ?? '', name: weakName, text: fmt(RUN_T.weakText, { element: ELEMENT_NAMES[run.weak] ?? run.weak }) }));
+    }
+    for (const m of run.modifiers.filter((x) => AFFIX_IDS.includes(x))) rows.push(row('affix', ico(MODIFIER_ICON[m]), MODIFIER_NAMES[m] ?? m, '', { icon: ico(MODIFIER_ICON[m]), name: MODIFIER_NAMES[m] ?? m, text: MODIFIER_TEXT[m] ?? '' }));
+    const bar = h('div', { class: 'clockbar', 'aria-hidden': 'true' }, this.clockFill);
+    rows[0]!.append(bar);
+    this.tickClock(run);
+    return h('section', { class: 'run-details', 'aria-label': RUN_UI.details }, h('h3', null, RUN_UI.details), h('div', { class: 'detail-grid' }, ...rows));
   }
 
   // ---- the runor you hold ----
