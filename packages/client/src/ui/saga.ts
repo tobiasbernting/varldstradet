@@ -134,7 +134,7 @@ import { seenTips, tipPic, tipStore } from './hugin.ts';
 import { huginCanvas } from '@art/hugin.ts';
 import { pathIcon } from './runpick.ts';
 import { SAGA_SFX } from '../sagasfx.ts';
-import { lookIconUrl, lootLookCard, rememberLooks, renderLooks, resetLooksWindow } from './looks.ts';
+import { lookIconUrl, lootLookCard, lootReveal, rememberLooks, renderLooks, resetLooksWindow } from './looks.ts';
 import { SFX } from '../sound.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
@@ -145,6 +145,7 @@ import { targetCueContext, targetCueText } from '../lane-priority.ts';
 import { calm, currentDevice } from '../a11y.ts';
 import type { Menus } from './menus.ts';
 import './saga.css';
+import './loot.css';
 
 /** Spells aimed at a monster, and at a friend: out of reach shows on their button. */
 const AT_MONSTER = ATTACK_KINDS;
@@ -420,6 +421,9 @@ export class SagaUi {
   /** Kämpastenen: the class looked at. */
   private pickCls: ClassId | null = null;
   private loots: LootChange[] = [];
+  /** How many of `loots` the open loot window shows (they come together), and which part of it: the celebration or the card. */
+  private lootN = 0;
+  private lootStep: 'reveal' | 'summary' | null = null;
   /** Garderoben opened from a gear stand in the house: the stand's object id (else null). */
   private standObj: number | null = null;
   /** A line over the wardrobe (Smed-Stina's). */
@@ -571,7 +575,7 @@ export class SagaUi {
       }
     });
     bus.on('connection', (s) => {
-      if (s !== 'open') this.close();
+      if (s !== 'open') this.close(true);
     });
     const frame = (): void => {
       requestAnimationFrame(frame);
@@ -648,6 +652,11 @@ export class SagaUi {
       this.logLoot(c);
       this.loots.push(c);
       if (this.win !== 'loot') this.nextLoot();
+      else {
+        // one that comes while the window is up joins it (never a second popup after it)
+        this.lootN = this.loots.length;
+        this.render();
+      }
     } else if (c.t === 'banner') this.banner(c);
     else if (c.t === 'yell') this.yell(c.name, c.text);
   }
@@ -1345,7 +1354,7 @@ export class SagaUi {
 
   /** Garderoben (the wardrobe of looks); `stand`: the gear stand in the house it is picking a look for. */
   openLooks(stand: number | null = null, opts: { tab?: 'wear' | 'set' | 'pet'; note?: string } = {}): void {
-    this.close();
+    this.close(true);
     this.standObj = stand;
     this.looksNote = opts.note ?? null;
     resetLooksWindow(undefined, opts.tab);
@@ -1354,7 +1363,7 @@ export class SagaUi {
 
   open(win: Win): void {
     if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
-    this.close();
+    this.close(true);
     this.win = win;
     if (win === 'volva') this.volvaTab = 'story';
     if (win === 'class') this.pickCls = readProgress(myPlayer()).cls ?? null;
@@ -1368,9 +1377,16 @@ export class SagaUi {
     this.onChange(true);
   }
 
-  close(): void {
+  /** `force`: really close (another window is opening, the state changed); otherwise Esc and B in the celebration only skip it. */
+  close(force = false): void {
     if (!this.modal) return;
-    if (this.win === 'loot') this.loots.shift();
+    // Esc and the gamepad's B in the celebration mean "skip": on to the card, where the way out is
+    if (!force && this.win === 'loot' && this.lootStep === 'reveal') return this.toSummary();
+    if (this.win === 'loot') {
+      this.loots.splice(0, this.lootN || 1);
+      this.lootN = 0;
+      this.lootStep = null;
+    }
     this.modal.remove();
     this.modal = null;
     this.win = null;
@@ -1719,16 +1735,38 @@ export class SagaUi {
 
   private nextLoot(): void {
     if (!this.loots.length || this.modal) return;
+    // everything that has come by now is ONE window (plan 5.3): never a chain of popups
+    this.lootN = this.loots.length;
+    this.lootStep = null;
     this.open('loot');
   }
 
+  /**
+   * The loot of a run's end (plan 5.3). One celebration for the most interesting reward (a new outfit or piece: the hero wearing it),
+   * then ONE card with everything else. "Hoppa över", Esc and the gamepad's B go from the celebration to the card (`close()` does it).
+   */
   private renderLoot(panel: HTMLElement, body: HTMLElement): void {
-    const c = this.loots[0];
-    if (!c) return;
+    const group = this.loots.slice(0, this.lootN || 1);
+    if (!group.length) return;
+    const first = this.lootStep === null;
     let best = 0;
+    const replay = group.every((c) => !!c.replay);
+    const prog = readProgress(myPlayer());
+    const cls = prog.cls ?? prog.lookCls;
+    // what the loot holds, joined over every chest that came
+    const items = new Map<string, number>();
+    for (const c of group) for (const it of c.items) items.set(it.item, (items.get(it.item) ?? 0) + it.count);
+    const stars = group.reduce((n, c) => n + c.stars, 0);
+    const drops: { piece: string; tier: number; isNew: boolean; signature?: boolean }[] = [];
+    for (const c of group) for (const dr of c.looks?.drops ?? []) if (!drops.some((x) => x.piece === dr.piece)) drops.push(dr);
+    const lks = group.flatMap((c) => (c.looks ? [c.looks] : []));
+    const reveal = drops.filter((d) => (d.isNew || d.signature) && !!lookPiece(d.piece));
+    if (first) this.lootStep = reveal.length && !replay ? 'reveal' : 'summary';
+    panel.classList.add('loot-v3');
+
     const rows = h('div', { class: 'saga-loot' });
-    for (const it of c.items) {
-      const d = sagaItem(it.item);
+    for (const [item, count] of items) {
+      const d = sagaItem(item);
       const rar: Rarity = d?.rarity ?? 'common';
       best = Math.max(best, RARITY_ORDER.indexOf(rar));
       rows.append(
@@ -1736,43 +1774,52 @@ export class SagaUi {
           h(
             'div',
             { class: `loot rar-${rar}` },
-            h('span', { class: 'pic' }, itemIcon(it.item)),
-            h('div', { class: 'col' }, h('b', { class: 'nm' }, `${itemName(it.item)}${it.count > 1 ? ` × ${it.count}` : ''}`), h('span', { class: 'rar' }, RARITY_NAMES[rar]), d?.text ? h('div', { class: 'tx' }, d.text) : null),
+            h('span', { class: 'pic' }, itemIcon(item)),
+            h('div', { class: 'col' }, h('b', { class: 'nm' }, `${itemName(item)}${count > 1 ? ` × ${count}` : ''}`), h('span', { class: 'rar' }, RARITY_NAMES[rar]), d?.text ? h('div', { class: 'tx' }, d.text) : null),
           ),
           { '--r': RARITY_COLORS[rar] },
         ),
       );
     }
-    // a completed dungeon's looks: each with its effect playing, and a button to put it on
-    const lk = c.looks;
-    if (lk) {
-      const prog = readProgress(myPlayer());
-      for (const dr of lk.drops) {
+    // the looks that dropped, each with its effect playing and a button to put it on
+    const wear = (dr: { piece: string }): void => {
+      const piece = lookPiece(dr.piece);
+      if (piece && cls) net.send({ t: 'look', slot: piece.slot, piece: dr.piece, cls });
+    };
+    // the pieces the celebration showed (or offered) are one row of pictures and names here, not cards again
+    const celebrated = replay ? [] : reveal;
+    const chips = h('div', { class: 'loot-chips', role: 'group', 'aria-label': LOOK_T.lootHead });
+    for (const dr of drops) {
+      const piece = lookPiece(dr.piece);
+      if (!piece) continue;
+      best = Math.max(best, dr.signature ? 4 : 3);
+      if (celebrated.includes(dr)) {
+        chips.append(h('span', { class: 'chip' }, h('img', { src: lookIconUrl(encodeLook(dr.piece, dr.tier)), alt: '', draggable: 'false' }), h('span', null, piece.name)));
+        continue;
+      }
+      const can = wearableBy(dr.piece, cls) && !!cls;
+      const lines = [dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, ...(dr.signature ? [LOOK_T.lootSig] : []), fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
+      const required = setOfPiece(piece.id)?.cls;
+      if (!can && required) lines.push(fmt(LOOK_T.forClass, { cls: CLASSES[required].name }));
+      rows.append(lootLookCard(encodeLook(dr.piece, dr.tier), dr.piece, lines, can ? () => wear(dr) : null, 4));
+    }
+    // pet gear from the same clear (a pet was along)
+    if (chips.childElementCount) rows.prepend(chips);
+    for (const lk of lks) {
+      if (!lk.pet) continue;
+      const pet = lk.pet;
+      for (const dr of pet.drops) {
         const piece = lookPiece(dr.piece);
-        if (!piece) continue;
-        best = Math.max(best, dr.signature ? 4 : 3);
-        const way = undefined;
-        const lines = [dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, ...(dr.signature ? [LOOK_T.lootSig] : []), fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
-        const cls = prog.cls ?? prog.lookCls;
-        const can = wearableBy(dr.piece, cls) && !!cls;
-        const required = setOfPiece(piece.id)?.cls;
-        if (!can && required) lines.push(fmt(LOOK_T.forClass, { cls: CLASSES[required].name }));
-        rows.append(lootLookCard(encodeLook(dr.piece, dr.tier, way), dr.piece, lines, can ? () => net.send({ t: 'look', slot: piece.slot, piece: dr.piece, cls }) : null));
+        if (!piece?.petSlot) continue;
+        best = Math.max(best, 3);
+        const lines = [fmt(PET_T.lootPet, { pet: pet.name }), dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
+        const anchor = piece.petSlot;
+        rows.append(lootLookCard(encodeLook(dr.piece, dr.tier), dr.piece, lines, () => net.send({ t: 'pet', a: 'wear', anchor, piece: dr.piece, kind: pet.kind }), 4));
       }
-      // pet gear from the same clear (a pet was along): each piece with its effect playing, and a button to put it on that pet
-      if (lk.pet) {
-        const pet = lk.pet;
-        for (const dr of pet.drops) {
-          const piece = lookPiece(dr.piece);
-          if (!piece?.petSlot) continue;
-          best = Math.max(best, 3);
-          const lines = [fmt(PET_T.lootPet, { pet: pet.name }), dr.isNew ? LOOK_T.lootNewLabel : LOOK_T.lootShine, fmt(LOOK_T.lootNow, { tier: LOOK_TIER_NAMES[dr.tier - 1]!, n: dr.tier })];
-          const anchor = piece.petSlot;
-          rows.append(lootLookCard(encodeLook(dr.piece, dr.tier), dr.piece, lines, () => net.send({ t: 'pet', a: 'wear', anchor, piece: dr.piece, kind: pet.kind })));
-        }
-      }
-      for (const name of lk.completedSets ?? []) rows.append(h('p', { role: 'status' }, `🎉 ${fmt(LOOK_T.lootSetComplete, { name })}`));
-      for (const name of lk.shiningSets ?? []) rows.append(h('p', { role: 'status' }, `✨ ${fmt(LOOK_T.lootSetShining, { name })}`));
+    }
+    for (const lk of lks) {
+      for (const name of lk.completedSets ?? []) rows.append(h('p', { role: 'status', class: 'set-note' }, `🎉 ${fmt(LOOK_T.lootSetComplete, { name })}`));
+      for (const name of lk.shiningSets ?? []) rows.append(h('p', { role: 'status', class: 'set-note' }, `✨ ${fmt(LOOK_T.lootSetShining, { name })}`));
       for (const w of lk.ways) {
         const dun = DUNGEONS[lk.dungeon as keyof typeof DUNGEONS];
         const set = dun ? setsOf(dun.id)[0] : undefined;
@@ -1780,22 +1827,50 @@ export class SagaUi {
       }
       for (const t of lk.titles) rows.append(h('div', { class: 'loot title' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '👑')), h('div', { class: 'col' }, h('b', { class: 'nm' }, fmt(LOOK_T.lootTitle, { title: t })))));
     }
-    if (c.stars > 0) rows.append(h('div', { class: 'loot coins' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '⭐')), h('b', { class: 'stars' }, `+${c.stars} ⭐`)));
+    if (stars > 0) rows.append(h('div', { class: 'loot coins' }, h('span', { class: 'pic' }, h('span', { class: 'em' }, '⭐')), h('b', { class: 'stars' }, `+${stars} ⭐`)));
     const rar = RARITY_ORDER[best]!;
     // the day's second (and later) chest from a boss: a plainer one, no rays and no fireworks
-    const replay = !!c.replay;
     panel.classList.add(`best-${rar}`);
     if (replay) panel.classList.add('replay');
     panel.style.setProperty('--r', RARITY_COLORS[rar]);
-    const ok = h('button', { class: 'gold' }, T.sagaLootOk);
-    onTap(ok, () => this.close());
-    panel.insertBefore(h('h2', null, h('span', { class: 'chest' }, replay ? '📦' : '🎁'), lk ? LOOK_T.lootHead : fmt(replay ? T.sagaReplayChest : T.sagaLootTitle, { from: c.from })), body);
-    if (replay) body.prepend(h('p', { class: 'replay-note' }, T.sagaReplaySub));
-    else if (rar === 'legendary') panel.prepend(h('div', { class: 'rays' }));
-    if (lk) body.append(h('p', null, LOOK_T.lootPermanent));
-    body.append(rows, h('div', { class: 'q-act' }, ok));
-    SAGA_SFX.loot(replay ? Math.min(best, 2) : best);
-    if (best >= 4 && !replay) this.confetti(60, true);
+
+    if (this.lootStep === 'reveal') {
+      panel.classList.add('reveal-step');
+      const rcls = cls;
+      const wearables = reveal.filter((d) => !!rcls && wearableBy(d.piece, rcls));
+      body.append(
+        lootReveal(reveal, rcls, {
+          wear: wearables.length
+            ? () => {
+                for (const d of wearables) wear(d);
+                this.toSummary();
+              }
+            : null,
+          later: () => this.toSummary(),
+          skip: () => this.toSummary(),
+        }),
+      );
+      if (rar === 'legendary') panel.prepend(h('div', { class: 'rays' }));
+    } else {
+      const ok = h('button', { class: 'gold' }, T.sagaLootOk);
+      onTap(ok, () => this.close());
+      const from = group[0]!.from;
+      const head = lks.length ? LOOK_T.lootSummaryHead : fmt(replay ? T.sagaReplayChest : T.sagaLootTitle, { from });
+      panel.insertBefore(h('h2', null, h('span', { class: 'chest', 'aria-hidden': 'true' }, replay ? '📦' : '🎁'), head), body);
+      if (replay) body.prepend(h('p', { class: 'replay-note' }, T.sagaReplaySub));
+      body.append(h('h3', { class: 'keep' }, `💾 ${LOOK_T.lootKeep}`), rows, h('div', { class: 'q-act' }, ok));
+    }
+    if (first) {
+      SAGA_SFX.loot(replay ? Math.min(best, 2) : best);
+      if (best >= 4 && !replay) this.confetti(60, true);
+    }
+  }
+
+  /** From the celebration to the card with everything else. */
+  private toSummary(): void {
+    if (this.win !== 'loot' || this.lootStep !== 'reveal') return;
+    this.lootStep = 'summary';
+    this.render();
   }
 }
 

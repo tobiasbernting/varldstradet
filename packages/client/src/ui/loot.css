@@ -1,0 +1,307 @@
+/* Loot and the end of a run (plan 5.3, V3 #16 Loot and #17 Homecoming): the dark windows of the rune and shop cards and the wardrobe.
+   One celebration (the hero on the glowing platform wearing the new outfit), then ONE card with everything else; the run's summary
+   groups "Följer med hem" apart from "Försvinner när färden slutar". Sizes are real pixels: targets 48+, text 16+.
+   Selected = gold border or fill; keyboard / pad focus = a soft gold glow hugging the element; nothing rings after a tap. */
+.saga-panel.loot.loot-v3,
+.run-panel.summary {
+  background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
+  color: #f3ecd8;
+  border-color: #c9a45a;
+  box-shadow: 0 0 0 2px #0b0f26, 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+.saga-panel.loot.loot-v3 {
+  width: min(94vw, 560px);
+  max-width: none;
+  max-height: 94vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.saga-panel.loot.loot-v3 h2,
+.run-panel.summary h2 {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  color: #ffe9b8;
+  text-shadow: 0 2px 0 #3a2a10;
+  font-size: calc(24px * var(--txt, 1));
+}
+.saga-panel.loot.loot-v3 .rays {
+  opacity: 0.35;
+}
+
+/* the celebration */
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 8px 4px 4px;
+}
+.reveal .rv-kicker {
+  margin: 0;
+  font-size: calc(16px * var(--txt, 1));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f2c33a;
+}
+.reveal .rv-name {
+  margin: 0;
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: calc(36px * var(--txt, 1));
+  line-height: 1.1;
+  color: #fff3d0;
+  text-shadow: 0 3px 0 #3a2a10;
+}
+.reveal .rv-stage {
+  width: 100%;
+  height: 280px;
+}
+.reveal .rv-stage .hero {
+  height: 250px;
+}
+.reveal .rv-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.reveal .rv-row img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  background: rgba(11, 15, 38, 0.6);
+  border: 2px solid #c9a45a;
+  border-radius: 12px;
+  padding: 4px;
+}
+.reveal .rv-act {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.reveal .rv-act button {
+  min-height: 52px;
+  min-width: 150px;
+  font-size: calc(18px * var(--txt, 1));
+}
+.reveal button.alt,
+.saga-panel.loot.loot-v3 button.alt,
+.run-panel.summary button.alt {
+  background: #232b5c;
+  color: #f3ecd8;
+  border: 3px solid #8f93c9;
+  box-shadow: none;
+}
+.reveal .rv-skip {
+  min-height: 48px;
+  min-width: 120px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #cdd0ee;
+  font-size: calc(16px * var(--txt, 1));
+  text-decoration: underline;
+}
+/* the platform breathes, unless the device (or the game's calm setting) asks for no motion */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.a11y-calm) .reveal .platform {
+    animation: rv-glow 2.4s ease-in-out infinite alternate;
+  }
+  body:not(.a11y-calm) .reveal .rv-name {
+    animation: rv-rise 0.5s ease-out both;
+  }
+}
+@keyframes rv-glow {
+  from {
+    box-shadow: 0 0 16px 3px rgba(95, 216, 255, 0.4), inset 0 0 10px rgba(95, 216, 255, 0.3);
+  }
+  to {
+    box-shadow: 0 0 34px 9px rgba(95, 216, 255, 0.75), inset 0 0 16px rgba(95, 216, 255, 0.55);
+  }
+}
+@keyframes rv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.a11y-calm .saga-panel.loot.loot-v3,
+.a11y-calm .saga-panel.loot.loot-v3 .chest {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saga-panel.loot.loot-v3,
+  .saga-panel.loot.loot-v3 .chest,
+  .saga-panel.loot.loot-v3 .rays {
+    animation: none;
+  }
+}
+
+/* the card with everything else */
+.saga-panel.loot.loot-v3 h3.keep,
+.run-panel.summary .sum-group h3 {
+  margin: 8px 0 6px;
+  font-size: calc(16px * var(--txt, 1));
+  letter-spacing: 0.04em;
+  color: #f2c33a;
+}
+.saga-panel.loot.loot-v3 .saga-loot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.saga-panel.loot.loot-v3 .saga-loot .loot,
+.saga-panel.loot.loot-v3 .loot-look {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1b2354;
+  color: #f3ecd8;
+  border: 2px solid var(--r, #c9a45a);
+  border-radius: 14px;
+  padding: 8px 12px;
+  min-height: 56px;
+  box-shadow: none;
+  animation: none;
+}
+.saga-panel.loot.loot-v3 .loot-look {
+  border-color: #c9a45a;
+}
+.saga-panel.loot.loot-v3 .loot .nm,
+.saga-panel.loot.loot-v3 .loot-look .nm {
+  font-size: calc(18px * var(--txt, 1));
+  color: #fff3d0;
+}
+.saga-panel.loot.loot-v3 .loot .rar,
+.saga-panel.loot.loot-v3 .loot .tx,
+.saga-panel.loot.loot-v3 .loot-look .ln,
+.saga-panel.loot.loot-v3 .set-note,
+.saga-panel.loot.loot-v3 .replay-note {
+  font-size: calc(16px * var(--txt, 1));
+  color: #cdd0ee;
+}
+.saga-panel.loot.loot-v3 .loot-look .stars {
+  color: #f2c33a;
+}
+.saga-panel.loot.loot-v3 .loot-look .col {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+.saga-panel.loot.loot-v3 .loot-look .col .nm {
+  flex-basis: 100%;
+}
+.saga-panel.loot.loot-v3 .loot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saga-panel.loot.loot-v3 .loot-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 12px 4px 6px;
+  background: #1b2354;
+  border: 2px solid #c9a45a;
+  border-radius: 12px;
+  font-size: calc(16px * var(--txt, 1));
+}
+.saga-panel.loot.loot-v3 .loot-chips .chip img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+.saga-panel.loot.loot-v3 .wear-btn {
+  min-height: 48px;
+  padding: 0 14px;
+  background: #f2c33a;
+  color: #2b2419;
+  border: 3px solid #c9a45a;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: calc(16px * var(--txt, 1));
+}
+.saga-panel.loot.loot-v3 .wear-btn[disabled] {
+  background: transparent;
+  color: #62d67f;
+  border-color: #62d67f;
+}
+.saga-panel.loot.loot-v3 .coins .stars {
+  color: #ffe9b8;
+  font-size: calc(20px * var(--txt, 1));
+}
+.saga-panel.loot.loot-v3 .q-act {
+  background: transparent;
+  position: static;
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.saga-panel.loot.loot-v3 .q-act button {
+  min-height: 52px;
+  min-width: 160px;
+}
+
+/* the run's summary (Homecoming): two groups, what comes home and what does not */
+.run-panel.summary .outcome .where,
+.run-panel.summary .stat .lb,
+.run-panel.summary .intro,
+.run-panel.summary .trail {
+  color: #cdd0ee;
+}
+.run-panel.summary .stat {
+  background: #1b2354;
+  border: 2px solid #3a4486;
+  color: #f3ecd8;
+}
+.run-panel.summary .stat.trophy {
+  border-color: #c9a45a;
+}
+.run-panel.summary .sum-group {
+  margin-top: 12px;
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+}
+.run-panel.summary .sum-group.keep {
+  border: 2px solid #c9a45a;
+  background: rgba(242, 195, 58, 0.07);
+}
+.run-panel.summary .sum-group.gone {
+  border: 2px dashed #8f93c9;
+  background: rgba(143, 147, 201, 0.08);
+}
+.run-panel.summary .sum-group.gone h3 {
+  color: #cdd0ee;
+}
+.run-panel.summary .look-summary .chip {
+  background: #1b2354;
+  color: #f3ecd8;
+}
+.run-panel.summary .look-summary .hd {
+  color: #ffe9b8;
+}
+
+/* focus: a soft gold glow on the element's own shape; nothing after a tap. (a11y.css draws its ring with !important, so this must too.) */
+.saga-panel.loot.loot-v3 button:focus,
+.run-panel.summary button:focus {
+  outline: none;
+}
+.saga-panel.loot.loot-v3 button:focus-visible,
+.saga-panel.loot.loot-v3 button.pad-focus,
+.run-panel.summary button:focus-visible,
+.run-panel.summary button.pad-focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #f2c33a, 0 0 14px 3px rgba(242, 195, 58, 0.65) !important;
+}
+.saga-panel.loot.loot-v3 .loot-chips .chip span {
+  color: #f3ecd8;
+}
+.run-panel.summary button.go {
+  background: linear-gradient(#ffd86a, #e8a22a);
+  color: #3a2400;
+  border-color: #c9a45a;
+}
