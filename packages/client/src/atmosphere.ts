@@ -43,8 +43,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   hel: [
     CLEAR,
-    { ambientScale: 0.9, lampReachScale: 0.85, fog: 0.55, tint: [0.5, 0.75, 0.7, 0.07], particles: 'none' },
-    { ambientScale: 0.55, lampReachScale: 0.75, fog: 0.1, tint: null, particles: 'motes' },
+    { ambientScale: 0.9, lampReachScale: 0.85, fog: 0.63, tint: [0.5, 0.75, 0.7, 0.07], particles: 'none' },
+    { ambientScale: 0.64, lampReachScale: 0.68, fog: 0.1, tint: null, particles: 'motes' },
   ],
   dvarg: [
     CLEAR,

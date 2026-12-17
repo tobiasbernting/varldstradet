@@ -3,6 +3,7 @@ import { type Terrain } from '@varldstradet/shared';
 import { OUTLINE, Px, hash2, shade } from './px.js';
 import { drawKitFrost } from './kits/frost.ts';
 import { drawSaga } from './saga.ts';
+import { drawKitHel } from './kits/hel.ts';
 import { drawTinget } from './tinget.ts';
 import { drawDungeonKit } from './dungeonkit.ts';
 import { drawKitDraug } from './kits/draug.ts';
@@ -741,6 +742,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   // Cave
   drawKitFrost(set);
   drawSaga(set);
+  drawKitHel(set);
   drawTinget(set);
   drawDungeonKit(set);
   drawKitDraug(set);
