@@ -905,16 +905,16 @@ export class RunUi {
       body.append(h('div', { class: 'actions' }, t));
     }
 
+    if (cleared.includes(this.dungeon)) {
+      body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
+    }
+
     const ownInvite = invitation?.starter === client.me && invitation.dungeon === this.dungeon && invitation.level === this.level ? invitation : null;
     const invite = h('button', { class: 'alt', disabled: !cls || !arch.near }, RUN_UI.invite);
     this.tap(invite, () => { if (this.dungeon) net.send({ t: 'run', a: 'invite', dungeon: this.dungeon, level: this.level as RunLevel }); });
 
     if (ownInvite) body.append(h('div', { class: 'hint' }, `${RUN_UI.readyList}: ${ownInvite.ready.map((id) => client.world?.players[id]?.name ?? '').join(', ') || '–'}`));
     else if (invitation?.starter === client.me) body.append(h('div', { class: 'hint' }, RUN_UI.inviteAgain));
-
-    if (cleared.includes(this.dungeon)) {
-      body.append(h('p', { class: 'intro' }, fmt(RUN_UI.replayRules, { bonus: Math.round(MODIFIER_SEEDS * 100) })));
-    }
 
     // who am I today: the four classes, and what each spell does
     body.append(h('div', { class: 'sect' }, `🎭 ${RUN_UI.whoToday}`));
