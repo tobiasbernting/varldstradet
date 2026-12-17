@@ -1351,7 +1351,7 @@ body.in-run.touch .saga-boss {
 
 /* ======================================================================================================
    The top of the screen in a run (plan 5.1, V3 #09): ONE chip at the top left, "Flock · Steg 1 av 10", that opens the map of the road,
-   and two round buttons at the top right: the map of the road and ☰ (the Logg is a tile in the menu, its unread dot sits on ☰). The
+   and two round buttons at the top right: the map of the road and ☰ (the Logg is a tile in the menu). The
    clock, Sagoandar, silver and sagafrön are in the map's run details. What sits under the top row (the minimap, the party, the
    message lane and the vote) is placed from where it really ends (--hud-top, measured by ui/lane.ts).
    ====================================================================================================== */
@@ -1424,25 +1424,6 @@ body.in-run .hud-right .map-btn {
 body.in-run .hud-right .route-btn {
   display: flex;
 }
-/* ☰ carries the Logg's unread dot (the Logg is a tile in the menu; the L key and the gamepad still open it) */
-.hud-menu-btn {
-  position: relative;
-}
-.hud-menu-btn .dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #e8312a;
-  border: 3px solid #fff;
-  box-sizing: border-box;
-}
-.hud-menu-btn .dot[hidden] {
-  display: none;
-}
-
 /* the run details in the map window: what the combat screen does not carry */
 .run-details h3 {
   margin: 0 0 6px;

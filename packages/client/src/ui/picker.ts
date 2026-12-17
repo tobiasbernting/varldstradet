@@ -106,9 +106,9 @@ export class Picker {
       });
       styleBtns.append(b);
     }
-    const name = h('input', { type: 'text', maxlength: '16', placeholder: T.name, autocomplete: 'off' });
+    const name = h('input', { type: 'text', maxlength: '16', placeholder: T.name, 'aria-label': T.name, autocomplete: 'off' });
     name.addEventListener('keydown', (e) => e.stopPropagation());
-    const play = h('button', null, T.play);
+    const play = h('button', { class: 'gold' }, T.play);
     const back = h('button', { class: 'alt' }, T.back);
     onTap(back, () => void this.show());
     onTap(play, async () => {

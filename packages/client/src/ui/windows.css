@@ -1,0 +1,100 @@
+/* Shared window treatment from Färdporten and the rune shop. Keep the HUD, bespoke
+   card layouts and the player's high-contrast palette independent of these colours. */
+html:not(.a11y-contrast) {
+  & :is(.picker, .panel:not(.run-panel, .saga-panel), .saga-panel:is(.journal, .family, .volva),
+        .run-panel:is(.map, .tree, .runor, .rest, .leave, .path)) {
+    --panel: #1b2354;
+    --panel-dark: #232b5c;
+    --ink: #f3ecd8;
+    --rim: #8f93c9;
+    --title: #ffe9b8;
+    --muted: #cdd0ee;
+    --depth: #090d22;
+    background: radial-gradient(ellipse at 50% 0%, #243066, #141a3c 55%, #0d1129);
+    color: var(--ink);
+    border-color: #c9a45a;
+    box-shadow: inset 0 0 0 2px var(--depth), 0 5px 0 var(--depth);
+
+    & :is(h1, h2, h3, .saga-head, .saga-chapter, .sect) {
+      font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+      color: var(--title);
+      text-shadow: 0 2px 0 #3a2a10;
+    }
+    & :is(.hint, .intro, .small, .help-intro, .talk-said, .saga-intro, .kennel-card small, .lbl span) {
+      color: var(--muted);
+    }
+
+    /* Secondary actions, toggles and primary actions. Keep the close and leave
+       controls red and preserve the frame and focus states on rune cards. */
+    & :is(button:not(.danger, .close, .runa-card), .card, .slot, .menu-tile .kb, .help-icon, .bubble-text) {
+      background: var(--panel-dark);
+      color: var(--ink);
+      border-color: var(--rim);
+      text-shadow: none;
+    }
+    & :is(button:not(.runa-card), .card):not(:active, .pad-focus, :focus-visible) {
+      box-shadow: 0 3px 0 var(--depth);
+    }
+    & :is(button.close, button.danger) {
+      color: #fff;
+      background: #882e37;
+      border-color: #fa9b93;
+      text-shadow: none;
+    }
+    & :is(button.on, button[aria-pressed='true'], .slot.selected, .card.last, .tnode.planted) {
+      background: #49365b;
+      border-color: #ffcf5a;
+      color: var(--title);
+      outline: 2px solid #ffcf5a;
+      outline-offset: -5px;
+    }
+    & :is(.menu-tile[aria-pressed='true'])::after { color: #ffcf5a; }
+    & :is(button.gold, button.go, .q-act button:not(.alt, .danger), .npc-actions button:not(.alt),
+          .tabs button:not([class]), .help-steps li::before) {
+      background: linear-gradient(#ffc65a, #f2a122);
+      color: #2b1a00;
+      border-color: #ffe3a1;
+    }
+    & :is(.card, button, .slot):is(:focus-visible, .pad-focus), & .slot.picked, & .tnode.sel {
+      outline: 3px solid #87eaff;
+      outline-offset: 1px;
+    }
+    & input[type='text'] {
+      min-height: var(--tap);
+      background: var(--depth);
+      border-color: var(--rim);
+      color: var(--ink);
+    }
+    & input::placeholder { color: var(--muted); }
+    & .swatch { border-color: var(--depth); }
+    & .swatch.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #f2a122; }
+    & .bubble-text::before { border-right-color: var(--rim); }
+    & .kennel-row + .help-intro { background: var(--panel); }
+
+    /* Journal, conversations and log. */
+    & :is(.log-list, .saga-lines) { background: var(--depth); }
+    & :is(.log-line.k-level, .saga-goal, .saga-quest, .saga-levels .lv, .treeinfo, .path-who .who) {
+      background: var(--panel-dark);
+      color: var(--ink);
+    }
+    & :is(.log-line.k-level, .q-reward, .ttl, .saga-dungeon .tag, .saga-levels .lv.next) { color: var(--title); }
+    & :is(.saga-quest.ready, .saga-dungeon.cleared, .path-who .who.done) { background: #1f4a2c; }
+    & :is(.saga-lines p:not(.now), .saga-dungeon .tx, .saga-dungeon .lore, .boss .title, .mob .kind) {
+      color: var(--muted);
+    }
+    & .saga-dungeon.sealed { opacity: 1; }
+    & .saga-meter { background: var(--depth); }
+    & .saga-meter i { background: #4163ac; }
+
+    /* Route details and choices outside the shop. */
+    & .run-details .detail, & .path-card {
+      background: var(--panel);
+      color: var(--ink);
+      border-color: var(--rim);
+    }
+    & .path-card.mine { border-color: #ffcf5a; }
+    & :is(.path-card .tx, .path-spells li) { color: var(--muted); }
+    & .path-card .for { background: var(--depth); color: var(--title); }
+    & :is(.detail.late .val, .tnode.poor .cost) { color: #ffb8a5; }
+  }
+}

@@ -987,8 +987,8 @@ device (`varldstradet.a11y` in local storage) and applied as classes and CSS var
   wardrobe), gamepad (Xbox, PlayStation and Switch layouts; the stick and d-pad move a highlight in menus, A selects, B closes; LT and
   Start put the highlight on the HUD's own buttons). In a fight X, Y, B and RB are spells 1 to 4 and LB the potion. Votes can be made
   with keys 1 to 3 in a Händelse and at the Köpman.
-- **The top of the screen and the menu.** The top right has three round buttons and no more, in the lobby and in a run alike
-  (`ui/hud.ts`): the Logg (it carries the unread dot), the map (out of a run the little map of where you are, in a run the map of the
+- **The top of the screen and the menu.** The top right has two round buttons and no more, in the lobby and in a run alike
+  (`ui/hud.ts`): the map (out of a run the little map of where you are, in a run the map of the
   road; the little map is then in the menu) and ☰ in the corner. ☰ opens the menu (`ui/hudmenu.ts`, a `.modal` like the others): big
   tiles, a picture and one word each, in groups: "Mina saker" (wardrobe, bag, emotes, the journal, and Möblera in your own house),
   "Hjälp och inställningar" (help, Förklara, settings, sound, fullscreen) and in a run "Färden" (the little map), with "Gå hem" apart
@@ -1005,10 +1005,10 @@ device (`varldstradet.a11y` in local storage) and applied as classes and CSS var
   round buttons out of one) and between the frames at the sides. The panels that stay up (boss bar, the vote on the way on, the "bring the window back" button, the note after a boss) dock in the
   same column (`.hud-center`) above the lane, so nothing is drawn over a message and a message never over a panel. Several messages stack
   (what does not fit waits), each stays by its length (never shortened by the calm screen) and waits while a window covers the screen. The
-  same call writes a line (time, kind picture and word, text, who) to the Logg window (`ui/log.ts`; key L, the 📜 button at the top right
-  with an unread dot, the help window, the gamepad through the HUD ring or the help). The last 300 lines are kept in memory and sessionStorage, nothing on the
+  same call writes a line (time, kind picture and word, text, who) to the Logg window (`ui/log.ts`; key L, the 📜 tile in ☰, without
+  an unread indicator, the help window, the gamepad through the HUD ring or the help). The last 300 lines are kept in memory and sessionStorage, nothing on the
   server; chat lines are in it too (filters Alla / Händelser / Chatt). In a run the top of the screen is one row (the run bar with the
-  three round buttons in it), the party's frames hang directly under it at the left, and world labels hide under HUD panels.
+  two round buttons in it), the party's frames hang directly under it at the left, and world labels hide under HUD panels.
 - **The HUD's budget** (`hud.css`, `ui/hudfit.ts`; aim: about a quarter of the screen, a third at most, the middle and the hero free, nothing
   over anything). Sizes come from the shorter side of the window, the text size (`--txt`) and the HUD size (`--hk` 0.85 / 1 / 1.2), never under
   the floors: spell buttons 66 px wide (the word Förklara at 16 px) by 52 px, 12 px apart; round buttons 48 px; "Slå" and "Spring" 72 / 64 px.
