@@ -23,6 +23,8 @@ export * from './mobpacks.ts';
 export * from './sagamap.ts';
 export * from './roomshape.ts';
 export * from './kits.ts';
+export type { BridgeTile, BridgeLook, BridgeOver } from './terrainengine.ts';
+export { specReady } from './terrainspecs.ts';
 export * from './sagasim.ts';
 export * from './paths.ts';
 export * from './runor.ts';

@@ -9,7 +9,7 @@ import { mobSkins, mobVariant } from './mobs.ts';
 import { DUNGEONS, SAGA_BOSSES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
 import { mobRoleName } from './sv.ts';
 import { edgeTiles, inRoom } from './roomshape.ts';
-import { MAP_H, MAP_W, STANDARD_MAP, TILE, type AnimalState, type Terrain, type WorldState } from './types.ts';
+import { MAP_H, MAP_W, STANDARD_MAP, TILE, WALL_TERRAIN, type AnimalState, type Terrain, type WorldState } from './types.ts';
 
 /** What is outside the rooms: rock nobody walks on (the sea around the temple, the starry sky under Bifrost). */
 export const SOLID: Record<DungeonId, Terrain> = { draug: 'rock', frost: 'rock', surt: 'basalt', hel: 'rock', dvarg: 'rock', orm: 'water', alv: 'rock', fenrir: 'rock', loke: 'space' };
@@ -270,6 +270,10 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
   const isFloor = (x: number, y: number): boolean => inBounds(STANDARD_MAP, x, y) && floor[tileIndex(STANDARD_MAP, x, y)]! > 0;
   for (let k = 0; k < floor.length; k++) if (floor[k]) T[k] = roomOf[k]! >= 0 && def.rooms[roomOf[k]!]!.kind === 'boss' ? def.bossFloor : def.floor;
 
+  // The terrain engine's ground (a run's stop): hazards, the deck of every bridge, patches, and the blockers standing in the rooms.
+  const terr = def.terrain;
+  if (terr) for (const t of terr.tiles) T[tileIndex(STANDARD_MAP, t.x, t.y)] = t.terrain;
+
   // Walls: every rock tile that touches the floor.
   for (let y = 0; y < MAP_H; y++)
     for (let x = 0; x < MAP_W; x++) {
@@ -306,6 +310,9 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
     mobHeals: 0,
   };
   world.saga = inst;
+  if (terr?.bridges.length) inst.bridges = terr.bridges.map((b) => ({ ...b }));
+  // (a blocker is an object that blocks, so the decor, the torches and the packs, which look for free tiles, keep clear of it)
+  if (terr) for (const b of terr.blockers) addObject(world, b.kind, b.x, b.y, { variant: (b.x * 7 + b.y * 13) % 2 });
 
   /** Closes corridor `li` with a gate where it meets room `ri`. */
   const gateAt = (li: number, ri: number, into: { x: number; y: number }[]): void => {
@@ -342,7 +349,7 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       }
     return false;
   };
-  const free = (x: number, y: number): boolean => isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined;
+  const free = (x: number, y: number): boolean => isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined && !WALL_TERRAIN.has(T[tileIndex(STANDARD_MAP, x, y)]!) && T[tileIndex(STANDARD_MAP, x, y)] !== 'bridge';
   const px = (t: number): number => t * TILE + TILE / 2;
 
   def.rooms.forEach((r, ri) => {

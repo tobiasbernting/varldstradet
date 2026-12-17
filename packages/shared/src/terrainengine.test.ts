@@ -123,7 +123,7 @@ describe('terrain engine: guarantees', () => {
 
   it('a spec with an impossible feature gives up after its draws and says so', () => {
     const grid = makeGrid('straight', 2);
-    const spec: TerrainSpec = { id: 'tight', tries: 5, bands: [{ kind: 'lava', scope: 'room', count: [1, 1], width: [2, 2], bridge: { look: 'iron', ground: 'forge' }, minRoom: 60 }] };
+    const spec: TerrainSpec = { id: 'tight', tries: 5, bands: [{ kind: 'lava', scope: 'room', count: [1, 1], width: [2, 2], bridge: { look: 'iron' }, minRoom: 60 }] };
     const res = run(grid, spec, 2);
     expect(res.failures.length).toBe(1);
     expect(res.tiles).toEqual([]);
@@ -131,7 +131,7 @@ describe('terrain engine: guarantees', () => {
   });
 
   it("refuses a band of walkable ground", () => {
-    const spec: TerrainSpec = { id: 'bad', bands: [{ kind: 'ice', scope: 'map', count: [1, 1], width: [2, 2], bridge: { look: 'iron', ground: 'forge' } }] };
+    const spec: TerrainSpec = { id: 'bad', bands: [{ kind: 'ice', scope: 'map', count: [1, 1], width: [2, 2], bridge: { look: 'iron' } }] };
     expect(() => run(makeGrid('hub', 1), spec, 1)).toThrow();
   });
 });

@@ -7,6 +7,7 @@ import { NEW_SAGA_MOBS } from './mobs.ts';
 import { PETS } from './pets.ts';
 import type { NodeKind } from './run.ts';
 import type { RoomShape } from './roomshape.ts';
+import type { BridgeTile, StopTerrain } from './terrainengine.ts';
 import type { Outfit, PlayerState, Terrain } from './types.ts';
 import type { LookOwn, LookWear } from './looks.ts';
 
@@ -789,6 +790,8 @@ export interface SagaDungeonDef {
   decor: string[];
   /** The monsters here are Loke's illusions: their animals get variant 1 (drawn ghostly and see-through). */
   illusions?: boolean;
+  /** The ground the terrain engine put on a run's stop (hazard tiles, bridge decks, patches) and the blockers it stands in the rooms. Left out: plain floor. */
+  terrain?: StopTerrain;
 }
 
 export const DUNGEONS: Record<DungeonId, SagaDungeonDef> = {
@@ -2201,6 +2204,8 @@ export interface SagaInstance {
   checkpoint: number;
   gate: { x: number; y: number }[];
   gateOpen: boolean;
+  /** The deck tiles of the stop's bridges (terrain `bridge`), each with its look, what it crosses and its place in the deck, for the client to draw. Left out: no bridges. */
+  bridges?: BridgeTile[];
   packs: SagaPack[];
   mobs: Record<number, SagaMob>;
   fighters: Record<string, SagaFighter>;

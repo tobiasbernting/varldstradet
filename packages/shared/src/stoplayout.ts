@@ -354,6 +354,8 @@ export interface LayoutInput {
   packs: number[][];
   /** The stop's streams: the first attempt draws from `streams.layout`. */
   streams?: StopStreams;
+  /** Start from this attempt of the layout stream (the terrain stage asks for the next one when none of its tries fits the rooms). Default 0. */
+  from?: number;
 }
 
 const idx = (x: number, y: number): number => y * MAP_W + x;
@@ -703,7 +705,7 @@ export function layoutStop(inp: LayoutInput): StopGeometry {
   if (layoutFaults.seeds.has(inp.seed)) throw new Error(`no layout for stop ${inp.node} of seed ${inp.seed} (forced by a test)`);
   const specs = roomSpecs(inp.kind, inp.guard);
   const why: string[] = [];
-  for (let a = 0; a < MAX_ATTEMPTS; a++) {
+  for (let a = inp.from ?? 0; a < MAX_ATTEMPTS; a++) {
     const rnd = a === 0 && inp.streams ? inp.streams.layout : mulberry32(hashInts(inp.seed, inp.node, LAYOUT_SALT, a));
     const r = attempt(inp, specs, rnd, a);
     if ('geo' in r) {

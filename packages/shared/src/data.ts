@@ -217,6 +217,10 @@ addO(O('saga_lavacrack', { solid: false, flat: true, breakWith: undefined, light
 // generic one is `landmark_base_<id>`; Surts smedja's own two are drawn already and wait for its kit.
 for (const id of DUNGEON_IDS) addO(O(`landmark_base_${id}`, { w: 4, h: 4, breakWith: undefined, light: true }));
 for (const id of ['landmark_surt_forge', 'landmark_surt_giant']) addO(O(id, { w: 4, h: 4, breakWith: undefined, light: true }));
+// Terrain engine blockers (plans/06-dungeon-layouts.md PR 4): objects the terrain options stand in the rooms. One with art on main is
+// registered here (solid, never built or broken); a spec may only use these kinds (`specReady` in terrainspecs.ts).
+for (const kind of ['blocker_coral', 'blocker_mirror', 'blocker_beam', 'blocker_spire', 'vent_surt']) addO(O(kind, { breakWith: undefined }));
+addO(O('blocker_web', { w: 2, h: 2, breakWith: undefined }));
 built('solruna', { light: true });
 built('yggdrasil', { light: true, interact: 'yggdrasil' });
 // Act II: the puzzle rooms' plates (variant 0 dark, 1 lit) and each new dungeon's things to see
