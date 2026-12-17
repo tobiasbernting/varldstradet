@@ -42,6 +42,8 @@ import {
 } from './run.ts';
 import { ROOM_PLANS, layoutStop, planFits, plansOf, roomSpecs, runeSlots, stopStreams, type RoomPlanId, type RunLook, type StopStreams } from './stoplayout.ts';
 import { KITS, type ChapterKit } from './kits.ts';
+import { pickSurvivorStop, survivorMode } from './survivor.ts';
+import { storySpec } from './storyspecs.ts';
 export { stopStreams, ROOM_PLANS, roomSpecs, plansOf, linksOf, runeSlots, layoutLog } from './stoplayout.ts';
 export type { RunLook, StopStreams, RoomPlanId, RoomSpec, StopGeometry } from './stoplayout.ts';
 import { STOP_INTROS, STOP_NAMES } from './sv.ts';
@@ -359,6 +361,7 @@ export function planStop(
   streams: StopStreams = stopStreams(seed, node.id, look),
   plan: RoomPlanId = plansOf(node.kind, false)[0]!,
   kit: ChapterKit = KITS[boss],
+  survivor = false,
 ): StopPlan {
   const rnd = mulberry32(hashInts(seed, node.id, 0x20ae));
   // (the two flips of the old layouts and the template pick are still drawn, so the pack counts of every seed stay what they were)
@@ -373,6 +376,7 @@ export function planStop(
   const n = (range: readonly number[]): number => randInt(rnd, range[0]!, range[1]!);
   drawLegacyTemplate(rnd, node.kind);
   const guard = mod.some((m) => m.guard);
+  const story = storySpec(boss, look.story);
   const specs = roomSpecs(node.kind, guard);
   const required: number[] = [];
   let packIndex = 0;
@@ -406,6 +410,9 @@ export function planStop(
     landmark: kit.landmarks[(node.row - 1) % kit.landmarks.length]!,
     packs: roomPacks.map((p) => (p ?? []).map((m) => m.length)),
     streams,
+    // what is going on (the Story roll): where the packs stand and what stands round them; the run's survivor kneels in an aftermath (PR 6)
+    story: { rule: story.rule, option: story.option, kit: story.kit },
+    survivor: survivor && story.rule === 'aftermath' && survivorMode(boss, look.story) === 'generic',
   });
   const { links, endRoom, gate } = geo;
   const rooms: SagaRoom[] = geo.rooms.map(({ pack: _pack, noPacks, ...r }, i) => ({ ...r, ...(roomPacks[i] ? { packs: roomPacks[i] } : noPacks ? { packs: [] } : {}) }));
@@ -505,7 +512,8 @@ export function generateRun(seed: number, opts: RunOptions): RunPlan {
   const kit = opts.kit ?? KITS[opts.boss];
   const guard = modifiers.some((id) => modifier(id)?.guard);
   const deck = dealDeck(seed, opts.boss);
-  const stops = dealStops(route, deck, guard, opts.boss, kit, (n, plan) => planStop(seed, n, opts.boss, modifiers, route.level, look, stopStreams(seed, n.id, look), plan, kit));
+  const survivorStop = pickSurvivorStop(seed, route.nodes);
+  const stops = dealStops(route, deck, guard, opts.boss, kit, (n, plan) => planStop(seed, n, opts.boss, modifiers, route.level, look, stopStreams(seed, n.id, look), plan, kit, n.id === survivorStop));
   const moves = pickMoves(rnd, opts.boss, replay);
   return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops, look, deck };
 }

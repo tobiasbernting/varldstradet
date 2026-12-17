@@ -217,6 +217,13 @@ addO(O('saga_lavacrack', { solid: false, flat: true, breakWith: undefined, light
 // generic one is `landmark_base_<id>`; Surts smedja's own two are drawn already and wait for its kit.
 for (const id of DUNGEON_IDS) addO(O(`landmark_base_${id}`, { w: 4, h: 4, breakWith: undefined, light: true }));
 for (const id of ['landmark_surt_forge', 'landmark_surt_giant']) addO(O(id, { w: 4, h: 4, breakWith: undefined, light: true }));
+// Story props of the run chapters' stops (plans/06 PR 6): a fire gives light, barricades and wreckage are lying about and never block.
+// The generic looks are `prop_*`, Surts smedja's own `prop_*_surt`; `prop_survivor` is only art (the survivor itself is a bound mob).
+for (const kit of ['', '_surt']) {
+  addO(O(`prop_fire${kit}`, { solid: false, breakWith: undefined, light: true }));
+  addO(O(`prop_barricade${kit}`, { w: 2, h: 1, solid: false, breakWith: undefined }));
+  addO(O(`prop_wreck${kit}`, { solid: false, flat: true, breakWith: undefined }));
+}
 built('solruna', { light: true });
 built('yggdrasil', { light: true, interact: 'yggdrasil' });
 // Act II: the puzzle rooms' plates (variant 0 dark, 1 lit) and each new dungeon's things to see

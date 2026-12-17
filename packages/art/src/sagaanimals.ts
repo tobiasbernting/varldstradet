@@ -3,6 +3,7 @@
 // friend stands in, Hugin and Munin, the Fenris pup, Sleipner and Gullinbursti. Spooky-cute: skulls grin, eyes are
 // big and round, nothing bleeds.
 import { Px, shade } from './px.js';
+import { propSurvivor } from './dungeonkit.ts';
 import { flame, halo, lump, pal, paint, shard, twinkle, type Pal } from './saga.ts';
 
 export type Draw = (p: Px, f: number, v?: number) => void;
@@ -325,6 +326,11 @@ function frusenVan(p: Px, f: number): void {
   p.rect(7, 7, 8, 8, '#d7a278').rect(8, 8, 2, 2, '#302d38').rect(12, 8, 2, 2, '#302d38');
   p.rect(6, 15, 10, 9, '#b4534e').rect(7, 24, 3, 3, '#604b45').rect(12, 24, 3, 3, '#604b45');
   isblock(p, f);
+}
+
+// The hurt traveller of a stop's aftermath (survivor.ts): the same figure as the `prop_survivor` art, a bound target to free.
+function bundenVandrare(p: Px, f: number): void {
+  p.blit(propSurvivor(f), 0, 0);
 }
 
 function isbjorn(p: Px, f: number): void {
@@ -2351,6 +2357,7 @@ export const SAGA_ANIMAL_SIZE: Record<string, { w: number; h: number }> = {
   eldhund: { w: 22, h: 16 },
   isblock: { w: 22, h: 28 },
   frusen_van: { w: 22, h: 28 },
+  bunden_vandrare: { w: 16, h: 20 },
   // the bosses: about twice as big, the frost giant the biggest
   gravvaktare: { w: 32, h: 40 },
   draugkung: { w: 34, h: 44 },
@@ -2430,6 +2437,7 @@ export const SAGA_DRAW: Record<string, Draw> = {
   eldhund,
   isblock,
   frusen_van: frusenVan,
+  bunden_vandrare: bundenVandrare,
   gravvaktare,
   draugkung,
   isbjorn,

@@ -62,14 +62,14 @@ export type StoryResult =
   | { ok: true; packs: PlacedPack[]; props: StoryProp[]; attempts: number }
   | { ok: false; reason: string; attempts: number };
 
-/** Packs' centres at least this far apart: today's lined-up packs stand `room length / (packs + 1)` apart, 3 to 4 tiles in a 12-tile room. */
-export const PACK_GAP = 4;
+/** Packs' centres at least this far apart: as close as PR 3's spots (3.5 tiles); their sight overlaps, which is what makes a room one fight. */
+export const PACK_GAP = 3.5;
 /** Nothing within this many tiles (Chebyshev) of a mouth, the spawn or a rune. */
 export const CLEAR_ZONE = 2;
 /** The path between mouths is this many tiles wide. */
 export const PATH_WIDTH = 3;
 export const FIRE_LIGHT = 6;
-export const MAX_ATTEMPTS = 60;
+export const MAX_ATTEMPTS = 24;
 
 const key = (x: number, y: number): number => (y + 64) * 256 + (x + 64);
 const cheb = (a: StoryPt, b: StoryPt): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -135,21 +135,27 @@ class Grid {
   /** Dijkstra from each mouth over the floor, preferring tiles with a full 3×3 of floor so the path stays three wide, then widen it. */
   private buildPath(): void {
     const { mouths } = this.room;
-    const goals = [...mouths, ...(this.room.keepClear ?? []).filter((k) => this.isFloor(k.x, k.y))];
-    if (mouths.length === 0 || goals.length < 2) return;
+    if (mouths.length === 0 || mouths.length + (this.room.keepClear ?? []).filter((k) => this.isFloor(k.x, k.y)).length < 2) return;
     const open = (x: number, y: number): boolean => this.isFloor(x, y) || mouths.some((m) => m.x === x && m.y === y);
     const wide = (x: number, y: number): boolean => {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!open(x + dx, y + dy)) return false;
       return true;
     };
     const cost = (x: number, y: number): number => (wide(x, y) ? 1 : 6);
-    const pairs: [StoryPt, StoryPt][] = [];
-    for (let i = 0; i < mouths.length; i++) {
-      for (let j = i + 1; j < mouths.length; j++) pairs.push([mouths[i]!, mouths[j]!]);
-      for (const k of this.room.keepClear ?? []) if (this.isFloor(k.x, k.y)) pairs.push([mouths[i]!, k]);
-    }
-    if (mouths.length === 1 && (this.room.keepClear ?? []).length === 0) return;
-    for (const [a, b] of pairs) {
+    // the doorways and keep-clear points are joined by a tree (each joins the nearest one already joined), not every pair: a room with three
+    // doorways keeps a Y of path instead of a triangle that would leave no floor for the packs
+    const nodes: StoryPt[] = [...mouths, ...(this.room.keepClear ?? []).filter((k) => this.isFloor(k.x, k.y))];
+    if (mouths.length === 1 && nodes.length === 1) return;
+    const joined: StoryPt[] = [nodes[0]!];
+    const rest = nodes.slice(1);
+    while (rest.length) {
+      let bi = 0;
+      let bj = 0;
+      let bd = Infinity;
+      rest.forEach((r, i) => joined.forEach((j, jj) => { const d = dist(r, j); if (d < bd) { bd = d; bi = i; bj = jj; } }));
+      const a = joined[bj]!;
+      const b = rest.splice(bi, 1)[0]!;
+      joined.push(b);
       const route = this.route(a, b, open, cost);
       if (!route) { this.pathFailed = true; continue; }
       for (const t of route) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) this.path.add(key(t.x + dx, t.y + dy));
@@ -261,49 +267,40 @@ const packOk = (placed: PlacedPack[], c: StoryPt): boolean => placed.every((p) =
 
 function attemptCamp(g: Grid, counts: number[], rnd: () => number): { packs: PlacedPack[]; props: StoryProp[] } | string {
   const centre = { x: g.room.x + g.room.w / 2, y: g.room.y + g.room.h / 2 };
-  const fires = g.tiles.filter((t) => g.pathDist(t, 4) >= 3);
-  if (fires.length === 0) return 'no room for a fire off the path';
-  // the fire near the middle of the room (its light reaches the whole ring), with a little chance of an off-centre one
-  const ranked = fires.map((t) => ({ t, s: dist(t, centre) + rnd() * 3 })).sort((a, b) => a.s - b.s || a.t.y - b.t.y || a.t.x - b.t.x);
+  // A camp is a tight ring (radius 3 to 4.5) round the fire, and the fire is the one that moves: it may stand anywhere off the
+  // way through, nearest the middle of the room first, so the ring has the room it needs. The packs never wander off to the corners.
+  const ranked = g.tiles.map((t) => ({ t, s: dist(t, centre) + rnd() * 4 })).sort((a, b) => a.s - b.s || a.t.y - b.t.y || a.t.x - b.t.x);
+  if (ranked.length === 0) return 'no room for a fire off the path';
   const a0 = rnd() * Math.PI * 2;
-  for (const { t: fire } of ranked.slice(0, 8)) {
+  const fireProp = (fire: StoryPt): StoryProp => ({ kind: 'fire', x: fire.x, y: fire.y, w: 1, h: 1, blocks: false, light: FIRE_LIGHT, variant: Math.floor(rnd() * 2) });
+  const n = counts.length;
+  for (const { t: fire } of ranked.slice(0, 60)) {
     g.taken.set(key(fire.x, fire.y), 'fire');
-    for (const radius of [3, 3.5, 4, 4.5, 5, 6]) {
-      const placed: PlacedPack[] = [];
-      let good = true;
-      for (let i = 0; i < counts.length && good; i++) {
-        const a = a0 + (i * Math.PI * 2) / counts.length + (rnd() - 0.5) * 0.4;
-        const c = { x: Math.round(fire.x + Math.cos(a) * radius), y: Math.round(fire.y + Math.sin(a) * radius) };
-        const members = packOk(placed, c) ? placeMembers(g, c, counts[i]!, 'm') : null;
-        if (!members) good = false;
-        else placed.push({ x: c.x, y: c.y, members });
+    for (const radius of [3, 3.5, 4, 4.5, 5]) {
+      // a ring of n packs needs chords of PACK_GAP: the radius must at least allow that
+      if (n > 1 && 2 * radius * Math.sin(Math.PI / n) < PACK_GAP - 0.3) continue;
+      for (const rot of [0, 0.4, -0.4, 0.8, -0.8, 1.2]) {
+        const placed: PlacedPack[] = [];
+        let good = true;
+        for (let i = 0; i < n && good; i++) {
+          const base = a0 + rot + (i * Math.PI * 2) / n;
+          let done = false;
+          for (const da of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1]) {
+            const c = { x: Math.round(fire.x + Math.cos(base + da) * radius), y: Math.round(fire.y + Math.sin(base + da) * radius) };
+            if (!packOk(placed, c)) continue;
+            const members = placeMembers(g, c, counts[i]!, 'm');
+            if (members) { placed.push({ x: c.x, y: c.y, members }); done = true; break; }
+          }
+          if (!done) good = false;
+        }
+        if (good) return { packs: placed, props: [fireProp(fire)] };
+        for (const p of placed) release(g, p.members);
       }
-      if (good) return { packs: placed, props: [{ kind: 'fire', x: fire.x, y: fire.y, w: 1, h: 1, blocks: false, light: FIRE_LIGHT, variant: Math.floor(rnd() * 2) }] };
-      for (const p of placed) release(g, p.members);
     }
-    // the ring will not close (a narrow cave): stand each pack at any free spot about four tiles from the fire instead
-    const loose: PlacedPack[] = [];
-    const spots = g.tiles
-      .filter((t) => dist(t, fire) >= 2.5 && dist(t, fire) <= 8)
-      .map((t) => ({ t, s: Math.abs(dist(t, fire) - 4.5) + rnd() * 2 }))
-      .sort((a, b) => a.s - b.s || a.t.y - b.t.y || a.t.x - b.t.x);
-    for (let i = 0; i < counts.length; i++) {
-      let at: StoryPt | undefined;
-      let members: StoryPt[] | null = null;
-      for (const { t } of spots) {
-        if (!packOk(loose, t)) continue;
-        members = placeMembers(g, t, counts[i]!, 'm');
-        if (members) { at = t; break; }
-      }
-      if (!at || !members) break;
-      loose.push({ x: at.x, y: at.y, members });
-    }
-    if (loose.length === counts.length) return { packs: loose, props: [{ kind: 'fire', x: fire.x, y: fire.y, w: 1, h: 1, blocks: false, light: FIRE_LIGHT, variant: Math.floor(rnd() * 2) }] };
-    for (const p of loose) release(g, p.members);
     g.taken.delete(key(fire.x, fire.y));
   }
   g.taken.clear();
-  return 'the ring does not fit round the fire';
+  return 'the ring does not fit round any fire';
 }
 
 function attemptGuard(g: Grid, counts: number[], rnd: () => number): { packs: PlacedPack[]; props: StoryProp[] } | string {
@@ -339,10 +336,7 @@ function attemptGuard(g: Grid, counts: number[], rnd: () => number): { packs: Pl
         if (fence.some((f) => Math.abs(f.x - s.x) < 3 && Math.abs(f.y - s.y) < 2)) continue;
         if (placeProp(g, s)) fence.push(s);
       }
-      if (fence.length === 0) {
-        release(g, members);
-        continue;
-      }
+      // (a barricade is the decoration of the doorway: a pack with no room for one still stands; the room needs one somewhere, checked below)
       placed.push({ x: t.x, y: t.y, members });
       props.push(...fence);
       done = true;
@@ -353,6 +347,7 @@ function attemptGuard(g: Grid, counts: number[], rnd: () => number): { packs: Pl
       return `no spot for pack ${i + 1} at its doorway`;
     }
   }
+  if (props.length === 0) { g.taken.clear(); return 'no room for a barricade'; }
   return { packs: placed, props };
 }
 
