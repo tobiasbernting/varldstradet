@@ -500,6 +500,11 @@ html body .hud-right {
   border: 2px solid #c8a95a;
   border-radius: 14px;
 }
+/* where you are (a house, a holme) and the 🧭 Hem button: light, so the dark text reads */
+.hud-chips .chip.house {
+  background: #f1dfb8;
+  color: #2b2419;
+}
 /* the arrow to the arch (only while the next step is a run) */
 .hud-arch {
   position: absolute;

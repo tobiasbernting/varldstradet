@@ -15,6 +15,10 @@ import {
   devWarp,
   enterHouse,
   homeKey,
+  holmeKey,
+  enterHolme,
+  inviteHome,
+  toggleGate,
   pickUpFurniture,
   setStandLook,
   equipLook,
@@ -530,6 +534,14 @@ export class Game {
           changes = enterHouse(this.world, pid, of);
           if (changes.length) this.store.noteArea?.(homeKey(of));
         } else if (msg.a === 'pick') changes = tagArea(pickUpFurniture(w, pid, Math.floor(msg.x), Math.floor(msg.y)), areaK);
+        break;
+      case 'holme':
+        if (msg.a === 'visit') {
+          const of = typeof msg.of === 'string' ? msg.of : pid;
+          changes = enterHolme(this.world, pid, of);
+          if (changes.length) this.store.noteArea?.(holmeKey(of));
+        } else if (msg.a === 'invite' && typeof msg.to === 'string') changes = inviteHome(this.world, pid, msg.to);
+        else if (msg.a === 'gate') changes = toggleGate(this.world, pid);
         break;
       case 'look':
         // Garderoben: a look on or off (free, instant), or one on a gear stand of the player's house

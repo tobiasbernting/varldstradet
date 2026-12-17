@@ -317,7 +317,7 @@ export class View implements HudTarget {
       if (this.uiOpen) return;
       const w = this.screenToWorld(x, y);
       if (this.sagaFx?.pick(w.x, w.y)) attackTarget();
-      else this.actAt(tileOf(w.x), tileOf(w.y), true);
+      else if (!this.heroAt(w.x, w.y)) this.actAt(tileOf(w.x), tileOf(w.y), true);
     };
     const presses = new TouchPress(select, (x, y) => this.hold(x, y, Infinity), touchFeedback());
     gameEl.addEventListener('pointerdown', (e) => {
@@ -818,6 +818,21 @@ export class View implements HudTarget {
     const free = (x: number, y: number): boolean => !zones.some((zn) => zn.kind !== 'orb' && Math.hypot(x - zn.x, y - zn.y) <= zn.r * TILE + 10);
     for (const [dx, dy] of [[-30, 10], [30, 10], [-44, -6], [44, -6], [-30, 34], [30, 34], [-60, 16], [60, 16]] as const) if (free(me.x + dx, me.y + dy)) return { wx: me.x + dx, wy: me.y + dy };
     return null;
+  }
+
+  /** A tap on another hero in the town or on a holme opens their card (visit their holme, invite them home: ui/menus.ts). */
+  private heroAt(wx: number, wy: number): boolean {
+    if (this.saga || !this.world || (this.area !== 'farm' && !this.area.startsWith('holme:'))) return false;
+    const me = myPlayer();
+    for (const p of Object.values(this.world.players)) {
+      if (p.id === me?.id || p.bot || !p.online || (p.area ?? 'farm') !== this.area) continue;
+      // a hero stands on their feet: the body is the 16 by 24 above the spot
+      if (Math.abs(wx - p.x) <= 9 && wy <= p.y + 6 && wy >= p.y - 22) {
+        document.dispatchEvent(new CustomEvent('vt:hero', { detail: p.id }));
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Mark the monster under a stationary touch without selecting it. */

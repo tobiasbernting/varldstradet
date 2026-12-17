@@ -6,6 +6,11 @@ import {
   createPlayer,
   generateTown,
   adoptPet,
+  enterHolme,
+  enterHouseFromHolme,
+  inviteHome,
+  mayVisit,
+  toggleGate,
   nameAnimal,
   T,
   getArea,
@@ -124,5 +129,81 @@ describe('the holme', () => {
     settle(farm);
     expect(a.area).toBe('farm');
     expect(Object.values(farm.animals).filter((x) => x.owner === a.id)).toHaveLength(1);
+  });
+});
+
+describe('visiting', () => {
+  function two(): { farm: WorldState; a: PlayerState; b: PlayerState } {
+    const { farm, a } = town();
+    const b = createPlayer(farm, 'Bo', look);
+    setOnline(farm, b.id, true);
+    return { farm, a, b };
+  }
+  const opened = (out: Change[], to: string, ui: string) => out.some((c) => c.t === 'open' && c.to === to && c.ui === ui);
+
+  it('the end of Bifrost opens the picker when there is a holme to visit (once per arrival); a hero alone goes straight home', () => {
+    const { farm, a } = two();
+    stand(a, 32, mapH(farm) - 2);
+    expect(opened(settle(farm), a.id, 'holmar')).toBe(true);
+    expect(a.area).toBe('farm');
+    expect(opened(settle(farm), a.id, 'holmar')).toBe(false);
+    // Bo's gate shut: nobody to visit, so home at once
+    const b = Object.values(farm.players).find((p) => p.id !== a.id)!;
+    toggleGate(farm, b.id);
+    stand(a, 32, 50);
+    settle(farm);
+    stand(a, 32, mapH(farm) - 2);
+    settle(farm);
+    expect(a.area).toBe(holmeKey(a.id));
+  });
+
+  it('visits an open holme, also while its owner is away; the owner hears of it; the chest is theirs, the house may be looked at', () => {
+    const { farm, a, b } = two();
+    setOnline(farm, a.id, false);
+    const out = enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    expect(out.some((c) => c.t === 'toast' && c.to === b.id && c.text.includes('Astrids holme'))).toBe(true);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
+    stand(b, chest.x, chest.y + 1);
+    const tried = performAction(holme, b.id, chest.x, chest.y, ctx());
+    expect(tried.some((c) => c.t === 'open')).toBe(false);
+    expect(tried.some((c) => c.t === 'toast' && c.text.includes('Astrids holme'))).toBe(true);
+    // in through the longhouse to Astrid's house, and out onto her holme again
+    stand(b, HOLME_DOOR.x0, HOLME_DOOR.y);
+    expect(enterHouseFromHolme(farm, b.id).length).toBeGreaterThan(0);
+    expect(b.area).toBe(homeKey(a.id));
+    leaveHouse(farm, b.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    // the owner online hears of a guest
+    setOnline(farm, a.id, true);
+    stand(b, 32, 1);
+    settle(farm);
+    expect(b.area).toBe('farm');
+    expect(enterHolme(farm, b.id, a.id).some((c) => c.t === 'toast' && c.to === a.id)).toBe(true);
+  });
+
+  it('Grinden shuts the holme to all but the invited; the owner turns it at the gate', () => {
+    const { farm, a, b } = two();
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const gate = Object.values(holme.objects).find((o) => o.kind === 'yard_gate')!;
+    stand(a, gate.x, gate.y + 1);
+    performAction(holme, a.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBe('invite');
+    expect(mayVisit(farm, b.id, a.id)).toBe(false);
+    expect(enterHolme(farm, b.id, a.id).some((c) => c.t === 'toast' && c.to === b.id)).toBe(true);
+    expect(b.area).toBe('farm');
+    const invite = inviteHome(farm, a.id, b.id);
+    expect(invite).toContainEqual({ t: 'open', to: b.id, ui: 'holmeInvite', from: a.id });
+    enterHolme(farm, b.id, a.id);
+    expect(b.area).toBe(holmeKey(a.id));
+    // a visitor cannot turn someone else's gate
+    stand(b, gate.x, gate.y + 1);
+    performAction(holme, b.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBe('invite');
+    stand(a, gate.x, gate.y + 1);
+    performAction(holme, a.id, gate.x, gate.y, ctx());
+    expect(a.holmeGate).toBeUndefined();
   });
 });

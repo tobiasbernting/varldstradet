@@ -40,7 +40,7 @@ export type Change =
   | { t: 'player'; id: string; player: PlayerState | null }
   | { t: 'day'; day: number }
   | { t: 'toast'; to: string | null; text: string }
-  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal'; id?: number; npc?: string }
+  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal' | 'holmar' | 'holmeInvite'; id?: number; npc?: string; from?: string }
   | { t: 'quests'; quests: Quest[] }
   | { t: 'fx'; x: number; y: number; kind: 'heart' | 'sparkle' | 'water' | 'chop' | 'poof' | 'coin' | 'hit' | 'arrow' | 'rocket' | 'boom' | 'splash' | 'lasso' | 'honk'; area?: string; from?: { x: number; y: number } }
   /** 2D game: someone said something. `old` marks history sent to a player who just came online. */
@@ -135,6 +135,10 @@ export type ClientMsg =
    * pick a piece of furniture up into the bag (and select it, so a tap on the floor puts it down again). */
   | { t: 'house'; a: 'enter'; of?: string }
   | { t: 'house'; a: 'pick'; x: number; y: number }
+  /** Holmar: go to a hero's holme (`of` left out: your own), invite a hero home, or turn your Grinden (Öppen ⇄ Bara inbjudna). */
+  | { t: 'holme'; a: 'visit'; of?: string }
+  | { t: 'holme'; a: 'invite'; to: string }
+  | { t: 'holme'; a: 'gate' }
   /** Röstprat: pick up (want voice) or hang up; make this device the room's speaker; move to a room of your own,
    * back to the automatic room, or into another player's room; a WebRTC signal to another speaker; speaking or not. */
   | { t: 'voice'; a: 'join' }

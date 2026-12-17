@@ -902,7 +902,16 @@ where you come in from the north and keep walking down; walking back up its Bifr
 the longhouse's door goes into your house (7.2), and leaving the house puts you back in front of it. Every house has Sagaboken, a carved lectern fixed by the back wall
 (`saga_lectern`), that opens Sagan on its own. Klädkistan shows only
 your clothes (Kläder and Samling). Hundkojan gives a hero without a pet their first one, free and once (a dog or a cat), and
-after that shows only your pets. Nothing on a holme can be changed yet, and only its owner can get there.
+after that shows only your pets. Nothing on a holme can be changed yet.
+
+**Visiting.** At the end of the town's Bifrost a picker opens when there is another holme you may visit: "Hem till min
+holme" first, then every hero whose gate is open, those playing now first (`holmar`). With nobody to visit you walk straight
+home. Tapping another hero in the town or on a holme opens their card: "Hälsa på" goes to their holme, "Bjud hem" asks them
+"Sara bjuder hem dig!" with Ja and Inte nu (`holmeInvite`). Grinden on your holme turns your gate between Öppen (the default:
+anyone may come, also while you are away) and Bara inbjudna; an invitation lets that hero through until the server restarts
+(`mayVisit`). A visitor looks, goes into the longhouse to look at the house (7.2), and leaves over Bifrost; Klädkistan,
+Hundkojan and Grinden answer only their owner. The owner hears when a guest arrives. The 🧭 Hem chip takes you home in one tap
+from the town or someone else's holme.
 
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
