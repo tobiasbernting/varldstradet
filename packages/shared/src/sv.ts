@@ -1393,6 +1393,8 @@ export const HOUSE_T = {
   trophyNew: 'Du fick en trofé: {boss}! Ställ den i ditt hus.',
   trophyHome: 'Din ryggsäck är full, så trofén {boss} står redan i ditt hus!',
   trophyUp: 'Din trofé {boss} blev finare: {level}!',
+  // plan 5 · loot and run end (several trophies at the end of a run are one line)
+  trophiesNew: '{n} nya troféer. Ställ dem i ditt hus.',
   standPut: 'Du ställde {item} på stället.',
   standTake: 'Du tog tillbaka {item}.',
   standNone: 'Klara en färd så får du coola saker att ställa här. Du kan också hålla i ett vapen, en sköld eller en amulett.',
@@ -1644,6 +1646,23 @@ export const LOOK_T = {
   lootTitle: 'Ny titel: {title}',
   lootWear: 'Ta på nu',
   lootWearing: '✓ På',
+  // plan 5 · loot and run end (one celebration, then one summary card)
+  lootRevealOutfit: 'Ny dräkt · sparad i garderoben',
+  lootRevealPiece: 'Ny del · sparad i garderoben',
+  lootRevealStage: 'Din hjälte med {piece}',
+  lootWearLater: 'Ta på senare',
+  lootSkip: 'Hoppa över',
+  lootSummaryHead: 'Det här fick du',
+  lootKeep: 'Följer med hem',
+  lootGone: 'Försvinner när färden slutar',
+  lootPetFor: 'Till {pet}',
+  lootStars: 'Stjärnor',
+  sumSteps: '{n} steg',
+  sumSpirits: '{n} sagoande',
+  sumWay: 'Vägen ni gick',
+  sumSeeds: 'sagafrön',
+  sumSeedsFrom: '{run} från färden · {seeds} från {silver} silver',
+  sumGone: 'Runor och lagets silver stannar i färden.',
 };
 
 // ---------------------------------------------------------------------------
