@@ -6,9 +6,25 @@
 recognise a rune, a potion or a chest by its picture before they read a word. Text explains the picture; it does not
 replace it.
 
-**Status.** Plan only. An external UX review produced three HTML prototypes; the third ("V3", 32 screens) is the visual
-reference. It is not in the repository yet: put it in `gameplay-review/ui-v3/` before phase 1 starts, so changes can be
-compared against it.
+**Status.** Plan only. An external UX review produced three HTML prototypes. The third,
+[V3](../gameplay-review/ui-v3/V3.html) (32 screens, open it in a browser and pick a screen from the dropdown), is the
+visual reference. Its art is the game's own `@art` sprites. Screen numbers below (V3 #09 etc.) refer to that dropdown.
+
+## Where V3 and this plan disagree
+
+V3 is the look. Where it drops a function, this plan wins.
+
+| V3 screen | Keep from V3 | Change before building |
+| --- | --- | --- |
+| #09 Combat | Route chip, party frames with *Väck!*, six round numbered slots, Spring and big sword button, joystick, **?** instead of Förklara | There's no objective or message lane at all: keep one banner. Put the combo pips back on slot 1 and Slå, not in a separate top chip. *Märk* is a permanent button: make it contextual (long press stays). Bring back the pet button and the voice/mic state. |
+| #03 Gården | Objective chip (*Prata med Sigrun*), Karta · Kläder · Meny, Prata · Väska | Drop the permanent *Till porten* button; point to the arch only when the objective is to start a run. Keep the pet and emote shortcuts. |
+| #01 Rune pick | Three illustrated cards, colour per rarity, exact numbers | Add the *Dig* / *Hela laget* tag. Rarity also as a word or shape, not colour alone. Add a way to see your current runor. |
+| #02 Route vote | Illustrated rings, vote count per ring, Hirdmannen's vote shown | Show each friend's avatar on their ring. |
+| #10 Shop | *Runor · Varor* tabs, team silver in the header, prices on cards | Tag every card *Dig* or *Hela laget*. Show stock and sharpening. |
+| #22 Confirm purchase | Cost, balance, what's left | Ask only when team silver is spent. |
+| #07 / #08 / #25 Färdporten | Portal with hero and pet, *Ändra val* · *Starta färden* | The summary is plain text. Make it a row of icons that each open their picker (#25 is a good picker). |
+| #04 / #05 Wardrobe | Seven slots around the hero, item strip, *Bara utseendet ändras* | Keep *Samling* as a tab, not an eighth slot. |
+| #16 / #17 Loot, homecoming | Big reveal, pieces listed, *Ta på nu* / *Ta på senare* | Several rewards at once go into one summary, with a skip. |
 
 ## Principles
 
@@ -48,7 +64,7 @@ The review flagged these as gaps in the prototypes. Each is an acceptance check.
 - [ ] Resolve the Tab conflict on paper: Tab is target in a run (`run.ts`) and inventory outside (`main.ts`). Keep both,
       and add 6 as a second target key.
 
-## 5.1 Combat HUD (highest priority)
+## 5.1 Combat HUD (highest priority) · V3 #09, #15, #30
 
 The current screenshot shows, at once: a ten-step route strip, timer, stars, silver, seeds, Logg, map, menu, three party
 frames, your own health twice, four stacked messages plus a Hugin card, a horn chip, eight bar buttons, Spring, Slå, and
@@ -72,9 +88,9 @@ three round buttons bottom left.
 - [ ] Three button tiers (gold primary, framed secondary, icon-only), one window frame, one close button position.
 - [ ] Icon set: every rune, item, spell, destination and pet has an `@art` sprite. Emoji only as fallback.
 - [ ] Tag component for *Dig* / *Hela laget* / *Lagets silver*.
-- [ ] Dark Nordic palette from V3, checked for 4.5:1 contrast.
+- [ ] Dark Nordic palette, serif titles and gold primary button from V3, checked for 4.5:1 contrast.
 
-## 5.3 Stops during a run
+## 5.3 Stops during a run · V3 #01, #02, #10–#14, #16, #22, #23
 
 - [ ] **Rune pick:** three illustrated cards with rarity, exact numbers and the *Dig / Hela laget* tag. Test tap-to-choose
       against tap-to-inspect-then-confirm with children before choosing. A button shows your current runor.
@@ -85,7 +101,7 @@ three round buttons bottom left.
       Mark what is permanent and what ends with the run. Keep the return countdown.
 - [ ] Combat bar and route hidden during these screens; party frames and readiness stay.
 
-## 5.4 Gården and Färdporten
+## 5.4 Gården and Färdporten · V3 #03, #07, #08, #18, #25
 
 - [ ] Gården top bar: one short objective and the menu. Weather and time as small passive icons.
 - [ ] No permanent "Till porten" button; an arrow points to the arch when the objective is to start a run.
@@ -93,13 +109,13 @@ three round buttons bottom left.
       icon opening its own picker. *Ändra val* and *Starta färden*. Remember the last choices per hero
       (difficulty already does, see [1.1](01-first-adventure.md)).
 
-## 5.5 Wardrobe, pets, house
+## 5.5 Wardrobe, pets, house · V3 #04–#06, #20, #21, #28
 
 - [ ] Wardrobe: large hero on a platform, seven slots around it, try before equipping. Tabs *Kläder · Samling · Djur*.
 - [ ] Locked items, rarity progress and set completion live in *Samling*, not in everyday dressing.
 - [ ] Kennel: choose the animal by seeing it, then dress it.
 
-## 5.6 Help
+## 5.6 Help · V3 #19, #24, #26, #27, #29, #31, #32
 
 - [ ] Replace long help windows with short contextual cards, one at a time, using the existing Hugin lessons.
 
