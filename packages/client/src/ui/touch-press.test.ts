@@ -40,3 +40,24 @@ describe('touch press classification', () => {
     expect(hold).toHaveBeenCalledOnce();
   });
 });
+
+describe('a long press on an action-bar slot explains it', () => {
+  it('a hold at the configured threshold opens the card, a tap before it casts', () => {
+    vi.useFakeTimers();
+    for (const threshold of HOLD_CHOICES) {
+      const cast = vi.fn(), explain = vi.fn();
+      const press = new TouchPress(cast, explain);
+      press.down(1, 5, 5, threshold, 12);
+      vi.advanceTimersByTime(threshold - 1);
+      expect(explain).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(explain).toHaveBeenCalledTimes(1);
+      press.up(1, 5, 5);
+      expect(cast).not.toHaveBeenCalled();
+      press.down(2, 5, 5, threshold, 12);
+      vi.advanceTimersByTime(threshold - 1);
+      press.up(2, 5, 5);
+      expect(cast).toHaveBeenCalledTimes(1);
+    }
+  });
+});

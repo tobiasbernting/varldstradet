@@ -2,7 +2,7 @@
 // an interrupt goes for, and what the settings let the juice do.
 import { describe, expect, it } from 'vitest';
 import { CLASSES, CLASS_IDS, GCD_MS, MOB_FLAG, SPELLS, SPEND_MUL } from '@varldstradet/shared';
-import { HIT_STOP, PIP_NOTES, PRIMER, castFill, castToStop, comboPrimed, hitStopMs, interruptOf, isReaction, juiceOf, newPips, pipCells, poofCount, primerHint, shakeOf, spendClass, spendView, waitOf, type SpendCtx } from './fight.ts';
+import { FIGHT_SLOTS, HIT_STOP, PIP_NOTES, PRIMER, castFill, castToStop, comboPrimed, fightSlotOfKey, hitStopMs, interruptOf, isReaction, juiceOf, newPips, pipCells, poofCount, primerHint, shakeOf, spendClass, spendView, waitOf, type SpendCtx } from './fight.ts';
 
 const ctx = (o: Partial<SpendCtx> = {}): SpendCtx => ({ cls: 'krigare', pips: 0, targetFlags: 0, taunted: false, ringFriend: false, ...o });
 
@@ -165,5 +165,15 @@ describe('juice obeys the settings', () => {
     expect(poofCount(juiceOf(on, 'full'), true)).toBe(8);
     expect(poofCount(juiceOf(on, 'full'), false)).toBeLessThanOrEqual(8);
     expect(poofCount(juiceOf(on, 'reduced'), true)).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('the action bar keys', () => {
+  it('1–4 are the abilities, 5 the potion and 6 the next target', () => {
+    expect(['1', '2', '3', '4', '5', '6'].map(fightSlotOfKey)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(FIGHT_SLOTS).toBe(6);
+  });
+  it('knows no other key (Tab is handled apart, 7 and 8 are the hotbar outside a fight)', () => {
+    for (const k of ['0', '7', '8', '9', 'Tab', 'r', '', '10']) expect(fightSlotOfKey(k)).toBeNull();
   });
 });
