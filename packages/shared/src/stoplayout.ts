@@ -2,9 +2,41 @@
 // what opens the gate before it. Pure functions of the stop's kind and the few dice `planStop` has drawn (the flip, the biome
 // template); no random stream of its own, so the draws of `planStop` stay in the order they always had. `planStop` (runmap.ts)
 // walks the rooms in order and fills each room's packs from the table named by its `pack` slot.
+import { hashInts, mulberry32 } from './rng.ts';
 import { MAP_H, MAP_W } from './types.ts';
 import type { SagaRoomKind } from './saga.ts';
 import { BOSS_STOP, MINI_STOP, REST_STOP, ZONE_TEMPLATES, type NodeKind, type RunBiome, type ZoneRoom } from './run.ts';
+
+/** One option (0, 1 or 2) of each of the run's three rolls: the hazard's state, the light and weather, and what is going on. */
+export interface RunLook {
+  terrain: 0 | 1 | 2;
+  atmosphere: 0 | 1 | 2;
+  story: 0 | 1 | 2;
+}
+
+/** Salts of the per-stop streams (plans/06-dungeon-layouts.md 6.2). Each is mixed with the run seed and the stop's id. */
+export const LAYOUT_SALT = 0x1a70;
+export const TERRAIN_SALT = 0x7e44;
+export const STORY_SALT = 0x5707;
+
+/** The streams of one stop's new generator (PR 3 onward): none of them is read yet, and none of them moves a draw of `planStop`. */
+export interface StopStreams {
+  /** Rooms and corridors. It does not depend on the rolls, so re-rolling one keeps the rooms where they are. */
+  layout: () => number;
+  /** Hazard tiles, bridges, blockers; salted with the terrain option. */
+  terrain: () => number;
+  /** Pack spots, props, the survivor; salted with the story option. */
+  story: () => number;
+}
+
+/** Fresh streams for a stop. Each call returns new generators, so a stage may be run again from its start. */
+export function stopStreams(seed: number, node: number, look: RunLook): StopStreams {
+  return {
+    layout: mulberry32(hashInts(seed, node, LAYOUT_SALT)),
+    terrain: mulberry32(hashInts(seed, node, TERRAIN_SALT, look.terrain)),
+    story: mulberry32(hashInts(seed, node, STORY_SALT, look.story)),
+  };
+}
 
 export interface Rect {
   x: number;
@@ -53,6 +85,8 @@ export interface LayoutInput {
   bossHall: { w: number; h: number };
   /** The replay modifier `vakten`: the mid-boss guards the boss's hall. */
   guard: boolean;
+  /** The stop's new streams (layout, terrain, story). Not read until the new generator (PR 3); the geometry still draws nothing itself. */
+  streams?: StopStreams;
 }
 
 /** Mirrors a room left-right and/or top-bottom on the 64 × 64 map. */

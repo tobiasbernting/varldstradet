@@ -6,13 +6,13 @@ import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, TILE, buildStop, generateRun, type DungeonId, type RunLevel } from './index.ts';
 
-/** JSON with sorted keys, so the hash does not depend on the order the fields were written in. */
+/** JSON with sorted keys, so the hash does not depend on the order the fields were written in. The `look` fields (PR 2) are left out: they are new data, not a change to the stops, so the captured hashes stay as they were. */
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
     return `{${Object.keys(o)
-      .filter((k) => o[k] !== undefined)
+      .filter((k) => o[k] !== undefined && k !== 'look')
       .sort()
       .map((k) => `${JSON.stringify(k)}:${stable(o[k])}`)
       .join(',')}}`;
