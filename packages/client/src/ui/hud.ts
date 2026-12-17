@@ -1,5 +1,5 @@
 // HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
-import { A11Y_T, GARDEN_T, HOTBAR_SIZE, HOUSE_T, LOBBY, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, TILE, areaName, fmt, houseTitle, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
+import { A11Y_T, GARDEN_T, HOTBAR_SIZE, HOUSE_T, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
 import { Minimap } from './minimap.ts';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
@@ -63,7 +63,7 @@ export class Hud {
     // the season, the weather) and, only when they apply, hearts, whose house it is and the pizza power
     this.chips = h('div', { class: 'hud-chips' });
     this.top = h('div', { class: 'hud-top' }, h('div', { class: 'hud-obj' }), this.chips);
-    // the arrow that points to the arch while the next step is a run (never a button of its own: the arch is the button)
+    // the arrow that points to the place of the objective the chip names (never a button of its own)
     this.arch = h('div', { class: 'hud-arch', hidden: true, role: 'img', 'aria-label': GARDEN_T.archArrow }, h('span', { class: 'ar', 'aria-hidden': 'true' }, '➤'), h('span', { class: 'wd', 'aria-hidden': 'true' }, GARDEN_T.archWord));
     this.hotbar = h('div', { class: 'hotbar' });
     this.heldName = h('div', { class: 'hud-name' });
@@ -152,7 +152,10 @@ export class Hud {
     // nothing to hold (no tools any more): no bar either
     const hasStuff = me.inventory.slice(0, HOTBAR_SIZE).some(Boolean);
     this.hotbar.hidden = !hasStuff;
-    for (let i = 0; hasStuff && i < HOTBAR_SIZE; i++) {
+    // plan 5.1: only the slots in use and one empty one after them (to put something in); the keys 1–8 and LB/RB still count all eight
+    const lastUsed = me.inventory.slice(0, HOTBAR_SIZE).reduce((n, st, i) => (st ? i + 1 : n), 0);
+    const shown = Math.min(HOTBAR_SIZE, Math.max(lastUsed + 1, me.selected + 1));
+    for (let i = 0; hasStuff && i < shown; i++) {
       const s = me.inventory[i] ?? null;
       this.hotbar.append(
         slotEl(s, {
@@ -207,25 +210,21 @@ export class Hud {
   }
 
   /**
-   * The arrow to the arch (plan 5.4): there while the next step in the saga is a run, you are out in Gården and the arch is not right
-   * beside you. It points the way, at the edge of the screen; once the arch is on the screen it stands under it. The hero is drawn at the
-   * middle of the screen, so the way from there is the way to the arch.
+   * The arrow to the objective's place (plan 5.4): the SAME target the chip names (Völvan, the arch, the villager to hand in to), so a child
+   * has one goal at a time. It shows only when the place is off the screen (then at the edge, pointing the way) or far from the hero (then
+   * under the place); close by there is nothing to point at, and a step with no one place (a task out in the world) has no arrow. The hero
+   * is drawn at the middle of the screen, so the way from there is the way to the target.
    */
   private placeArch(): void {
     const me = myPlayer();
-    const want = !!me && me.area === 'farm' && !myRun() && currentObjective(me).kind === 'run';
-    const dx = want ? (LOBBY.arch.x + 1.5) * TILE - me.x : 0;
-    const dy = want ? (LOBBY.arch.y + 1) * TILE - me.y : 0;
+    const target = me && me.area === 'farm' && !myRun() ? currentObjective(me).target : undefined;
     const z = zoomPx();
-    const sx = dx * z;
-    const sy = dy * z;
-    // right beside the arch there is nothing to point at
-    const show = want && Math.hypot(sx, sy) > 110;
-    this.arch.hidden = !show;
-    if (!show) return;
+    const sx = target && me ? (target.x - me.x) * z : 0;
+    const sy = target && me ? (target.y - me.y) * z : 0;
+    // (screen coordinates; the HUD's own box may be larger than the window, so it is only used to turn them into its own)
     const rootBox = this.root.getBoundingClientRect();
-    const vw = rootBox.width;
-    const vh = rootBox.height;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     const topMargin = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-top')) || 96) + 36;
     const left = 48;
     const right = vw - 48;
@@ -234,20 +233,28 @@ export class Hud {
     const cy = vh / 2;
     let x = cx + sx;
     let y = cy + sy;
+    const onScreen = x >= left && x <= right && y >= topMargin && y <= bottom;
+    // close by: on the screen and within a third of its short side
+    const show = !!target && !(onScreen && Math.hypot(sx, sy) < Math.min(vw, vh) * 0.33);
+    this.arch.hidden = !show;
+    if (!show || !target) return;
     let angle = Math.atan2(sy, sx);
-    if (x < left || x > right || y < topMargin || y > bottom) {
+    if (!onScreen) {
       // off the screen: along the line from the hero, at the edge
       const t = Math.min(sx === 0 ? Infinity : (sx > 0 ? right - cx : left - cx) / sx, sy === 0 ? Infinity : (sy > 0 ? bottom - cy : topMargin - cy) / sy);
       x = cx + sx * t;
       y = cy + sy * t;
     } else {
-      // on the screen: just under the arch, pointing up at it
+      // on the screen but far: just under it, pointing up at it
       y += 64;
       angle = -Math.PI / 2;
     }
-    this.arch.style.left = `${Math.round(x)}px`;
-    this.arch.style.top = `${Math.round(y)}px`;
+    this.arch.style.left = `${Math.round(x - rootBox.left)}px`;
+    this.arch.style.top = `${Math.round(y - rootBox.top)}px`;
     this.arch.style.setProperty('--ang', `${angle}rad`);
+    const wd = this.arch.querySelector('.wd');
+    if (wd && wd.textContent !== target.name) wd.textContent = target.name;
+    this.arch.setAttribute('aria-label', fmt(GARDEN_T.pointerTo, { name: target.name }));
   }
 
   private setupJoystick(zone: HTMLElement): void {

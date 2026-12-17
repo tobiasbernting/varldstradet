@@ -1666,6 +1666,7 @@ export const GARDEN_T = {
   // the arrow that points to the arch when the next step is a run
   archArrow: 'Färdporten är åt det här hållet.',
   archWord: 'Färdporten',
+  pointerTo: 'Dit du ska: {name}. Pilen visar vägen.',
   // the small passive icons next to the chip (they only tell; nothing to press)
   dayTime: 'Tid på dagen: {name}',
   dayNames: ['Morgon', 'Dag', 'Kväll', 'Natt'],

@@ -11,6 +11,8 @@ describe('the objective chip', () => {
     const o = currentObjective(hero({}));
     expect(o).toMatchObject({ icon: '❗', text: GARDEN_T.objVolva, kind: 'volva' });
     expect(o.text.length).toBeLessThanOrEqual(30);
+    // the arrow points to the same one: Völvan
+    expect(o.target?.name).toBe('Völvan Sigrun');
   });
   it('sends you back to Völvan when the chapter is done', () => {
     expect(currentObjective(hero({ chapter: 0, heard: true, cls: 'krigare' })).kind).toBe('volva');
@@ -19,6 +21,8 @@ describe('the objective chip', () => {
     const i = SAGA_CHAPTERS.findIndex((c) => c.dungeon && !c.field);
     expect(i).toBeGreaterThan(0);
     expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare' }))).toMatchObject({ kind: 'run', text: GARDEN_T.objRun });
+    // the arrow points to the arch, and a task out in the world has no one place
+    expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare' })).target?.name).toBe(GARDEN_T.archWord);
     // cleared: back to Völvan
     expect(currentObjective(hero({ chapter: i, heard: true, cls: 'krigare', cleared: [SAGA_CHAPTERS[i]!.dungeon!] })).kind).toBe('volva');
   });

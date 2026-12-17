@@ -257,13 +257,3 @@ body.explain-on .hud-menu-btn {
   border: 3px solid #fff;
   box-sizing: border-box;
 }
-
-/* keyboard and gamepad focus: a soft gold glow that follows the tile's own corners, not a ring; nothing after a tap or click
-   (!important: the global ring in a11y.css is) */
-.menu-panel .menu-tile:focus-visible,
-.menu-panel .menu-tile.pad-focus {
-  outline: none !important;
-  box-shadow:
-    0 3px 0 var(--ink),
-    0 0 12px 4px rgba(255, 200, 60, 0.95) !important;
-}

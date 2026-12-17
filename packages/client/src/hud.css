@@ -377,21 +377,13 @@ html body .hud-right {
   min-width: 0;
   max-width: 100%;
 }
-/* the saga's tracker element is only a frame now: the chip and the details are what is drawn */
-html body .hud-top .saga-tracker {
+/* the saga's tracker element (ui/saga.ts) is only a frame: the chip and the details are what is drawn */
+.hud-top .saga-tracker {
   position: relative;
-  inset: auto;
-  width: auto;
   max-width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  cursor: default;
   font-size: max(var(--fs), calc(18px * var(--txt)));
 }
-html body .hud-top .saga-tracker[hidden] {
+.hud-top .saga-tracker[hidden] {
   display: none;
 }
 .obj-chip {
@@ -430,28 +422,6 @@ html body .hud-top .saga-tracker[hidden] {
   flex: none;
   font-size: max(16px, calc(16px * var(--txt)));
   color: #ffe08a;
-}
-.obj-chip:focus,
-.obj-details .lv:focus {
-  outline: none;
-}
-/* keyboard and gamepad focus: a soft gold glow that follows the corners; nothing after a tap or click */
-.obj-chip:focus-visible,
-.obj-chip.pad-focus,
-.obj-details .lv:focus-visible,
-.obj-details .lv.pad-focus {
-  outline: none !important;
-  box-shadow: 0 0 12px 4px rgba(255, 200, 60, 0.95) !important;
-}
-/* the same glow on the round buttons of the HUD (top right, bottom left), keeping their own shadow */
-.hud-right .round:focus-visible,
-.hud-right .round.pad-focus,
-.social .round:focus-visible,
-.social .round.pad-focus {
-  outline: none !important;
-  box-shadow:
-    0 var(--u) 0 var(--ink),
-    0 0 12px 4px rgba(255, 200, 60, 0.95) !important;
 }
 .obj-details {
   position: absolute;
@@ -505,10 +475,6 @@ html body .hud-top .saga-tracker[hidden] {
   background: #000;
   color: #fff;
   border-color: #fff;
-}
-html.a11y-contrast body .hud-top .saga-tracker {
-  background: none !important;
-  border: 0 !important;
 }
 /* the small passive icons: time of day, season, weather. They only tell; there is nothing to press */
 .hud-icon {
