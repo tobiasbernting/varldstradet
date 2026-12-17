@@ -2,6 +2,8 @@
 .saga-panel.gear {
   width: min(94vw, 900px);
   max-width: none;
+  /* the generic panel stops at 170 virtual units, which is a thin slice on a tall tablet: the wardrobe takes what the screen has */
+  max-height: calc(100dvh - 16px);
 }
 .looks {
   display: flex;
@@ -419,4 +421,311 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+
+/* plan 5.5 · the gear panel in the dark V3 style (same family as the rune and shop windows), scoped so other saga windows keep theirs.
+   Everything keeps a word or a star next to its colour; text is light on navy (well over 4.5:1). */
+.saga-panel.gear {
+  background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
+  color: #f3ecd8;
+  border-color: #c9a45a;
+}
+.saga-panel.gear h2 {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  color: #ffe9b8;
+  text-shadow: 0 2px 0 #3a2a10;
+}
+.saga-panel.gear .looks .hint,
+.saga-panel.gear .looks .intro,
+.saga-panel.gear .looks .empty,
+.saga-panel.gear .looks .tx {
+  color: #cdd0ee;
+}
+.saga-panel.gear .looks-pages .pg:not(.on),
+.saga-panel.gear .looks .fx:not(.on) {
+  background: #232b5c;
+  color: #f3ecd8;
+  border-color: #8f93c9;
+}
+.looks-head.one-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 16px;
+}
+/* the class: four icon-only 48 px buttons, the chosen one ringed in gold */
+.looks-classes .cls.icon {
+  width: 48px;
+  padding: 0;
+  justify-content: center;
+}
+.looks-classes .cls.icon.on {
+  background: color-mix(in srgb, var(--c, #888) 55%, #1c1812);
+  color: #fff;
+  border-color: #f2c33a;
+  box-shadow: 0 0 0 3px #f2c33a, 0 0 12px 2px rgba(242, 195, 58, 0.6);
+}
+.saga-panel.gear .looks-classes .cls.icon:not(.on) {
+  opacity: 0.85;
+}
+
+/* Kläder: hero on a platform, the seven slots as picture tiles hugging them (V3 #05) */
+.dress {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.dress-side {
+  display: grid;
+  grid-template-columns: repeat(2, 88px);
+  gap: 8px;
+  align-content: center;
+}
+.slot-btn,
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 4px 2px;
+  background: #232b5c;
+  color: #f3ecd8;
+  border: 3px solid #8f93c9;
+  border-radius: 10px;
+}
+.slot-btn {
+  width: 88px;
+  height: 92px;
+}
+.slot-btn .pic,
+.tile .pic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(28px * var(--txt));
+}
+.slot-btn .lbl,
+.tile .cap {
+  font-size: calc(16px * var(--txt));
+  line-height: 1.1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.slot-btn.on,
+.tile.sel {
+  border-color: #f2c33a;
+  box-shadow: 0 0 0 3px #f2c33a, 0 0 12px 2px rgba(242, 195, 58, 0.5);
+  background: #3a3f78;
+}
+.tile.worn {
+  border-color: #62d67f;
+}
+.tile.worn.sel {
+  border-color: #f2c33a;
+}
+.dress-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 300px;
+}
+.dress-stage .hero {
+  position: relative;
+  z-index: 1;
+  image-rendering: pixelated;
+  height: 280px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.dress-stage .platform {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 240px);
+  height: 46px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #1c2b4a 40%, #101a30 100%);
+  border: 3px solid #5fd8ff;
+  box-shadow: 0 0 24px 5px rgba(95, 216, 255, 0.55), inset 0 0 12px rgba(95, 216, 255, 0.4);
+}
+/* one row of tiles, sideways if there are many */
+.dress-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px 4px 6px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.tile {
+  flex: none;
+  width: 88px;
+  min-height: 84px;
+}
+.dress-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  text-align: center;
+  min-height: 48px;
+}
+.dress-info .nm {
+  font-size: calc(18px * var(--txt));
+  color: #ffe9b8;
+}
+.dress-info .ways.inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.saga-panel.gear .ways .way:not(.on) {
+  background: #232b5c;
+  color: #f3ecd8;
+  border-color: #8f93c9;
+}
+.dress-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.dress-actions button {
+  min-width: 130px;
+}
+.dress-actions .wear-btn {
+  background: #f2c33a;
+  color: #2b2419;
+  border-color: #fff;
+  font-weight: 800;
+}
+.dress-actions .cancel-btn {
+  background: #232b5c;
+  color: #fff;
+  border-color: #8f93c9;
+}
+/* nothing to cancel / save: flat and dashed (not faded, so the word stays readable) */
+.dress-actions button:disabled {
+  background: #1b2145;
+  color: #d8dbf5;
+  opacity: 1;
+  border-style: dashed;
+  border-color: #8f93c9;
+  cursor: default;
+}
+.dress-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.sec-btn {
+  background: #232b5c;
+  color: #f3ecd8;
+  border: 2px solid #8f93c9;
+}
+.fx-box.compact {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* portrait: hero and slots stay together above the strip (they already stack: strip, info and buttons follow) */
+@media (max-width: 560px) {
+  .dress {
+    grid-template-columns: auto 1fr auto;
+  }
+  .dress-side {
+    grid-template-columns: 88px;
+  }
+  .dress-stage .hero {
+    height: 240px;
+  }
+  .dress-stage {
+    height: 260px;
+  }
+}
+
+.saga-panel.gear .looks.dressing {
+  gap: 4px;
+}
+.looks .slot-btn,
+.looks .tile {
+  padding: 4px 2px;
+}
+.dress-foot button {
+  padding: 6px 8px;
+}
+.dress-foot .dress-actions button {
+  min-width: 112px;
+}
+.dress-foot {
+  flex-wrap: nowrap;
+}
+@media (max-width: 900px) {
+  .dress-foot {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* no white rings (plan 5 review): selected = gold fill or gold border; keyboard / gamepad focus = a soft gold glow that follows
+   the element's own radius. Nothing shows a ring after a tap or click. */
+.looks button:focus,
+.saga-panel.gear button:focus {
+  outline: none;
+}
+.looks button:focus-visible,
+.looks button.pad-focus,
+.saga-panel.gear button:focus-visible,
+.saga-panel.gear button.pad-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #f2c33a, 0 0 14px 3px rgba(242, 195, 58, 0.65);
+}
+.looks-classes .cls.icon.on,
+.looks-pages .pg.on,
+.fx-set .fx.on,
+.ways .way.on,
+.slot-btn.on,
+.tile.sel,
+.look-card.sel:not(.worn),
+.look-card.worn {
+  border-color: #f2c33a;
+  box-shadow: none;
+}
+.looks-classes .cls.icon.on {
+  box-shadow: 0 0 10px 1px rgba(242, 195, 58, 0.55);
+}
+.looks-pages .pg.on,
+.fx-set .fx.on,
+.ways .way.on {
+  background: #f2c33a;
+  color: #2b2419;
+}
+.looks button.on:focus-visible,
+.looks button.sel:focus-visible,
+.looks button.pad-focus {
+  box-shadow: 0 0 0 2px #f2c33a, 0 0 14px 3px rgba(242, 195, 58, 0.65);
+}
+.look-card.worn {
+  border-color: #62d67f;
+}
+.tile.worn:not(.sel) {
+  border-color: #62d67f;
+}
+.dress-actions .wear-btn {
+  border-color: #c9a45a;
 }

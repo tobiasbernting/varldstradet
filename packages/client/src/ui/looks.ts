@@ -46,6 +46,7 @@ import {
   wearableBy,
   type ClassId,
   type LookPiece,
+  type LookSlot,
   type PetAnchor,
   type WayId,
 } from '@varldstradet/shared';
@@ -59,11 +60,12 @@ import { SFX } from '../sound.ts';
 import { myPlayer } from '../state.ts';
 import { h, onTap } from './dom.ts';
 import { lookPreview } from './looksfx2d.ts';
+import { tryLooks, trialChanges, type Trial } from './looks-tryon.ts';
 import { treasureGoal } from './treasure.ts';
 import './looks.css';
 
 /** What the window remembers between openings. */
-const st: { cls: ClassId | null; sel: string | null; tab: 'wear' | 'set' | 'pet'; pet: string | null; scroll: Record<string, number> } = { cls: null, sel: null, tab: 'wear', pet: null, scroll: {} };
+const st: { cls: ClassId | null; sel: string | null; tab: 'wear' | 'set' | 'pet'; pet: string | null; scroll: Record<string, number>; slot: LookSlot; trial: Trial | null } = { cls: null, sel: null, tab: 'wear', pet: null, scroll: {}, slot: 'hat', trial: null };
 
 const urls = new Map<string, string>();
 /** A look's picture as a data URL (cached by code). */
@@ -107,7 +109,7 @@ export interface LooksHost {
 }
 
 /** One look as a card: its picture, name, stars and state (worn, owned, locked), tapped to wear it (if owned) and to read about it. */
-function card(host: LooksHost, piece: LookPiece, cls: ClassId | undefined, opts: { stand?: boolean } = {}): HTMLElement {
+function card(host: LooksHost, piece: LookPiece, cls: ClassId | undefined, opts: { stand?: boolean; explain?: boolean } = {}): HTMLElement {
   const prog = readProgress(myPlayer());
   const tier = tierOf(prog, piece.id);
   const have = tier > 0;
@@ -130,7 +132,8 @@ function card(host: LooksHost, piece: LookPiece, cls: ClassId | undefined, opts:
       return;
     }
     // a look you have is put on at once (free, and it is easy to take off again); one you do not have is only explained
-    if (have && !opts.stand && wearableBy(piece.id, cls) && !worn) net.send({ t: 'look', slot: piece.slot, piece: piece.id, ...(cls ? { cls } : {}) });
+    // (in Samling it is only explained: dressing happens in Kläder, or with the button in the card)
+    if (have && !opts.stand && !opts.explain && wearableBy(piece.id, cls) && !worn) net.send({ t: 'look', slot: piece.slot, piece: piece.id, ...(cls ? { cls } : {}) });
     host.rerender();
   });
   void shownCode;
@@ -227,7 +230,7 @@ function detail(host: LooksHost, cls: ClassId | undefined): HTMLElement {
 }
 
 /** The effects setting: three buttons on this device. */
-function fxSettingRow(host: LooksHost): HTMLElement {
+function fxSettingRow(host: LooksHost, compact = false): HTMLElement {
   const row = h('div', { class: 'fx-set', role: 'group', 'aria-label': LOOK_T.fxTitle });
   const names: Record<FxSetting, [string, string]> = { full: ['✨', LOOK_T.fxFull], reduced: ['🌤️', LOOK_T.fxReduced], off: ['🚫', LOOK_T.fxOff] };
   for (const s of FX_SETTINGS) {
@@ -240,6 +243,8 @@ function fxSettingRow(host: LooksHost): HTMLElement {
     });
     row.append(b);
   }
+  // (in Kläder the label and the buttons share one line to save height; the explanation lives in Samling and Djur)
+  if (compact) return h('div', { class: 'fx-box compact' }, h('b', null, `${LOOK_T.fxTitle}:`), row);
   return h('div', { class: 'fx-box' }, h('b', null, `${LOOK_T.fxTitle}:`), row, h('p', { class: 'hint' }, effectiveFx() === 'reduced' && fxSetting() === 'full' ? LOOK_T.fxCalm : LOOK_T.fxHint));
 }
 
@@ -407,6 +412,147 @@ function renderPetTab(host: LooksHost, root: HTMLElement, me: NonNullable<Return
   root.append(h('div', { class: 'looks-cols' }, left, right));
 }
 
+// ---------------------------------------------------------------------------
+// The "Kläder" tab (plan 5.5): the hero big on a platform, the seven slots around them, the pieces you own for the chosen slot
+// below. Tapping a piece only TRIES it on (nothing is saved); "Ta på" saves it, "Avbryt" drops the trial.
+// ---------------------------------------------------------------------------
+
+/** Left and right of the hero (V3 #05). */
+const SLOTS_LEFT: readonly LookSlot[] = ['hat', 'shoulders', 'shirt', 'cloak'];
+const SLOTS_RIGHT: readonly LookSlot[] = ['weapon', 'offhand', 'amulet'];
+
+function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnType<typeof myPlayer>>, cls: ClassId | undefined): void {
+  root.classList.add('dressing'); // (tighter spacing so everything fits without scrolling)
+  const prog = readProgress(me);
+  const wear = wearOf(prog, cls);
+  const slot = st.slot;
+  // a trial belongs to the slot being looked at; changing slot drops it
+  if (st.trial && st.trial.slot !== slot) st.trial = null;
+  const trial = st.trial;
+  const changes = trialChanges(prog, cls, trial);
+
+  // a square picture tile per slot: the worn piece's sprite (or the slot's emoji when bare) and a short word under it
+  const slotBtn = (s: LookSlot): HTMLElement => {
+    const w = wear[s];
+    const tried = trial && trial.slot === s;
+    const shown = tried ? tryLooks(prog, cls, trial)?.[s] : w ? encodeLook(w.piece, tierOf(prog, w.piece), w.way) : undefined;
+    const pieceName = tried ? (trial.piece ? lookPiece(trial.piece)?.name : undefined) : w ? lookPiece(w.piece)?.name : undefined;
+    const on = s === slot;
+    const b = h(
+      'button',
+      { class: `slot-btn${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': pieceName ? fmt(LOOK_T.slotWorn, { slot: LOOK_SLOT_NAMES[s]!, piece: pieceName }) : fmt(LOOK_T.slotBare, { slot: LOOK_SLOT_NAMES[s]! }) },
+      shown ? h('img', { class: 'pic', src: lookIconUrl(shown), alt: '', draggable: 'false' }) : h('span', { class: 'pic em', 'aria-hidden': 'true' }, LOOK_SLOT_EMOJI[s]),
+      h('span', { class: 'lbl' }, `${on ? '✓ ' : ''}${LOOK_T.slotShort[s]}`),
+    );
+    onTap(b, () => {
+      SFX.talk();
+      st.slot = s;
+      host.rerender();
+    });
+    return b;
+  };
+
+  // the hero with the trial laid over what they wear, big, on a glowing platform
+  const looks = tryLooks(prog, cls, trial);
+  const outfit = { ...me.outfit };
+  if (looks) outfit.looks = looks;
+  else delete outfit.looks;
+  const stage = h('div', { class: 'dress-stage' }, h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
+  root.append(h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), stage, h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))));
+
+  // one row of tiles: what you own for this slot (Ta av first). Pieces of different sets mix freely.
+  const strip = h('div', { class: 'dress-strip', role: 'group', 'aria-label': fmt(LOOK_T.stripFor, { slot: LOOK_SLOT_NAMES[slot]! }) });
+  const owned = ALL_PIECES.filter((p) => p.slot === slot && ownsLook(prog, p.id) && wearableBy(p.id, cls));
+  owned.sort((a, b) => Number(wear[slot]?.piece === b.id) - Number(wear[slot]?.piece === a.id) || tierOf(prog, b.id) - tierOf(prog, a.id));
+  const bare = !wear[slot];
+  const none = h('button', { class: `tile none${trial && trial.piece === null ? ' sel' : ''}${bare ? ' worn' : ''}`, type: 'button', 'aria-pressed': trial ? String(trial.piece === null) : String(bare) }, h('span', { class: 'pic em', 'aria-hidden': 'true' }, '🚫'), h('span', { class: 'cap' }, bare ? `✓ ${LOOK_T.takeOff}` : LOOK_T.takeOff));
+  onTap(none, () => {
+    SFX.talk();
+    st.trial = bare ? null : { slot, piece: null };
+    host.rerender();
+  });
+  strip.append(none);
+  for (const p of owned) {
+    const tier = tierOf(prog, p.id);
+    const worn = wear[slot]?.piece === p.id;
+    const trying = trial?.piece === p.id;
+    const b = h(
+      'button',
+      { class: `tile${worn ? ' worn' : ''}${trying ? ' sel' : ''}`, type: 'button', 'aria-pressed': trying || (worn && !trial) ? 'true' : 'false', 'aria-label': `${p.name}. ${fmt(LOOK_T.shine, { n: tier })}${worn ? `. ${LOOK_T.worn}` : ''}`, title: p.name },
+      h('img', { class: 'pic', src: lookIconUrl(encodeLook(p.id, tier, worn ? wear[slot]?.way : undefined)), alt: '', draggable: 'false' }),
+      h('span', { class: 'cap' }, `${worn ? '✓ ' : ''}${stars(tier)}`),
+    );
+    onTap(b, () => {
+      SFX.talk();
+      st.sel = p.id;
+      // the piece you wear is "tried" with the way you wear it; any other starts plain
+      st.trial = worn ? null : { slot, piece: p.id };
+      host.rerender();
+    });
+    strip.append(b);
+  }
+  root.append(strip);
+  if (!owned.length) root.append(h('p', { class: 'empty' }, hasLooks(prog) ? LOOK_T.stripEmpty : LOOK_T.empty));
+
+  // one compact line: what is tried (in words) and its colours; or the plain promise
+  const tp = trial?.piece ? lookPiece(trial.piece) : undefined;
+  const info = h('div', { class: 'dress-info', role: 'status', 'aria-live': 'polite' });
+  if (trial && tp) {
+    info.append(h('b', { class: 'nm' }, fmt(LOOK_T.trying, { piece: tp.name })), h('span', { class: 'tx' }, `${stars(tierOf(prog, tp.id))} ${tierOf(prog, tp.id)}/5`));
+    const dungeon = dungeonOfPiece(tp.id);
+    const mine = dungeon ? WAY_IDS.filter((w) => hasWay(prog, dungeon, w)) : [];
+    if (dungeon && mine.length) {
+      const set = setOfPiece(tp.id);
+      const ways = h('div', { class: 'ways inline', role: 'group', 'aria-label': LOOK_T.ways });
+      const mk = (label: string, w: WayId | undefined): HTMLElement => {
+        const on = trial.way === w;
+        const swatch = w ? h('i', { class: 'sw', style: { background: lookPalOf(tp.id, w).main, borderColor: lookPalOf(tp.id, w).trim } }) : h('i', { class: 'sw plain' });
+        const wb = h('button', { class: `way${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false' }, swatch, h('span', null, `${on ? '✓ ' : ''}${label}`));
+        onTap(wb, () => {
+          SFX.talk();
+          st.trial = { ...trial, ...(w ? { way: w } : { way: undefined }) };
+          host.rerender();
+        });
+        return wb;
+      };
+      ways.append(mk(LOOK_T.wayPlain, undefined));
+      for (const w of mine) ways.append(mk(set?.ways[w].name ?? w, w));
+      info.append(ways);
+    }
+  } else if (trial) info.append(h('b', { class: 'nm' }, fmt(LOOK_T.tryingBare, { slot: LOOK_SLOT_NAMES[slot]! })));
+  else info.append(h('span', { class: 'tx' }, LOOK_T.onlyLook));
+  root.append(info);
+
+  // Avbryt / Ta på (gold, primary)
+  const actions = h('div', { class: 'dress-actions' });
+  const cancel = h('button', { class: 'cancel-btn', type: 'button', disabled: !trial }, LOOK_T.cancel);
+  onTap(cancel, () => {
+    if (!st.trial) return;
+    SFX.talk();
+    st.trial = null;
+    host.rerender();
+  });
+  const put = h('button', { class: 'wear-btn', type: 'button', disabled: !changes }, trial && trial.piece === null ? `✖ ${LOOK_T.takeOff}` : `✔ ${LOOK_T.putOn}`);
+  onTap(put, () => {
+    const t = st.trial;
+    if (!t || !trialChanges(readProgress(myPlayer()), cls, t)) return;
+    SFX.talk();
+    net.send({ t: 'look', slot: t.slot, piece: t.piece, ...(t.way ? { way: t.way } : {}), ...(cls ? { cls } : {}) });
+    st.trial = null;
+    host.rerender();
+  });
+  actions.append(cancel, put);
+
+  // one bottom row: Avbryt / Ta på (the effects setting lives in Samling), and the way to the base clothes (hat, shirt, trousers) as a small secondary button
+  const foot = h('div', { class: 'dress-foot' }, actions);
+  if (host.clothes) {
+    const cb = h('button', { class: 'sec-btn', type: 'button' }, `👖 ${LOOK_T.baseClothes}`);
+    onTap(cb, () => host.clothes!());
+    foot.append(cb);
+  }
+  root.append(foot);
+}
+
 /** The whole window's body (the class tabs, the tabs, the preview and the lists). */
 export function renderLooks(host: LooksHost, body: HTMLElement): void {
   const me = myPlayer();
@@ -421,12 +567,14 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
   for (const id of CLASS_IDS) {
     const c = CLASSES[id];
     const on = id === cls;
-    const b = h('button', { class: `cls${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false' }, h('span', { class: 'em' }, c.emoji), h('span', null, `${on ? '✓ ' : ''}${c.name}`));
+    // icon only (one row with the tabs, plan 5.5); the name is the aria-label and the tooltip, the chosen one has a gold ring
+    const b = h('button', { class: `cls icon${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': `${c.name}`, title: c.name }, h('span', { class: 'em', 'aria-hidden': 'true' }, c.emoji));
     b.style.setProperty('--c', c.color);
     onTap(b, () => {
       SFX.talk();
       st.cls = id;
       st.sel = null;
+      st.trial = null;
       host.rerender();
     });
     tabs.append(b);
@@ -437,23 +585,24 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
     onTap(b, () => {
       SFX.talk();
       st.tab = t;
+      st.trial = null;
       host.rerender();
     });
     pages.append(b);
   }
   if (host.note) root.append(h('p', { class: 'looks-note', role: 'status' }, `🔨 ${host.note}`));
-  if (host.clothes) {
-    const cb = h('button', { class: 'pg', type: 'button' }, '👖 Kläder');
-    onTap(cb, () => host.clothes!());
-    pages.append(cb);
-  }
   if (st.tab === 'pet') {
     root.append(h('div', { class: 'looks-head' }, pages));
     renderPetTab(host, root, me);
     body.append(root);
     return;
   }
-  root.append(h('div', { class: 'looks-head' }, tabs, pages));
+  root.append(h('div', { class: 'looks-head one-row' }, tabs, pages));
+  if (st.tab === 'wear') {
+    renderDress(host, root, me, cls);
+    body.append(root);
+    return;
+  }
 
   // left: the hero as dressed; right: the lists
   const preview = h('div', { class: 'looks-left' });
@@ -464,24 +613,7 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
   preview.append(detail(host, cls), fxSettingRow(host));
   const right = h('div', { class: 'looks-right' });
   if (!hasLooks(prog)) right.append(h('p', { class: 'empty' }, LOOK_T.empty));
-  if (st.tab === 'wear') {
-    for (const slot of LOOK_SLOTS) {
-      const pieces = ALL_PIECES.filter((p) => p.slot === slot && wearableBy(p.id, cls));
-      if (!pieces.length) continue;
-      pieces.sort((a, b) => Number(ownsLook(prog, b.id)) - Number(ownsLook(prog, a.id)));
-      const sec = h('section', { class: 'slot-sec' }, h('h3', null, h('span', { class: 'em' }, LOOK_SLOT_EMOJI[slot]), ` ${LOOK_SLOT_NAMES[slot]}`));
-      const row = h('div', { class: 'cards' });
-      const none = h('button', { class: `look-card none${wearOf(prog, cls)[slot] ? '' : ' worn'}`, type: 'button', 'aria-pressed': wearOf(prog, cls)[slot] ? 'false' : 'true' }, h('span', { class: 'em pic' }, '🚫'), h('span', { class: 'col' }, h('b', { class: 'nm' }, LOOK_T.none), wearOf(prog, cls)[slot] ? null : h('span', { class: 'state' }, LOOK_T.worn)));
-      onTap(none, () => {
-        SFX.talk();
-        net.send({ t: 'look', slot, piece: null, ...(cls ? { cls } : {}) });
-      });
-      row.append(none);
-      for (const p of pieces) row.append(card(host, p, cls));
-      sec.append(row);
-      right.append(sec);
-    }
-  } else {
+  {
     right.append(h('p', null, LOOK_T.collectionInfo));
     for (const set of LOOK_SETS) {
       const pr = setProgress(prog, set);
@@ -494,13 +626,13 @@ export function renderLooks(host: LooksHost, body: HTMLElement): void {
       if (cl) sec.append(h('p', null, fmt(LOOK_T.classLocked, { cls: cl.name })));
 
       const row = h('div', { class: 'cards' });
-      for (const p of set.pieces) row.append(card(host, p, set.cls ?? cls));
+      for (const p of set.pieces) row.append(card(host, p, set.cls ?? cls, { explain: true }));
       sec.append(row);
       right.append(sec);
     }
     const sec = h('section', { class: 'slot-sec set' }, h('h3', null, `⭐ ${LOOK_T.sigHead}`));
     const row = h('div', { class: 'cards' });
-    for (const s of SIGNATURE_WEAPONS) row.append(card(host, s, cls));
+    for (const s of SIGNATURE_WEAPONS) row.append(card(host, s, cls, { explain: true }));
     sec.append(row);
     right.append(sec);
   }
@@ -557,6 +689,7 @@ export function lootLookCard(code: string, pieceId: string, lines: string[], onW
 /** Sets the class the wardrobe dresses (the player's own, when it opens). */
 export function resetLooksWindow(selectPiece?: string, tab?: 'wear' | 'set' | 'pet'): void {
   st.cls = null;
+  st.trial = null;
   if (tab) st.tab = tab;
   st.sel = selectPiece ?? null;
 }
