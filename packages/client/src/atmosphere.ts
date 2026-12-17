@@ -48,8 +48,8 @@ export const ATMOSPHERES: Record<DungeonId, readonly [AtmosphereLook, Atmosphere
   ],
   dvarg: [
     CLEAR,
-    { ambientScale: 0.9, lampReachScale: 0.9, fog: 0.3, tint: [0.6, 0.45, 0.28, 0.09], particles: 'dust' },
-    { ambientScale: 0.58, lampReachScale: 0.75, fog: 0, tint: null, particles: 'glints' },
+    { ambientScale: 0.9, lampReachScale: 0.9, fog: 0.36, tint: [0.6, 0.45, 0.28, 0.09], particles: 'dust' },
+    { ambientScale: 0.66, lampReachScale: 0.64, fog: 0, tint: null, particles: 'glints' },
   ],
   orm: [
     CLEAR,
