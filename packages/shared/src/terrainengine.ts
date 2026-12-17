@@ -471,6 +471,9 @@ function tryBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): string
   return hosted ? why : 'no room';
 }
 
+/** How far a band shows in the rock beside a corridor it crosses. */
+const RIVER_IN_ROCK = 3;
+
 /** The shortest run of hazard along its flow a room gets: shorter is a stub, not a channel (the room is left alone). */
 const MIN_RUN = 7;
 
@@ -735,6 +738,17 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
         const i = sIdx(k, f);
         if (g.floor[i] && ctx.isCorr[i] && !s.bridge[i]) setBridge(i, way);
       }
+    // the river runs on through the rock on both sides of the corridor, so the bridge is seen to cross it (no one walks on rock, so the
+    // ways do not change; the dungeon builder puts no wall where the river runs)
+    const [a0, a1] = way === 'h' ? [x0, x1] : [y0, y1];
+    for (let a = a0; a <= a1; a++)
+      for (const [edge, sgn] of [[way === 'h' ? y0 : x0, -1], [way === 'h' ? y1 : x1, 1]] as const)
+        for (let d = 1; d <= RIVER_IN_ROCK; d++) {
+          const x = way === 'h' ? a : edge + sgn * d;
+          const y = way === 'h' ? edge + sgn * d : a;
+          if (x < 0 || y < 0 || x >= W || y >= H || g.floor[y * W + x]) break;
+          s.terr[y * W + x] = spec.kind;
+        }
   }
   // rooms: bridge slices across the band
   const [cMin, cMax] = spec.crossings ?? [1, 1];
@@ -949,7 +963,8 @@ export function checkTerrain(grid: TerrainGrid, res: TerrainResult): string[] {
   const bridgeAt = new Set(res.bridges.map((b) => b.y * W + b.x));
   for (const t of res.tiles) {
     const i = t.y * W + t.x;
-    if (!grid.floor[i]) out.push(`terrain on a wall at ${t.x},${t.y}`);
+    // (a band shows in the rock beside a corridor it crosses: hazard there is allowed, nothing else)
+    if (!grid.floor[i] && !WALL_TERRAIN.has(t.terrain)) out.push(`terrain on a wall at ${t.x},${t.y}`);
     st.terr[i] = t.terrain;
     if (WALL_TERRAIN.has(t.terrain)) st.haz[i] = true;
     if (WALL_TERRAIN.has(t.terrain) && bridgeAt.has(i)) out.push(`bridge on blocking ground at ${t.x},${t.y}`);

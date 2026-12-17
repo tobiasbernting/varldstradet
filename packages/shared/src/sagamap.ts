@@ -273,11 +273,13 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
   // The terrain engine's ground (a run's stop): hazards, the deck of every bridge, patches, and the blockers standing in the rooms.
   const terr = def.terrain;
   if (terr) for (const t of terr.tiles) T[tileIndex(STANDARD_MAP, t.x, t.y)] = t.terrain;
+  // (a river in the rock beside a bridge stays open: no wall stands on it)
+  const river = new Set(terr ? terr.tiles.filter((t) => WALL_TERRAIN.has(t.terrain)).map((t) => tileIndex(STANDARD_MAP, t.x, t.y)) : []);
 
   // Walls: every rock tile that touches the floor.
   for (let y = 0; y < MAP_H; y++)
     for (let x = 0; x < MAP_W; x++) {
-      if (isFloor(x, y)) continue;
+      if (isFloor(x, y) || river.has(tileIndex(STANDARD_MAP, x, y))) continue;
       let touch = false;
       for (let dy = -1; dy <= 1 && !touch; dy++) for (let dx = -1; dx <= 1; dx++) if (isFloor(x + dx, y + dy)) touch = true;
       if (!touch) continue;
