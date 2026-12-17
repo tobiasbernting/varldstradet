@@ -1,5 +1,5 @@
-// Sprites of the runor (shared/src/runor.ts): 24x24, each a motif that shows what the runa does (an axe, a flame, a heart ...)
-// on a small carved rune-stone with a faint Norse glyph. About forty motifs are drawn once each, in a tint; RUNA_SPRITES maps every
+// Sprites of the runor (shared/src/runor.ts): 16x16, each a motif that shows what the runa does (an axe, a flame, a heart ...)
+// on a transparent ground (the card's round frame is the rune-stone). About fifty motifs are drawn once each, in a tint; RUNA_SPRITES maps every
 // runa id to its motif and tint. The rarity is not baked in (the card's frame shows it). The UI looks the picture up as
 // iconUrl['runa_<id>'] and falls back to the runa's emoji.
 import { Px, shade } from './px.js';
@@ -427,43 +427,12 @@ export const RUNA_SPRITES: Record<string, [MotifName, TintName]> = {
   p_djur: ['paw', 'earth'], p_yggdrasil: ['tree', 'nature'],
 };
 
-/** Faint carved glyphs (Elder Futhark-like strokes in a 7 x 14 box); the glyph of a runa is picked from its id. */
-const GLYPHS: [number, number, number, number][][] = [
-  [[0, 0, 0, 13], [0, 3, 6, 0], [0, 7, 6, 4]], // fehu
-  [[0, 13, 0, 0], [0, 0, 6, 4], [6, 4, 6, 13]], // uruz
-  [[0, 0, 0, 13], [0, 3, 6, 6], [6, 6, 0, 9]], // thurs
-  [[0, 0, 0, 13], [0, 2, 6, 6], [0, 7, 6, 11]], // ansuz
-  [[0, 0, 0, 13], [0, 0, 6, 4], [6, 4, 0, 8], [0, 8, 6, 13]], // raido
-  [[6, 1, 0, 6], [0, 6, 6, 12]], // kaun
-  [[0, 1, 6, 12], [6, 1, 0, 12]], // gebo
-  [[0, 0, 0, 13], [6, 0, 6, 13], [0, 3, 6, 7]], // hagal
-  [[0, 0, 0, 13], [0, 0, 6, 4], [6, 4, 0, 8], [0, 8, 6, 12], [3, 0, 3, 13]], // bjarkan
-  [[0, 0, 6, 13], [6, 0, 0, 13], [3, 0, 3, 13]], // ing / star
-  [[3, 0, 0, 5], [3, 0, 6, 5], [0, 5, 6, 12], [6, 5, 0, 12]], // othala
-  [[0, 0, 6, 6], [6, 6, 0, 12], [3, 0, 3, 13]], // sol
-];
-const hash = (s: string): number => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-
-/** The carved stone: a rounded slab with a light top edge, a dark foot, and the glyph cut into it. */
-function stone(id: string): Px {
-  const p = new Px(24, 24);
-  const rr: Shape = (x, y) => x >= 2 && x < 22 && y >= 1 && y < 23 && !((x < 4 || x >= 20) && (y < 3 || y >= 21));
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (rr(x + 0.5, y + 0.5)) p.px(x, y, y > 18 ? '#4a4f5f' : '#5b6173');
-  p.rect(4, 1, 16, 1, '#8e95aa').rect(2, 3, 1, 18, '#7a8196').rect(4, 22, 16, 1, '#383c49').rect(21, 3, 1, 18, '#434857');
-  p.px(3, 2, '#7a8196').px(20, 21, '#383c49').px(3, 21, '#434857').px(20, 2, '#7a8196');
-  p.px(5, 4, '#7a8196').px(18, 4, '#434857').px(5, 19, '#434857').px(18, 19, '#434857');
-  const g = GLYPHS[hash(id) % GLYPHS.length]!;
-  for (const [x0, y0, x1, y1] of g) p.line(8 + x0 + 1, 5 + y0 + 1, 8 + x1 + 1, 5 + y1 + 1, 'rgba(14,16,28,0.55)').line(8 + x0, 5 + y0, 8 + x1, 5 + y1, 'rgba(190,200,230,0.42)');
-  return p;
-}
-
-/** One runa's sprite: the stone with its motif on top (outlined, so it stands out from the stone). */
+/** One runa's sprite: just its motif, 16x16 on a transparent ground with a 1-px dark outline (the card's round frame is the stone). */
 export function runaSprite(id: string): Px {
   const [motif, tintName] = RUNA_SPRITES[id] ?? ['star', 'gold'];
   const m = new Px(16, 16);
   MOTIFS[motif](m, TINTS[tintName]);
-  m.outline(OUT);
-  return stone(id).blit(m, 4, 4);
+  return m.outline(OUT);
 }
 
 /** The runor's sprites under their `runa_<id>` keys (what the cards look up in iconUrl). */

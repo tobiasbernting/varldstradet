@@ -182,8 +182,8 @@
   margin: 10px 0;
 }
 .rc-sprite {
-  width: 78%;
-  height: 78%;
+  width: 80%;
+  height: 80%;
   image-rendering: pixelated;
   object-fit: contain;
 }
