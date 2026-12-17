@@ -37,7 +37,8 @@ const CAP = 140;
 const FOG_BANKS = 5;
 
 export class Atmosphere {
-  private look: AtmosphereLook = atmosphereLook('draug', 0);
+  /** The look now (read-only for the view). */
+  look: AtmosphereLook = atmosphereLook('draug', 0);
   private ps: P[] = [];
   private acc: Partial<Record<Kind, number>> = {};
   /** Fades the particles and the fog in and out when the look changes (0..1). */
