@@ -1,7 +1,7 @@
 // The validator on today's layouts (plans/06-dungeon-layouts.md, PR 1): the baseline every later generator must beat.
 // A stop takes about 30 ms to build and check, so the 200 seeds are sampled, one stop per seed and dungeon (see `sample`); the
 // whole runs of the first seeds, all stops, are in stopcheck.runs.test.ts. Both files together stay inside about a minute each.
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, generateRun, type DungeonId, type RunLevel } from './index.ts';
 import { checkStop } from './stopcheck.ts';
 
@@ -56,20 +56,24 @@ const RULE3_TODAY: string[] = [
   'loke:83:0:3',
 ];
 
+// One test per dungeon: a single test of all nine blocks vitest's worker for over a minute on CI ("Timeout calling onTaskUpdate").
+// These tests are long and synchronous: yield to the event loop before each, so vitest's worker can answer its runner
+// (otherwise "Timeout calling onTaskUpdate" once a file has blocked for a minute).
+beforeEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
 describe('checkStop on today\'s layouts: 200 seeds × nine dungeons, one stop each', () => {
-  it('passes rules 1, 2, 5 and 8 everywhere and rule 3 everywhere but the listed cases', () => {
+  it.each(DUNGEON_IDS)('%s passes rules 1, 2, 5 and 8 everywhere and rule 3 everywhere but the listed cases', (boss) => {
     const other: string[] = [];
     const rule3: string[] = [];
-    for (const boss of DUNGEON_IDS)
-      for (let seed = 1; seed <= 200; seed++) {
-        const level: RunLevel = seed % 2 ? 0 : 2;
-        const plan = generateRun(seed, { boss: boss as DungeonId, level });
-        const node = sample(plan, seed);
-        const at = `${boss}:${seed}:${level}:${node}`;
-        for (const p of checkStop(plan, node)) (p.startsWith('rule 3') ? rule3 : other).push(`${at} ${p}`);
-        if (process.env.STOPCHECK_PRINT && rule3.length && rule3[rule3.length - 1]!.startsWith(at)) console.log(`R3 ${at}`);
-      }
+    for (let seed = 1; seed <= 200; seed++) {
+      const level: RunLevel = seed % 2 ? 0 : 2;
+      const plan = generateRun(seed, { boss: boss as DungeonId, level });
+      const node = sample(plan, seed);
+      const at = `${boss}:${seed}:${level}:${node}`;
+      for (const p of checkStop(plan, node)) (p.startsWith('rule 3') ? rule3 : other).push(`${at} ${p}`);
+      if (process.env.STOPCHECK_PRINT && rule3.length && rule3[rule3.length - 1]!.startsWith(at)) console.log(`R3 ${at}`);
+    }
     expect(other).toEqual([]);
-    if (!process.env.STOPCHECK_PRINT) expect(rule3.map((s) => s.split(' ')[0])).toEqual(RULE3_TODAY);
-  }, 240_000);
+    if (!process.env.STOPCHECK_PRINT) expect(rule3.map((s) => s.split(' ')[0])).toEqual(RULE3_TODAY.filter((c) => c.startsWith(`${boss}:`)));
+  }, 120_000);
 });

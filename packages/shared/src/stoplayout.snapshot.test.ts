@@ -3,7 +3,7 @@
 // was captured from the code before the move. PR 3 replaces the generator on purpose and then replaces this file with it.
 // To print fresh hashes: SNAPSHOT_PRINT=1 pnpm --filter @varldstradet/shared exec vitest run src/stoplayout.snapshot.test.ts
 import { createHash } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, TILE, buildStop, generateRun, type DungeonId, type RunLevel } from './index.ts';
 
 /** JSON with sorted keys, so the hash does not depend on the order the fields were written in. */
@@ -75,6 +75,10 @@ const EXPECTED: Record<string, string> = {
   'loke:2': '1999b094881340cc',
 };
 
+// These tests are long and synchronous: yield to the event loop before each, so vitest's worker can answer its runner
+// (otherwise "Timeout calling onTaskUpdate" once a file has blocked for a minute).
+beforeEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
 describe('stop generation snapshot (seeds 1-50, levels 0 and 2)', () => {
   for (const boss of DUNGEON_IDS)
     for (const level of LEVELS)
@@ -82,5 +86,5 @@ describe('stop generation snapshot (seeds 1-50, levels 0 and 2)', () => {
         const got = fingerprint(boss, level);
         if (process.env.SNAPSHOT_PRINT) console.log(`SNAP ${boss}:${level} ${got}`);
         else expect(got).toBe(EXPECTED[`${boss}:${level}`]);
-      });
+      }, 60_000);
 });
