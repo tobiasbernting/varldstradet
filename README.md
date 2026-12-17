@@ -146,9 +146,10 @@ pnpm test            # vitest in every package
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/docker.yml`) builds the image from `Dockerfile` on every push to `main` and pushes
-`ghcr.io/tobiasbernting/varldstradet:latest` and a `:<sha>` tag (pull requests build but do not push). The build runs
-typecheck and all tests. The image holds the server and the built client, listens on 8080, needs `DATABASE_URL`, runs
+GitHub Actions runs typechecks, tests, and a container smoke test for code changes. Docs-only changes run the README
+image-link checks. After CI passes on `main`, the workflow publishes the tested image to
+`ghcr.io/tobiasbernting/varldstradet:<sha>` and updates `:latest` if the build inputs still match `main`. Manual runs
+also validate and publish the selected commit. The image holds the server and the built client, listens on 8080, needs `DATABASE_URL`, runs
 migrations on boot, answers `/health`, and runs as the unprivileged `node` user. A new GHCR package is private by
 default: make it public or log the host in to ghcr before another machine can pull it.
 
