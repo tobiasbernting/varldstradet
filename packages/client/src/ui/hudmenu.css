@@ -244,3 +244,16 @@ body.explain-on .hud-menu-btn {
   background: #fff3c0;
   outline: 3px solid #d9a52a;
 }
+
+/* the Logg's tile: a dot at the corner when something new was written (the word "Nytt i loggen" is in its label too) */
+.menu-tile .dot {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8312a;
+  border: 3px solid #fff;
+  box-sizing: border-box;
+}

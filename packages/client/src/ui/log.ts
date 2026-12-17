@@ -1,5 +1,5 @@
 // "Logg": a window with everything the game wrote on the screen for a moment (ui/lane.ts keeps the lines). Opened from the 📜 button
-// at the top right (one of the HUD's three), the key L, the help window and the gamepad (the HUD ring, or the help). It does not pause the game. The newest line is at
+// at the top right (out of a run; in a run it is a tile in the ☰ menu and ☰ carries its unread dot), the key L, the help window and the gamepad (the HUD ring, or the help). It does not pause the game. The newest line is at
 // the bottom and the view stays there unless the player scrolled up; a button goes back to the newest. Filters: Alla, Händelser, Chatt.
 // A window like the others: a dialog, Escape and the gamepad's B close it, the focus comes back to what opened it.
 import { A11Y_T, LOG_T } from '@varldstradet/shared';
@@ -35,6 +35,25 @@ export function createLogButton(): HTMLElement {
   msglog.on(sync);
   sync();
   return b;
+}
+
+/**
+ * In a run the Logg button is gone from the top right (it is a tile in the ☰ menu); its unread dot sits on the ☰ button instead.
+ * `inRun` says whether that is the case now; out of a run the Logg button carries its own dot and ☰ stays plain.
+ */
+export function attachLogDot(menuBtn: HTMLElement, inRun: () => boolean): () => void {
+  const dot = h('i', { class: 'dot', 'aria-hidden': 'true', hidden: true });
+  menuBtn.append(dot);
+  const base = menuBtn.getAttribute('aria-label') ?? '';
+  const sync = (): void => {
+    const has = msglog.unread > 0 && inRun();
+    dot.hidden = !has;
+    menuBtn.classList.toggle('unread', has);
+    menuBtn.setAttribute('aria-label', has ? `${base}. ${LOG_T.newDot}` : base);
+  };
+  msglog.on(sync);
+  sync();
+  return sync;
 }
 
 export class LogUi {

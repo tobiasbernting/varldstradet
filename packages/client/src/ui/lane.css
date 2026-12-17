@@ -297,3 +297,47 @@ html body.in-run.touch .saga-units {
 
 /* The cue's close control is interactive even though the lane is transparent to world input. */
 .msg-lane .target-cue button { pointer-events: auto; }
+
+/* A brief status line (plan 5.1): one at a time, about two seconds, above the spell bar. It is not a lane banner, so it never
+   waits behind one or stacks with one; the log has it too and a screen reader hears it. */
+.hud-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bar-gap, 120px) + 8px);
+  transform: translateX(-50%);
+  max-width: min(92vw, 520px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #c8a95a;
+  background: rgba(24, 16, 32, 0.94);
+  color: #fff;
+  font-weight: 800;
+  font-size: max(var(--fs), calc(18px * var(--txt)));
+  line-height: 1.2;
+  pointer-events: none;
+  z-index: 46;
+}
+.hud-toast[hidden] {
+  display: none;
+}
+.hud-toast.in {
+  animation: toast-in 0.2s ease-out;
+}
+.hud-toast .ic {
+  font-size: calc(22px * var(--txt));
+  line-height: 1;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-toast.in {
+    animation: none;
+  }
+}

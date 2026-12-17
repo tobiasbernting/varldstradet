@@ -1,0 +1,380 @@
+/* Stops during a run (plan 5.3, V3 #01 #10 #22 #23): the rune pick and the Köpman as a dark Nordic stage with big illustrated cards.
+   Scoped to .run-panel.offer / .run-panel.shop and to .rc cards so nothing else in run.css changes; specificity is kept above run.css's
+   .runa-card rules because this file is imported earlier. Rarity is always also a word, stars and a border pattern, never only a colour. */
+.run-panel.offer,
+.run-panel.shop {
+  --rc-bg: #141a3c;
+  --rc-ink: #f3ecd8;
+  --rc-sub: #cdd0ee;
+  background: radial-gradient(ellipse at 50% 0%, #243066 0%, #141a3c 55%, #0d1129 100%);
+  color: var(--rc-ink);
+  border-color: #c9a45a;
+  width: calc(280 * var(--u));
+}
+.run-panel.offer h2,
+.run-panel.shop h2 {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  color: #ffe9b8;
+  text-shadow: 0 2px 0 #3a2a10;
+}
+.run-panel.offer .intro,
+.run-panel.shop .intro,
+.run-panel.offer .sect,
+.run-panel.shop .sect,
+.run-panel.offer .hint,
+.run-panel.shop .hint {
+  color: var(--rc-sub);
+}
+.run-panel.offer .hint,
+.run-panel.shop .sect {
+  color: #ffe9b8;
+}
+.run-panel.offer .path-who .who {
+  background: #232b5c;
+  color: var(--rc-ink);
+  border: 2px solid #8f93c9;
+}
+.run-panel.offer .path-who .who.done {
+  background: #1f4a2c;
+  border-color: #62d67f;
+}
+.run-panel.offer .offer-foot,
+.run-panel.shop .offer-foot {
+  background: transparent;
+}
+.run-panel.offer .offer-foot .timer {
+  background: #0b0f26;
+  border: 2px solid #8f93c9;
+}
+.run-panel.offer .offer-foot .timer i {
+  background: #ffcf5a;
+}
+
+/* secondary buttons on the dark stage: framed, light text */
+.run-panel.offer button.alt,
+.run-panel.shop button.alt {
+  background: #232b5c;
+  color: var(--rc-ink);
+  border: 3px solid #8f93c9;
+  box-shadow: none;
+  min-height: 48px;
+}
+.run-panel.shop .rc-tabs button.on {
+  background: #3a3f86;
+  border-color: #ffe08a;
+  box-shadow: 0 0 0 2px #ffe08a;
+}
+.run-panel.shop .rc-tabs button.on::after {
+  content: ' ✔';
+}
+.rc-tabs {
+  display: flex;
+  gap: max(8px, calc(2 * var(--u)));
+  justify-content: center;
+  margin: calc(1 * var(--u)) 0 calc(2 * var(--u));
+}
+.rc-tabs button {
+  min-width: 120px;
+  font-size: max(var(--fs), calc(4.6 * var(--u) * var(--txt)));
+}
+.run-panel.offer .rc-mine {
+  white-space: nowrap;
+}
+.rc-drawer {
+  margin-top: calc(2 * var(--u));
+}
+.rc-drawer[hidden],
+.shop-pane[hidden] {
+  display: none;
+}
+.run-panel.shop .purse-line.rc-purse {
+  display: block;
+  text-align: center;
+  font-family: Georgia, 'Palatino Linotype', serif;
+  background: #0b0f26;
+  color: #ffe08a;
+  border: 3px double #e0b84a;
+  margin: 0 auto calc(1 * var(--u));
+  width: fit-content;
+}
+
+/* ---- the card ---- */
+.run-panel .runa-card.rc {
+  --rc: #c9c3ad;
+  background: linear-gradient(180deg, #1b2354 0%, #121842 100%);
+  color: var(--rc-ink, #f3ecd8);
+  border-color: var(--rc);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px #0b0f26, 0 6px 16px rgba(0, 0, 0, 0.45);
+  padding: calc(2.2 * var(--u)) calc(1.8 * var(--u));
+  gap: max(8px, calc(1.2 * var(--u)));
+  min-height: 48px;
+  align-items: center;
+  --frame: clamp(88px, calc(30 * var(--u)), 150px);
+}
+.run-panel .runa-card.rc.rar-vanlig {
+  --rc: #cfc9b2;
+}
+.run-panel .runa-card.rc.rar-ovanlig {
+  --rc: #62d67f;
+}
+.run-panel .runa-card.rc.rar-sallsynt {
+  --rc: #78b4ff;
+}
+.run-panel .runa-card.rc.rar-legendarisk {
+  --rc: #ffad3d;
+  background: linear-gradient(180deg, #3a2a3c 0%, #1d1840 100%);
+  box-shadow: 0 0 22px rgba(255, 173, 61, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.run-panel .runa-card.rc.rc-ware {
+  --rc: #e0b84a;
+  border-style: solid;
+  border-width: 3px;
+}
+.run-panel .runa-card.rc.party {
+  background: linear-gradient(180deg, #1c3a5c 0%, #122244 100%);
+}
+.run-panel .runa-card.rc.mine {
+  background: linear-gradient(180deg, #2a3d1f 0%, #16301c 100%);
+  box-shadow: 0 0 0 4px #ffe08a, 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.run-panel .runa-card.rc.armed {
+  box-shadow: 0 0 0 4px #ffe08a, 0 6px 16px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, #2c3270 0%, #1a2056 100%);
+}
+.run-panel .runa-card.rc[aria-disabled='true']:not(.mine) {
+  opacity: 0.85;
+  border-style: dashed;
+}
+.run-panel .runa-card.rc:focus-visible,
+.run-panel .runa-card.rc.pad-focus {
+  outline: 4px solid #ffe08a;
+  outline-offset: 3px;
+}
+.run-panel .runa-card.rc .key {
+  color: #ffe9b8;
+  background: #0b0f26;
+  border: 2px solid var(--rc);
+  border-radius: 8px;
+  padding: 0 8px;
+  left: 12px;
+  top: 10px;
+  font-weight: 900;
+}
+.run-panel .runa-card.rc .rar {
+  color: var(--rc);
+  background: #0b0f26;
+  border: 2px solid var(--rc);
+  border-radius: 999px;
+  padding: 0 12px;
+  font-size: max(var(--fs), calc(3.6 * var(--u) * var(--txt)));
+}
+.rc-frame {
+  flex: none;
+  width: var(--frame, 110px);
+  height: var(--frame, 110px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #e0b84a) 32%, #141a3c) 0%, #0b0f26 75%);
+  border: 3px solid var(--rc, #e0b84a);
+  box-shadow: 0 0 0 5px #0b0f26, 0 0 0 7px var(--rc, #e0b84a), 0 0 24px color-mix(in srgb, var(--rc, #e0b84a) 60%, transparent);
+  margin: 10px 0;
+}
+.rc-sprite {
+  width: 62%;
+  height: 62%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.rc-emoji {
+  font-size: calc(var(--frame, 110px) * 0.5);
+  line-height: 1;
+}
+.run-panel .runa-card.rc .nm {
+  font-family: Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: max(calc(20px * var(--txt, 1)), calc(5.4 * var(--u) * var(--txt, 1)));
+  color: #fff6dc;
+}
+.run-panel .runa-card.rc .tx {
+  color: var(--rc-sub, #cdd0ee);
+  flex: 0 1 auto;
+  font-size: max(var(--fs), calc(4 * var(--u) * var(--txt, 1)));
+}
+.rc-num {
+  color: var(--rc, #ffe08a);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.run-panel .runa-card.rc .tag {
+  background: #232b5c;
+  color: #e8e6ff;
+  border: 1px solid #6e73b8;
+}
+.run-panel .runa-card.rc .tag.hit {
+  background: #1f4a2c;
+  color: #d8ffe0;
+  outline: 2px solid #62d67f;
+}
+.run-panel .runa-card.rc .set,
+.run-panel .runa-card.rc .fit {
+  color: #9be8ae;
+}
+.run-panel .runa-card.rc .chosen {
+  color: #ffe08a;
+}
+.run-panel .runa-card.rc .good-badge {
+  color: #1a1400;
+  background: #ffe08a;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-weight: 900;
+  font-size: max(var(--fs), calc(3.6 * var(--u) * var(--txt, 1)));
+}
+.run-panel .runa-card.rc .tags {
+  align-items: center;
+}
+.rc-cards,
+.shop-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(200px, 26vmin), 1fr));
+  gap: max(10px, calc(3 * var(--u)));
+  align-items: stretch;
+}
+
+/* the shop's foot of a card: price, whose silver, what is left */
+.rc-pricerow,
+.rc-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+}
+.run-panel .rc-pricerow .price {
+  background: #0b0f26;
+  color: #ffe08a;
+  border-color: #e0b84a;
+}
+.run-panel .rc-pricerow .price.poor {
+  color: #ffd0b8;
+  border-color: #ff9a6a;
+  border-style: dashed;
+  background: #2a1620;
+}
+.run-panel .rc-pricerow .price.sold {
+  background: #1f4a2c;
+  color: #d8ffe0;
+  border-color: #62d67f;
+}
+.rc-stock {
+  font-size: max(var(--fs), calc(3.6 * var(--u) * var(--txt, 1)));
+  font-weight: 800;
+  color: var(--rc-sub, #cdd0ee);
+}
+.rc-ask {
+  font-family: Georgia, serif;
+  font-size: max(calc(20px * var(--txt, 1)), calc(5 * var(--u) * var(--txt, 1)));
+  font-weight: 900;
+  color: #ffe9b8;
+}
+.rc-flow {
+  font-size: max(calc(18px * var(--txt, 1)), calc(4.4 * var(--u) * var(--txt, 1)));
+  font-weight: 900;
+  color: #fff;
+  background: #0b0f26;
+  border: 2px solid #e0b84a;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+.rc-seeds {
+  font-size: max(var(--fs), calc(3.4 * var(--u) * var(--txt, 1)));
+  font-weight: 700;
+  color: var(--rc-sub, #cdd0ee);
+}
+.rc-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.run-panel button.go.rc-yes {
+  min-height: 48px;
+  min-width: 96px;
+  padding: 4px 18px;
+  font-size: max(var(--fs), calc(5 * var(--u) * var(--txt, 1)));
+  background: linear-gradient(180deg, #ffc94d, #f09a1a);
+  color: #2a1a00;
+  border: 3px solid #fff1b8;
+  box-shadow: 0 3px 0 #7a4a08;
+}
+.run-panel .rc-no {
+  min-width: 96px;
+}
+.rc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* a tablet held upright: the card lies down, picture on the left, words on the right */
+@media (max-width: 900px) {
+  .rc-cards,
+  .shop-cards {
+    grid-template-columns: 1fr;
+  }
+  .run-panel .runa-card.rc {
+    display: grid;
+    grid-template-columns: var(--frame) 1fr;
+    column-gap: 16px;
+    text-align: left;
+    justify-items: start;
+    align-items: center;
+    --frame: clamp(72px, 22vw, 110px);
+  }
+  .run-panel .runa-card.rc > .rc-frame {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: center;
+  }
+  .run-panel .runa-card.rc > :not(.rc-frame):not(.key) {
+    grid-column: 2;
+  }
+  .run-panel .runa-card.rc .tags {
+    justify-content: flex-start;
+  }
+  .run-panel .runa-card.rc .rc-pricerow,
+  .run-panel .runa-card.rc .rc-confirm {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-panel .runa-card.rc {
+    transition: none;
+  }
+}
+
+/* room for the focus ring of the first card under a heading */
+.run-panel.shop .sect {
+  margin-bottom: 14px;
+}
+.run-panel.offer .intro {
+  margin-bottom: 14px;
+}
+.run-panel.offer .offer-foot {
+  gap: 12px;
+}
+
+/* fewer things at once: one muted line under the header, and room under the last row of the cards */
+.run-panel.shop .intro.rc-line {
+  text-align: center;
+  margin-bottom: 4px;
+}
+.run-panel.shop .body {
+  padding-bottom: 18px;
+}
+.run-panel.shop .runa-card.rc {
+  padding-bottom: calc(2.6 * var(--u));
+}
