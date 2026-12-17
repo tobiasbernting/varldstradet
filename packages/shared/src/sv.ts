@@ -1135,6 +1135,10 @@ export const RUN_UI = {
   join: 'Hänga på!',
   running: 'Det pågår en färd',
   step: 'Steg {n} av {max}',
+  // plan 5 · topbar
+  stepOpen: 'Öppna färdkartan',
+  details: 'Färdens uppgifter',
+  detailsHint: 'Tid, Sagoandar, silver och sagafrön finns här, inte på stridsskärmen.',
   lockedHint: 'Klara förra färden först.',
   cappedFor: 'Spärrad för {names}',
   cappedMe: 'dig',
@@ -1639,6 +1643,8 @@ export const LOG_T = {
   btn: 'Logg',
   btnInfo: 'Allt som stått på skärmen, så du kan läsa det igen. Tangent: L.',
   newDot: 'Nytt i loggen',
+  // plan 5 · topbar
+  tileInfo: 'Allt som stått på skärmen, så du kan läsa det igen.',
   empty: 'Inget har hänt än. Det som står på skärmen hamnar här.',
   emptyChat: 'Ingen har pratat än.',
   emptyEvents: 'Inga händelser än.',
