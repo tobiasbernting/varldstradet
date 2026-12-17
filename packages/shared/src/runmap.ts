@@ -42,6 +42,9 @@ import {
 } from './run.ts';
 import { ROOM_PLANS, layoutStop, planFits, plansOf, roomSpecs, runeSlots, stopStreams, type RoomPlanId, type RunLook, type StopGeometry, type StopStreams } from './stoplayout.ts';
 import { drawTerrain, specOf, type StopTerrainResult } from './stopterrain.ts';
+import { TERRAIN_OPTIONS } from './terrainspecs.ts';
+import type { TerrainSpec } from './terrainengine.ts';
+import type { Change } from './protocol.ts';
 import { KITS, type ChapterKit } from './kits.ts';
 export { stopStreams, ROOM_PLANS, roomSpecs, plansOf, linksOf, runeSlots, layoutLog } from './stoplayout.ts';
 export type { RunLook, StopStreams, RoomPlanId, RoomSpec, StopGeometry } from './stoplayout.ts';
@@ -225,10 +228,30 @@ export interface RunOptions {
 }
 
 /**
- * Tests only: a kit and rolls every `generateRun` without its own uses, so a whole run played by bots (`startRun` makes its own plan)
- * can be forced onto a chapter's terrain options. Empty in production.
+ * Tests and the dev server only: a kit and rolls every `generateRun` of the kit's own chapter without its own uses, so a whole run
+ * (`startRun` makes its own plan) can be forced onto a chapter's terrain options. Set by tests and by `devTerrain`; empty in production.
  */
 export const runTest: { kit?: ChapterKit; look?: Partial<RunLook> } = {};
+
+/**
+ * Development only (DEV_TELEPORT=1, `{t:'dev', a:'terrain', id}`): the next runs of terrain option `id`'s chapter (on this server, for
+ * everyone) use that option, e.g. `surt-assjan`; `off` goes back to the chapters' own kits. Answers with a toast to the asker.
+ */
+export function devTerrain(playerId: string, id: string): Change[] {
+  if (id === 'off') {
+    delete runTest.kit;
+    delete runTest.look;
+    return [{ t: 'toast', to: playerId, text: 'Terräng: kapitlens egna' }];
+  }
+  for (const [chapter, specs] of Object.entries(TERRAIN_OPTIONS) as [DungeonId, readonly TerrainSpec[]][]) {
+    const k = specs.findIndex((s) => s.id === id);
+    if (k < 0) continue;
+    runTest.kit = { ...KITS[chapter], terrain: specs.map((s) => s.id) };
+    runTest.look = { terrain: k as 0 | 1 | 2 };
+    return [{ t: 'toast', to: playerId, text: `Terräng: ${specs[k]!.name} i nästa ${chapter}-run` }];
+  }
+  return [{ t: 'toast', to: playerId, text: `Okänd terräng: ${id}` }];
+}
 
 const pick = <T>(rnd: () => number, xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
 
@@ -513,8 +536,9 @@ export function generateRun(seed: number, opts: RunOptions): RunPlan {
   }
   const replay = !!opts.replay;
   const route = generateRoute(seed, { dungeon: opts.boss, level: opts.level ?? 1 });
-  const look = { ...rollLook(seed, opts.boss, opts.last), ...(opts.look ?? runTest.look) };
-  const kit = opts.kit ?? runTest.kit ?? KITS[opts.boss];
+  const forced = runTest.kit?.id === opts.boss;
+  const look = { ...rollLook(seed, opts.boss, opts.last), ...(opts.look ?? (forced ? runTest.look : undefined)) };
+  const kit = opts.kit ?? (forced ? runTest.kit : undefined) ?? KITS[opts.boss];
   const guard = modifiers.some((id) => modifier(id)?.guard);
   const deck = dealDeck(seed, opts.boss);
   const stops = dealStops(route, deck, guard, opts.boss, kit, (n, plan) => planStop(seed, n, opts.boss, modifiers, route.level, look, stopStreams(seed, n.id, look), plan, kit));

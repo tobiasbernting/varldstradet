@@ -5,7 +5,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, generateRun, type ChapterKit, type RunLevel } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
-import { runTest } from './runmap.ts';
+import { devTerrain, runTest } from './runmap.ts';
 import { terrainLog } from './stopterrain.ts';
 import { TERRAIN_OPTIONS } from './terrainspecs.ts';
 import { makeParty, playRun } from './runplay.ts';
@@ -76,5 +76,21 @@ describe("Surts smedja's terrain options on whole runs", () => {
       return `${TERRAIN_OPTIONS.surt[o]!.id}: ${s.stops} stops, hazard on ${Math.round((100 * s.hazard) / s.stops)}%, bridges on ${Math.round((100 * s.bridged) / s.stops)}%, ${(s.blockers / s.stops).toFixed(1)} blockers a stop, ${s.terrainTries} terrain retries, ${s.layoutAttempts} layout retries`;
     };
     console.log(['Surt terrain options:', ...OPTIONS.map(line), `engine: ${JSON.stringify(terrainLog)}`].join('\n  '));
+  });
+
+  it('the dev hook forces an option on its own chapter only, and `off` takes it back', () => {
+    try {
+      expect(devTerrain('p', 'surt-gjuteriet')[0]).toMatchObject({ t: 'toast', to: 'p' });
+      const surt = generateRun(2, { boss: 'surt', level: 1 });
+      expect(surt.stops.some((z) => z?.def.terrain?.blockers.some((b) => b.kind === 'blocker_spire'))).toBe(true);
+      expect(generateRun(2, { boss: 'draug', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
+      expect(devTerrain('p', 'nope')[0]).toMatchObject({ text: 'Okänd terräng: nope' });
+      devTerrain('p', 'off');
+      expect(runTest.kit).toBeUndefined();
+      expect(generateRun(2, { boss: 'surt', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
+    } finally {
+      delete runTest.kit;
+      delete runTest.look;
+    }
   });
 });
