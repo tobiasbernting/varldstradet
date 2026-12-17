@@ -185,7 +185,7 @@ export type ClientMsg =
   | { t: 'dev'; a: 'looks'; set?: string; tier?: number; ways?: boolean; cls?: string }
   /** Development only (same switch): every dungeon before the last counts as cleared, so a check can use a later chapter's arch. */
   | { t: 'dev'; a: 'unlock' }
-  /** Development only (same switch): the next runs of a chapter use terrain option `id` (`surt-assjan`, `surt-kallnade`, `surt-gjuteriet`, ...; `off`: the kits' own). */
+  /** Development only (same switch): the next runs of a chapter use terrain option `id` (`surt-assjan`, `surt-kallnade`, `surt-gjuteriet`, ...; `off`: the kits' own), and every chapter but the last opens, as `unlock`. */
   | { t: 'dev'; a: 'terrain'; id: string }
   /** Development only (same switch): record this time (ms) as the family's best through dungeon `id`, by me alone, for a check of the journal. */
   | { t: 'dev'; a: 'sagaBest'; id: string; ms: number }
