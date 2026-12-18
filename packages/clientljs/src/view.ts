@@ -521,7 +521,7 @@ export class View implements HudTarget {
     // trees through the year: autumn colours, snow on the branches, blossom
     const look = treeLook(o.kind, o.x, o.y, this.year, this.snowGround, this.extras);
     const frames = look?.frames ?? art.frames;
-    const illustration = this.skin?.object(o, this.area);
+    const illustration = this.skin?.object(o, this.area, this.year === 'winter' || this.snowGround);
     const sprite = illustration?.sprite ?? frames[variant] ?? frames[0]!;
     const x = o.x * TILE + (illustration?.ox ?? art.ox);
     const y = o.y * TILE + (illustration?.oy ?? art.oy);
@@ -1559,6 +1559,7 @@ export class View implements HudTarget {
 
     // --- everything else, back to front ---
     const q = this.queue;
+    if (this.area === 'farm') this.skin?.queueTown(q, world, t, prefs().calm);
     for (const ov of this.objects.values()) {
       if (ov.flat) continue;
       const s = ov.sprite;
