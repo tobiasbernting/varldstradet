@@ -610,7 +610,8 @@ const bodyFits = (area: WorldState, x: number, y: number): boolean => ![-1, 1].s
 /** A monster a spell can hit: in a fight or waiting (not on its way home), close enough, in sight for ranged spells. */
 function pickMob(h: Here, p: PlayerState, f: SagaFighter, range: number, wanted: number | undefined, sight: boolean, fightOnly = false): SagaMob | null {
   const ok = (m: SagaMob | undefined): m is SagaMob => {
-    if (!m || m.state === 'home' || (fightOnly && m.state !== 'fight')) return false;
+    // (the auto-attack swings only at a fight, or at the bonds of a survivor the hero has chosen)
+    if (!m || m.state === 'home' || (fightOnly && m.state !== 'fight' && !(m.rescueTarget && m.id === f.target))) return false;
     const a = h.area.animals[m.id];
     return !!a && dist(a, p) <= range + 0.6 && (!sight || lineOfSight(h.area, p.x, p.y, a.x, a.y));
   };
@@ -2209,7 +2210,9 @@ export function tickSaga(area: WorldState, key: string, dtMs: number, ctx: SimCt
     }
     // the auto-attack: in a fight every hero swings their everyday attack at their target by themselves (never at a waiting pack);
     // out of a fight the pips fade after a while
-    if (fighting) {
+    // (and at a survivor's bonds the hero has chosen: after the fight the room is quiet, and that is when it gets freed)
+    const bonds = !fighting && f.target !== undefined && !!inst.mobs[f.target]?.rescueTarget;
+    if (fighting || bonds) {
       const auto = attackSpellOf(f.cls);
       if (f.frozen === undefined && now >= (f.cd[auto] ?? 0)) out.push(...castSpell(farm, p.id, auto, undefined, ctx, { quiet: true, auto: true }));
     } else if (f.pips > 0 && now - (inst.foughtAt ?? 0) >= PIP_FADE_MS) f.pips = 0;

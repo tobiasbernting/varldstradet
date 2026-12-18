@@ -85,6 +85,8 @@ describe("Surts smedja's terrain options on whole runs", () => {
       expect(surt.stops.some((z) => z?.def.terrain?.blockers.some((b) => b.kind === 'blocker_spire'))).toBe(true);
       expect(generateRun(2, { boss: 'draug', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
       expect(devTerrain('p', 'nope')[0]).toMatchObject({ text: 'Okänd terräng: nope' });
+      expect(devTerrain('p', 'story-guard')[0]).toMatchObject({ text: 'Berättelse: Vakten i nästa draug-run' });
+      expect(generateRun(2, { boss: 'draug', level: 1 }).look.story).toBe(1);
       devTerrain('p', 'off');
       expect(runTest.kit).toBeUndefined();
       expect(generateRun(2, { boss: 'surt', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);

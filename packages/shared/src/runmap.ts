@@ -50,7 +50,7 @@ import { pickSurvivorStop, survivorMode } from './survivor.ts';
 import { storySpec } from './storyspecs.ts';
 export { stopStreams, ROOM_PLANS, roomSpecs, plansOf, linksOf, runeSlots, layoutLog } from './stoplayout.ts';
 export type { RunLook, StopStreams, RoomPlanId, RoomSpec, StopGeometry } from './stoplayout.ts';
-import { STOP_INTROS, STOP_NAMES } from './sv.ts';
+import { STOP_INTROS, STOP_NAMES, STORY_NAMES } from './sv.ts';
 import { type Terrain, type WeatherKind, type WorldState } from './types.ts';
 
 // ---------------------------------------------------------------------------
@@ -244,6 +244,13 @@ export function devTerrain(playerId: string, id: string): Change[] {
     delete runTest.kit;
     delete runTest.look;
     return [{ t: 'toast', to: playerId, text: 'Terräng: kapitlens egna' }];
+  }
+  // `story-camp`, `story-guard`, `story-aftermath`: the next Draugkryptan runs use that Story roll (the aftermath brings the survivor)
+  const story = ['story-camp', 'story-guard', 'story-aftermath'].indexOf(id);
+  if (story >= 0) {
+    runTest.kit = KITS.draug;
+    runTest.look = { story: story as 0 | 1 | 2 };
+    return [{ t: 'toast', to: playerId, text: `Berättelse: ${STORY_NAMES.draug![story]} i nästa draug-run` }];
   }
   for (const [chapter, specs] of Object.entries(TERRAIN_OPTIONS) as [DungeonId, readonly TerrainSpec[]][]) {
     const k = specs.findIndex((s) => s.id === id);

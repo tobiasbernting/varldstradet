@@ -3,7 +3,8 @@ import { SURVIVOR, SURVIVOR_ROWS, acceptSurvivor, leaveSurvivor, newSurvivor, pi
 import { DUNGEON_IDS } from './saga.ts';
 import { generateRoute, generateRun } from './runmap.ts';
 import { makeParty, step } from './runplay.ts';
-import { devRunNext, runOf, startRun } from './runsim.ts';
+import { devClearStop, devRunNext, runOf, startRun } from './runsim.ts';
+import { setTarget } from './sagasim.ts';
 import { farmOf } from './sim.ts';
 import { STORY_NAMES } from './sv.ts';
 import { storyPropArt, storySpecs } from './storyspecs.ts';
@@ -119,9 +120,9 @@ describe('story specs', () => {
 describe('the survivor in a run', () => {
   // a Draugkryptan seed whose run has a survivor (an aftermath story roll)
   const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) => generateRun(n, { boss: 'draug', level: 0 }).stops.some((z) => z.def.rooms.some((r) => r.survivor)))!;
-  function atSurvivor() {
+  function atSurvivor(companion = false) {
     const party = makeParty(['krigare'], { seed, level: 3 });
-    startRun(party.world, party.players[0]!.id, { seed, level: 0, dungeon: 'draug', companion: false }, party.ctx());
+    startRun(party.world, party.players[0]!.id, { seed, level: 0, dungeon: 'draug', companion }, party.ctx());
     const run = runOf(party.world)!;
     devRunNext(party.world, party.players[0]!.id, 'survivor', undefined, party.ctx());
     step(party, false, []);
@@ -138,13 +139,13 @@ describe('the survivor in a run', () => {
     }
   });
   it('is free to ignore: nothing starts and nothing is paid', () => {
-    const { party, run, inst, id } = atSurvivor();
+    const { party, run, inst, id } = atSurvivor(true);
     expect(run.survivor?.stage).toBe('waiting');
     expect(inst.mobs[id]?.rescueTarget).toBe(true);
-    const purse = run.purse;
-    wait(party, SURVIVOR.limitMs + 5000);
+    // (the bots, like the Hirdmannen, fight the packs round it and leave it alone)
+    for (let t = 0; t < SURVIVOR.limitMs + 5000 && run.phase === 'stop'; t += 50) step(party, true, []);
     expect(run.survivor?.stage).toBe('waiting');
-    expect(run.purse).toBe(purse);
+    expect(inst.mobs[id]?.hp).toBe(inst.mobs[id]?.max);
   });
   it('pays once when the bonds are broken', () => {
     const { party, run, inst, id } = atSurvivor();
@@ -160,6 +161,21 @@ describe('the survivor in a run', () => {
     expect(run.purse).toBe(purse + survivorSilver(run.level));
     inst.rescueBroken = id;
     wait(party, 1000);
+    expect(run.purse).toBe(purse + survivorSilver(run.level));
+  });
+  it('is freed in play: after the fight, a hero who chooses it breaks the bonds with the everyday attack', () => {
+    const { party, run, inst, id } = atSurvivor();
+    const hero = party.players[0]!;
+    devClearStop(party.world, hero.id);
+    // (the cleared stop pays its packs first)
+    for (let i = 0; i < 5; i++) step(party, false, []);
+    const a = farmOf(party.world).areas![run.key]!.animals[id]!;
+    hero.x = a.x;
+    hero.y = a.y + 16;
+    setTarget(party.world, hero.id, id);
+    const purse = run.purse;
+    for (let t = 0; t < 20_000 && run.survivor?.stage !== 'saved'; t += 50) step(party, false, []);
+    expect(run.survivor).toMatchObject({ stage: 'saved', paid: true });
     expect(run.purse).toBe(purse + survivorSilver(run.level));
   });
   it('fails for free on the clock, and the target goes', () => {

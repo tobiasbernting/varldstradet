@@ -173,7 +173,8 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
   }
   const slowed = f.slow !== undefined && now < f.slow;
   const cls = f.cls;
-  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home');
+  // (the bots and the Hirdmannen leave a stop's survivor alone: helping is for people)
+  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home' && m.species !== SURVIVOR_SPECIES);
   const where = (m: SagaMob): AnimalState => area.animals[m.id]!;
   const fighting = mobs.filter((m) => m.state === 'fight');
   const friends = Object.entries(inst.fighters)
@@ -255,14 +256,13 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
     if (mind.style === 'masher' || newPhase || low >= 2 || lastPack) out.push(...(runHooks.horn?.(farm, pid, ctx) ?? []).filter((c) => c.t !== 'toast'));
   }
   const bossMove = boss?.cast ? SAGA_BOSSES[boss.species]?.moves[boss.cast.move] : undefined;
-  // (the bots leave a stop's survivor alone: helping is for people)
-  const ice = mobs.find((m) => m.kind === 'ice' && m.species !== SURVIVOR_SPECIES);
+  const ice = mobs.find((m) => m.kind === 'ice');
   const open = (m: SagaMob): boolean => m.open !== undefined && now < m.open;
   const dazed = (m: SagaMob): boolean => now < (m.stunUntil ?? 0);
   const chilled = (m: SagaMob): boolean => dazed(m) || now < (m.slowUntil ?? 0);
   // the careful bot's kill order: a monster that is open first, then Besvärjare, Sköldbärare, Skytt, the rest; the closest of a kind
   // (the adult has no such order: it turns to a Besvärjare when its cast starts)
-  const rank = (m: SagaMob): number => (m.kind === 'ice' && m.species !== SURVIVOR_SPECIES ? 0 : open(m) ? 1 : adult ? (m.cast?.role === 'heal' ? 2 : 5) : m.role === 'healer' ? 2 : m.role === 'shield' ? 3 : m.role === 'archer' ? 4 : m.stars ? 4.5 : 5);
+  const rank = (m: SagaMob): number => (m.kind === 'ice' ? 0 : open(m) ? 1 : adult ? (m.cast?.role === 'heal' ? 2 : 5) : m.role === 'healer' ? 2 : m.role === 'shield' ? 3 : m.role === 'archer' ? 4 : m.stars ? 4.5 : 5);
   const current = mobs.find((m) => m.id === f.target && (m.state === 'fight' || !fighting.length));
   let target: SagaMob | undefined;
   if (careful) {

@@ -1515,6 +1515,9 @@ export function tickRuns(world: WorldState, dtMs: number, ctx: SimCtx): Change[]
     if (run.pathUntil !== undefined && run.elapsed >= run.pathUntil) out.push(...settlePaths(farm, run, ctx, true));
 
   } else if (run.phase === 'pick') {
+    // (a survivor freed while the runes are being picked is paid at once)
+    const area = run.survivor ? farm.areas?.[run.key] : undefined;
+    if (area?.saga) out.push(...tickSurvivor(farm, run, area, area.saga));
     if (run.offerUntil !== undefined && run.elapsed >= run.offerUntil) out.push(...settleOffers(farm, run, ctx, true));
   } else {
     out.push(...watchStop(farm, run, ctx));
@@ -2048,6 +2051,8 @@ export function devClearStop(world: WorldState, playerId: string): Change[] {
   const out: Change[] = [];
   for (const pk of inst.packs) pk.dead = true;
   for (const m of Object.values(inst.mobs)) {
+    // (the stop's survivor stays: clearing the monsters is how a survivor is tried out)
+    if (m.id === inst.survivor) continue;
     delete inst.mobs[m.id];
     delete area.animals[m.id];
     out.push({ t: 'animal', id: m.id, animal: null, area: run.key });
