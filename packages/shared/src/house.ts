@@ -9,7 +9,7 @@ import { HOUSE_ROOM, HOUSE_EXIT, HOUSE_H, HOUSE_W, homeKey, isHomeKey, ownerOfHo
 import { TILE } from './types.ts';
 import { HOUSE_T, ITEM_TEXTS, LOOK_T, T, TROPHY_LEVEL_NAMES, TROPHY_TEXT, fmt, houseTitle, itemName } from './sv.ts';
 import { REACH, farmOf, fx, getArea, giveItems, giveStack, placeIn, playerChange, tileOf, toast } from './sim.ts';
-import { isTinget, leaveHouseToHolme } from './holme.ts';
+import { isTinget, leaveHouseToHolme, syncMemorials } from './holme.ts';
 import type { Change } from './protocol.ts';
 import type { ItemStack, PlayerState, WorldObject, WorldState } from './types.ts';
 
@@ -271,6 +271,7 @@ export function awardTrophy(world: WorldState, p: PlayerState, bossOrDungeon: st
   const best = rec[bossId];
   if (best !== undefined && best >= lv) return null;
   rec[bossId] = lv;
+  syncMemorials(farmOf(world), out);
   const kind = TROPHY_PREFIX + bossId;
   const bossName = itemName(kind).replace('Trofé: ', '');
   let upgraded = false;

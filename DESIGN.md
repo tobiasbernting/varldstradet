@@ -802,7 +802,7 @@ is there:
 | The Yggdrasil shoot, on the square | Opens the sagaträd (section 6); it grows from every hero's planted nodes |
 | Smed-Stina, at Smedjan (south-east) | Her window sends you to the wardrobe's sets tab |
 | Långelden (south-west) | A long fire with benches, to sit and chat |
-| Sagahallen (east) | The long hall and a stone with a trophy for every boss (their use comes later) |
+| Sagahallen and Minnesstenarna (east) | The town's best times; a stone per boss with everyone who beat it (7.5) |
 | Bifrost (south) and Heimdall | Walking off its end takes you to your holme; Heimdall at its head sends you to someone else's (7.5) |
 
 Your clothes (Klädkistan), your first pet (Hundkojan) and the door to your house are on your holme.
@@ -921,6 +921,13 @@ anyone may come, also while you are away) and Bara inbjudna; an invitation lets 
 (`mayVisit`). A visitor looks, goes into the longhouse to look at the house (7.2), and leaves over Bifrost; Klädkistan,
 Hundkojan and Grinden answer only their owner. The owner hears when a guest arrives. The 🧭 Hem chip takes you home in one tap
 from the town or someone else's holme.
+
+**The saga on show (phase 5).** Sagastigen on every holme has a plinth for each chapter with a keepsake (`SAGASTIGEN` in
+`tinget.ts`): once Völvan has handed that chapter in, its keepsake stands there; until then a dark rune plate. It is brought
+up to date whenever someone comes to the holme (`syncSagastigen`). In the town, each stone of Minnesstenarna (by Sagahallen)
+opens the names of everyone who has beaten its boss, best trophy first; tapping one goes to their holme when its gate is
+open (`memorial`). The trophy beside each stone shows the best level anyone has won it on (`syncMemorials`, at start and with
+every trophy). Sagahallen opens the town's best time in every dungeon and who ran it (`sagaHall`, from `sagaBest`).
 
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 

@@ -8,7 +8,7 @@ import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
-import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost } from './holme.ts';
+import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
 import { generateHolme } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
 import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
@@ -401,6 +401,9 @@ function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx
     out.push(npc.id === HEIMDALL_ID ? { t: 'open', to: p.id, ui: 'holmar' } : { t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
     return out;
   }
+  // Minnesstenarna and Sagahallen (the town only)
+  const town = townAct(world, p, tx, ty);
+  if (town) return town;
   const held = heldItem(p);
   const kind = held ? sagaItem(held.item)?.kind : undefined;
   // a pet or mount from the dungeons: out of the bag and by your side

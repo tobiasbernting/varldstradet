@@ -6,6 +6,10 @@ import {
   createPlayer,
   generateTown,
   adoptPet,
+  awardTrophy,
+  SAGASTIGEN,
+  syncMemorials,
+  syncSagastigen,
   enterHolme,
   enterHouseFromHolme,
   inviteHome,
@@ -205,5 +209,50 @@ describe('visiting', () => {
     stand(a, gate.x, gate.y + 1);
     performAction(holme, a.id, gate.x, gate.y, ctx());
     expect(a.holmeGate).toBeUndefined();
+  });
+});
+
+describe('the saga on show', () => {
+  it('Sagastigen: a won chapter\'s keepsake stands on its plinth when the hero comes home; the rest are dark plates', () => {
+    const { farm, a } = town();
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const kindAt = (x: number, y: number) => Object.values(holme.objects).find((o) => o.x === x && o.y === y)?.kind;
+    for (const s of SAGASTIGEN) expect(kindAt(s.x, s.y)).toBe('saga_plate');
+    // Völvan has handed in the chapters up to and including Solrunan's
+    a.saga = { ...(a.saga ?? { chapter: 0, heard: false, cleared: [], titles: [], quests: {}, done: [], found: [] }), chapter: 2 };
+    stand(a, 32, HOLME_BIFROST_TOP);
+    settle(farm);
+    const out = enterHolme(farm, a.id);
+    expect(kindAt(SAGASTIGEN[0]!.x, SAGASTIGEN[0]!.y)).toBe('solruna');
+    for (const s of SAGASTIGEN.slice(1)) expect(kindAt(s.x, s.y)).toBe('saga_plate');
+    expect(out.some((c) => c.t === 'object' && c.obj?.kind === 'solruna')).toBe(true);
+    // the same again changes nothing
+    expect(syncSagastigen(holme, a)).toEqual([]);
+  });
+
+  it('Minnesstenarna: a stone (or its trophy) tells who beat its boss; Sagahallen opens the best times', () => {
+    const { farm, a } = town();
+    const stone = Object.values(farm.objects).find((o) => o.kind === 'rune_stone')!;
+    const trophy = Object.values(farm.objects).find((o) => o.x === stone.x + 1 && o.y === stone.y)!;
+    const boss = trophy.kind.slice('trophy_'.length);
+    stand(a, stone.x, stone.y + 1);
+    expect(performAction(farm, a.id, stone.x, stone.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'memorial', from: boss });
+    stand(a, trophy.x, trophy.y + 1);
+    expect(performAction(farm, a.id, trophy.x, trophy.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'memorial', from: boss });
+    const hall = Object.values(farm.objects).find((o) => o.kind === 'saga_hall')!;
+    stand(a, hall.x + 3, hall.y + 2);
+    expect(performAction(farm, a.id, hall.x + 3, hall.y + 1, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'sagaHall' });
+  });
+
+  it('the trophies on Minnesstenarna shine at the best level anyone has won', () => {
+    const { farm, a } = town();
+    const trophy = Object.values(farm.objects).find((o) => o.kind === 'trophy_draugkung')!;
+    expect(trophy.variant ?? 0).toBe(0);
+    const out: Change[] = [];
+    awardTrophy(farm, a, 'draugkung', 3, out);
+    expect(trophy.variant).toBe(3);
+    expect(out.some((c) => c.t === 'object' && c.id === trophy.id)).toBe(true);
+    expect(syncMemorials(farm)).toEqual([]);
   });
 });
