@@ -33,6 +33,7 @@ import { CLEARED_STAT, usePower, wakeMob } from './sagasim.ts';
 import { spawnSagaMob } from './sagamap.ts';
 import { hashInts, mulberry32 } from './rng.ts';
 import { runHooks } from './runhooks.ts';
+import { rootDoorNear } from './tinget.ts';
 import { awardPetLooks, giveClearPets, petSeedBonus } from './petsim.ts';
 import { botStep, newMind, type BotMind } from './runbot.ts';
 import {
@@ -566,9 +567,9 @@ export const runnableDungeons = (cleared: readonly DungeonId[]): DungeonId[] => 
 const distTo = (p: PlayerState, tx: number, ty: number): number => Math.hypot(p.x - tx, p.y - ty) / TILE;
 
 /** The arch window: opens it for the player. */
-export function openFardport(world: WorldState, p: PlayerState): Change[] {
+export function openFardport(world: WorldState, p: PlayerState, door?: DungeonId): Change[] {
   const farm = farmOf(world);
-  const out: Change[] = [{ t: 'open', to: p.id, ui: 'run' }, treeChange(farm, p)];
+  const out: Change[] = [{ t: 'open', to: p.id, ui: 'run', ...(door ? { from: door } : {}) }, treeChange(farm, p)];
   const run = RUNS.get(farm);
   out.push(stateChange(farm, run));
   return out;
@@ -664,12 +665,12 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
   const p = farm.players[playerId];
   if (!p || !p.online) return [];
   if (RUNS.get(farm)) return [toast(p.id, RUN_T.already)];
-  const arch = fardportOf(farm);
-  if (p.area !== 'farm' || !arch || distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) > RUN_JOIN_RADIUS) return [toast(p.id, RUN_T.needPort)];
+  // at the färdport, or at the root door of the dungeon asked for (Tinget vid Asken): the party is who stands at the same place
+  const door = opts.dungeon && p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === opts.dungeon ? opts.dungeon : undefined;
+  if (!door && !atArch(farm, p)) return [toast(p.id, RUN_T.needPort)];
   if (!p.saga?.cls) return [toast(p.id, T.sagaNeedClass)];
   const max = RUN_PARTY_MAX;
-  const near = Object.values(farm.players)
-    .filter((q) => q.id !== p.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && distTo(q, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS);
+  const near = Object.values(farm.players).filter((q) => q.id !== p.id && !q.bot && q.online && !!q.saga?.cls && atStart(farm, q, door));
   const party = [p, ...(opts.participants === undefined ? near.slice(0, max - 1) : opts.participants.map((id) => near.find((q) => q.id === id)).filter((q): q is PlayerState => !!q))];
   // a parent may cap the highest level a character plays: the arch refuses to start and says who is capped
   const wanted = opts.level ?? RUN_LEVEL_DEFAULT;
@@ -1923,13 +1924,21 @@ export function plantNode(world: WorldState, playerId: string, nodeId: string): 
   return out;
 }
 
-type Invitation = { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number };
+/** `door`: sent from the dungeon's root door, so it gathers who stands there (else who stands at the färdport). */
+type Invitation = { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number; door?: boolean };
 const invitations = new WeakMap<WorldState, Invitation>();
 let invitationCounter = 0;
 const invitationChange = (invitation: Invitation | null): Change => ({ t: 'run', ev: 'invitation', to: null, invitation: invitation ? { ...invitation, eligible: [...invitation.eligible], ready: [...invitation.ready] } : null });
-function eligibleAtArch(farm: WorldState, p: PlayerState | undefined): boolean {
+const atArch = (farm: WorldState, p: PlayerState): boolean => {
   const arch = fardportOf(farm);
-  return !!p && !!arch && p.online && !p.bot && p.area === 'farm' && !!p.saga?.cls && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
+  return !!arch && p.area === 'farm' && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
+};
+/** At the färdport, or (with a dungeon) before that dungeon's root door in the town. */
+const atStart = (farm: WorldState, p: PlayerState, door?: DungeonId): boolean =>
+  door ? p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === door : atArch(farm, p);
+/** May this hero answer an invitation (or send one): online, with a class, at the färdport or the invitation's root door. */
+function eligibleAtArch(farm: WorldState, p: PlayerState | undefined, i?: Pick<Invitation, 'dungeon' | 'door'>): boolean {
+  return !!p && p.online && !p.bot && !!p.saga?.cls && atStart(farm, p, i?.door ? i.dungeon : undefined);
 }
 /** Disconnect invalidates a seat immediately, even if a player reconnects before the next tick. */
 export function clearInvitationFor(world: WorldState, playerId: string): Change[] {
@@ -1944,14 +1953,16 @@ export function clearInvitationFor(world: WorldState, playerId: string): Change[
 function pruneInvitation(farm: WorldState, now: number): Change[] {
   const i = invitations.get(farm);
   if (!i) return [];
-  if (now >= i.expires || !eligibleAtArch(farm, farm.players[i.starter]) || RUNS.get(farm)) {
+  if (now >= i.expires || !eligibleAtArch(farm, farm.players[i.starter], i) || RUNS.get(farm)) {
     invitations.delete(farm);
     return [invitationChange(null)];
   }
-  const before = i.eligible.length;
-  i.eligible = i.eligible.filter((id) => eligibleAtArch(farm, farm.players[id]));
+  const before = i.eligible.join();
+  // who has walked away drops out; at a root door, who walks up joins (meeting by place)
+  i.eligible = i.eligible.filter((id) => eligibleAtArch(farm, farm.players[id], i));
+  if (i.door) for (const q of Object.values(farm.players)) if (!i.eligible.includes(q.id) && eligibleAtArch(farm, q, i)) i.eligible.push(q.id);
   i.ready = i.ready.filter((id) => i.eligible.includes(id));
-  return before === i.eligible.length ? [] : [invitationChange(i)];
+  return before === i.eligible.join() ? [] : [invitationChange(i)];
 }
 
 /** Everything the three client messages of a run do (the server calls this). */
@@ -1966,9 +1977,12 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
   switch (msg.a) {
     case 'invite': {
       const level = parseRunLevel(msg.level);
-      if (level === null || msg.level === undefined || typeof msg.dungeon !== 'string' || !(DUNGEON_IDS as readonly string[]).includes(msg.dungeon) || !eligibleAtArch(farm, p) || RUNS.get(farm)) return [];
-      if (!runnableDungeons(p.saga!.cleared).includes(msg.dungeon as DungeonId)) return [];
-      const i: Invitation = { id: `invite${++invitationCounter}`, starter: p.id, dungeon: msg.dungeon as DungeonId, level, eligible: Object.values(farm.players).filter((q) => eligibleAtArch(farm, q)).map((q) => q.id), ready: [], expires: ctx.now + 60000 };
+      if (level === null || msg.level === undefined || typeof msg.dungeon !== 'string' || !(DUNGEON_IDS as readonly string[]).includes(msg.dungeon) || RUNS.get(farm)) return [];
+      const dungeon = msg.dungeon as DungeonId;
+      // sent from the dungeon's own root door, it gathers there; else at the färdport
+      const where = { dungeon, door: p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === dungeon };
+      if (!eligibleAtArch(farm, p, where) || !runnableDungeons(p.saga!.cleared).includes(dungeon)) return [];
+      const i: Invitation = { id: `invite${++invitationCounter}`, starter: p.id, dungeon, level, eligible: Object.values(farm.players).filter((q) => eligibleAtArch(farm, q, where)).map((q) => q.id), ready: [], expires: ctx.now + 60000, ...(where.door ? { door: true } : {}) };
       invitations.set(farm, i);
       return [invitationChange(i)];
     }

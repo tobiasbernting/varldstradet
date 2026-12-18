@@ -1,7 +1,7 @@
 // Ginnungagap's depth (DESIGN.md 7.5): over the void tiles, a far layer that moves slower than the ground as you walk,
 // so the islets seem to float above something very deep. Far stars, the dim roots of other worlds hanging far below,
 // and slow mist. All of it is drawn only over void, never over an islet or a bridge.
-import { TILE, inBounds, mapH, mapW, tileIndex } from '@varldstradet/shared';
+import { DUNGEON_IDS, TILE, inBounds, mapH, mapW, rootDoorNear, rootDoorSpot, tileIndex, type DungeonId } from '@varldstradet/shared';
 import { drawSprite, rgba } from './gfx.ts';
 import { cellHash, type Scene } from './scene.ts';
 
@@ -285,4 +285,56 @@ function drawBifrostLight(sc: Scene, x: number, y: number, at: (x: number, y: nu
     drawSprite(glow, ex, ey, TILE * across * 1.8, TILE * 2.4, 0, rgba(1, 0.97, 0.9, 0.85 * pulse), 1);
     drawSprite(glow, ex, ey, TILE * across * 1.1, TILE * 1.3, 0, rgba(1, 1, 1, 0.9 * pulse), 1);
   }
+}
+
+/** Each root door's glow (art/tinget.ts WORLDS), in DUNGEON_IDS order. */
+const DOOR_GLOW: [number, number, number][] = ['#9cff8a', '#8ad8ff', '#ff8a3a', '#7ae0c0', '#ffd23f', '#3ac8d8', '#d8a0ff', '#c8d8ff', '#ff70c0'].map((h) => [
+  parseInt(h.slice(1, 3), 16) / 255,
+  parseInt(h.slice(3, 5), 16) / 255,
+  parseInt(h.slice(5, 7), 16) / 255,
+]);
+
+/**
+ * Meeting by place (DESIGN.md 7.5): a root door glows brighter for every hero gathered at it, with one light over the door
+ * for each, and a beam of light rises from the door that a party is being called to. Additive, over the lit scene.
+ */
+export function drawRootDoors(sc: Scene, called: DungeonId | undefined): void {
+  const w = sc.world;
+  if (!hasVoid.get(w.terrain)) return;
+  const count: Partial<Record<DungeonId, number>> = {};
+  for (const p of Object.values(w.players)) {
+    if (!p.online || p.bot || p.area !== 'farm') continue;
+    const d = rootDoorNear(w, p.x, p.y);
+    if (d) count[d] = (count[d] ?? 0) + 1;
+  }
+  const glow = sc.art.glow;
+  const t = sc.t;
+  DUNGEON_IDS.forEach((id, i) => {
+    const n = count[id] ?? 0;
+    const beam = called === id;
+    if (!n && !beam) return;
+    const s = rootDoorSpot(w, id);
+    if (!s) return;
+    const x = s.x * TILE;
+    const doorY = (s.y - 2.2) * TILE; // the doorway, two tiles up into the trunk
+    if (x < sc.vx - 64 || x > sc.vx + sc.vw + 64 || doorY < sc.vy - 96 || doorY > sc.vy + sc.vh + 64) return;
+    const [r, g, b] = DOOR_GLOW[i]!;
+    const pulse = 0.8 + 0.2 * Math.sin(t * 2.4 + i);
+    // the doorway fills with its world's light
+    drawSprite(glow, x, doorY, 34, 44, 0, rgba(r, g, b, Math.min(0.9, 0.35 + 0.15 * n) * pulse), 1);
+    drawSprite(glow, x, s.y * TILE - 2, 40, 18, 0, rgba(r, g, b, 0.35 * pulse), 1);
+    // one light over the door for each hero gathered there
+    for (let k = 0; k < n; k++) {
+      const px = x + (k - (n - 1) / 2) * 6;
+      const py = doorY - 26 + Math.sin(t * 3 + k) * 1.5;
+      drawSprite(glow, px, py, 8, 8, 0, rgba(r, g, b, 0.9), 1);
+      drawSprite(glow, px, py, 3, 3, 0, rgba(1, 1, 1, 1), 1);
+    }
+    // a party being called here: a beam rising from the door into the trunk
+    if (beam) {
+      const up = 0.6 + 0.4 * Math.sin(t * 1.8);
+      drawSprite(glow, x, doorY - 60, 22, 150, 0, rgba(r, g, b, 0.45 * up), 1);
+      drawSprite(glow, x, doorY - 50, 8, 120, 0, rgba(1, 1, 1, 0.35 * up), 1);
+    }
+  });
 }

@@ -9,7 +9,8 @@ import { addObject, inBounds, objectAt, removeObject, tileIndex } from './map.ts
 import { HOLME_T, HOUSE_T, fmt, holmeTitle } from './sv.ts';
 import { SAGA_CHAPTERS } from './saga.ts';
 import { farmOf, getArea, placeIn, playerChange, tileOf, toast } from './sim.ts';
-import { SAGASTIGEN } from './tinget.ts';
+import { SAGASTIGEN, rootDoorSpot } from './tinget.ts';
+import { isDungeonId } from './saga.ts';
 import type { Change } from './protocol.ts';
 import type { PlayerState, WorldState } from './types.ts';
 
@@ -220,6 +221,7 @@ export function townAct(world: WorldState, p: PlayerState, tx: number, ty: numbe
   const o = objectAt(world, tx, ty);
   if (!o) return null;
   if (o.kind === 'saga_hall') return [{ t: 'open', to: p.id, ui: 'sagaHall' }];
+  if (o.kind === 'party_board') return [{ t: 'open', to: p.id, ui: 'budkavle' }];
   const boss = memorialBoss(world, tx, ty);
   return boss ? [{ t: 'open', to: p.id, ui: 'memorial', from: boss }] : null;
 }
@@ -236,5 +238,21 @@ export function syncMemorials(farm: WorldState, out: Change[] = []): Change[] {
     o.variant = lv;
     out.push({ t: 'object', id: o.id, obj: o });
   }
+  return out;
+}
+
+/** Budkavlen's "Gå dit": over to a root door in the town, onto its step (to join the party gathering there). */
+export function goToDoor(world: WorldState, playerId: string, dungeon: unknown): Change[] {
+  const farm = farmOf(world);
+  const p = farm.players[playerId];
+  if (!p || !isDungeonId(dungeon) || !isTinget(farm)) return [];
+  if (p.area !== 'farm' && !isHolmeKey(p.area)) return [];
+  const s = rootDoorSpot(farm, dungeon);
+  if (!s) return [];
+  // onto the step, or the row below it when someone already stands there (both are at the door)
+  const tx = Math.floor(s.x);
+  const taken = Object.values(farm.players).some((q) => q.id !== p.id && q.area === 'farm' && tileOf(q.x) === tx && tileOf(q.y) === Math.floor(s.y));
+  const out: Change[] = [];
+  placeIn(farm, p, 'farm', tx, Math.floor(s.y) + (taken ? 1 : 0), 'up', out);
   return out;
 }

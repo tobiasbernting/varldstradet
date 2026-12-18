@@ -5,7 +5,38 @@ import { SPAWN, addObject, emptyWorld, ensureNpcSpots, inBounds, mapH, mapW, obj
 import { mulberry32, randInt } from './rng.ts';
 import { TILE } from './types.ts';
 import { HOLME_BIFROST_TOP, TOWN_BIFROST_END, holmeKey } from './homekeys.ts';
+import { DUNGEON_IDS } from './saga.ts';
+import type { DungeonId } from './saga.ts';
 import type { Terrain, WorldState } from './types.ts';
+
+/**
+ * The nine root doors at the foot of the trunk (art/tinget.ts askTrunk), one per dungeon in DUNGEON_IDS order. Door i's
+ * middle is `ROOT_DOOR_DX(i)` tiles right of the trunk's corner; heroes gather on the row just below the trunk.
+ */
+const ROOT_DOOR_DX = (i: number): number => (42 + 36 * i) / 16;
+/** How near (tiles) a hero must stand to a door's step to count as gathered there. */
+export const ROOT_DOOR_REACH = 1.1;
+const trunkOf = (world: WorldState) => Object.values(world.objects).find((o) => o.kind === 'ask_trunk');
+/** The step before a dungeon's root door, in tiles (its middle), if the map has the trunk. */
+export function rootDoorSpot(world: WorldState, dungeon: DungeonId): { x: number; y: number } | undefined {
+  const t = trunkOf(world);
+  const i = DUNGEON_IDS.indexOf(dungeon);
+  return t && i >= 0 ? { x: t.x + ROOT_DOOR_DX(i), y: t.y + 15.5 } : undefined;
+}
+/** The dungeon whose root door the point (pixels) stands before, if any. */
+export function rootDoorNear(world: WorldState, px: number, py: number): DungeonId | undefined {
+  for (const id of DUNGEON_IDS) {
+    const s = rootDoorSpot(world, id);
+    if (s && Math.hypot(px / TILE - s.x, py / TILE - s.y) <= ROOT_DOOR_REACH) return id;
+  }
+  return undefined;
+}
+/** The door a tap on the trunk's foot means (tile coordinates), if any. */
+export function rootDoorTapped(world: WorldState, tx: number, ty: number): DungeonId | undefined {
+  const t = trunkOf(world);
+  if (!t || ty < t.y + 11 || ty > t.y + 15) return undefined;
+  return DUNGEON_IDS.find((_, i) => Math.abs(tx + 0.5 - (t.x + ROOT_DOOR_DX(i))) <= 1.1);
+}
 
 /** Hides the villagers (a holme has none). */
 export function hideNpcs(): void {

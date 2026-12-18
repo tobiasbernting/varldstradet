@@ -19,6 +19,7 @@ import {
   enterHolme,
   inviteHome,
   toggleGate,
+  goToDoor,
   pickUpFurniture,
   setStandLook,
   equipLook,
@@ -543,6 +544,7 @@ export class Game {
           if (changes.length) this.store.noteArea?.(holmeKey(of));
         } else if (msg.a === 'invite' && typeof msg.to === 'string') changes = inviteHome(this.world, pid, msg.to);
         else if (msg.a === 'gate') changes = toggleGate(this.world, pid);
+        else if (msg.a === 'door') changes = goToDoor(this.world, pid, msg.dungeon);
         break;
       case 'look':
         // Garderoben: a look on or off (free, instant), or one on a gear stand of the player's house

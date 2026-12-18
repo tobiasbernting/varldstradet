@@ -43,6 +43,8 @@ export const runClient = {
   dishes: [] as string[],
   /** The last run I was in, as the summary needs its chapter. */
   last: null as RunSnap | null,
+  /** The open invitation on the server (one at a time), as Budkavlen shows it. */
+  invitation: null as Extract<Change, { t: 'run'; ev: 'invitation' }>['invitation'],
 };
 
 /** The run I am in (null: none, or I only see it from the farm). */
@@ -87,6 +89,9 @@ bus.on('change', (c: Change) => {
       runClient.runAt = performance.now();
       if (!c.run) runClient.offer = null;
       if (myRun()) runClient.last = c.run;
+    } else if (c.ev === 'invitation') {
+      runClient.invitation = c.invitation;
+      bus.emit('me', undefined);
     } else if (c.ev === 'gillet') {
       if (c.to === null || c.to === client.me) runClient.dishes = c.dishes;
     } else if (c.ev === 'offer') {
