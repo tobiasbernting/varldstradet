@@ -36,7 +36,7 @@ import {
   isRunKey,
   rejoinRun,
   leaveRun,
-  runOf,
+  runsOf,
   rejoinSaga,
   runMessage,
   devClearStop,
@@ -365,11 +365,9 @@ export class Game {
     return true;
   }
 
-  /** The runs going on (one at a time, for now): which dungeon, which level, who is in it. */
+  /** The runs going on (any number, one per party): which dungeon, which level, who is in it. */
   runStatus(): { boss: string; level: number; phase: string; party: string[] }[] {
-    const run = runOf(this.world);
-    if (!run || run.phase === 'ended') return [];
-    return [{ boss: run.plan.boss, level: run.level, phase: run.phase, party: run.party.map((id) => this.world.players[id]?.name ?? '?') }];
+    return runsOf(this.world).map((run) => ({ boss: run.plan.boss, level: run.level, phase: run.phase, party: run.party.map((id) => this.world.players[id]?.name ?? '?') }));
   }
 
   onlinePlayers(): string[] {

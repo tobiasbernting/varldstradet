@@ -489,7 +489,6 @@ export class Menus {
   private renderBudkavle(body: HTMLElement): void {
     const world = client.world;
     const inv = runClient.invitation;
-    const run = runClient.run && runClient.run.phase !== 'ended' ? runClient.run : null;
     body.append(h('p', { class: 'intro' }, HOLME_T.boardIntro));
     const cards = h('div', { class: 'cards' });
     const starter = inv ? world?.players[inv.starter] : undefined;
@@ -506,9 +505,11 @@ export class Menus {
       }
       cards.append(c);
     }
-    if (run) {
-      const names = run.party.filter((p) => !p.bot).map((p) => p.name).join(', ');
-      cards.append(h('div', { class: 'card' }, h('div', { class: 'nm' }, fmt(HOLME_T.boardRunning, { dungeon: DUNGEONS[run.boss].name })), h('div', { class: 'sub' }, names)));
+    // every run under way (several parties may be out at once)
+    for (const r of Object.values(runClient.runs)) {
+      if (r.phase === 'ended') continue;
+      const names = r.party.filter((p) => !p.bot).map((p) => p.name).join(', ');
+      cards.append(h('div', { class: 'card' }, h('div', { class: 'nm' }, fmt(HOLME_T.boardRunning, { dungeon: DUNGEONS[r.boss].name })), h('div', { class: 'sub' }, names)));
     }
     if (!cards.childElementCount) body.append(h('p', { class: 'hint' }, HOLME_T.boardNone));
     else body.append(cards);

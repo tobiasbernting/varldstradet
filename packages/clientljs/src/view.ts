@@ -1177,11 +1177,12 @@ export class View implements HudTarget {
   private updateWeather(dt: number): void {
     // a run stop's atmosphere (plans/06 PR 7): the snapshot's look picks it, outside a run (or a dungeon) there is none
     const run = this.saga ? myRun() : null;
+    this.atmo.lite = this.touch;
     this.atmo.applyAtmosphere(run ? runAtmosphere(run) : null);
     const kind = this.atmo.weatherKind ?? this.mapWeather();
     const w = client.weather;
     // a weather the atmosphere asks for has no server timeline: show it from the start
-    this.weather.setKind(this.inside && !this.atmo.weatherKind ? null : kind, this.atmo.weatherKind ? undefined : w?.prev, this.atmo.weatherKind ? 1e9 : serverNow() - (w?.since ?? 0), this.t);
+    this.weather.setKind(this.inside && !this.atmo.weatherKind ? null : kind, this.atmo.weatherKind ? undefined : w?.prev, this.atmo.weatherKind ? 1e9 : serverNow() - (w?.since ?? 0), this.t, !!this.atmo.weatherKind);
     const [vx, vy, vw, vh] = this.viewRect();
     this.weather.update(dt, vx, vy, vw, vh, this.t);
     this.atmo.update(dt, vw, vh);
