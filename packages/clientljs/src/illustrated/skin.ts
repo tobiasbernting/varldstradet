@@ -205,7 +205,7 @@ export class IllustratedSkin {
   /** Set by the view: draw the current area again (its art just arrived). */
   onArt?: () => void;
   private streaming = false;
-  /** Cut the sheets left after the start in the background, one at a time, the current area's first. */
+  /** Cut the sheets the current area (and anything drawn that is not cut yet) needs, in the background, one at a time. */
   private stream(): void {
     if (this.streaming) return;
     this.streaming = true;
@@ -256,6 +256,7 @@ export class IllustratedSkin {
     for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
     this.wantMissing = !this.cast.ready(this.want);
+    if (this.wantMissing) this.stream();
     this.tiles.clear();
     this.objects.clear();
     this.decorations = [];
