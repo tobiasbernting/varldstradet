@@ -71,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [runs, skill, remaining]
+        shard: [runs, skill, layouts, checks, remaining]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
