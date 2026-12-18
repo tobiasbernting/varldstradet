@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 export function terrain(kits, add) {
   const size = 96,
     pitch = size + 8,
-    width = 12 * pitch;
+    width = 16 * pitch;
   const pixels = Buffer.alloc(width * pitch * 8 * 4);
-  const source = execFileSync('convert', ['ground.webp', '-depth', '8', 'rgb:-'], { maxBuffer: 4 << 20 });
+  const source = execFileSync('convert', ['source/ground.webp', '-depth', '8', 'rgb:-'], { maxBuffer: 4 << 20 });
   const mix = (a, b, t) => a + (b - a) * t;
   for (const [row, key] of ['surt', 'frost', 'hel', 'dvarg', 'orm', 'alv', 'fenrir', 'loke'].entries()) {
     const kit = kits[key];
@@ -47,6 +47,26 @@ export function terrain(kits, add) {
           pixels[offset + 3] = 255;
         }
     }
+    // The lower half meets the hazard. Rotate around the centre for the other three edges.
+    // Read the same floor pixels as the neighbouring crop so the upper join is exact.
+    for(const [index,shade] of [[15,13,28],[35,96,132],[202,57,15],[144,195,222],null].entries()){
+      const x=(11+index)*pitch+4,y=row*pitch+4
+      frames.push({x,y,w:size,h:size,px:48,py:96})
+      for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+        const edge=49+Math.round(4*Math.sin(i*Math.PI*4/95)+2*Math.sin(i*Math.PI*14/95))
+        const b=((y+j)*width+x+i)*4
+        const src=((y+j)*width+4+i)*4
+        const t=Math.max(0,Math.min(1,(j-edge+4)/8))
+        for(let k=0;k<3;k++){
+          const base=pixels[src+k]
+          const rock=pixels[src+pitch*4*4+k]
+          const detail=(rock-100)*.23
+          const next=shade?shade[k]+detail+(index===2&&j-edge<7?64:0):rock
+          pixels[b+k]=Math.max(0,Math.min(255,Math.round(mix(base,next,t))))
+        }
+        pixels[b+3]=255
+      }
+    }
     kit.tiles = {};
     for (const [role, id, start] of [
       ['floor', kit.floor, 0],
@@ -54,6 +74,7 @@ export function terrain(kits, add) {
       ['void', 'saga_wall', 8],
       ['water', 'saga_wall', 9],
       ['lava', 'saga_wall', 10],
+      ...['chasmEdge','riverEdge','lavaEdge','iceEdge','bossEdge'].map((role,i)=>[role,kit.floor,i+11]),
     ]) {
       kit.tiles[role] = add(id, 'terrain', frames.slice(start, start + (start < 8 ? 4 : 1)));
     }
