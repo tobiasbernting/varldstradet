@@ -135,10 +135,20 @@ export interface GameOptions {
   voice?: { policy?: () => VoicePolicy; ice?: () => Promise<IceServer[]> };
   /** DEV_TELEPORT=1: the `dev` message may put a player straight into a dungeon (for a client without a world map). */
   devTeleport?: boolean;
+  /** DEV_UNLOCK_ALL=1 (local dev only, see devUnlockAllAllowed): every character that connects gets a class, all dungeons open, all looks and max hero level. */
+  devUnlockAll?: boolean;
   /** How many characters the server holds (the parent page's setting; default DEFAULT_MAX_PLAYERS). */
   maxPlayers?: () => number;
   /** The highest run level (0..4) a character may play (the parent page's setting; default: all levels). */
   levelCap?: (playerId: string) => number;
+}
+
+/**
+ * Is DEV_UNLOCK_ALL honoured? Only on a local dev server: never with NODE_ENV=production (the Docker image sets it) and only with
+ * access control off (ACCESS=open), which a real server never runs with.
+ */
+export function devUnlockAllAllowed(env: Record<string, string | undefined>): boolean {
+  return env.DEV_UNLOCK_ALL === '1' && env.NODE_ENV !== 'production' && env.ACCESS === 'open';
 }
 
 export class Game {
@@ -426,6 +436,18 @@ export class Game {
     }
   }
 
+  /** DEV_UNLOCK_ALL: a class (Krigare if none yet), every dungeon open, every look at top tier with all colourways, top hero level. */
+  private unlockEverything(pid: string): Change[] {
+    const p = this.world.players[pid];
+    if (!p) return [];
+    return [
+      ...(p.saga?.cls ? [] : chooseClass(this.world, pid, 'krigare')),
+      ...devUnlockChapters(this.world, pid),
+      ...devGrantLooks(p, undefined, 5, true, true),
+      ...devHeroLevel(this.world, pid, 99),
+    ];
+  }
+
   private handle(client: Client, msg: ClientMsg): void {
     if (msg.t === 'ping') {
       client.link.send({ t: 'pong' });
@@ -460,6 +482,7 @@ export class Game {
         } else p.area = 'farm';
       }
       p.lastPlayed = Date.now();
+      if (this.opts.devUnlockAll) this.pending.push(...this.unlockEverything(p.id));
       this.pending.push(...setOnline(this.world, p.id, true));
       this.dispatchPending();
       if (this.chatLog.length) client.link.send({ t: 'changes', changes: this.chatLog.map((c) => ({ ...c, old: true })) });
