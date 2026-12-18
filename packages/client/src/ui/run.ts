@@ -791,28 +791,12 @@ export class RunUi {
     const lowCap = me.levelCap ?? 4;
     if (this.level > lowCap) { this.cancelInvitation(); this.level = lowCap as RunLevel; }
     const tree = runClient.tree;
-    const running = runClient.run && runClient.run.phase !== 'ended' ? runClient.run : null;
+    // the runs going on (several parties may be out at once): each can be joined, and a new one can still be started here
+    const running = Object.values(runClient.runs).filter((r) => r.phase !== 'ended');
 
     // the sagafrön shortcut to the tree
     const treeBtn = h('button', { class: 'alt tree-btn' }, `🌳 ${RUN_UI.treeBtn}${tree ? ` · 🌱 ${Math.floor(tree.seeds)}` : ''}`);
     this.tap(treeBtn, () => this.open('tree'));
-
-    if (running) {
-      // a run is on: who is in it, and a way to hang on
-      this.picker = null;
-      body.append(h('div', { class: 'toprow' }, treeBtn));
-      const lvl = levelInfo(running.level);
-      body.append(
-        h('div', { class: 'runon' }, h('span', { class: 'big' }, DUNGEON_ICON[running.boss]), h('div', null, h('b', null, `${RUN_UI.running}: ${dungeonName(running.boss)}`), h('div', { class: 'small' }, `${fmt(RUN_UI.step, { n: running.row, max: ROWS })} · ${lvl.icon} ${lvl.name}`))),
-        h('div', { class: 'faces' }, running.party.map((p) => this.face(client.world?.players[p.id], p.name, !!p.bot))),
-      );
-      const join = h('button', { disabled: !cls }, `➕ ${RUN_UI.join}`);
-      this.tap(join, () => {
-        net.send({ t: 'run', a: 'join' });
-      });
-      body.append(h('div', { class: 'actions sticky' }, join, !cls ? h('span', { class: 'hint' }, RUN_UI.noClass) : null));
-      return;
-    }
 
     const invitation = this.invitation;
     if (invitation && invitation.starter !== client.me && invitation.eligible.includes(client.me)) {
@@ -840,6 +824,17 @@ export class RunUi {
     if (this.picker) {
       this.renderPicker(body, this.picker, ctx);
       return;
+    }
+
+    for (const run of running) {
+      const rl = levelInfo(run.level);
+      const full = run.party.filter((p) => !p.bot).length >= RUN_PARTY_MAX;
+      const join = h('button', { class: 'alt', disabled: !cls || full }, `➕ ${RUN_UI.join}`);
+      this.tap(join, () => net.send({ t: 'run', a: 'join', run: run.id }));
+      body.append(
+        h('div', { class: 'runon' }, h('span', { class: 'big' }, DUNGEON_ICON[run.boss]), h('div', null, h('b', null, `${RUN_UI.running}: ${dungeonName(run.boss)}`), h('div', { class: 'small' }, `${fmt(RUN_UI.step, { n: run.row, max: ROWS })} · ${rl.icon} ${rl.name}`)), join),
+        h('div', { class: 'faces' }, run.party.map((p) => this.face(client.world?.players[p.id], p.name, !!p.bot))),
+      );
     }
 
     // the stage: the dungeon's name, the portal with the hero on one side and the pet on the other
