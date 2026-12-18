@@ -43,6 +43,8 @@ export class Atmosphere {
   private acc: Partial<Record<Kind, number>> = {};
   /** Fades the particles and the fog in and out when the look changes (0..1). */
   private fade = 1;
+  /** A tablet or phone (coarse pointer): fewer fog banks and aurora pieces, as they cost fill rate (the view sets it). */
+  lite = false;
   private particleKind: Kind | null = null;
 
   constructor(private art: Sprites) {}
@@ -131,12 +133,18 @@ export class Atmosphere {
     const { fog, tint } = this.look;
     const f = this.fade;
     const a = this.art;
-    if (tint && tint[3] > 0) drawSprite(a.white, vx + vw / 2, vy + vh / 2, vw + 32, vh + 32, 0, rgba(tint[0], tint[1], tint[2], tint[3] * smooth(f)));
-    if (fog <= 0) return;
-    drawSprite(a.white, vx + vw / 2, vy + vh / 2, vw + 32, vh + 32, 0, rgba(0.78, 0.8, 0.84, 0.3 * fog * smooth(f)));
-    if (!this.moving()) return;
+    // the tint and the fog's veil are one layer over the whole view, mixed here (one full-screen pass instead of two: tablets pay
+    // for every pixel drawn over)
+    const ta = tint && tint[3] > 0 ? tint[3] * smooth(f) : 0;
+    const fa = fog > 0 ? 0.3 * fog * smooth(f) : 0;
+    const alpha = 1 - (1 - ta) * (1 - fa);
+    if (alpha > 0) {
+      const mix = (t: number, g: number): number => (g * fa + t * ta * (1 - fa)) / alpha;
+      drawSprite(a.white, vx + vw / 2, vy + vh / 2, vw + 32, vh + 32, 0, rgba(mix(tint?.[0] ?? 0, 0.78), mix(tint?.[1] ?? 0, 0.8), mix(tint?.[2] ?? 0, 0.84), alpha));
+    }
+    if (fog <= 0 || !this.moving()) return;
     // a few big soft banks sliding across the view, slowly; positions are a pure function of time
-    for (let i = 0; i < FOG_BANKS; i++) {
+    for (let i = 0; i < (this.lite ? 3 : FOG_BANKS); i++) {
       const sp = 3 + i * 1.3;
       const x = vx + ((((i * 97 + now * sp) % (vw + 160)) + vw + 160) % (vw + 160)) - 80;
       const y = vy + vh * (0.12 + 0.76 * ((i * 0.37) % 1)) + Math.sin(now * 0.2 + i * 2) * 8;
@@ -212,15 +220,18 @@ export class Atmosphere {
   private drawAurora(vx: number, vy: number, vw: number, vh: number, now: number, f: number): void {
     const a = this.art;
     const cols: [number, number, number][] = [[0.25, 1, 0.55], [0.35, 0.85, 0.9], [0.7, 0.4, 1]];
+    // (on a tablet: fewer, wider pieces, about half the pixels drawn over)
+    const pieces = this.lite ? 4 : 7;
+    const wide = this.lite ? 0.55 : 0.4;
     for (let i = 0; i < 3; i++) {
       const base = vy + vh * (0.2 + i * 0.22) + Math.sin(now * 0.12 + i * 2.1) * vh * 0.08;
       const [r, g, b] = cols[i]!;
-      for (let j = 0; j < 7; j++) {
-        const t = j / 6;
+      for (let j = 0; j < pieces; j++) {
+        const t = j / (pieces - 1);
         const x = vx + vw * (t * 1.15 - 0.075);
         const y = base + Math.sin(now * 0.3 + t * 5 + i * 1.7) * vh * 0.07;
         const w = 0.5 + 0.5 * Math.sin(now * 0.45 + t * 3 + i);
-        drawSprite(a.blob, x, y, vw * 0.4, vh * 0.2, 0, rgba(r, g, b, 0.05 * (0.6 + 0.4 * w) * f));
+        drawSprite(a.blob, x, y, vw * wide, vh * 0.2, 0, rgba(r, g, b, (this.lite ? 0.07 : 0.05) * (0.6 + 0.4 * w) * f));
       }
     }
   }

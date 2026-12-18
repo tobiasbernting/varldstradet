@@ -309,7 +309,9 @@ been reset by a Sagoande comes again when a hero is on their feet. The run snaps
   the starter's last deliberately launched level is saved on that hero. A start message with no level remains Medel.
   The starter may invite heroes within `RUN_JOIN_RADIUS`; each chooses Redo or Stanna här. The invitation expires after 60 seconds,
   and Starta takes only accepted, still eligible heroes, up to four humans. The server checks every participant's parent cap at
-  launch. A solo start needs no invitation. There is one run at a time per server.
+  launch. A solo start needs no invitation. Any number of runs go on at once, one per party (`RUNS` holds a list per lobby;
+  `runOfPlayer` finds a hero's, `tickRuns` ticks each); only the gathering is one at a time: while one hero's invitation is open,
+  another's Bjud in is refused with `RUN_T.inviteBusy`, and a hero already out is refused with `RUN_T.already`.
 - Someone who arrives later can join a running run from the lobby (a free seat, a class, a level under their cap): they are put
   at the last lit rest stone of the stop, and a Hirdmannen steps aside for a real friend. Someone who joins while cards are out
   enters the next stop. Anyone can leave (they are sent home and the run goes on); the run ends when the last human leaves, or
@@ -974,8 +976,8 @@ that door's dungeon chosen (a door whose dungeon the hero has not reached is sea
 standing at the färdport for that dungeon: an invitation sent there (`door` on the invitation) is offered to whoever walks up to
 the same door, who joins only by pressing Redo (standing there is never joining), and the run takes those at the door who did (`rootDoorNear`, `atStart` in `runsim.ts`). A door glows in its world's
 colour with one light for each hero at it, and a beam rises from the door a party is being called to. Budkavlen on the square
-shows who is gathering where and the run under way; "Gå dit" walks you to that door (`goToDoor`). There is still one run on
-the server at a time; parallel parties come with the online plan's phase 2, and the doors and board stay as they are.
+shows who is gathering where and every run under way; "Gå dit" walks you to that door (`goToDoor`). Several parties can be out
+at once (online phase 2); the färdport window lists each run going on with its own Hänga på.
 
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
@@ -1156,7 +1158,8 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 
 ## 12. Known gaps and open questions
 
-- **One run at a time per server.** A second party waits (`RUN_T.already`). Fine for one family; a household with two groups needs more.
+- **One gathering at a time.** Runs go on side by side, but only one invitation is open at once (`RUN_T.inviteBusy`); parties as
+  objects of their own (online phase 2's next step) lift that.
 - **Four särdrag.** More would need new ground effects in the fight sim (a periodic circle under each player, orbs to pop, a slow that
   stacks, a puddle where monsters fall).
 - **The skill bots are bots.** The `noDodge` bot also does not back away (a mage that backs away leaves most marks without meaning
