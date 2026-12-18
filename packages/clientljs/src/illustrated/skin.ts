@@ -365,8 +365,12 @@ export class IllustratedSkin {
     return spec ? this.frames(...spec) : undefined;
   }
   /** A creature's painting for this moment, when the cast has it. */
-  creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean) {
-    return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm) : undefined;
+  creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number) {
+    return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm, hurtAt) : undefined;
+  }
+  /** A slain creature's painted fall, `ms` after it died (undefined when it has none or it is over). */
+  creatureFall(species: string, ms: number) {
+    return this.cast.has(species) ? this.cast.fall(species, ms) : undefined;
   }
   /** A hero drawn whole from the cast on foot: their weapon and shield are in the painting. */
   painted(p: PlayerState) {

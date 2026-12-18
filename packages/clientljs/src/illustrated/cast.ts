@@ -24,6 +24,8 @@ const HAT_H = 11;
 const WEAPON_H = 17;
 /** A root door's painted arch, in world units across. */
 const DOOR_W = 34;
+/** How long a fallen creature lies before it is gone (after its fall clip), in ms. */
+export const FALL_HOLD_MS = 600;
 
 /** Seconds from the start of a hero's action to the release, from the paintings' timing (Magiker: 0.11). */
 export const release = heroRelease(index);
@@ -289,9 +291,18 @@ export class Cast {
   }
 
   /** A creature, pet or boss: one painted angle, mirrored by the view when it faces left. */
-  creature(id: string, moving: boolean, walk: number, t: number, calm: boolean): Sprite | undefined {
+  creature(id: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number): Sprite | undefined {
+    const hurt = this.clip(id, 'hurt');
+    if (!calm && hurt && hurtAt !== undefined && (t - hurtAt) * 1000 < clipMs(hurt)) return this.frame(id, 'hurt', 'right', (t - hurtAt) * 1000);
     if (moving) return this.frame(id, 'move', 'right', walk * 1000);
     return this.frame(id, 'idle', 'right', calm ? 0 : t * 1000);
+  }
+
+  /** A creature's fall, `ms` after it died; undefined once the clip is over or when it has none. */
+  fall(id: string, ms: number): Sprite | undefined {
+    const clip = this.clip(id, 'fall');
+    if (!clip || ms > clipMs(clip) + FALL_HOLD_MS) return;
+    return this.frame(id, 'fall', 'right', ms);
   }
 
   /** The front idle picture, for the character creator. */
