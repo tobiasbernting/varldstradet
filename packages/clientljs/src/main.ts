@@ -88,6 +88,9 @@ async function loadSkin() {
 const skin = await loadSkin();
 if (skin) {
   for (const [id, url] of skin.icons) spellPictures.set(id, url);
+  skin.onIcons = (more) => {
+    for (const [id, url] of more) spellPictures.set(id, url);
+  };
   spellPictures.set('isspjut', '/saga/isspjut.webp');
   setPaintedArt(skin.ui);
 }

@@ -1,4 +1,5 @@
 import { Cast, release, type CreatureAttack, type Motion } from './cast.ts';
+import { layerDepth, layersOf, wears } from './layers.ts';
 import { UiArt } from './uiart.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
@@ -88,9 +89,11 @@ export class IllustratedSkin {
   }
   /** HUD pictures from the cast index, ready once preload is done. */
   icons = new Map<string, string>();
+  /** Called with the items' pictures, which come after the start (main.ts adds them to the windows' pictures). */
+  onIcons?: (more: Map<string, string>) => void;
   async preload() {
     // the cast, the HUD's icons and the older paintings below decode side by side
-    const cast = Promise.all([this.cast.preload(), this.cast.icons().then((icons) => (this.icons = icons))]);
+    const cast = Promise.all([this.cast.preload(), this.cast.icons().then((icons) => (this.icons = this.ui.icons = icons))]);
     const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme', 'sky']);
     await Promise.all(
       [...sheets].map(async (sheet) => {
@@ -169,7 +172,16 @@ export class IllustratedSkin {
     for (const key of cast.keys()) this.cast.adopt(key, castPacked[j++]!);
     cast.clear();
     atlas.flush();
+    this.cast.onWant = () => this.stream();
     this.stream();
+    // (after the first area is drawn: the bag's item pictures)
+    void new Promise<void>((r) => setTimeout(r, 1500))
+      .then(() => this.cast.icons(128, 'items'))
+      .then((more) => {
+        for (const [id, url] of more) this.ui.icons.set(id, url);
+        this.onIcons?.(more);
+      })
+      .catch((error) => console.warn('Item pictures did not load', error));
   }
 
   /** The cast ids the current area shows (its creatures, ground and props): their sheets are cut first. */
@@ -187,9 +199,11 @@ export class IllustratedSkin {
       // (after the first area is loaded, so its paintings come first)
       await new Promise((r) => setTimeout(r, 0));
       for (;;) {
-        const sheet = this.cast.nextSheet(this.want);
-        if (!sheet) break;
-        await this.cast.more(sheet);
+        // a look just put on comes before the remaining sheets
+        const sheet = this.cast.wantsLooks() ? undefined : this.cast.nextSheet(this.want);
+        if (this.cast.wantsLooks()) await this.cast.cutLooks();
+        else if (!sheet) break;
+        else await this.cast.more(sheet);
         const cast = this.cast.pictureList();
         const packed = atlas.addMany([...cast.values()]);
         let j = 0;
@@ -203,7 +217,9 @@ export class IllustratedSkin {
         // (a breath between sheets, so walking around stays smooth)
         await new Promise((r) => setTimeout(r, 30));
       }
-    })().catch((error) => console.warn('Painted art stopped loading', error));
+    })()
+      .catch((error) => console.warn('Painted art stopped loading', error))
+      .finally(() => (this.streaming = false));
   }
   /** Whether every painting the current area needs is in (tests and the preview wait on it). */
   areaReady(): boolean {
@@ -476,9 +492,18 @@ export class IllustratedSkin {
     const cls = p.saga?.cls;
     const weapon = p.saga?.gear?.weapon;
     const hat = p.outfit.hat;
+    // Garderoben's looks (only for show) take the place of the equipped weapon and hat they cover
+    const looks = layersOf(p, cls ?? 'hird');
+    for (const l of looks) {
+      const g = this.cast.look(a, l, p.facing, flip);
+      if (!g) continue;
+      const long = l.slot === 'weapon' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
+      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
+      q.push(depth + layerDepth(l, p.facing, long), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+    }
     const items: string[] = [];
-    if (weapon && (!cls || weapon !== STARTER_WEAPON[cls])) items.push(weapon);
-    if (hat && (!cls || hat !== CLASSES[cls].outfit.hat)) items.push(hat);
+    if (weapon && (!cls || weapon !== STARTER_WEAPON[cls]) && !wears(looks, 'weapon')) items.push(weapon);
+    if (hat && (!cls || hat !== CLASSES[cls].outfit.hat) && !wears(looks, 'hat')) items.push(hat);
     for (const item of items) {
       const g = this.cast.gear(a, item, flip);
       if (!g) continue;

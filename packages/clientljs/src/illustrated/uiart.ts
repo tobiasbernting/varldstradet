@@ -4,9 +4,9 @@
 import type { PaintedArt, PaintedFacing } from '@v1/ui/painted.ts';
 import { pick, stepAt, type CastFrame, type CastView } from '../../../art-illustrated/cast.ts';
 import { gearHold, index, urlOf, type Cast } from './cast.ts';
+import { cropOf, cutLayer, HERO_UNITS, layerDepth, layersOf, type Layer } from './layers.ts';
+import type { Facing, LookSlot } from '@varldstradet/shared';
 
-/** A hero's game height, in the units gear lengths are given in (cast.ts HERO_H). */
-const HERO_UNITS = 29;
 const TURN: PaintedFacing[] = ['down', 'right', 'up', 'left'];
 
 type Equip = CastFrame & { sheet: string; socket: string };
@@ -52,6 +52,9 @@ function cutFrame(img: HTMLImageElement, f: CastFrame, k: number): Cut {
 export class UiArt implements PaintedArt {
   private stills = new Map<string, string>();
   private items = new Map<string, string>();
+  /** The index's item and spell pictures as image URLs (skin.ts fills it at start). */
+  icons = new Map<string, string>();
+  private lookIcons = new Set<string>();
   constructor(private cast: Cast) {}
 
   still(id: string, w: number, h: number, facing: PaintedFacing = 'down'): string | undefined {
@@ -85,7 +88,7 @@ export class UiArt implements PaintedArt {
     const hit = this.items.get(id);
     if (hit) return hit;
     const pic = this.cast.gearPicture(id);
-    if (!pic) return;
+    if (!pic) return this.icons.get(id) ?? this.lookIcon(id);
     const size = 64;
     const c = document.createElement('canvas');
     c.width = c.height = size;
@@ -98,6 +101,30 @@ export class UiArt implements PaintedArt {
     return url;
   }
 
+  scene(id: string): { url: string; focus: [number, number] } | undefined {
+    const sc = (index as unknown as { scenes?: Record<string, { sheet: string; w: number; h: number; focus: [number, number] }> }).scenes?.[id];
+    const url = sc && urlOf(sc.sheet);
+    return url ? { url, focus: [sc.focus[0] / sc.w, sc.focus[1] / sc.h] } : undefined;
+  }
+  /** A Garderoben piece's plain painting (it doubles as its icon); cut on first ask, so the first ask gets nothing. */
+  private lookIcon(piece: string): string | undefined {
+    const looks = (index as unknown as { looks?: Record<string, { sheet: string } & CastFrame> }).looks;
+    const f = looks?.[piece];
+    if (!f || this.lookIcons.has(piece)) return;
+    this.lookIcons.add(piece);
+    void sheet(f.sheet).then((img) => {
+      if (!img) return;
+      const size = 64;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      const k = (size * 0.92) / Math.max(f.w, f.h);
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, (size - f.w * k) / 2, (size - f.h * k) / 2, f.w * k, f.h * k);
+      this.items.set(piece, c.toDataURL('image/webp', 0.92));
+    });
+    return;
+  }
   stage(id: string, h: number, gear: readonly string[] = [], label = ''): HTMLElement | undefined {
     if (!this.cast.has(id)) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -137,6 +164,29 @@ export class UiArt implements PaintedArt {
         }
         views.set(view, cuts);
       })();
+    };
+    // Garderoben's looks come as `look:<slot>:<code>` (painted.ts paintedGear)
+    const lookCodes: Partial<Record<LookSlot, string>> = {};
+    for (const g of gear) if (g.startsWith('look:')) {
+      const [slot, ...code] = g.slice(5).split(':');
+      lookCodes[slot as LookSlot] = code.join(':');
+    }
+    const looks = layersOf({ outfit: { looks: lookCodes } } as never, id as never);
+    gear = gear.filter((g) => !g.startsWith('look:'));
+    const lookCuts = new Map<string, Cut | null>();
+    const lookCut = (l: Layer, dir: Facing): Cut | undefined => {
+      const key = `${l.key}|${l.way}|${dir}`;
+      const got = lookCuts.get(key);
+      if (got !== undefined) return got ?? undefined;
+      lookCuts.set(key, null);
+      const f = cropOf(l, dir);
+      const heroH = index.cast[id]?.views[dir === 'left' ? 'right' : dir]?.height;
+      if (f && heroH) void sheet(f.sheet).then((img) => {
+        if (!img) return;
+        const { c, ax, ay } = cutLayer(img, l, f, heroPx / HERO_UNITS, heroH);
+        lookCuts.set(key, { c, px: ax, py: ay });
+      });
+      return;
     };
     const gearCuts = new Map<string, Cut>();
     for (const item of gear) {
@@ -186,7 +236,17 @@ export class UiArt implements PaintedArt {
       const f = got.view.frames[i]!;
       const k = (heroPx / got.view.height) * (f.scale ?? 1);
       const sockets = (got.view as CastView & { sockets?: Record<string, [number, number][]> }).sockets;
-      const layers: { behind: boolean; c: HTMLCanvasElement; x: number; y: number }[] = [];
+      const layers: { behind: boolean; c: HTMLCanvasElement; x: number; y: number; z?: number }[] = [];
+      for (const l of looks) {
+        const g = lookCut(l, facing === 'left' ? 'right' : facing);
+        const point = sockets?.[l.socket]?.[i];
+        if (!g || !point) continue;
+        const side = facing === 'left' || facing === 'right';
+        const long = l.slot === 'weapon' && side && g.c.height >= (15 * heroPx) / HERO_UNITS;
+        const back = long ? -(heroPx * 4) / HERO_UNITS : 0;
+        const z = layerDepth(l, facing, long);
+        layers.push({ behind: z < 0, z, c: g.c, x: cx + (point[0] - f.px) * k - g.px + back, y: ground + (point[1] - f.py) * k - g.py });
+      }
       for (const item of gear) {
         const g = gearCuts.get(item);
         const hold = gearHold.get(item);
@@ -199,6 +259,7 @@ export class UiArt implements PaintedArt {
         const back = long ? -(heroPx * 4) / HERO_UNITS : 0;
         layers.push({ behind, c: g.c, x: cx + (point[0] - f.px) * k - g.px + back, y: ground + (point[1] - f.py) * k - g.py });
       }
+      layers.sort((a, b) => (a.z ?? (a.behind ? -0.5 : 0.4)) - (b.z ?? (b.behind ? -0.5 : 0.4)));
       for (const l of layers) if (l.behind) ctx.drawImage(l.c, l.x, l.y);
       ctx.drawImage(cut.c, cx - cut.px, ground - cut.py);
       for (const l of layers) if (!l.behind) ctx.drawImage(l.c, l.x, l.y);

@@ -8,6 +8,7 @@
 // point (the fire and the dog, the glowing trunk, the castle gate) without restarting the cycle.
 import { calm } from '../a11y.ts';
 import { effectiveFx } from '../fxprefs.ts';
+import { paintedArt } from './painted.ts';
 
 export interface SceneInfo {
   /** The Swedish name shown under the scene. */
@@ -581,12 +582,23 @@ export function sceneView(canvas: HTMLCanvasElement, box: HTMLElement): SceneVie
     if (!force && lastDraw === clock) return;
     lastDraw = clock;
     const s = ALL[i]!;
-    const L = layers(i);
+    // Astra's painting of the hearth (with the painted art) stands behind a clear canvas, at full resolution; it is still
+    const painted = i === 0 ? paintedArt()?.scene?.('hearth') : undefined;
+    const bg = painted ? `url("${painted.url}")` : '';
+    if (box.style.backgroundImage !== bg) {
+      box.style.backgroundImage = bg;
+      box.style.backgroundSize = painted ? 'cover' : '';
+      box.style.backgroundPosition = painted ? `${(painted.focus[0] * 100).toFixed(1)}% ${(painted.focus[1] * 100).toFixed(1)}%` : '';
+    }
     g.imageSmoothingEnabled = false;
-    g.drawImage(L.back, 0, 0);
-    s.mid?.(g, frame, clock, n);
-    if (L.front) g.drawImage(L.front, 0, 0);
-    s.top(g, frame, clock, n);
+    if (painted) g.clearRect(0, 0, frame.W, frame.H);
+    else {
+      const L = layers(i);
+      g.drawImage(L.back, 0, 0);
+      s.mid?.(g, frame, clock, n);
+      if (L.front) g.drawImage(L.front, 0, 0);
+      s.top(g, frame, clock, n);
+    }
     // the fade through dark blue at both ends of a scene (never in the calm screen: it stays fully lit)
     if (!still) {
       const a = t < FADE_S ? 1 - t / FADE_S : t > SCENE_S - FADE_S ? (t - (SCENE_S - FADE_S)) / FADE_S : 0;

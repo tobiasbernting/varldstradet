@@ -1,5 +1,7 @@
 # Världsträdet · Cast studies 01
 
+See [the wardrobe and world handoff](HANDOFF.md) for updated coverage, rebuild steps and integration notes.
+
 ![Painted hero movement and town gestures](motion.webp)
 
 See the [shared plan and Claude’s open decisions](../ART_PLAN.md).

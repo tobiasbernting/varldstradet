@@ -1,9 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { wardrobe } from './wardrobe.mjs';
+import { OBJECTS, ITEMS } from '../../packages/shared/src/data.ts';
 import { terrain } from './terrain.mjs';
 const read = (name) => JSON.parse(readFileSync(name + '.json'));
-const atlas = read('atlas'),
+const catalog=read('catalog'),offhand=read('offhand');
+const atlas = {...read('atlas'),...read('expansion')},
   roster = read('roster'),
   sockets = read('sockets');
 const { kits, town_objects_without_painting: town } = read('kits');
@@ -32,6 +35,7 @@ export function extend({ cast, clips }) {
     fall: clip([4, 5], [130, 500], false),
     defeat: clip([4, 5], [130, 500], false),
   };
+  roster.village = { farmer:1,bard:1,boy:1,sheep:1,hen:1,goat:1 };
   for (const [group, animals] of Object.entries(roster)) {
     const name = group + '-fall';
     if (!atlas[name]) continue;
@@ -53,31 +57,41 @@ export function extend({ cast, clips }) {
           s
             .split(' ')
             .map(([x, y], i) => [Math.round((v.frames[i].w * x) / 10), Math.round((v.frames[i].h * y) / 10)]);
-        v.sockets = { hand: points(hand), head: points(head) };
+        const headPoints=points(head)
+ const torso=(drop,shift=0)=>headPoints.map(([x,y],i)=>{
+ const f=v.frames[i],side=v.sheet.endsWith('-side.webp')
+ const center=.6*x+.4*f.px
+ return [Math.round(center+(side?shift*f.w:0)),Math.min(f.h-1,Math.round(y+drop*f.h))]
+ })
+ v.sockets={hand:points(hand),head:headPoints,offhand:points(offhand[v.sheet.split('.')[0]]),chest:torso(.27,.025),shoulders:torso(.19),back:torso(.2,-.14)}
       }
   for (const [i, id] of Object.keys(roster.steeds).entries()) {
     const v = cast[id].views.right;
     v.sockets = {
       saddle: v.frames.map((f, j) => [
-        Math.round(f.w * [0.43, 0.44, 0.43, 0.45][j]),
+        Math.round(f.w * ([0.43, 0.44, 0.43, 0.45][j] ?? 0.44)),
         Math.round(f.h * [0.38, 0.29, 0.43, 0.52, 0.36, 0.38][i]),
       ]),
     };
+  }
+  // Three anchors on the painted animals, in the same crop space as hero sockets.
+  const companions={dog:.76,cat:.77,pet_fox:.78,pet_korp:.74,pet_bear:.71,pet_wolf:.78,pet_goat:.75,pet_lynx:.78}
+  for(const [id,nose] of Object.entries(companions)){
+    const view=cast[id].views.right
+    const points=(dx,dy)=>view.frames.map((f,i)=>{
+      const low=i===3||i===5
+      const x=i===4?0.57:nose
+      return [Math.round(f.w*(x+dx)),Math.round(f.h*(dy+(low?.18:0)))]
+    })
+    view.sockets={head:points(0,.1),neck:points(-.1,.42),back:points(-.35,.3)}
   }
   clips.prop = { idle: clip([0]) };
   clips.tile = { idle: clip([0]) };
   function add(id, name, frames, kind = 'tile') {
     const sheet = name + '.webp';
     const a = (cast[id] ??= { kind, views: { down: { sheet, height: frames[0].h, frames: [] } } });
-    if (kind === 'prop')
-      a.footprint = id.startsWith('landmark_')
-        ? [4, 4]
-        : id === 'saga_hall'
-          ? [7, 2]
-          : id === 'ask_trunk'
-            ? [22, 15]
-            : [1, 1];
-    const v = a.views.down;
+    if(kind==='prop'){const {w,h}=OBJECTS[id];a.footprint=[w,h]}
+ const v=a.views.down;
     return frames.map((f) => v.frames.push(sheet === v.sheet ? f : { ...f, sheet }) - 1);
   }
   delete kits.draug;
@@ -150,12 +164,30 @@ export function extend({ cast, clips }) {
   for (const item of Object.values(equipment)) {
     item.py = Math.round(item.h * (item.socket === 'head' ? 0.85 : 0.78));
   }
-  const result = { version: 1, clips, cast, kits, town: townArt, icons, equipment, riders };
+  catalog.objects.forEach((id,i)=>{
+ const sheet='world'+(1+(i>>4))
+ if(!atlas[sheet])return // world3 and world7 are not painted yet
+ add(id,sheet,[atlas[sheet][i%16]],'prop')
+ })
+ catalog.items.forEach((id,i)=>icons[id]=frame('loot'+(1+(i>>4)),i%16))
+ icons.stone=frame('loot6',4)
+ const missingIcons=[]
+ for(const id of Object.keys(ITEMS)){
+ if(equipment[id]||icons[id])continue
+ const view=cast[id]?.views.down??cast[id]?.views.right
+ if(!view){missingIcons.push(id);continue}
+ icons[id]={sheet:view.sheet,...view.frames[0]}
+ }
+ if(missingIcons.length)console.warn('items without art:',missingIcons.join(' '))
+ const scenes={hearth:{sheet:'hearth.webp',x:0,y:0,w:1254,h:1254,focus:[626,770],still:true}}
+ const hugin={sheet:'petgear.webp',frames:atlas.petgear.slice(12,15),clips:{land:clip([0]),up:clip([1]),down:clip([2]),fly:clip([1,2],120)}}
+ const crossings=Object.fromEntries(['plank','stone','iron','ice','rope','river','chasm','lava','floe'].map((key,i)=>[key,frame('world8',i+7)]))
+ const result = { version: 1, clips, cast, kits, town: townArt, icons, equipment, riders, scenes, hugin, crossings, ...wardrobe(atlas,equipment,cast) };
   validate(result);
   writeFileSync('sheets/index.json', JSON.stringify(result, null, 2) + '\n');
 }
 
-function validate({ cast, clips, icons, equipment, town, riders }) {
+function validate({ cast, clips, icons, equipment, town, riders, looks, petLooks, hugin, scenes,crossings }) {
   const sizes = new Map();
   function check(f, sheet = f.sheet) {
     sheet = f.sheet ?? sheet;
@@ -188,8 +220,19 @@ function validate({ cast, clips, icons, equipment, town, riders }) {
       }
     }
   }
-  for (const f of [
-    ...Object.values(icons),
+ for(const entry of [...Object.values(looks),...Object.values(equipment)]){
+ for(const way of [entry,...Object.values(entry.ways??{})])for(const crop of Object.values(way.views??{default:way})){
+ check(crop)
+ if(['hand','offhand'].includes(entry.socket)){
+ const [x,y]=crop.grip
+ assert(x>=0&&y>=0&&x<crop.w&&y<crop.h)
+ }
+ }
+ }
+ hugin.frames.forEach(f=>check(f,hugin.sheet))
+ for (const f of [
+ ...Object.values(scenes),...Object.values(crossings),...Object.values(petLooks),
+ ...Object.values(icons),
     ...Object.values(equipment),
     ...Object.values(riders),
     ...Object.values(town.doors),

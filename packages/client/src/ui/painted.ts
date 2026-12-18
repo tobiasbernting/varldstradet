@@ -11,8 +11,10 @@ export interface PaintedArt {
   still(id: string, w: number, h: number, facing?: PaintedFacing): string | undefined;
   /** A live hero on a stage: breathes, turns when tapped, wears the given gear (item ids). Height in CSS pixels. */
   stage(id: string, h: number, gear?: readonly string[], label?: string): HTMLElement | undefined;
-  /** An item's painting (weapons and hats), as a picture URL. */
+  /** An item's painting (weapons, hats, bag items, Garderoben pieces), as a picture URL. */
   item(id: string): string | undefined;
+  /** A whole painted scene (the start page's 'hearth'): its picture URL and the point to keep in view, as fractions. */
+  scene?(id: string): { url: string; focus: [number, number] } | undefined;
 }
 
 let art: PaintedArt | undefined;
@@ -39,13 +41,16 @@ export function npcPortraitUrl(npc: { id: string; appearance: Appearance; outfit
   return art?.still(npc.id, CHAR_W * scale, CHAR_H * scale) ?? portraitUrl(npc.appearance, npc.outfit, scale);
 }
 
-/** What is layered on a painted hero of class `cls`: the weapon (not the class's starter, already painted in) when the
+/** What is layered on a painted hero of class `cls`: its Garderoben looks, the weapon (not the class's starter, already painted in) when the
  * player has that class, and the hat (not the class's own). As the game draws it (clientljs illustrated/skin.ts gear). */
 export function paintedGear(p: Figure, cls: ClassId | undefined): string[] {
   const out: string[] = [];
+  // Garderoben's looks, as `look:<slot>:<code>`; they cover the equipped weapon and hat
+  const looks = p.outfit.looks ?? {};
+  for (const [slot, code] of Object.entries(looks)) if (code) out.push(`look:${slot}:${code}`);
   const weapon = p.saga?.cls === cls ? p.saga?.gear?.weapon : undefined;
-  if (weapon && (!cls || weapon !== STARTER_WEAPON[cls])) out.push(weapon);
+  if (weapon && (!cls || weapon !== STARTER_WEAPON[cls]) && !looks.weapon) out.push(weapon);
   const hat = p.outfit.hat;
-  if (hat && (!cls || hat !== CLASSES[cls].outfit.hat)) out.push(hat);
+  if (hat && (!cls || hat !== CLASSES[cls].outfit.hat) && !looks.hat) out.push(hat);
   return out;
 }
