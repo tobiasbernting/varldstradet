@@ -184,13 +184,19 @@ export class Cast {
     for (const id of ids) for (const sh of this.sheetsOf(id)) if (!this.cutSheets.has(sh)) return false;
     return true;
   }
-  /** The next sheet to cut: one of `want`'s first, then any; undefined when all are cut. */
+  /**
+   * The next sheet to cut: one that `want` (the current area) needs; undefined when they are all cut. Sheets no area has
+   * asked for are left alone: cutting all of them in the background held a slow phone at about 10 frames a second for a
+   * minute after the start, and kept every painting in memory.
+   */
   nextSheet(want: Iterable<string>): string | undefined {
     this.plan();
-    for (const id of want) for (const sh of this.sheetsOf(id)) if (!this.cutSheets.has(sh)) return sh;
-    for (const sh of this.bySheet.keys()) if (!this.cutSheets.has(sh)) return sh;
+    for (const id of [...want, ...this.asked]) for (const sh of this.sheetsOf(id)) if (!this.cutSheets.has(sh)) return sh;
+    this.asked.clear();
     return undefined;
   }
+  /** Ids drawn while their sheets were not cut (a creature the area did not list): cut next. */
+  private asked = new Set<string>();
   /** Cut one more sheet; its pictures come back from `pictureList()` for packing. */
   async more(sheet: string): Promise<void> {
     await this.cut(sheet);
@@ -450,7 +456,12 @@ export class Cast {
     const dir = Object.entries(index.cast[id]!.views).find(([, v]) => v === got.view)?.[0] ?? 'down';
     const i = got.clip.frames[stepAt(got.clip, ms)]!;
     this.last = { id, dir, index: i, scale: (PX * standingHeight(id, index.cast[id]!.kind) * (got.view.frames[i]?.scale ?? 1)) / got.view.height };
-    return this.sprites.get(`${id}:${dir}:${i}`);
+    const sprite = this.sprites.get(`${id}:${dir}:${i}`);
+    if (!sprite && !this.asked.has(id) && !this.ready([id])) {
+      this.asked.add(id);
+      this.onWant?.();
+    }
+    return sprite;
   }
 
   private clip(id: string, name: string) {
