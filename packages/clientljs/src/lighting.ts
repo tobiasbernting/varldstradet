@@ -356,6 +356,9 @@ export function lampFor(kind: string, variant: number | undefined): LampSpec | n
       return { color: FIRE, radius: 3.8, strength: 0.95, flicker: 1, glow: 1.6 };
     case 'saga_lavacrack':
       return { color: [1, 0.45, 0.15], radius: 2.4, strength: 0.75, flicker: 0.4, glow: 1 };
+    // Surts smedja's hot vents (Den kallnade smedjan): a low, breathing glow, so a vent reads as hot in the dark
+    case 'vent_surt':
+      return { color: [1, 0.5, 0.18], radius: 2.2, strength: 0.7, flicker: 0.5, glow: 1 };
     // Act II: a rune plate once lit, and the new dungeons' glowing things
     case 'saga_plate':
       return variant === 1 ? { color: [1, 0.9, 0.5], radius: 2.2, strength: 0.7, flicker: 0.15, glow: 0.9 } : null;

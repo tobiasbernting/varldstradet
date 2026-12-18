@@ -245,6 +245,13 @@ export function devTerrain(playerId: string, id: string): Change[] {
     delete runTest.look;
     return [{ t: 'toast', to: playerId, text: 'Terräng: kapitlens egna' }];
   }
+  // `atmosphere-0`, `-1`, `-2`: added to what is forced already (Surts smedja's runs when nothing is)
+  const atmo = ['atmosphere-0', 'atmosphere-1', 'atmosphere-2'].indexOf(id);
+  if (atmo >= 0) {
+    runTest.kit ??= KITS.surt;
+    runTest.look = { ...runTest.look, atmosphere: atmo as 0 | 1 | 2 };
+    return [{ t: 'toast', to: playerId, text: `Stämning ${atmo} i nästa ${runTest.kit.id}-run` }];
+  }
   // `story-camp`, `story-guard`, `story-aftermath`: the next Draugkryptan runs use that Story roll (the aftermath brings the survivor)
   const story = ['story-camp', 'story-guard', 'story-aftermath'].indexOf(id);
   if (story >= 0) {

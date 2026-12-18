@@ -5,26 +5,29 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, generateRun, type ChapterKit, type RunLevel } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
-import { devTerrain, runTest } from './runmap.ts';
+import { devTerrain, rollLook, runTest } from './runmap.ts';
 import { terrainLog } from './stopterrain.ts';
 import { TERRAIN_OPTIONS } from './terrainspecs.ts';
 import { makeParty, playRun } from './runplay.ts';
 
 beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
 
-const SURT: ChapterKit = { ...KITS.surt, terrain: TERRAIN_OPTIONS.surt.map((s) => s.id) };
+// (Surts smedja's own kit has the three options; the tests name it so the forced runs below stay what they are)
+const SURT: ChapterKit = KITS.surt;
 const OPTIONS = [0, 1, 2] as const;
-/** Seeds 1-24 in chunks of three, so no test runs long. */
-const CHUNKS = Array.from({ length: 8 }, (_, k) => [3 * k + 1, 3 * k + 2, 3 * k + 3]);
+/** Seeds 1-72 in chunks of three, so no test runs long: with the story and atmosphere from the seed, every terrain option meets all nine
+ * story and atmosphere options eight times (all 27 roll combinations, 216 runs). */
+const CHUNKS = Array.from({ length: 24 }, (_, k) => [3 * k + 1, 3 * k + 2, 3 * k + 3]);
+const lookOf = (seed: number, terrain: 0 | 1 | 2) => ({ terrain, story: (seed % 3) as 0 | 1 | 2, atmosphere: (Math.floor(seed / 3) % 3) as 0 | 1 | 2 });
 const stats = OPTIONS.map(() => ({ stops: 0, hazard: 0, bridged: 0, blockers: 0, terrainTries: 0, layoutAttempts: 0 }));
 
 describe("Surts smedja's terrain options on whole runs", () => {
   it.each(OPTIONS.flatMap((o) => CHUNKS.map((seeds) => [TERRAIN_OPTIONS.surt[o].id, seeds.join(','), o, seeds] as const)))(
-    '%s, seeds %s: every stop passes the validator',
+    '%s, seeds %s (every story and atmosphere): every stop passes the validator',
     (_id, _label, option, seeds) => {
       const problems: string[] = [];
       for (const seed of seeds) {
-        const plan = generateRun(seed, { boss: 'surt', level: (seed % 3) as RunLevel, kit: SURT, look: { terrain: option } });
+        const plan = generateRun(seed, { boss: 'surt', level: (Math.floor(seed / 9) % 3) as RunLevel, kit: SURT, look: lookOf(seed, option) });
         for (const p of checkRoomPlans(plan)) problems.push(`${seed} ${p}`);
         for (const z of plan.stops) {
           if (!z) continue;
@@ -87,9 +90,12 @@ describe("Surts smedja's terrain options on whole runs", () => {
       expect(devTerrain('p', 'nope')[0]).toMatchObject({ text: 'Okänd terräng: nope' });
       expect(devTerrain('p', 'story-guard')[0]).toMatchObject({ text: 'Berättelse: Vakten i nästa draug-run' });
       expect(generateRun(2, { boss: 'draug', level: 1 }).look.story).toBe(1);
+      expect(devTerrain('p', 'atmosphere-2')[0]).toMatchObject({ text: 'Stämning 2 i nästa draug-run' });
+      expect(generateRun(2, { boss: 'draug', level: 1 }).look).toMatchObject({ story: 1, atmosphere: 2 });
       devTerrain('p', 'off');
       expect(runTest.kit).toBeUndefined();
-      expect(generateRun(2, { boss: 'surt', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
+      // (back to the chapter's own kit: Surts smedja's own options, not only Det rasade gjuteriet's spires)
+      expect(generateRun(2, { boss: 'surt', level: 1 }).look.terrain).toBe(rollLook(2, 'surt').terrain);
     } finally {
       delete runTest.kit;
       delete runTest.look;

@@ -13,7 +13,7 @@
 //  - blockers never split a room: the walkable tiles of every room stay in as few pieces as they were.
 // A feature that breaks a rule is retried with the next draw of the stream and given up (and reported in `failures`) after
 // `tries` draws, so the engine never loops. Same grid, spec and stream give the same result.
-import { randInt } from './rng.ts';
+import { hashInts, mulberry32, randInt } from './rng.ts';
 import { WALL_TERRAIN, type Terrain } from './types.ts';
 
 export interface TPoint {
@@ -233,7 +233,7 @@ interface Ctx {
   /** Cached costs of `bandPath`'s cells, by axis and width (they draw nothing, so caching keeps every seed's draws). */
   cellCosts: Map<string, Float64Array>;
   /** Cached `canHost`. */
-  hostable: Map<string, boolean>;
+  hostable: Map<string, number[]>;
 }
 
 const NEIGH4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -329,7 +329,8 @@ function measure(ctx: Ctx, st: State): { plain: boolean[]; eroded: boolean[]; co
     return out;
   };
   const plainSeen = flood(walk, [at(g.spawn)]);
-  const erSeen = flood(er, near(g.spawn, 2));
+  // (from the spawn tile itself, as the validator walks: a 3-wide tile beside the spawn that the spawn cannot reach on a 3-wide path is no way out)
+  const erSeen = flood(er, [at(g.spawn)]);
   const plain = ctx.musts.map((p) => plainSeen[at(p)]!);
   const eroded = ctx.musts.map((p) => near(p, 1).some((i) => erSeen[i]));
   const comps = g.rooms.map((_, ri) => {
@@ -454,8 +455,9 @@ const GEOMETRY_DRAWS = 160;
 function tryBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): string | null {
   let why = 'no line';
   let hosted = false;
+  const missed = new Set<string>();
   for (let k = 0; k < GEOMETRY_DRAWS; k++) {
-    const s = buildBand(ctx, st, spec, rnd);
+    const s = buildBand(ctx, st, spec, rnd, missed);
     if (typeof s === 'string') {
       why = s;
       if (s === 'no room' || s === 'no floor') return s;
@@ -563,29 +565,43 @@ function cellCosts(ctx: Ctx, axis: 'h' | 'v', width: number): Float64Array {
  * a room. A cheap test before the line is drawn; the line itself is still checked by `hostRooms` and the stop by `broken`.
  */
 function canHost(ctx: Ctx, axis: 'h' | 'v', width: number): boolean {
+  return hostLines(ctx, axis, width).length > 0;
+}
+
+/** The places across the flow where a band of this axis and width has MIN_RUN steps in a row in a room that can host it (cached). */
+function hostLines(ctx: Ctx, axis: 'h' | 'v', width: number): number[] {
   const key = `${axis}${width}`;
   const known = ctx.hostable.get(key);
   if (known !== undefined) return known;
   const costs = cellCosts(ctx, axis, width);
   const flowLen = axis === 'v' ? ctx.H : ctx.W;
   const crossLen = axis === 'v' ? ctx.W : ctx.H;
-  let ok = false;
-  for (let c = 0; c < crossLen && !ok; c++) {
+  const out: number[] = [];
+  for (let c = 0; c < crossLen; c++) {
     let run = 0;
-    for (let f = 0; f < flowLen && !ok; f++) {
+    for (let f = 0; f < flowLen; f++) {
       run = costs[f * crossLen + c]! < 0 ? run + 1 : 0;
-      if (run >= MIN_RUN) ok = true;
+      if (run >= MIN_RUN) {
+        out.push(c);
+        break;
+      }
     }
   }
-  ctx.hostable.set(key, ok);
-  return ok;
+  ctx.hostable.set(key, out);
+  return out;
 }
 
-function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: number, rnd: () => number): number[] {
+/** How many lines (of different noise) may be drawn towards one aim. */
+const LINE_LOOKS = 8;
+function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: number, aim: number, look: number): number[] {
+  const key = `${axis}${width}:${lo}:${hi}:${aim}:${look}`;
+  const known = ctx.lines.get(key);
+  if (known) return known;
+  // (the noise comes from the line's own key, so the same aim gives the same line and is drawn once per stop)
+  const rnd = mulberry32(hashInts(aim, look, width, lo, hi, axis === 'v' ? 1 : 0));
   const { W, H } = ctx;
   const flowLen = axis === 'v' ? H : W;
   const n = hi - lo;
-  const aim = lo + rnd() * (n - 1);
   const crossLen = axis === 'v' ? W : H;
   const costs = cellCosts(ctx, axis, width);
   const best = new Float64Array(flowLen * n);
@@ -621,10 +637,11 @@ function bandPath(ctx: Ctx, axis: 'h' | 'v', width: number, lo: number, hi: numb
     line[f] = lo + j;
     j -= from[f * n + j]!;
   }
+  ctx.lines.set(key, line);
   return line;
 }
 
-function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): State | string {
+function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number, missed: Set<string> = new Set()): State | string {
   const { W, H, g } = ctx;
   const axis = spec.axis === 'any' || !spec.axis ? (rnd() < 0.5 ? 'v' : 'h') : spec.axis;
   const width = randInt(rnd, spec.width[0], spec.width[1]);
@@ -648,9 +665,16 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
   // the band's line along the flow: a river threading round what it keeps clear of (map), or a straight line that may wander (one room)
   const flowLen = axis === 'v' ? H : W;
   let line: number[];
+  let aimAt = -1;
   if (spec.scope === 'map') {
-    if (!canHost(ctx, axis, width)) return 'no room hosts it';
-    line = bandPath(ctx, axis, width, lo, hi, rnd);
+    // the line is aimed at a place where some room can host it (one of them at random); a line that hosted nothing is not drawn again
+    const aims = hostLines(ctx, axis, width).filter((c) => c >= lo && c < hi);
+    if (!aims.length) return 'no room hosts it';
+    const aim = aims[Math.floor(rnd() * aims.length)]!;
+    const look = Math.floor(rnd() * LINE_LOOKS);
+    aimAt = aim * LINE_LOOKS + look;
+    if (missed.has(`${axis}${width}:${aimAt}`)) return 'no room hosts it';
+    line = bandPath(ctx, axis, width, lo, hi, aim, look);
   }
   else {
     const c0 = randInt(rnd, lo, hi - 1);
@@ -673,7 +697,10 @@ function buildBand(ctx: Ctx, st: State, spec: BandSpec, rnd: () => number): Stat
     const live = tiles.filter((i) => !st.bridge[i] && !st.haz[i] && !st.occ[i]);
     if (live.length) roomsHit.set(ri, live);
   }
-  if (!roomsHit.size) return spec.scope === 'room' ? 'misses the room' : 'no room hosts it';
+  if (!roomsHit.size) {
+    if (spec.scope === 'map') missed.add(`${axis}${width}:${aimAt}`);
+    return spec.scope === 'room' ? 'misses the room' : 'no room hosts it';
+  }
   const s = cloneState(st);
   const inStrip = new Set(strip);
   for (const tiles of roomsHit.values())

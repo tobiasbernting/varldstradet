@@ -52,8 +52,21 @@ export function baseKit(id: DungeonId): ChapterKit {
   };
 }
 
+/**
+ * Surts smedja's own kit (plan 6.5, PR 5): halls, octagons and cross halls; its three terrain options (Glödande ässjan, Den kallnade
+ * smedjan, Det rasade gjuteriet, `terrainspecs.ts`); Stora ässjan and Smedjejätten as landmarks. Its story props are the `prop_*_surt`
+ * ones (`storyspecs.ts`).
+ */
+export const SURT_KIT: ChapterKit = {
+  ...baseKit('surt'),
+  shapes: ['rect', 'octagon', 'cross'],
+  // (the ids of TERRAIN_OPTIONS.surt, written out: kits.ts stays free of the terrain modules)
+  terrain: ['surt-assjan', 'surt-kallnade', 'surt-gjuteriet'],
+  landmarks: ['landmark_surt_forge', 'landmark_surt_giant'],
+};
+
 /** The kit of every run chapter. Each chapter's own kit replaces its base kit in its own PR. */
-export const KITS: Record<DungeonId, ChapterKit> = Object.fromEntries(DUNGEON_IDS.map((id) => [id, baseKit(id)])) as Record<DungeonId, ChapterKit>;
+export const KITS: Record<DungeonId, ChapterKit> = { ...(Object.fromEntries(DUNGEON_IDS.map((id) => [id, baseKit(id)])) as Record<DungeonId, ChapterKit>), surt: SURT_KIT };
 
 /**
  * Rule 5: the least open floor (walkable tiles inside the rectangle) of a Mellanboss's hall and of the boss's hall, per dungeon, as the
