@@ -4,6 +4,7 @@ import { spellPicture } from './spellpicture.ts';
 // route, the summary of a run that ended and the sagaträd. The windows are `.modal`s like everybody else's, so the touch
 // screen, the keys and the gamepad (ui/gamepad.ts) all work in them. The fight itself (spell bar, party frames, boss bar,
 // telegraphs) is the saga's HUD (ui/saga.ts) and is not repeated here.
+import { heroPortraitUrl } from './painted.ts';
 import { BOSS_POWERS, DISH_NAMES, DISH_TEXT, DUNGEON_WEAK, ELEMENT_ICONS, ELEMENT_NAMES, POWER_NAMES, POWER_TEXT, dishDef, ownedPowers } from '@varldstradet/shared';
 import {
   DUNGEONS,
@@ -61,7 +62,6 @@ import { CLASS_IDS, LOOK_T, PETS, PET_T, activePet, ownedPetIds, setsOf, nextLoo
 import { COMBO_TEXT, FIGHT_UI, PIP_TEXT, ROOT_DOOR_REACH, isDungeonId, rootDoorNear, rootDoorSpot } from '@varldstradet/shared';
 import { SAGA_SFX } from '../sagasfx.ts';
 import { lookSummary } from './looks.ts';
-import { portraitUrl } from '@art/textures.ts';
 import { net } from '../net.ts';
 import { KIND_COLOR, KIND_ICON, myRun, offerLeft, pickLeft, routeLeft, runClient, runElapsed } from '../run.ts';
 import { confirmPurchase, renderEventWindow, renderShopWindow } from './runshop.ts';
@@ -854,7 +854,7 @@ export class RunUi {
         h('div', { class: 'fp-title' }, dungeonName(this.dungeon)),
       ),
       h('div', { class: 'fp-stage' },
-        h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: portraitUrl(me.appearance, me.outfit, k), alt: '', style: { width: `${hs.w}px`, height: `${hs.h}px` } }), h('span', { class: 'fp-cap' }, me.name)),
+        h('div', { class: 'fp-side' }, h('img', { class: 'fp-hero', src: heroPortraitUrl(me, k), alt: '', style: { width: `${hs.w}px`, height: `${hs.h}px` } }), h('span', { class: 'fp-cap' }, me.name)),
         h('img', { class: 'fp-portal', src: portalUrl(), alt: '', style: { width: `${ps.w}px`, height: `${ps.h}px` } }),
         h('div', { class: 'fp-side' }, sprite ? sprite : h('span', { class: 'fp-pet', 'aria-hidden': 'true' }, pet?.emoji ?? '🐾'), h('span', { class: 'fp-cap' }, pet ? petName : RUN_UI.fpNoPet)),
       ),
@@ -1169,7 +1169,7 @@ export class RunUi {
     return h(
       'div',
       { class: `face${bot ? ' bot' : ''}` },
-      p ? h('img', { src: portraitUrl(p.appearance, p.outfit, 3), alt: '' }) : h('span', { class: 'emo' }, emoji ?? '🤝'),
+      p ? h('img', { src: heroPortraitUrl(p, 3), alt: '' }) : h('span', { class: 'emo' }, emoji ?? '🤝'),
       h('span', { class: 'nm' }, name),
       c ? h('span', { class: 'cls', title: c.name }, c.emoji) : null,
       c ? h('span', { class: 'rolew' }, c.roleName) : null,

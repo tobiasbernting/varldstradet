@@ -8,9 +8,9 @@ import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type 
 import { animals } from '../../../art-illustrated/creatures.ts';
 import type { Picture, Sprite } from '../atlas.ts';
 
-const index = castIndex as unknown as CastIndex;
+export const index = castIndex as unknown as CastIndex;
 const sheetUrls = import.meta.glob('../../../../illustrated/cast/sheets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
-const urlOf = (sheet: string) => Object.entries(sheetUrls).find(([path]) => path.endsWith('/' + sheet))?.[1];
+export const urlOf = (sheet: string) => Object.entries(sheetUrls).find(([path]) => path.endsWith('/' + sheet))?.[1];
 
 /** Atlas pixels per world unit: sharp at the usual zoom without keeping the full paintings in memory. */
 const PX = 4;
@@ -20,7 +20,7 @@ const NPC_H = 28;
 /** Tall props (the Ask trunk) are cut at most this tall in world units, to keep their atlas size sane. */
 const MAX_PROP_H = 240;
 /** Game height of an equipped hat. */
-const HAT_H = 11;
+export const HAT_H = 11;
 /**
  * How a weapon painting is held: its game length, the height of its grip (0 top, 1 bottom) and whether the painting points
  * down (it is turned blade up, like the rest). The index's paintings have their pivot at the bottom edge, not at the grip,
@@ -89,6 +89,9 @@ export interface Motion {
   riseAt?: number;
 }
 
+/** How each equipment painting is held, in pixels of its crop as drawn (turned blade up when painted down): the grip, its game length. */
+export const gearHold = new Map<string, { x: number; y: number; len: number; down: boolean; socket: string }>();
+
 export class Cast {
   private sprites = new Map<string, Sprite>();
   private pictures = new Map<string, Picture>();
@@ -99,6 +102,7 @@ export class Cast {
   private gearArt = new Map<string, { s: Sprite; ax: number; ay: number }>();
   private gearPictures = new Map<string, { pic: Picture; ax: number; ay: number }>();
   private townPictures = new Map<string, Picture>();
+  private stillPictures = new Map<string, Picture>();
   private townSprites = new Map<string, Sprite>();
 
   has(id: string): boolean {
@@ -176,6 +180,7 @@ export class Cast {
         gy = hold.at * c.height;
         gx = gripX(ctx, c.width, gy) ?? c.width / 2;
       }
+      gearHold.set(id, { x: gx / s, y: gy / s, len: hold ? hold.len : HAT_H, down: !!hold?.down, socket: f.socket });
       this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: (gx - c.width / 2) / PX, ay: (gy - c.height / 2) / PX });
     }
     const town = (castIndex as { town?: { doors?: Record<string, CastFrame & { sheet: string }>; growth?: (CastFrame & { sheet: string })[] } }).town ?? {};
@@ -231,6 +236,15 @@ export class Cast {
 
   /** After the atlas packs `pictures()`: keep the sprites, sized in world units. */
   pictureList(): Map<string, Picture> {
+    // the windows' stills (uiart.ts) outlive the atlas packing: keep each view's first idle (or move) picture
+    for (const [id, actor] of Object.entries(index.cast)) {
+      const clip = index.clips[actor.kind]?.idle ?? index.clips[actor.kind]?.move;
+      for (const dir of Object.keys(actor.views)) {
+        const key = `${id}:${dir}:${clip?.frames[0] ?? 0}`;
+        const pic = this.pictures.get(key);
+        if (pic) this.stillPictures.set(key, pic);
+      }
+    }
     for (const [id, g] of this.gearPictures) this.pictures.set(`gear:${id}`, g.pic);
     for (const [key, pic] of this.townPictures) this.pictures.set(`town:${key}`, pic);
     return this.pictures;
@@ -269,6 +283,10 @@ export class Cast {
     return this.townSprites.get(`${kind}:${key}`);
   }
 
+  /** An equipment painting as cut for the atlas (for the windows' item pictures). */
+  gearPicture(id: string): Picture | undefined {
+    return this.gearPictures.get(id)?.pic;
+  }
   hasGear(id: string): boolean {
     return this.gearArt.has(id);
   }
@@ -351,6 +369,16 @@ export class Cast {
     const clip = this.clip(id, 'fall');
     if (!clip || ms > clipMs(clip) + FALL_HOLD_MS) return;
     return this.frame(id, 'fall', 'right', ms);
+  }
+
+  /** The picture of an actor's clip frame (`clip` frame `step`) in a facing's view, pivot-centred, ground at the bottom. */
+  pose(id: string, clip = 'idle', facing: Facing = 'down', step = 0): { pic: Picture; mirror: boolean } | undefined {
+    const got = pick(index, id, clip, facing);
+    if (!got) return;
+    const dir = Object.entries(index.cast[id]!.views).find(([, v]) => v === got.view)?.[0] ?? 'down';
+    const key = `${id}:${dir}:${got.clip.frames[Math.min(step, got.clip.frames.length - 1)]!}`;
+    const pic = this.pictures.get(key) ?? this.stillPictures.get(key);
+    return pic && { pic, mirror: got.mirror };
   }
 
   /** The front idle picture, for the character creator. */

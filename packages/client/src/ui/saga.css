@@ -2563,3 +2563,33 @@ html body.in-run .saga-party > .saga-member.me {
 }
 
 img.spell-illustration { width: 1em; height: 1em; vertical-align: middle; }
+
+/* Painted art (ui/painted.ts): the class's painting on its button and standing beside its card */
+.saga-classes .cls img.em {
+  height: calc(14 * var(--u));
+  width: auto;
+  image-rendering: auto;
+}
+.saga-classcard.with-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(3 * var(--u));
+  align-items: start;
+}
+.saga-classcard .cc-hero {
+  position: sticky;
+  top: 0;
+  padding-top: calc(2 * var(--u));
+  background: radial-gradient(ellipse at 50% 92%, color-mix(in srgb, var(--c) 45%, transparent) 0 24%, transparent 46%);
+}
+.saga-classcard .cc-hero canvas {
+  height: calc(56 * var(--u)) !important;
+}
+@media (max-width: 560px) {
+  .saga-classcard.with-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .saga-classcard .cc-hero canvas {
+    height: calc(40 * var(--u)) !important;
+  }
+}

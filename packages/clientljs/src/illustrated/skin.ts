@@ -1,4 +1,5 @@
 import { Cast, release, type Motion } from './cast.ts';
+import { UiArt } from './uiart.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
@@ -78,6 +79,8 @@ export class IllustratedSkin {
   private birds = new Map<string, HTMLCanvasElement>();
   /** Astra's painted cast: heroes, the starter, town people and creatures. */
   private cast = new Cast();
+  /** The painted cast for the windows (portraits, items, the wardrobe's live hero). */
+  readonly ui = new UiArt(this.cast);
   bird(pose: string) {
     return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
   }

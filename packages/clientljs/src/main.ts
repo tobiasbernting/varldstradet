@@ -1,4 +1,5 @@
 import { spellPictures } from '@v1/ui/spellpicture.ts';
+import { setPaintedArt } from '@v1/ui/painted.ts';
 // Sagan om Världsträdet (LittleJS): the same server, HUD, menus, sounds and pixel art as the 2D game, with the world drawn by
 // LittleJS: light and shadow through the day, lamps at night, and things that sway, squash and pop.
 import './prefs.ts';
@@ -88,6 +89,7 @@ const skin = await loadSkin();
 if (skin) {
   for (const [id, url] of skin.icons) spellPictures.set(id, url);
   spellPictures.set('isspjut', '/saga/isspjut.webp');
+  setPaintedArt(skin.ui);
 }
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;

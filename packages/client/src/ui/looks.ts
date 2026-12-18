@@ -3,6 +3,7 @@
 // pick a look for a gear stand in the house. For small hands and big screens alike: every target is at least 48 px, the text at least
 // 16 px, every look is explained by tapping it (no hover), tier and "worn" and "not yet" are words and stars as well as colours, and
 // it works with the keyboard (Tab, Enter) and the gamepad (every control is a button). Effects: full / mindre / av.
+import { paintedArt, paintedGear } from './painted.ts';
 import {
   ALL_PIECES,
   CLASSES,
@@ -457,7 +458,9 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   const outfit = { ...me.outfit };
   if (looks) outfit.looks = looks;
   else delete outfit.looks;
-  const stage = h('div', { class: 'dress-stage' }, h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
+  // with the painted art: the painted hero, alive, turning when tapped (looks show once they are painted too)
+  const live = paintedArt()?.stage(cls ?? 'hird', 280, paintedGear(me, cls), LOOK_T.stage);
+  const stage = h('div', { class: 'dress-stage' }, live ?? h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
   root.append(h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), stage, h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))));
 
   // one row of tiles: what you own for this slot (Ta av first). Pieces of different sets mix freely.
