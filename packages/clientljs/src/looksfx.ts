@@ -105,6 +105,8 @@ export class LooksFx {
   /** Timing of the last frame (ms) and what was on screen, for the frame cost check. */
   stats = { ms: 0, live: 0, actors: 0, procedural: 0 };
 
+  /** Painted mode (view.ts with the illustrated skin): particles drawn bigger and soft, not as whole-pixel squares. */
+  painted = false;
   constructor(private art: Sprites) {
     for (let i = 0; i < FX_GLOBAL_CAP; i++) this.pool.push({ live: false, owner: '', kind: KINDS.embers!, id: 'embers', x: 0, y: 0, age: 0, life: 1, vx: 0, vy: 0, size: 1, seed: 0, r: 1, g: 1, b: 1 });
   }
@@ -295,8 +297,12 @@ export class LooksFx {
     const level = effectiveFx();
     if (level === 'off') return;
     const t0 = performance.now();
-    const px = this.art.white;
     const glow = this.art.glow;
+    // (painted: every particle is a soft dot of the glow picture; pixel art: a whole-pixel square)
+    const px = this.painted ? glow : this.art.white;
+    // in painted mode a particle is a soft dot about twice as big, placed between pixels
+    const big = this.painted ? 2.4 : 1;
+    const snap = this.painted ? (v: number) => v : Math.round;
     // 1. dark things (normal blend): smoke, leaves, tendrils
     if (level === 'full') {
       setAdditiveBlendMode(false);
@@ -305,11 +311,11 @@ export class LooksFx {
         const k = p.age / p.life;
         if (p.id === 'tendrils') {
           // a curling thread of four pixels rising
-          for (let i = 0; i < 4; i++) drawSprite(px, Math.round(p.x + Math.sin(p.age * 5 + p.seed + i * 0.9) * (1 + i * 0.5)), Math.round(p.y - i * 2), 1, 2, 0, rgba(p.r, p.g, p.b, p.kind.alpha * (1 - k) * (1 - i * 0.18)));
+          for (let i = 0; i < 4; i++) drawSprite(px, snap(p.x + Math.sin(p.age * 5 + p.seed + i * 0.9) * (1 + i * 0.5) * big), snap(p.y - i * 2 * big), big, 2 * big, 0, rgba(p.r, p.g, p.b, p.kind.alpha * (1 - k) * (1 - i * 0.18)));
         } else if (p.id === 'smoke') {
-          const s = p.size * (1 + k);
-          drawSprite(px, Math.round(p.x), Math.round(p.y), Math.round(s), Math.round(s), 0, rgba(p.r, p.g, p.b, p.kind.alpha * (1 - k)));
-        } else drawSprite(px, Math.round(p.x), Math.round(p.y), Math.round(p.size), Math.round(p.size), 0, rgba(p.r, p.g, p.b, p.kind.alpha * Math.min(1, (1 - k) * 2)));
+          const s = p.size * (1 + k) * big;
+          drawSprite(px, snap(p.x), snap(p.y), snap(s), snap(s), 0, rgba(p.r, p.g, p.b, p.kind.alpha * (1 - k)));
+        } else drawSprite(px, snap(p.x), snap(p.y), snap(p.size * big), snap(p.size * big), 0, rgba(p.r, p.g, p.b, p.kind.alpha * Math.min(1, (1 - k) * 2)));
       }
     }
     // 2. lights (additive): particles, then the glows, glitter, arcs and bands, then each aura
@@ -319,15 +325,16 @@ export class LooksFx {
         if (!p.live || !p.kind.add) continue;
         const k = p.age / p.life;
         const a = p.kind.alpha * (1 - k);
-        const w = Math.round(p.size);
-        drawSprite(px, Math.round(p.x), Math.round(p.y), w, p.kind.tall ? w * 2 : w, 0, rgba(p.r, p.g, p.b, a));
-        if (p.id === 'embers') drawSprite(glow, p.x, p.y, 5, 5, 0, rgba(p.r, p.g, p.b, a * 0.25));
+        const w = snap(p.size * big);
+        drawSprite(px, snap(p.x), snap(p.y), w, p.kind.tall ? w * 2 : w, 0, rgba(p.r, p.g, p.b, a));
+        // (painted: each light gets a soft halo, so it reads as a glint rather than a square)
+        if (p.id === 'embers' || this.painted) drawSprite(glow, p.x, p.y, 5 * big, 5 * big, 0, rgba(p.r, p.g, p.b, a * 0.25));
       }
     }
     for (const a of actors) {
       const rig = this.rigs.get(a.id);
       if (!rig) continue;
-      for (const g of rig.glows) this.drawProcedural(g, a, rig, t, level === 'full', px, glow);
+      for (const g of rig.glows) this.drawProcedural(g, a, rig, t, level === 'full', this.art.white, glow);
       if (rig.aura && level === 'full') this.drawAura(rig, a, t, px, glow);
     }
     setAdditiveBlendMode(false);
