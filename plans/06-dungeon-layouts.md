@@ -158,10 +158,10 @@ There are no feature flags, and every PR leaves the game fully playable. The wor
 
 - [x] **Phase A** — Draw and register both landmarks, story props and missing blockers for all eight chapters. Tune the two alternate atmospheres and keep option 0 neutral.
 - [x] Render contact sheets on each chapter’s floor at 1× and 3× and check the darkest atmosphere during combat at 1024 × 768.
-- [ ] **Phase B** — Connect room shapes, three terrain options, three story looks, both landmarks and props (6.5). Register dynamic lights for the landmarks and fire.
-- [ ] Validate all 27 roll combinations over at least 200 seeds per chapter and check bot runs and pack counts.
+- [x] **Phase B** — Connect room shapes, three terrain options, three story looks, both landmarks and props (6.5). Register dynamic lights for the landmarks and fire.
+- [x] Validate all 27 roll combinations over at least 200 seeds per chapter and check bot runs and pack counts.
 - [ ] In-game check of the chapter's darkest atmosphere and most hazardous terrain at tablet scale.
-- [ ] Update DESIGN.md §2.4 for the chapter.
+- [x] Update DESIGN.md §2.4 for the chapter.
 
 Update DESIGN.md §2.1–2.3 with each further engine PR, since the shipped rules change for every chapter at once.
 

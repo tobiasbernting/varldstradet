@@ -1,5 +1,6 @@
 // Six rules from Valheim (DESIGN.md 5.9): Stjärnmonster, Bosskrafter and the horn, Gillet, Svagheter, Perfekt block and Nära ögat,
 // and the Händelse Skogen rör sig.
+import { baseKit } from './kits.ts';
 import { describe, expect, it } from 'vitest';
 import {
   AMBUSH,
@@ -124,8 +125,9 @@ describe('F1 Stjärnmonster', () => {
       let packs = 0;
       const stars = [0, 0, 0];
       for (let seed = 1; seed <= 30; seed++) {
-        const plan = generateRun(seed, { boss: 'draug', level });
-        expect(JSON.stringify(generateRun(seed, { boss: 'draug', level }).stops.map((s) => s.def.rooms.map((r) => r.stars)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.stars))));
+        // (on the base kit, quick with no terrain to draw: the stars come from the run's own streams)
+        const plan = generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') });
+        expect(JSON.stringify(generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).stops.map((s) => s.def.rooms.map((r) => r.stars)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.stars))));
         for (const stop of plan.stops)
           for (const r of stop.def.rooms)
             (r.packs ?? []).forEach((members, pi) => {

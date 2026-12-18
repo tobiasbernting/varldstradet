@@ -108,12 +108,13 @@ describe('story specs', () => {
     expect(specs.map((s) => s.rule)).toEqual(['camp', 'guard', 'aftermath']);
     expect(new Set(specs.map((s) => s.name)).size).toBe(3);
     expect(STORY_NAMES[dungeon]).toHaveLength(3);
-    for (const s of specs) expect(s.kit).toBe(dungeon === 'surt' ? 'surt' : 'generic');
+    for (const s of specs) expect(s.kit).toBe(dungeon);
   });
   it('uses the art keys that exist', () => {
     expect(storyPropArt('generic', 'barricade')).toEqual({ key: 'prop_barricade', looks: 1 });
     expect(storyPropArt('surt', 'wreck')).toEqual({ key: 'prop_wreck_surt', looks: 3 });
     expect(storyPropArt('surt', 'survivor').key).toBe('prop_survivor');
+    expect(storyPropArt('draug', 'fire').key).toBe('prop_fire_draug');
   });
 });
 
@@ -131,9 +132,10 @@ describe('the survivor in a run', () => {
   }
   const wait = (party: ReturnType<typeof makeParty>, ms: number) => { for (let t = 0; t < ms; t += 50) step(party, false, []); };
 
-  it('has a seed to test with, and never appears in Frostjättens borg story option 2', () => {
-    expect(seed).toBeDefined();
-    for (let n = 1; n <= 80; n++) {
+  it('has a seed to test with', () => expect(seed).toBeDefined());
+  // (Frostjättens borg draws its terrain, so the 80 runs are made a slice at a time, each test short)
+  it.each([1, 21, 41, 61])('never appears in Frostjättens borg story option 2 (seeds from %i)', (from) => {
+    for (let n = from; n < from + 20; n++) {
       const plan = generateRun(n, { boss: 'frost', level: 0 });
       if (plan.look.story === 2) expect(plan.stops.some((z) => z.def.rooms.some((r) => r.survivor))).toBe(false);
     }

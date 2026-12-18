@@ -28,6 +28,7 @@ import {
   type MobDungeon,
 } from './index.ts';
 import { makeParty, playRun } from './runplay.ts';
+import { baseKit } from './kits.ts';
 
 const packsOf = (seed: number, boss: DungeonId, level: 0 | 1 | 2 | 3 | 4 = 2): { row: number; packs: string[][] }[] =>
   generateRun(seed, { boss, level }).stops.map((z) => ({ row: z.row, packs: z.def.rooms.flatMap((r) => r.packs ?? []) }));
@@ -100,10 +101,10 @@ describe('the packs of a run', () => {
   it('are the same for the same seed, and keep every member in its slot: only the species within a slot is chosen', () => {
     for (let seed = 1; seed <= 27; seed++) {
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
-      const a = generateRun(seed, { boss, level: 2 });
-      expect(generateRun(seed, { boss, level: 2 })).toEqual(a);
+      const a = generateRun(seed, { boss, level: 2, kit: baseKit(boss) });
+      expect(generateRun(seed, { boss, level: 2, kit: baseKit(boss) })).toEqual(a);
       PACK_VARIETY.on = false;
-      const plain = generateRun(seed, { boss, level: 2 });
+      const plain = generateRun(seed, { boss, level: 2, kit: baseKit(boss) });
       PACK_VARIETY.on = true;
       // the same run in everything but the species; and each member is its slot's original or that one's mate
       const slots = (plan: typeof a): unknown => plan.stops.map((z) => ({ ...z, def: { ...z.def, rooms: z.def.rooms.map((r) => ({ ...r, ...(r.packs ? { packs: r.packs.map((pk) => pk.map(mobBase)) } : {}) })) } }));

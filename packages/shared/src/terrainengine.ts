@@ -223,6 +223,8 @@ interface Ctx {
   keep: boolean[];
   /** Everything that must stay reachable, with the spawn first. */
   musts: TPoint[];
+  /** Per must: true where the tile itself must stand on the 3-wide path (a room's middle, as the validator checks it), not just a tile beside it. */
+  exact: boolean[];
   baseEroded: boolean[];
   basePlain: boolean[];
   baseComps: number[];
@@ -268,7 +270,8 @@ function buildCtx(grid: TerrainGrid): Ctx {
   for (const p of g.members ?? []) mark(p, 0);
   for (const p of g.solidTiles ?? []) mark(p, 1);
   const musts = [g.spawn, ...g.runes, ...g.rests, ...g.gates, ...(g.targets ?? []), ...(g.members ?? [])];
-  const ctx: Ctx = { g, W, H, roomAt, isCorr, keep, musts, baseEroded: [], basePlain: [], baseComps: [], bandFloor: [], lines: new Map(), cellCosts: new Map(), hostable: new Map() };
+  const exact = musts.map((_, k) => k >= musts.length - (g.members?.length ?? 0) - (g.targets?.length ?? 0) && k < musts.length - (g.members?.length ?? 0));
+  const ctx: Ctx = { g, W, H, roomAt, isCorr, keep, musts, exact, baseEroded: [], basePlain: [], baseComps: [], bandFloor: [], lines: new Map(), cellCosts: new Map(), hostable: new Map() };
   for (let i = 0; i < g.floor.length; i++) if (g.floor[i] && !(roomAt[i]! >= 0 && g.rooms[roomAt[i]!]!.keepOpen)) ctx.bandFloor.push(i);
   const st = emptyState(W * H);
   const m = measure(ctx, st);
@@ -332,7 +335,7 @@ function measure(ctx: Ctx, st: State): { plain: boolean[]; eroded: boolean[]; co
   // (from the spawn tile itself, as the validator walks: a 3-wide tile beside the spawn that the spawn cannot reach on a 3-wide path is no way out)
   const erSeen = flood(er, [at(g.spawn)]);
   const plain = ctx.musts.map((p) => plainSeen[at(p)]!);
-  const eroded = ctx.musts.map((p) => near(p, 1).some((i) => erSeen[i]));
+  const eroded = ctx.musts.map((p, k) => (ctx.exact[k] ? erSeen[at(p)]! : near(p, 1).some((i) => erSeen[i])));
   const comps = g.rooms.map((_, ri) => {
     const mask = walk.map((ok, i) => ok && ctx.roomAt[i] === ri);
     const seen = new Array<boolean>(W * H).fill(false);

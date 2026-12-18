@@ -260,12 +260,18 @@ The mid-boss and boss each have a chest. A boss's chest gives its full loot (sta
 by chance) once per in-game day per player, and a smaller chest after that (a potion).
 Chest items that are gear do nothing in a fight.
 
-**Chapter kits.** Surts smedja is the first chapter with a kit of its own (`SURT_KIT`, `kits.ts`); the other eight still run on base
-kits (rectangles, no terrain, a generic landmark) until their Phase B PR. Surt's rooms are halls, octagons and cross halls; its
-terrain roll picks one of Glödande ässjan (lava rivers with iron bridges, lava pools), Den kallnade smedjan (walkable crust, hot vents
-that glow) or Det rasade gjuteriet (narrow chasm cracks, rock spires); its landmarks are Stora ässjan and Smedjejätten; its story props
-are its own (`prop_*_surt`). All 27 roll combinations pass the validator on every stop (216 runs, `stopterrain.test.ts`). A Surt run
-takes about a fifth to a third of a second to make (the terrain is drawn then), the base kits a fraction of that.
+**Chapter kits.** Every chapter has a kit of its own (`KITS`, `kits.ts`): room shapes, three terrain options (`terrainspecs.ts`), two
+landmarks and its own story props (`prop_*_<chapter>`). Surts smedja came first (PR 5): halls, octagons and cross halls; Glödande
+ässjan (lava rivers with iron bridges, lava pools), Den kallnade smedjan (walkable crust, hot vents that glow) or Det rasade gjuteriet
+(narrow chasm cracks, rock spires); Stora ässjan and Smedjejätten. The other eight followed in Phase B, each with a calm option (ground
+patches or pillars), a water or chasm option with bridges, and a crowded one (blockers). Rivers that cross the whole map fit only
+few layouts in Hel, Fenrir and Loke, so their rivers run inside one room of each stop instead, with one crossing.
+Caves grow so much that the bigger plans stop fitting the map, so halls and every room of a boss's stop are never caves; galleries leave
+a story too little joined floor, so rooms of packs are never galleries.
+Every stop of every roll combination passes the validator (`stopterrain.test.ts`: Surt's 27 combinations over 216 runs, 27 runs per
+option for the others); a room's middle must itself stand on the three-wide way (not only a tile beside it), and a piece of decor that
+would narrow that way next to a blocker is left out. A run takes about a tenth to two fifths of a second to make (the terrain is
+drawn then).
 
 ### 2.5 Events (Händelser)
 

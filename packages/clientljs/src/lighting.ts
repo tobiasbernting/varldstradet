@@ -250,6 +250,22 @@ const LANDMARK_LIGHT: Record<string, string> = {
   landmark_base_loke: '#f0d0ff',
   landmark_surt_forge: '#ffb04a',
   landmark_surt_giant: '#ff9a2a',
+  landmark_draug_throne: '#9cff8a',
+  landmark_draug_guardian: '#b8ffa8',
+  landmark_frost_giant: '#a8e8ff',
+  landmark_frost_heart: '#7ad8ff',
+  landmark_hel_stones: '#9cffd0',
+  landmark_hel_tree: '#b8ffe0',
+  landmark_dvarg_king: '#ffcc66',
+  landmark_dvarg_vein: '#ffe08a',
+  landmark_orm_skull: '#8af0ff',
+  landmark_orm_shrine: '#c8f8ff',
+  landmark_alv_mother: '#d0a0ff',
+  landmark_alv_ring: '#e8c0ff',
+  landmark_fenrir_wolf: '#bcd8ff',
+  landmark_fenrir_anchor: '#d8e8ff',
+  landmark_loke_pillars: '#f0d0ff',
+  landmark_loke_prism: '#ffe0ff',
 };
 
 /** The lamp an object carries, if any. */
@@ -257,11 +273,9 @@ export function lampFor(kind: string, variant: number | undefined): LampSpec | n
   // a landmark of 4 × 4 tiles in the main room of a stop: a wide, steady light, so it is found in the dark
   const landmark = LANDMARK_LIGHT[kind];
   if (landmark) return { color: hexLight(landmark), radius: 5.5, strength: 0.9, flicker: 0.3, glow: 3, always: true };
+  // a story's fire (a camp's, any chapter's look): a warm, flickering light that reaches the whole ring of packs round it
+  if (kind === 'prop_fire' || kind.startsWith('prop_fire_')) return { color: FIRE, radius: 5.2, strength: 1, flicker: 1, glow: 2.2, always: true };
   switch (kind) {
-    // a story's fire (a camp's): a warm, flickering light that reaches the whole ring of packs round it
-    case 'prop_fire':
-    case 'prop_fire_surt':
-      return { color: FIRE, radius: 5.2, strength: 1, flicker: 1, glow: 2.2, always: true };
     case 'torch':
     case 'cave_torch':
       return { color: FIRE, radius: 3.4, strength: 0.95, flicker: 1, glow: 1.6 };

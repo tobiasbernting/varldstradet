@@ -219,14 +219,17 @@ addO(O('saga_lavacrack', { solid: false, flat: true, breakWith: undefined, light
 // Landmarks of the run chapters' stops: one 4 × 4 object with a light of its own, in the main room of every stop. A chapter's
 // generic one is `landmark_base_<id>`; Surts smedja's own two are drawn already and wait for its kit.
 for (const id of DUNGEON_IDS) addO(O(`landmark_base_${id}`, { w: 4, h: 4, breakWith: undefined, light: true }));
-for (const id of ['landmark_surt_forge', 'landmark_surt_giant']) addO(O(id, { w: 4, h: 4, breakWith: undefined, light: true }));
+// each chapter's own two (plan 6.5, drawn in packages/art: dungeonkit.ts for Surt, kits/<id>.ts for the rest)
+const OWN_LANDMARKS = ['surt_forge', 'surt_giant', 'draug_throne', 'draug_guardian', 'frost_giant', 'frost_heart', 'hel_stones', 'hel_tree', 'dvarg_king', 'dvarg_vein', 'orm_skull', 'orm_shrine', 'alv_mother', 'alv_ring', 'fenrir_wolf', 'fenrir_anchor', 'loke_pillars', 'loke_prism'];
+for (const id of OWN_LANDMARKS) addO(O(`landmark_${id}`, { w: 4, h: 4, breakWith: undefined, light: true }));
 // Terrain engine blockers (plans/06-dungeon-layouts.md PR 4): objects the terrain options stand in the rooms. One with art on main is
 // registered here (solid, never built or broken); a spec may only use these kinds (`specReady` in terrainspecs.ts).
-for (const kind of ['blocker_coral', 'blocker_mirror', 'blocker_beam', 'blocker_spire', 'vent_surt']) addO(O(kind, { breakWith: undefined }));
+for (const kind of ['blocker_coral', 'blocker_mirror', 'blocker_beam', 'blocker_spire', 'blocker_pillar', 'blocker_tree', 'blocker_bonepile', 'vent_surt']) addO(O(kind, { breakWith: undefined }));
 addO(O('blocker_web', { w: 2, h: 2, breakWith: undefined }));
+addO(O('blocker_rockfall', { w: 2, h: 2, breakWith: undefined }));
 // Story props of the run chapters' stops (plans/06 PR 6): a fire gives light, barricades and wreckage are lying about and never block.
-// The generic looks are `prop_*`, Surts smedja's own `prop_*_surt`; `prop_survivor` is only art (the survivor itself is a bound mob).
-for (const kit of ['', '_surt']) {
+// The generic looks are `prop_*`, each chapter's own `prop_*_<id>`; `prop_survivor` is only art (the survivor itself is a bound mob).
+for (const kit of ['', ...DUNGEON_IDS.map((id) => `_${id}`)]) {
   addO(O(`prop_fire${kit}`, { solid: false, breakWith: undefined, light: true }));
   addO(O(`prop_barricade${kit}`, { w: 2, h: 1, solid: false, breakWith: undefined }));
   addO(O(`prop_wreck${kit}`, { solid: false, flat: true, breakWith: undefined }));

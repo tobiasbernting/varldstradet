@@ -6,7 +6,7 @@ import type { DungeonId } from './saga.ts';
 import { STORY_NAMES } from './sv.ts';
 import type { StoryPropKind, StoryRule } from './storyengine.ts';
 
-export type PropKit = 'generic' | 'surt';
+export type PropKit = 'generic' | DungeonId;
 
 export interface StorySpec {
   option: 0 | 1 | 2;
@@ -18,17 +18,15 @@ export interface StorySpec {
 }
 
 const RULES: readonly StoryRule[] = ['camp', 'guard', 'aftermath'];
-/** Chapters that already have their own story props. */
-const OWN_PROPS: ReadonlySet<DungeonId> = new Set<DungeonId>(['surt']);
 
 export function storySpec(dungeon: DungeonId, option: 0 | 1 | 2): StorySpec {
-  return { option, rule: RULES[option]!, name: STORY_NAMES[dungeon]![option]!, kit: OWN_PROPS.has(dungeon) ? 'surt' : 'generic' };
+  return { option, rule: RULES[option]!, name: STORY_NAMES[dungeon]![option]!, kit: dungeon };
 }
 export const storySpecs = (dungeon: DungeonId): [StorySpec, StorySpec, StorySpec] => [storySpec(dungeon, 0), storySpec(dungeon, 1), storySpec(dungeon, 2)];
 
 /** The art key of a story prop in a kit (`packages/art`), with the number of looks it has (the client picks `variant % looks`). */
 export function storyPropArt(kit: PropKit, kind: StoryPropKind): { key: string; looks: number } {
-  const suffix = kit === 'surt' && kind !== 'survivor' ? '_surt' : '';
+  const suffix = kit !== 'generic' && kind !== 'survivor' ? `_${kit}` : '';
   const looks = kind === 'wreck' ? 3 : kind === 'fire' || kind === 'survivor' ? 2 : 1;
   return { key: `prop_${kind}${suffix}`, looks };
 }

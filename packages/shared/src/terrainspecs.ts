@@ -41,7 +41,7 @@ const pillars = (object: string, n: [number, number], size: 1 | 2 = 1): TerrainS
 export const TERRAIN_OPTIONS: Record<DungeonId, readonly [TerrainSpec, TerrainSpec, TerrainSpec]> = {
   draug: [
     { id: 'draug-sovande', name: 'Sovande kryptan', blockers: pillars('blocker_pillar', [3, 6]) },
-    { id: 'draug-oversvamma', name: 'Den översvämmade kryptan', bands: [{ kind: 'water', scope: 'map', count: [1, 1], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], pools: [{ kind: 'water', count: [1, 3], radius: [2, 2] }] },
+    { id: 'draug-oversvamma', name: 'Den översvämmade kryptan', bands: [{ kind: 'water', scope: 'map', axis: 'any', count: [1, 1], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], pools: [{ kind: 'water', count: [1, 3], radius: [2, 2] }] },
     { id: 'draug-rasade', name: 'Den rasade kryptan', blockers: pillars('blocker_rockfall', [1, 3], 2) },
   ],
   frost: [
@@ -51,17 +51,17 @@ export const TERRAIN_OPTIONS: Record<DungeonId, readonly [TerrainSpec, TerrainSp
   ],
   surt: [GLODANDE_ASSJAN, KALLNADE_SMEDJAN, RASADE_GJUTERIET],
   hel: [
-    { id: 'hel-gjoll', name: 'Gjöll svämmar över', bands: [{ kind: 'water', scope: 'map', count: [1, 1], width: [3, 3], wobble: 1, bridge: { look: 'bone' } }] },
-    { id: 'hel-klyftstigen', name: 'Klyftstigen', bands: [{ kind: 'chasm', scope: 'map', count: [1, 1], width: [2, 3], wobble: 2, bridge: { look: 'bone' } }] },
+    { id: 'hel-gjoll', name: 'Gjöll svämmar över', bands: [{ kind: 'water', scope: 'room', count: [1, 1], width: [2, 2], wobble: 1, bridge: { look: 'bone' } }] },
+    { id: 'hel-klyftstigen', name: 'Klyftstigen', bands: [{ kind: 'chasm', scope: 'room', count: [1, 1], width: [2, 2], wobble: 2, bridge: { look: 'bone' } }] },
     { id: 'hel-bengarden', name: 'Bengården', patches: [{ terrain: 'gravel', coverage: [0.2, 0.4] }], blockers: pillars('saga_gravestone', [2, 4]) },
   ],
   dvarg: [
     { id: 'dvarg-guldadern', name: 'Guldådern', patches: [{ terrain: 'gravel', coverage: [0.1, 0.25] }] },
-    { id: 'dvarg-oversvamma', name: 'Den översvämmade gruvan', bands: [{ kind: 'water', scope: 'map', count: [1, 2], width: [2, 3], wobble: 1, bridge: { look: 'wood' } }] },
-    { id: 'dvarg-rasgruvan', name: 'Rasgruvan', blockers: [{ object: ['blocker_rockfall', 'blocker_beam'], size: 1, perRoom: [2, 4], spacing: 2, minRoomArea: 60 }] },
+    { id: 'dvarg-oversvamma', name: 'Den översvämmade gruvan', bands: [{ kind: 'water', scope: 'map', axis: 'any', count: [1, 2], width: [2, 3], wobble: 1, bridge: { look: 'wood' } }] },
+    { id: 'dvarg-rasgruvan', name: 'Rasgruvan', blockers: [{ object: 'blocker_rockfall', size: 2, perRoom: [0, 2], spacing: 2, minRoomArea: 60 }, { object: 'blocker_beam', size: 1, perRoom: [1, 2], spacing: 2, minRoomArea: 60 }] },
   ],
   orm: [
-    { id: 'orm-hogvatten', name: 'Högvatten', bands: [{ kind: 'water', scope: 'map', count: [2, 2], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], pools: [{ kind: 'water', count: [1, 3], radius: [2, 2] }] },
+    { id: 'orm-hogvatten', name: 'Högvatten', bands: [{ kind: 'water', scope: 'map', axis: 'any', count: [2, 2], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], pools: [{ kind: 'water', count: [1, 3], radius: [2, 2] }] },
     { id: 'orm-lagvatten', name: 'Lågvatten', patches: [{ terrain: 'sand', coverage: [0.4, 0.7], blobs: [2, 4] }] },
     { id: 'orm-korallen', name: 'Korallväxten', blockers: pillars('blocker_coral', [3, 6]) },
   ],
@@ -71,12 +71,12 @@ export const TERRAIN_OPTIONS: Record<DungeonId, readonly [TerrainSpec, TerrainSp
     { id: 'alv-rotvirket', name: 'Rotvirket', blockers: pillars('blocker_tree', [4, 7]) },
   ],
   fenrir: [
-    { id: 'fenrir-storm', name: 'Stormklyftan', bands: [{ kind: 'chasm', scope: 'map', count: [1, 1], width: [3, 4], wobble: 1, bridge: { look: 'iron', width: 3 }, crossings: [1, 2] }] },
-    { id: 'fenrir-frusna', name: 'Den frusna klyftan', bands: [{ kind: 'chasm', scope: 'map', count: [1, 1], width: [2, 2], wobble: 1, bridge: { look: 'stone' } }], patches: [{ terrain: 'ice', coverage: [0.2, 0.4] }] },
-    { id: 'fenrir-rasbranter', name: 'Rasbranterna', bands: [{ kind: 'chasm', scope: 'map', count: [2, 2], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], blockers: pillars('blocker_rockfall', [1, 2], 2) },
+    { id: 'fenrir-storm', name: 'Stormklyftan', bands: [{ kind: 'chasm', scope: 'room', count: [1, 1], width: [2, 2], wobble: 0, bridge: { look: 'iron', width: 3 } }] },
+    { id: 'fenrir-frusna', name: 'Den frusna klyftan', bands: [{ kind: 'chasm', scope: 'map', axis: 'any', count: [1, 1], width: [2, 2], wobble: 1, bridge: { look: 'stone' } }], patches: [{ terrain: 'ice', coverage: [0.2, 0.4] }] },
+    { id: 'fenrir-rasbranter', name: 'Rasbranterna', bands: [{ kind: 'chasm', scope: 'map', axis: 'any', count: [2, 2], width: [2, 3], wobble: 1, bridge: { look: 'stone' } }], blockers: pillars('blocker_rockfall', [1, 2], 2) },
   ],
   loke: [
-    { id: 'loke-regnbagen', name: 'Regnbågen', bands: [{ kind: 'space', scope: 'map', count: [1, 2], width: [2, 3], wobble: 1, bridge: { look: 'rainbow' } }] },
+    { id: 'loke-regnbagen', name: 'Regnbågen', bands: [{ kind: 'space', scope: 'room', count: [1, 1], width: [2, 2], wobble: 0, bridge: { look: 'rainbow' } }] },
     { id: 'loke-spegelsalen', name: 'Spegelsalen', blockers: pillars('blocker_mirror', [2, 4]) },
     { id: 'loke-stjarnfallet', name: 'Stjärnfallet', pools: [{ kind: 'space', count: [2, 4], radius: [2, 2] }] },
   ],

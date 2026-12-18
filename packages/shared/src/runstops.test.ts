@@ -1,5 +1,6 @@
 // Hacksilver, the Köpman, the Händelser, the Skatt and the Stark vakt (DESIGN.md 2.5 and 3.4): the purse, each kind of stop, every event's outcomes,
 // the prices, who may spend and the leftover that turns into sagafrön.
+import { baseKit } from './kits.ts';
 import { describe, expect, it } from 'vitest';
 import {
   EVENTS,
@@ -288,7 +289,8 @@ describe('the Skatt and the Stark vakt', () => {
   it('a Stark vakt is never in the first two rows and never on the two easiest levels; every route keeps a Köpman', () => {
     for (let seed = 1; seed <= 60; seed++) {
       for (const level of [0, 1, 2, 3, 4] as const) {
-        const nodes = generateRun(seed, { boss: 'draug', level }).route.nodes;
+        // (on the base kit, quick with no terrain to draw: the route does not depend on it)
+        const nodes = generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).route.nodes;
         for (const n of nodes) if (n.kind === 'elite') {
           expect(n.row).toBeGreaterThanOrEqual(3);
           expect(level).toBeGreaterThanOrEqual(2);
