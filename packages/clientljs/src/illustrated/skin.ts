@@ -412,19 +412,23 @@ export class IllustratedSkin {
     return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
   }
   /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The class's own
-   * starting weapon is already painted in, so only another weapon is layered; any hat with art is. */
+   * starting weapon and hat are already painted in, so only other ones are layered. */
   gear(q: DrawQueue, p: PlayerState, a: Motion, x: number, foot: number, depth: number, flip: number) {
     const cls = p.saga?.cls;
     const weapon = p.saga?.gear?.weapon;
     const hat = p.outfit.hat;
     const items: string[] = [];
     if (weapon && (!cls || weapon !== STARTER_WEAPON[cls])) items.push(weapon);
-    if (hat) items.push(hat);
+    if (hat && (!cls || hat !== CLASSES[cls].outfit.hat)) items.push(hat);
     for (const item of items) {
       const g = this.cast.gear(a, item, flip);
       if (!g) continue;
-      const behind = g.socket === 'hand' && p.facing === 'up';
-      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + g.x - g.ax, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+      // a hand item goes behind the body seen from behind, and so does a long staff or spear seen from the side
+      // (in front it would cross the face), held out past the back so it still shows
+      const long = g.socket === 'hand' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
+      const behind = long || (g.socket === 'hand' && p.facing === 'up');
+      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
+      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
     }
   }
   headgear(p: PlayerState) {
