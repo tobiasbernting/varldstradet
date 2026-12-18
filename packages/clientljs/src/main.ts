@@ -137,6 +137,7 @@ initGamepad({ ui, target: () => (started ? view : null), menus, windows: [hudMen
 initA11y();
 initHudFit();
 // Hugin, the raven who teaches: he watches for the first time of things and flies in with a tip
+if (skin) hugin.birdArt = (pose) => skin.bird(pose);
 hugin.start(ui);
 initAccess(ui);
 // a phone held upright is asked to turn, and may play anyway

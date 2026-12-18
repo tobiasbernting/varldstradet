@@ -101,6 +101,7 @@ class Hugin {
   private bubble = h('div', { class: 'hugin-bubble', role: 'status' });
   private phase: Phase = 'idle';
   private since = 0;
+  birdArt?: (pose: HuginPose) => HTMLCanvasElement;
   private pose: HuginPose | '' = '';
   /** Where he lands: a spot of the world, or (docked) a place on the screen; and the edge he comes from. */
   private spot: { wx: number; wy: number } | null = null;
@@ -252,7 +253,7 @@ class Hugin {
   private setPose(p: HuginPose): void {
     if (p === this.pose) return;
     this.pose = p;
-    const c = huginCanvas(p);
+    const c = this.birdArt?.(p) ?? huginCanvas(p);
     const copy = document.createElement('canvas');
     copy.width = c.width;
     copy.height = c.height;

@@ -58,6 +58,19 @@ sheet('locals', 'farmer bard boy sheep hen goat garden fence well', [0, 418, 841
 sheet('houses', 'home hall ash cryptgate', [0, 627, 1254], [0, 578, 1254]);
 sheet('gear', 'staff axe sword helm crown leaf', [0, 512, 1024, 1536], [0, 512, 1024]);
 sheet('mage', 'stride pass run cast hurt down', [0, 512, 1024, 1536], [0, 512, 1024]);
+sheet('island', 'mushrooms plate clover pavingA pavingB pavingC grove reeds fern', [0, 414, 814, 1254], [0, 402, 778, 1254]);
+sheet(
+  'heroes',
+  ['magiker', 'vaktare', 'krigare', 'helare'].flatMap(cls => ['Back', 'Away', 'Step', 'Strike'].map(pose => cls + pose)).join(' '),
+  [0, 313, 625, 930, 1254],
+  [0, 317, 627, 937, 1254],
+);
+sheet(
+  'creatures',
+  'skeleton skeletonStep wisp wispStep bat batStep rust rustStep keeper keeperStep raven ravenStep rest shield tuft bloom',
+  [0, 313, 625, 932, 1254],
+  [0, 311, 619, 937, 1254],
+);
 for (const id of ['town', 'holme', 'crypt', 'sky', 'interior'])
   convert('originals/' + id + '.png', '-quality', 88, out + '/' + id + '.webp');
 writeFileSync('../packages/clientljs/src/illustrated/frames.json', JSON.stringify(frames, null, 2) + '\n');

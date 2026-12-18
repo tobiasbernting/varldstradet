@@ -190,6 +190,7 @@ interface Actor {
   /** Squash-and-stretch spring: positive is wider and lower. */
   squash: number;
   squashV: number;
+  hurtUntil?: number;
   wasMoving: boolean;
   held?: { s: Sprite; key: string } | null;
   /** Seconds left of a tool swing. */
@@ -706,6 +707,13 @@ export class View implements HudTarget {
         const p = c.player ?? world.players[c.id];
         if (!c.player || !p || !p.online || (p.area ?? 'farm') !== this.area) this.removePlayer(c.id);
         else this.putPlayer(world.players[c.id] ?? p);
+        break;
+      }
+      case 'hit': {
+        if (this.skin && c.area === this.area && typeof c.on === 'string' && (c.kind === 'dmg' || c.kind === 'crit') && !prefs().calm) {
+          const actor = this.players.get(c.on);
+          if (actor) actor.hurtUntil = this.t + 0.18;
+        }
         break;
       }
       case 'spell': {
@@ -1478,7 +1486,7 @@ export class View implements HudTarget {
       }
     }
 
-    this.skin?.decorate();
+    this.skin?.decorate(inView);
 
     // flat things lie on the ground under everything
     for (const ov of this.objects.values()) if (ov.flat && inView(ov.x, ov.y, ov.sprite.w, ov.sprite.h)) drawSprite(this.stepped(ov) ?? ov.sprite, ov.x + ov.sprite.w / 2, ov.y + ov.sprite.h / 2);
@@ -1501,7 +1509,7 @@ export class View implements HudTarget {
         if (!p || !inView(a.x - 30, a.y - 40, 60, 60)) continue;
         if (p.riding !== undefined) continue;
         drawSprite(small, a.x, a.y + 3, small.w, small.h, 0, alpha(0.6));
-        const s = this.characterFrame(a, p.facing, p.moving);
+        const s = this.skin?.hero(p, a.walk, a.swing, (a.hurtUntil ?? 0) > t) ?? this.characterFrame(a, p.facing, p.moving);
         if (s && this.sagaFx.pose(id) !== 'down') this.castShadow(s, a.x, a.y + 4, s.w, s.h, 0.85, 3, a.flip < 0 ? -1 : 1);
       }
       for (const [id, a] of this.npcs) {
@@ -1554,7 +1562,8 @@ export class View implements HudTarget {
       const h = s.h * sy;
       const cx = footX + Math.sin(angle) * (h / 2);
       const cy = footY - Math.cos(angle) * (h / 2);
-      q.push(ov.depth, sprite, cx, cy, w, h, angle);
+      const coversHero = this.skin && !ov.art && ov.depth > me.y + 4 && Math.abs(me.x - cx) < w * 0.41 && me.y > cy - h / 2 && me.y < cy + h / 2;
+      q.push(ov.depth, sprite, cx, cy, w, h, angle, coversHero ? alpha(0.38) : WHITE);
       // a weapon, shield or amulet put on a gear stand hangs on its arms
       if (ov.o.kind === 'gear_stand' && ov.o.data) {
         // (a look from the owner's collection stands there with its shine; an old stand holds an item)
@@ -1732,6 +1741,12 @@ export class View implements HudTarget {
     const pose = this.sagaFx.pose(p.id);
     if (pose === 'down') {
       // fallen in a dungeon: lying on the ground, grey, until a healer (or the rest stone) gets them up
+      const fallen = this.skin?.hero(p, 0, 0, false, true);
+      if (fallen) {
+        const kneeling = p.saga?.cls === 'magiker';
+        this.queue.push(a.y + 2, fallen, a.x, a.y + 4 - (kneeling ? fallen.h : fallen.w) / 2, fallen.w, fallen.h, kneeling ? 0 : Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
+        return;
+      }
       const s = this.characterFrame(a, 'down', false);
       // (the frame's empty headroom over the head turns to one side: the body itself lies centred)
       if (s) this.queue.push(a.y + 2, s, a.x + HEADROOM / 2, a.y + 4 - s.w / 2, s.w, s.h, Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
@@ -1741,9 +1756,16 @@ export class View implements HudTarget {
     const lift = ride.lift;
     this.queueGhosts(a, p, lift);
     // Keep the original avatar when equipped looks or a mount need its exact clothing and leg masks.
-    const picture = this.skin?.hero(p, a.walk);
-    this.queueCharacterAt(a, p.facing, p.moving, lift, ride.cropLegs, picture);
-    this.queueHeld(a, p, lift);
+    const hurt = (a.hurtUntil ?? 0) > this.t;
+    const picture = this.skin?.hero(p, a.walk, a.swing, hurt);
+    this.queueCharacterAt(a, p.facing, p.moving, lift, ride.cropLegs, picture, hurt);
+    const hat = picture && this.skin?.headgear(p);
+    if (picture && hat) {
+      const offset = p.facing === 'up' ? 0 : (a.flip < 0 ? -1 : 1) * (a.swing > 0 ? 4 : p.moving ? 3 : 1);
+      const bob = p.moving && Math.floor(a.walk * 7) % 2 === 1 ? -1 : 0;
+      this.queue.push(a.y + 4.1, hat, a.x + offset, a.y + 4 + bob - picture.h + 2, hat.w * turnScale(a.flip), hat.h);
+    }
+    this.queueHeld(a, p, lift, !!picture);
   }
 
   /** The fading copies behind a hero whose set leaves a trail (tier 5 Björnbärsärken, Skuggornas hatt, Lokes lek). */
@@ -1757,7 +1779,7 @@ export class View implements HudTarget {
   }
 
   /** A person: walk frames, the body rising as the legs pass, squash on actions, a quick squeeze when turning. */
-  private queueCharacterAt(a: Actor, facing: Facing, moving: boolean, lift: number, cropLegs: boolean, picture?: Sprite): void {
+  private queueCharacterAt(a: Actor, facing: Facing, moving: boolean, lift: number, cropLegs: boolean, picture?: Sprite, hurt = false): void {
     const s = picture ?? this.characterFrame(a, facing, moving);
     if (!s) return;
     const passing = moving && Math.floor(a.walk * 7) % 2 === 1;
@@ -1767,7 +1789,7 @@ export class View implements HudTarget {
     const h = s.h * (1 - sq);
     const footY = a.y + 4 - lift + bob;
     const part = cropLegs ? (HEADROOM + 16) / CHAR_H : 1;
-    this.queue.push(a.y + 4 + (lift > 0 ? 2 : 0), s, a.x, footY - h / 2, w, h, 0, WHITE, 0, part);
+    this.queue.push(a.y + 4 + (lift > 0 ? 2 : 0), s, a.x, footY - h / 2, w, h, hurt ? -0.1 : 0, hurt ? rgba(1, 0.72, 0.69, 1) : WHITE, 0, part);
   }
 
   /** The players in sight that wear looks, for the effects (the others cost nothing). */
@@ -1967,27 +1989,29 @@ export class View implements HudTarget {
   }
 
   /** Wardrobe weapons and offhands take priority over older equipped gear. */
-  private queueHeld(a: Actor, p: PlayerState, lift: number): void {
+  private queueHeld(a: Actor, p: PlayerState, lift: number, illustrated: boolean): void {
     if (p.sleeping) return;
     const f = p.facing;
     const bob = p.moving ? Math.round(Math.sin(this.t * 11)) : 0;
     // Wardrobe offhands are already part of the character sprite.
     const offhand = p.saga?.gear?.offhand;
-    const shield = offhand && !p.outfit.looks?.offhand ? this.art.icons[offhand] : undefined;
-    if (shield) {
+    const drawnShield = illustrated && offhand ? this.skin?.shield(offhand) : undefined;
+    const shield = offhand && !p.outfit.looks?.offhand ? (drawnShield ?? this.art.icons[offhand]) : undefined;
+    if (shield && !(drawnShield && p.saga?.cls === 'vaktare' && f !== 'up')) {
       const behind = f === 'up' || f === 'left';
       const dx = f === 'down' ? -6 : f === 'up' ? 6 : 0;
       const depth = a.y + 4 + (lift > 0 ? 2 : 0);
-      this.queue.push(depth + (behind ? -1 : 1), shield, a.x + dx, a.y - 5 - lift + bob, shield.w * 0.65, shield.h * 0.65);
+      this.queue.push(depth + (behind ? -1 : 1), shield, a.x + dx, a.y - 5 - lift + bob, shield.w * (drawnShield ? 1 : 0.65), shield.h * (drawnShield ? 1 : 0.65));
     }
     const lookCode = p.outfit.looks?.weapon;
     const weapon = lookCode ? null : this.weaponOf(p);
     const item = weapon ?? shownHeld(p);
+    const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
+    if (illustrated && weapon && this.skin?.weapon(this.queue, weapon, p, a.x, a.y + 4 + bob, a.y + 4, swing)) return;
     const icon = lookCode ? lookSprite(lookCode) : item ? this.art.icons[item] : undefined;
     if (!icon) return;
     const looks = !!lookCode;
-    const tool = !!weapon || looks || !!item && ITEMS[item]?.category === 'tool';
-    const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
+    const tool = !!weapon || looks || (!!item && ITEMS[item]?.category === 'tool');
     const w = icon.w * (looks ? 0.7 : 0.55);
     const h = icon.h * (looks ? 0.7 : 0.55);
     if (f === 'right' || f === 'left') {

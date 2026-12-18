@@ -1,3 +1,4 @@
+import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
   CLASSES,
@@ -11,7 +12,7 @@ import {
   type PlayerState,
 } from '@varldstradet/shared';
 import { atlas, type Sprite, type Picture } from '../atlas.ts';
-import { drawSprite } from '../gfx.ts';
+import { drawSprite, type DrawQueue } from '../gfx.ts';
 import frames from './frames.json' with { type: 'json' };
 import crypt from '../../../art-illustrated/atlas.json' with { type: 'json' };
 import { resolveCrypt } from '../../../art-illustrated/resolve.ts';
@@ -41,20 +42,25 @@ const props: Record<string, Spec> = {
   longhouse: ['home', 94],
   sea_chest: ['chest', 22],
   hound_hut: ['hut', 38],
+  saga_plate: ['plate', 15],
+  saga_glowshroom: ['mushrooms', 14],
+  grass_tuft: ['tuft', 11],
+  flower: ['bloom', 13],
   rock_small: ['rock', 13],
-};
-const animals: Record<string, Spec> = {
-  gravrotta: ['rat', 16],
-  sjodraug: ['sjodraug', 30],
-  draugbage: ['draugbage', 30],
-  draugkung: ['draugkung', 48],
-  hund: ['hund', 17],
-  katt: ['katt', 16],
-  korp: ['korp', 16],
-  varg: ['varg', 21],
 };
 const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdall: 'heimdall' };
 const gait: Name[] = ['stride', 'pass', 'run', 'pass'];
+const hats: Record<string, Name> = { hat_draugkrona: 'crown', hat_norrskenshjalm: 'helm', hat_vaktarhjalm: 'helm' };
+// Height, pivot along the shaft from the top, and rotation at rest.
+const weapons: Record<string, [Name, number, number, number]> = {
+  jarnsvard: ['sword', 23, 0.16, Math.PI],
+  runsvard: ['sword', 25, 0.16, Math.PI],
+  jarnyxa: ['axe', 22, 0.72, 0],
+  draugyxa: ['axe', 24, 0.72, 0],
+  ekstav: ['staff', 28, 0.76, 0],
+  volvastav: ['leaf', 29, 0.76, 0],
+};
+
 const resized = (s: Sprite, h: number, w = (h * s.w) / s.h): Sprite => ({ ...s, w, h });
 
 export class IllustratedSkin {
@@ -63,6 +69,10 @@ export class IllustratedSkin {
   private decorations: { s: Sprite; x: number; y: number }[] = [];
   readonly tiles = new Map<number, Sprite>();
   private pictures = new Map<string, Picture>();
+  private birds = new Map<string, HTMLCanvasElement>();
+  bird(pose: string) {
+    return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
+  }
   async preload() {
     const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme']);
     await Promise.all(
@@ -92,6 +102,16 @@ export class IllustratedSkin {
           }
       }),
     );
+
+    for (const id of ['raven', 'ravenStep']) {
+      const f = this.pictures.get(id)!;
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 168;
+      const h = (152 * f.sh) / f.sw;
+      c.getContext('2d')!.drawImage(f.src, f.sx, f.sy, f.sw, f.sh, 4, 162 - h, 152, h);
+      this.birds.set(id, c);
+    }
   }
   init() {
     const packed = atlas.addMany([...this.pictures.values()]);
@@ -109,6 +129,9 @@ export class IllustratedSkin {
       // The snapshot includes geometry for both regular dungeons and generated stops.
       const start = world.saga.start;
       const seed = hashInts(start.x, start.y, world.saga.exit.x, world.saga.exit.y);
+      for (const o of Object.values(world.objects)) {
+        if (o.kind === 'saga_rest') this.objects.set(o.id, resized(this.sprites.get('rest')!, 28));
+      }
       const ids = new Map(Object.values(world.objects).map((o) => [o.y * width + o.x, o.id]));
       for (const p of resolveCrypt(world, seed, world.saga.run?.node ?? 0)) {
         const cell = (p.y - 1) * width + p.x - 0.5;
@@ -123,14 +146,43 @@ export class IllustratedSkin {
       world.terrain.forEach((t, i) => {
         const x = i % width,
           y = Math.floor(i / width);
-        if (t === 'grass') this.tiles.set(i, this.sprites.get('holme' + ((y % 8) * 8 + (x % 8)))!);
+        const trail = isHolmeKey(area) && (t === 'path_dirt' || t === 'path_stone');
+        if (t === 'grass' || trail) {
+          const u = x % 16,
+            v = y % 16;
+          const ground = this.sprites.get('holme' + ((v < 8 ? v : 15 - v) * 8 + (u < 8 ? u : 15 - u)))!;
+          this.tiles.set(i, {
+            ...ground,
+            ...(u >= 8 ? { u0: ground.u1, u1: ground.u0 } : {}),
+            ...(v >= 8 ? { v0: ground.v1, v1: ground.v0 } : {}),
+          });
+          const salt = hashInts(x, y, 101);
+          if (trail) {
+            const name = ['pavingA', 'pavingB', 'pavingC'][salt % 3]!;
+            const size = t === 'path_dirt' ? 14 : 18;
+            this.decorations.push({
+              s: resized(this.sprites.get(name)!, size, size + 1),
+              x: (x + 0.5) * TILE,
+              y: (y + 0.5) * TILE + size / 2,
+            });
+          } else if (hashInts(x, y, 100) % 8 === 0) {
+            const edge = [i - 1, i + 1, i + width, i - width].some((j) => world.terrain[j] === 'void');
+            const name = edge ? 'grove' : ['tuft', 'bloom', 'clover', 'reeds', 'fern'][salt % 5]!;
+            this.decorations.push({
+              s: resized(this.sprites.get(name)!, edge ? 18 : 7 + (salt % 6)),
+              x: (x + 0.5) * TILE,
+              y: (y + 0.9) * TILE,
+            });
+          }
+        }
         // The 27 x 16 plaza is centred at (32, 22) in generateTown.
-        if (t === 'path_stone') this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
+        if (area === 'farm' && t === 'path_stone')
+          this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
       });
     }
   }
-  decorate() {
-    for (const { s, x, y } of this.decorations) drawSprite(s, x, y - s.h / 2);
+  decorate(visible: (x: number, y: number, w: number, h: number) => boolean) {
+    for (const { s, x, y } of this.decorations) if (visible(x - s.w / 2, y - s.h, s.w, s.h)) drawSprite(s, x, y - s.h / 2);
   }
   object(o: WorldObject, area: string) {
     let sprite = this.objects.get(o.id);
@@ -148,15 +200,52 @@ export class IllustratedSkin {
     const spec = animals[species];
     return spec ? this.frames(...spec) : undefined;
   }
-  private frames(name: Name, h: number) {
-    return Array<Sprite>(9).fill(resized(this.sprites.get(name)!, h));
+  private frames(name: Name, h: number, step?: Name) {
+    const frames = Array<Sprite>(9).fill(resized(this.sprites.get(name)!, h));
+    if (step) frames[1] = resized(this.sprites.get(step)!, h);
+    return frames;
   }
-  hero(p: PlayerState, walk: number) {
+  hero(p: PlayerState, walk: number, swing: number, hurt: boolean, down = false) {
     const cls = p.saga?.cls;
     if (p.riding !== undefined || Object.values(p.outfit.looks ?? {}).some(Boolean)) return;
-    if (cls ? p.outfit.hat !== CLASSES[cls].outfit.hat || p.outfit.shirt !== CLASSES[cls].outfit.shirt : p.outfit.hat) return;
-    const moving = p.moving;
-    const key = cls === 'magiker' && moving ? gait[Math.floor(walk * 7) % 4]! : (cls ?? 'hird');
-    return resized(this.sprites.get(key)!, 29);
+    const hat = p.outfit.hat;
+    if (hat && !hats[hat] && (!cls || hat !== CLASSES[cls].outfit.hat)) return;
+    if (cls && p.outfit.shirt !== CLASSES[cls].outfit.shirt) return;
+    if (!cls) return resized(this.sprites.get('hird')!, 29);
+    let key: Name = cls;
+    const beat = Math.floor(walk * 7) % 4;
+    if (down && cls === 'magiker') return resized(this.sprites.get('down')!, 18);
+    if (!down) {
+      if (p.facing === 'up') key = p.moving && beat % 2 === 0 ? `${cls}Away` : `${cls}Back`;
+      else if (hurt && cls === 'magiker') key = 'hurt';
+      else if (swing > 0) key = cls === 'magiker' && p.facing === 'down' ? 'cast' : `${cls}Strike`;
+      else if (p.moving && p.facing !== 'down') {
+        if (cls === 'magiker') key = gait[beat]!;
+        else if (beat % 2 === 0) key = `${cls}Step`;
+      }
+    }
+    return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
+  }
+  headgear(p: PlayerState) {
+    const key = hats[p.outfit.hat ?? ''];
+    if (key) return resized(this.sprites.get(key)!, key === 'helm' ? 16 : 10);
+  }
+  shield(id: string) {
+    if (id === 'traskold') return resized(this.sprites.get('shield')!, 14);
+  }
+  // Rotate around the grip, so long weapons stay attached through the entire swing.
+  weapon(q: DrawQueue, id: string, p: PlayerState, x: number, foot: number, depth: number, swing: number) {
+    const spec = weapons[id];
+    if (!spec) return false;
+    const [key, h, pivot, base] = spec;
+    const s = resized(this.sprites.get(key)!, h);
+    const back = p.facing === 'up';
+    const side = back || p.facing === 'left' ? -1 : 1;
+    const angle = base + side * (0.14 + swing * 1.12);
+    const handX = x + side * (back ? 7 : p.moving ? 10 : 8) + side * swing * 5;
+    const handY = foot - (p.moving ? 14 : 11) - swing * 4;
+    const offset = (0.5 - pivot) * h;
+    q.push(depth + (back ? -1 : 1), s, handX - Math.sin(angle) * offset, handY + Math.cos(angle) * offset, s.w * side, h, angle);
+    return true;
   }
 }

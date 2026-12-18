@@ -1,3 +1,5 @@
+import { animals } from '../art-illustrated/creatures.ts';
+import frames from '../clientljs/src/illustrated/frames.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { chapter } from '../clientljs/src/illustrated/chapter.ts';
 import { buildStop, generateRun, TILE, isSolidForPlayer } from '../shared/src/index.ts';
@@ -45,3 +47,27 @@ for (const seed of seeds) {
 }
 assert.ok(layouts.size > 1);
 console.log('Verified', seeds.length * 3, 'stops against shared generation, collision and cosmetic independence');
+
+// Exercise every generated stop, including mini-bosses and camps outside the archived slice.
+let count = 0;
+const species = new Set();
+for (const seed of seeds) {
+  const plan = generateRun(seed, { boss: 'draug', level: 1 });
+  for (const key of Object.keys(plan.stops)) {
+    const area = buildStop(plan, Number(key), 'check');
+    const pieces = resolveCrypt(area, seed, Number(key));
+    const tiles = pieces.filter((p) => p.kind === 'crypt' || p.kind === 'floor_stone');
+    assert.equal(tiles.length, area.terrain.filter((t) => t === 'crypt' || t === 'floor_stone').length);
+    for (const a of Object.values(area.animals)) species.add(a.species);
+    count++;
+  }
+}
+for (const id of species) {
+  const spec = animals[id];
+  assert.ok(spec, 'Missing illustration for ' + id);
+  for (const frame of [spec[0], spec[2]].filter(Boolean)) assert.ok(frames[frame], frame);
+}
+for (const cls of ['krigare', 'vaktare', 'magiker', 'helare']) {
+  for (const pose of ['', 'Back', 'Away', 'Step', 'Strike']) assert.ok(frames[cls + pose], cls + pose);
+}
+console.log('Verified', count, 'generated stops,', species.size, 'creature mappings and four hero pose sets');

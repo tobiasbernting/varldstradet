@@ -425,5 +425,292 @@
     "y": 636,
     "w": 406,
     "h": 353
+  },
+  "mushrooms": {
+    "sheet": "island",
+    "x": 75,
+    "y": 73,
+    "w": 315,
+    "h": 306
+  },
+  "plate": {
+    "sheet": "island",
+    "x": 457,
+    "y": 67,
+    "w": 336,
+    "h": 314
+  },
+  "clover": {
+    "sheet": "island",
+    "x": 857,
+    "y": 88,
+    "w": 345,
+    "h": 277
+  },
+  "pavingA": {
+    "sheet": "island",
+    "x": 58,
+    "y": 463,
+    "w": 329,
+    "h": 286
+  },
+  "pavingB": {
+    "sheet": "island",
+    "x": 441,
+    "y": 457,
+    "w": 354,
+    "h": 298
+  },
+  "pavingC": {
+    "sheet": "island",
+    "x": 846,
+    "y": 449,
+    "w": 348,
+    "h": 303
+  },
+  "grove": {
+    "sheet": "island",
+    "x": 46,
+    "y": 799,
+    "w": 336,
+    "h": 396
+  },
+  "reeds": {
+    "sheet": "island",
+    "x": 430,
+    "y": 822,
+    "w": 361,
+    "h": 367
+  },
+  "fern": {
+    "sheet": "island",
+    "x": 833,
+    "y": 835,
+    "w": 375,
+    "h": 355
+  },
+  "magikerBack": {
+    "sheet": "heroes",
+    "x": 87,
+    "y": 34,
+    "w": 149,
+    "h": 265
+  },
+  "magikerAway": {
+    "sheet": "heroes",
+    "x": 364,
+    "y": 31,
+    "w": 188,
+    "h": 266
+  },
+  "magikerStep": {
+    "sheet": "heroes",
+    "x": 653,
+    "y": 38,
+    "w": 240,
+    "h": 254
+  },
+  "magikerStrike": {
+    "sheet": "heroes",
+    "x": 955,
+    "y": 53,
+    "w": 269,
+    "h": 244
+  },
+  "vaktareBack": {
+    "sheet": "heroes",
+    "x": 80,
+    "y": 336,
+    "w": 168,
+    "h": 275
+  },
+  "vaktareAway": {
+    "sheet": "heroes",
+    "x": 344,
+    "y": 337,
+    "w": 230,
+    "h": 272
+  },
+  "vaktareStep": {
+    "sheet": "heroes",
+    "x": 643,
+    "y": 344,
+    "w": 253,
+    "h": 263
+  },
+  "vaktareStrike": {
+    "sheet": "heroes",
+    "x": 948,
+    "y": 357,
+    "w": 282,
+    "h": 251
+  },
+  "krigareBack": {
+    "sheet": "heroes",
+    "x": 62,
+    "y": 645,
+    "w": 203,
+    "h": 275
+  },
+  "krigareAway": {
+    "sheet": "heroes",
+    "x": 337,
+    "y": 643,
+    "w": 232,
+    "h": 273
+  },
+  "krigareStep": {
+    "sheet": "heroes",
+    "x": 637,
+    "y": 649,
+    "w": 269,
+    "h": 269
+  },
+  "krigareStrike": {
+    "sheet": "heroes",
+    "x": 942,
+    "y": 664,
+    "w": 288,
+    "h": 254
+  },
+  "helareBack": {
+    "sheet": "heroes",
+    "x": 83,
+    "y": 956,
+    "w": 155,
+    "h": 278
+  },
+  "helareAway": {
+    "sheet": "heroes",
+    "x": 357,
+    "y": 955,
+    "w": 196,
+    "h": 274
+  },
+  "helareStep": {
+    "sheet": "heroes",
+    "x": 640,
+    "y": 967,
+    "w": 247,
+    "h": 263
+  },
+  "helareStrike": {
+    "sheet": "heroes",
+    "x": 943,
+    "y": 973,
+    "w": 288,
+    "h": 261
+  },
+  "skeleton": {
+    "sheet": "creatures",
+    "x": 40,
+    "y": 8,
+    "w": 241,
+    "h": 293
+  },
+  "skeletonStep": {
+    "sheet": "creatures",
+    "x": 349,
+    "y": 52,
+    "w": 232,
+    "h": 242
+  },
+  "wisp": {
+    "sheet": "creatures",
+    "x": 686,
+    "y": 26,
+    "w": 181,
+    "h": 260
+  },
+  "wispStep": {
+    "sheet": "creatures",
+    "x": 954,
+    "y": 67,
+    "w": 248,
+    "h": 192
+  },
+  "bat": {
+    "sheet": "creatures",
+    "x": 16,
+    "y": 341,
+    "w": 270,
+    "h": 232
+  },
+  "batStep": {
+    "sheet": "creatures",
+    "x": 337,
+    "y": 406,
+    "w": 261,
+    "h": 183
+  },
+  "rust": {
+    "sheet": "creatures",
+    "x": 653,
+    "y": 333,
+    "w": 261,
+    "h": 278
+  },
+  "rustStep": {
+    "sheet": "creatures",
+    "x": 976,
+    "y": 316,
+    "w": 245,
+    "h": 294
+  },
+  "keeper": {
+    "sheet": "creatures",
+    "x": 23,
+    "y": 635,
+    "w": 273,
+    "h": 293
+  },
+  "keeperStep": {
+    "sheet": "creatures",
+    "x": 332,
+    "y": 629,
+    "w": 270,
+    "h": 298
+  },
+  "raven": {
+    "sheet": "creatures",
+    "x": 656,
+    "y": 704,
+    "w": 240,
+    "h": 203
+  },
+  "ravenStep": {
+    "sheet": "creatures",
+    "x": 964,
+    "y": 639,
+    "w": 257,
+    "h": 259
+  },
+  "rest": {
+    "sheet": "creatures",
+    "x": 34,
+    "y": 952,
+    "w": 249,
+    "h": 283
+  },
+  "shield": {
+    "sheet": "creatures",
+    "x": 344,
+    "y": 968,
+    "w": 250,
+    "h": 262
+  },
+  "tuft": {
+    "sheet": "creatures",
+    "x": 665,
+    "y": 1014,
+    "w": 232,
+    "h": 171
+  },
+  "bloom": {
+    "sheet": "creatures",
+    "x": 982,
+    "y": 997,
+    "w": 229,
+    "h": 188
   }
 }

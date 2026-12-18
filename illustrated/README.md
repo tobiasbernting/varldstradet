@@ -29,7 +29,17 @@ To compare the pictures, open [pixel mode](http://127.0.0.1:5180/?art=pixel) in 
 
 `packages/clientljs/illustrated.mjs` starts Vite in illustrated mode alongside the real Game and MemoryStore. It uses the release LittleJS engine so Escape and the combat keys stay available to the game. The standard entry point, input, gamepad handling, accessibility settings, HUD, menus, multiplayer protocol, movement prediction and run progression are shared with the original client.
 
-`src/illustrated/skin.ts` supplies pictures to the original WebGL atlas, terrain and depth-sorted draw queue. The original lighting, particles, camera, interaction tiles, collision and telegraphs stay in place. The skin covers parts of Tinget, Holme and Draugrkryptan, including Sigrun, Stina, Heimdall, class art and selected creatures. Unconverted pictures, special clothing, mounted riders, other chapters and many props use the original art. The illustrated heroes have limited poses and do not yet reflect all character creator choices. The HUD keeps its original portraits and icons.
+`src/illustrated/skin.ts` supplies pictures to the original WebGL atlas, terrain and depth-sorted draw queue. The original lighting, particles, camera, interaction tiles, collision and telegraphs stay in place. The HUD keeps its original portraits and icons.
+
+## Conversion phases
+
+1. **Art pipeline.** The live client packs the source frames into LittleJS textures. `illustrated/atlas.mjs` registers the hero, creature and island sheets, with 41 additional frames across the three sheets. Run `node illustrated/atlas.mjs` with ImageMagick 6 after changing a sheet. Keep the PNG originals, WebPs and `frames.json` together in the commit. The whole-sheet builder and the individual crypt sprite packer are separate commands.
+2. **Tinget and Holme.** The renderer uses server terrain for paths and deterministic plant placement. Holme has stepping stones, mushrooms, rune plates and shoreline plants. Larger illustrated props fade when they would hide the local hero. Hugin uses the same tutorial logic with painted bird poses.
+3. **Heroes and gear.** The four class rows use the suffixes Back, Away, Step and Strike. The original walk clock, facing, swing, damage and downed state select the pictures. Magiker has extra running, recoil and defeat poses. The other classes reuse the standing picture for some steps and fall sideways. The unclassed hero still has one pose. Supported equipped items include the iron and rune swords, two axes, two staves, the wooden shield, the winged helmet and the draug crown. Edit grip height and shaft pivot in `skin.ts`. Unsupported wardrobe looks and mounts fall back to the original sprites. Character creator details are not fully represented.
+4. **Draugrkryptan.** `packages/art-illustrated/creatures.ts` maps server species to the base picture, height and optional step picture. The crypt's eight generated enemy types have illustrated art. The original attack warnings and spell effects remain in the game. Other chapters, some equipment and some animals still use pixel art.
+5. **Verification.** Use the checks below for both generated layouts and actual input. The screenshots show the running client, including its original HUD. Four simultaneous players and tablet performance still need a separate playtest.
+
+[Holme and equipment](screenshots/client-holme.jpg) · [Combat](screenshots/client-combat.jpg)
 
 The crypt uses the same editable PNGs and `packages/art-illustrated/theme.json`. Adjust `moss` and reload to change wall decoration density. For sprite replacements, rebuild the atlas with `pnpm art:crypt` and ImageMagick 6. The cosmetic seed comes from the map's entry and exit, plus the stop number. The game server chooses the actual run seed.
 
@@ -37,4 +47,4 @@ The [archived art study](art-study.md) documents the earlier single-player mocku
 
 ## Checks
 
-Run `pnpm --filter @varldstradet/clientljs typecheck` and `node packages/art-pipeline/check.mjs`. For the browser keyboard regression check, start a fresh disposable server with `DEV_TELEPORT=1 pnpm illustrated` and run `python illustrated/keyboard.py` with Playwright and Chromium installed. It creates a character, checks movement and the inventory, starts a generated run, moves near an enemy using the local development helper, then verifies targeting and casting over the game socket.
+Run `pnpm --filter @varldstradet/clientljs typecheck` and `node packages/art-pipeline/check.mjs`. For the browser keyboard regression check, start a fresh disposable server with `DEV_TELEPORT=1 pnpm illustrated` and run `python illustrated/keyboard.py` with Playwright and Chromium installed. It creates a character, checks movement and the inventory, equips Runsvärd, visits Holme, returns across Bifrost, starts a generated run, moves near an enemy using the local development helper, then verifies targeting and casting over the game socket.

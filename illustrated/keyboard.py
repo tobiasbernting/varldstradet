@@ -45,11 +45,28 @@ with sync_playwright() as pw:
     move('s', 'down')
     page.keyboard.up('Shift')
 
+    # Visit the live island, including a class change and the Bifrost return.
+    page.evaluate("""() => {
+        varldstradet.net.send({t:'saga',a:'class',cls:'vaktare'});
+        varldstradet.net.send({t:'dev',a:'decor'});
+        varldstradet.net.send({t:'saga',a:'equip',slot:'weapon',item:'runsvard'});
+        varldstradet.net.send({t:'holme',a:'visit'});
+    }""")
+    page.wait_for_function("varldstradet.view().area.startsWith('holme:')")
+    page.wait_for_function("varldstradet.client.world.players[varldstradet.client.me].saga.gear.weapon==='runsvard'")
+    page.evaluate("varldstradet.net.send({t:'dev',a:'warp',x:25,y:37})")
+    page.wait_for_function("varldstradet.client.world.players[varldstradet.client.me].y>560")
+    page.wait_for_timeout(1200)
+    page.screenshot(path=out / 'client-holme.jpg', quality=92)
+    page.evaluate("varldstradet.net.send({t:'dev',a:'warp',x:32,y:15})")
+    page.wait_for_function("varldstradet.view().area==='farm'")
+    print('Visited Holme and returned over Bifrost.', flush=True)
     # Use the actual game protocol for setup. The game server builds the route.
     page.evaluate("""() => {
         const {net}=varldstradet;
         net.send({t:'dev',a:'warp',x:32,y:21});
         net.send({t:'saga',a:'class',cls:'magiker'});
+        net.send({t:'saga',a:'equip',slot:'weapon',item:null});
         net.send({t:'run',a:'start',level:1,companion:false});
     }""")
     page.wait_for_function("varldstradet.view().area.startsWith('saga:run')")
@@ -68,6 +85,7 @@ with sync_playwright() as pw:
     press('Tab')
     press('2')
     page.wait_for_timeout(1000)
+    page.screenshot(path=out / 'client-combat.jpg', quality=92)
     assert not errors, errors
     assert any(m['t']=='target' and m['id'] for m in sent), sent[-12:]
     assert any(m['t']=='cast' and m['spell']=='isspjut' for m in sent), sent[-12:]
