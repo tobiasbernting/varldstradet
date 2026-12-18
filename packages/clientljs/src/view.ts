@@ -55,6 +55,7 @@ import {
   isIllusion,
   STAR,
   SAGA_MOBS as SAGA_MOBS_,
+  SAGA_BOSSES,
 } from '@varldstradet/shared';
 import { ANIMAL_SIZE, ANIMAL_VARIANTS, RIDE_LIFT } from '@art/animals.ts';
 import { CHAR_H, dirOf, frameIndex, HEADROOM } from '@art/characters.ts';
@@ -68,7 +69,7 @@ import { prefs } from '@v1/a11y.ts';
 import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
-import { attackTarget, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
+import { attackTarget, levelOf, sagaMarker, sagaSnap, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
 import { KIND_COLOR, KIND_ICON, myRun, runClient } from '@v1/run.ts';
 import { portraitUrl } from '@art/textures.ts';
 import type { HudTarget } from '@v1/ui/hud.ts';
@@ -194,6 +195,10 @@ interface Actor {
   hurtUntil?: number;
   /** When a creature was last hit (the painted cast flinches). */
   hurtAt?: number;
+  /** A monster's blows and warned attacks, in view seconds (painted strike and tell clips, cast.ts creature). */
+  strikeAt?: number;
+  tellFrom?: number;
+  tellUntil?: number;
   wasMoving: boolean;
   held?: { s: Sprite; key: string } | null;
   /** Seconds left of a tool swing. */
@@ -739,6 +744,19 @@ export class View implements HudTarget {
       }
       case 'spell': {
         if (typeof c.by === 'number' && c.spell.startsWith('pet_')) this.petCue.set(c.by, c.spell);
+        // a monster's blow lands now (a claw, a shot, a boss's move), or a boss starts gathering a warned move
+        if (typeof c.by === 'number' && c.area === this.area) {
+          const m = this.animals.get(c.by);
+          if (m && c.spell.startsWith('cast_')) {
+            const species = world.animals[c.by]?.species ?? '';
+            const warn = SAGA_BOSSES[species]?.moves.find((mv) => mv.move === c.spell.slice(5))?.warn ?? 1500;
+            m.tellFrom = this.t;
+            m.tellUntil = this.t + warn / 1000;
+          } else if (m && (c.spell === 'claw' || c.spell.startsWith('mob_') || c.spell.startsWith('land_'))) {
+            m.strikeAt = this.t;
+            m.tellUntil = this.t;
+          }
+        }
         // a hero swings their weapon (or staff) with every spell, like the ✋ button
         if (typeof c.by !== 'string' || c.area !== this.area || c.spell.startsWith('cast_') || c.spell.startsWith('land_') || c.spell === 'potion') break;
         const a = this.players.get(c.by);
@@ -766,6 +784,15 @@ export class View implements HudTarget {
   private onState(): void {
     const world = client.world;
     if (!world || !this.world) return;
+    // monsters casting (a Besvärjare's heal, a Skytt aiming, a boss's move): their tell, from when it began to when it lands
+    for (const [ids, c] of Object.entries(sagaSnap()?.c ?? {})) {
+      const m = this.animals.get(Number(ids));
+      if (!m || (m.tellUntil !== undefined && m.tellUntil > this.t)) continue;
+      const now = serverNow();
+      if (c[2] <= now) continue;
+      m.tellFrom = this.t - (now - c[1]) / 1000;
+      m.tellUntil = this.t + (c[2] - now) / 1000;
+    }
     for (const [id, snap] of client.snaps.players) {
       const here = (snap.area ?? 'farm') === this.area;
       const p = world.players[id];
@@ -1563,7 +1590,7 @@ export class View implements HudTarget {
         const hop = this.hopOf(a);
         const k = 1 - hop / 8;
         drawSprite(small, a.x, a.y + 2, (size.w / 12) * small.w * k, small.h * k, 0, alpha(0.5 * k));
-        const s = this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt) ?? a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+        const s = this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt, a) ?? a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
         if (s) this.castShadow(s, a.x, a.y + 4 - hop, s.w, s.h, 0.75, s.h * 0.3, a.flip < 0 ? -1 : 1);
       }
     }
@@ -1652,7 +1679,7 @@ export class View implements HudTarget {
       const an = world.animals[id];
       if (!an || !inView(a.x - 30, a.y - 64, 60, 74)) continue;
       const rider = isMount(an) ? Object.values(world.players).some((p) => p.riding === id) : false;
-      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt, a)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
       if (!s) continue;
       const hop = rider ? 0 : this.hopOf(a);
       // Stjärnmonster: one star is 15 % bigger, two stars 30 %

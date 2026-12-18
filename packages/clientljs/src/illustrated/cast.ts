@@ -4,7 +4,7 @@
 import { OBJECTS, sagaItem, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
 import { ANIMAL_SIZE } from '@art/animals.ts';
 import castIndex from '../../../../illustrated/cast/sheets/index.json' with { type: 'json' };
-import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
+import { clipMs, eventMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 import type { Picture, Sprite } from '../atlas.ts';
 
@@ -78,6 +78,15 @@ function standingHeight(id: string, kind: string): number {
   const size = ANIMAL_SIZE[id];
   return size ? Math.max(12, size.h * 1.25) : 18;
 }
+
+/** A creature's attack clocks, in view seconds (view.ts sets them from the game's blows and warnings). */
+export interface CreatureAttack {
+  strikeAt?: number;
+  tellFrom?: number;
+  tellUntil?: number;
+}
+/** Where a clip's first frame ends: the hit of an `action` clip with no named event (its wind-up is the first frame). */
+const durations1 = (clip: { ms: number | number[] }) => (Array.isArray(clip.ms) ? clip.ms[0]! : clip.ms);
 
 /** The motion clocks the view keeps per actor (view.ts Actor). */
 export interface Motion {
@@ -407,8 +416,19 @@ export class Cast {
     return this.frame(id, 'idle', 'down', calm ? 0 : t * 1000);
   }
 
-  /** A creature, pet or boss: one painted angle, mirrored by the view when it faces left. */
-  creature(id: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number): Sprite | undefined {
+  /**
+   * A creature, pet or boss: one painted angle, mirrored by the view when it faces left. `attack` (view seconds) times its
+   * blows to the game: `strikeAt` is when a blow landed (the strike clip, or `action`, is placed so its hit frame shows
+   * then), and `tellFrom`..`tellUntil` is a warned attack gathering (the tell clip, its last frame held until it lands).
+   */
+  creature(id: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number, attack?: CreatureAttack): Sprite | undefined {
+    const strike = this.clip(id, 'strike') ? 'strike' : this.clip(id, 'action') ? 'action' : undefined;
+    if (strike && attack?.strikeAt !== undefined) {
+      const clip = this.clip(id, strike)!;
+      const ms = (t - attack.strikeAt) * 1000 + eventMs(clip, 'hit', durations1(clip));
+      if (ms >= 0 && ms < clipMs(clip)) return this.frame(id, strike, 'right', ms);
+    }
+    if (this.clip(id, 'tell') && attack?.tellFrom !== undefined && t >= attack.tellFrom && t < (attack.tellUntil ?? Infinity)) return this.frame(id, 'tell', 'right', (t - attack.tellFrom) * 1000);
     const hurt = this.clip(id, 'hurt');
     if (!calm && hurt && hurtAt !== undefined && (t - hurtAt) * 1000 < clipMs(hurt)) return this.frame(id, 'hurt', 'right', (t - hurtAt) * 1000);
     if (moving) return this.frame(id, 'move', 'right', walk * 1000);
