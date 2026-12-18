@@ -1,0 +1,323 @@
+{
+  "runes": {
+    "runa_v_tjock": [
+      "shield",
+      "water"
+    ],
+    "runa_v_hugg": [
+      "sword",
+      "steel"
+    ],
+    "runa_v_ropet": [
+      "horn",
+      "gold"
+    ],
+    "runa_v_mur": [
+      "wall",
+      "steel"
+    ],
+    "runa_v_slag": [
+      "burst",
+      "fire"
+    ],
+    "runa_v_hjarta": [
+      "heart",
+      "life"
+    ],
+    "runa_v_trots": [
+      "face",
+      "fire"
+    ],
+    "runa_v_lugn": [
+      "wave",
+      "water"
+    ],
+    "runa_v_taggar": [
+      "cactus",
+      "nature"
+    ],
+    "runa_v_skyddar": [
+      "badge",
+      "gold"
+    ],
+    "runa_v_skjuts": [
+      "hammer",
+      "earth"
+    ],
+    "runa_v_eko": [
+      "bell",
+      "gold"
+    ],
+    "runa_v_vakt": [
+      "castle",
+      "steel"
+    ],
+    "runa_v_titan": [
+      "golem",
+      "earth"
+    ],
+    "runa_h_runa": [
+      "heart",
+      "nature"
+    ],
+    "runa_h_ring": [
+      "leaf",
+      "nature"
+    ],
+    "runa_h_pil": [
+      "star",
+      "gold"
+    ],
+    "runa_h_vack": [
+      "sun",
+      "gold"
+    ],
+    "runa_h_snabb": [
+      "bolt",
+      "gold"
+    ],
+    "runa_h_flod": [
+      "drop",
+      "water"
+    ],
+    "runa_h_ro": [
+      "leaf",
+      "nature"
+    ],
+    "runa_h_skydd": [
+      "dove",
+      "sky"
+    ],
+    "runa_h_ranka": [
+      "sprout",
+      "nature"
+    ],
+    "runa_h_efter": [
+      "heart",
+      "life"
+    ],
+    "runa_h_stjarna": [
+      "star",
+      "gold"
+    ],
+    "runa_h_skal": [
+      "bubble",
+      "sky"
+    ],
+    "runa_h_under": [
+      "sun",
+      "fire"
+    ],
+    "runa_h_livsflod": [
+      "wave",
+      "nature"
+    ],
+    "runa_k_yx": [
+      "axe",
+      "steel"
+    ],
+    "runa_k_storm": [
+      "wind",
+      "sky"
+    ],
+    "runa_k_virvel": [
+      "swirl",
+      "steel"
+    ],
+    "runa_k_raseri": [
+      "flame",
+      "fire"
+    ],
+    "runa_k_glupsk": [
+      "meat",
+      "earth"
+    ],
+    "runa_k_hjarta": [
+      "fist",
+      "life"
+    ],
+    "runa_k_kraft": [
+      "swords",
+      "fire"
+    ],
+    "runa_k_egg": [
+      "target",
+      "fire"
+    ],
+    "runa_k_hammare": [
+      "hammer",
+      "steel"
+    ],
+    "runa_k_skar": [
+      "swirl",
+      "fire"
+    ],
+    "runa_k_eldyxa": [
+      "volcano",
+      "fire"
+    ],
+    "runa_k_dubbel": [
+      "axe2",
+      "steel"
+    ],
+    "runa_k_mod": [
+      "lion",
+      "earth"
+    ],
+    "runa_k_ragnarok": [
+      "moon",
+      "dusk"
+    ],
+    "runa_m_eld": [
+      "comet",
+      "fire"
+    ],
+    "runa_m_is": [
+      "snow",
+      "ice"
+    ],
+    "runa_m_ask": [
+      "bolt",
+      "storm"
+    ],
+    "runa_m_blink": [
+      "swirl",
+      "storm"
+    ],
+    "runa_m_snabb": [
+      "wand",
+      "storm"
+    ],
+    "runa_m_kraft": [
+      "orb",
+      "storm"
+    ],
+    "runa_m_tur": [
+      "clover",
+      "nature"
+    ],
+    "runa_m_skal": [
+      "bubble",
+      "ice"
+    ],
+    "runa_m_glod": [
+      "flame",
+      "fire"
+    ],
+    "runa_m_frost": [
+      "ice",
+      "ice"
+    ],
+    "runa_m_kedja": [
+      "chain",
+      "steel"
+    ],
+    "runa_m_sprak": [
+      "stormcloud",
+      "storm"
+    ],
+    "runa_m_isskal": [
+      "crystal",
+      "ice"
+    ],
+    "runa_m_stormen": [
+      "swirl",
+      "storm"
+    ],
+    "runa_p_hjarta": [
+      "heart",
+      "fire"
+    ],
+    "runa_p_vila": [
+      "rock",
+      "earth"
+    ],
+    "runa_p_kraft": [
+      "star",
+      "fire"
+    ],
+    "runa_p_flaska": [
+      "potion",
+      "life"
+    ],
+    "runa_p_vakna": [
+      "sun",
+      "sky"
+    ],
+    "runa_p_fro": [
+      "sprout",
+      "earth"
+    ],
+    "runa_p_mod": [
+      "shield",
+      "nature"
+    ],
+    "runa_p_hast": [
+      "sparkle",
+      "gold"
+    ],
+    "runa_p_lycka": [
+      "clover",
+      "gold"
+    ],
+    "runa_p_sang": [
+      "note",
+      "storm"
+    ],
+    "runa_p_djur": [
+      "paw",
+      "earth"
+    ],
+    "runa_p_yggdrasil": [
+      "tree",
+      "nature"
+    ]
+  },
+  "hat": [
+    "hat_draugkrona",
+    "hat_valkyria",
+    "hat_oden",
+    "hat_vaktarhjalm",
+    "hat_volvakrans",
+    "hat_hornhjalm",
+    "hat_runhatt",
+    "hat_helhjalm",
+    "hat_dvarghjalm",
+    "hat_sjokrona",
+    "hat_alvkrona",
+    "hat_ulvhuva",
+    "hat_lokeshorn",
+    "hat_glodkrans",
+    "hat_stjarnkrona",
+    "hat_norrskenshjalm",
+    "hat_solkrona"
+  ],
+  "weapon": [
+    "runsvard",
+    "draugyxa",
+    "volvastav",
+    "frostbett",
+    "isyxa",
+    "ullrsbage",
+    "surtsvard",
+    "mjolner",
+    "gungner",
+    "helsvard",
+    "garmklo",
+    "gruvhacka",
+    "fafnerstand",
+    "korallspjut",
+    "stormbage",
+    "alvklinga",
+    "manstav",
+    "fenristand",
+    "tyrsyxa",
+    "lokesstav",
+    "bifrostbage",
+    "heimdallshorn",
+    "jarnsvard",
+    "jarnyxa",
+    "ekstav",
+    "jaktbage"
+  ]
+}
