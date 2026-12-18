@@ -329,7 +329,8 @@ function measure(ctx: Ctx, st: State): { plain: boolean[]; eroded: boolean[]; co
     return out;
   };
   const plainSeen = flood(walk, [at(g.spawn)]);
-  const erSeen = flood(er, near(g.spawn, 2));
+  // (from the spawn tile itself, as the validator walks: a 3-wide tile beside the spawn that the spawn cannot reach on a 3-wide path is no way out)
+  const erSeen = flood(er, [at(g.spawn)]);
   const plain = ctx.musts.map((p) => plainSeen[at(p)]!);
   const eroded = ctx.musts.map((p) => near(p, 1).some((i) => erSeen[i]));
   const comps = g.rooms.map((_, ri) => {
