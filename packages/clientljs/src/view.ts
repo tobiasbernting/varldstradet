@@ -358,6 +358,10 @@ export class View implements HudTarget {
   init(): void {
     this.art = loadSprites();
     this.skin?.init();
+    // the painted art comes in the background after the start: draw the area again once its paintings are in
+    if (this.skin) this.skin.onArt = () => {
+      if (!this.loading && this.world) this.load();
+    };
     this.extras = loadExtras();
     new LightPainter(() => this.paintLight());
     this.fx = new Effects(this.art);
