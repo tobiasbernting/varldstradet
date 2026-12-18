@@ -1,4 +1,4 @@
-import { Game } from './game.ts';
+import { Game, devUnlockAllAllowed } from './game.ts';
 import { MemoryStore, PgStore } from './db/store.ts';
 import { createServers, findClientDist } from './http.ts';
 import { Access } from './access.ts';
@@ -54,7 +54,11 @@ async function main(): Promise<void> {
   // DEV_TELEPORT=1: a client may ask to be put straight into a dungeon (the native client has no world map yet)
   const devTeleport = process.env.DEV_TELEPORT === '1';
   if (devTeleport) console.warn('DEV_TELEPORT=1 – any player may jump straight into a dungeon with the dev message. Not for the real server.');
-  const game = new Game(store, { seasonOverride: seasonEnv, devTeleport, voice: { policy: () => (access ? access.voicePolicy() : 'open'), ice: ice.servers }, maxPlayers: access ? () => access!.maxPlayers() : undefined, levelCap: access ? (id) => access!.maxLevelFor(id) : undefined });
+  // DEV_UNLOCK_ALL=1: local dev only (ignored in production or with access control on), unlocks all gear and dungeons for art checks
+  const devUnlockAll = devUnlockAllAllowed(process.env);
+  if (process.env.DEV_UNLOCK_ALL === '1' && !devUnlockAll) console.warn('DEV_UNLOCK_ALL=1 ignored: it needs ACCESS=open and NODE_ENV other than production.');
+  if (devUnlockAll) console.warn('DEV_UNLOCK_ALL=1 – every character that connects gets all dungeons, all looks and max level. Local dev only!');
+  const game = new Game(store, { seasonOverride: seasonEnv, devTeleport, devUnlockAll, voice: { policy: () => (access ? access.voicePolicy() : 'open'), ice: ice.servers }, maxPlayers: access ? () => access!.maxPlayers() : undefined, levelCap: access ? (id) => access!.maxLevelFor(id) : undefined });
   await game.start();
   const clientDist = findClientDist();
   // ADMIN_PORT: the parent page gets its own listener (publish it only where the internet can't reach, e.g. a

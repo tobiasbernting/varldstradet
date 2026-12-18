@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
-import { Game, type Link } from './game.ts';
+import { Game, devUnlockAllAllowed, type Link } from './game.ts';
 import { MemoryStore } from './db/store.ts';
 
 const fakeLink = (): Link & { msgs: ServerMsg[]; closed: boolean; closeCode?: number } => {
@@ -211,6 +211,30 @@ describe('the lobby and dropped connections', () => {
     on.h({ t: 'saga', a: 'class', cls: 'krigare' });
     on.h({ t: 'look', slot: 'hat', piece: 'bjornbarsark_hat', cls: 'krigare' });
     expect(on.g.world.players[on.p.id]!.outfit.looks?.hat).toBe('bjornbarsark_hat|3|');
+  });
+});
+
+describe('DEV_UNLOCK_ALL', () => {
+  const appearance = { skin: '#f1c9a5', hair: '#5a3a1e', hairStyle: 'short' as const };
+  it('is only honoured on a local dev server', () => {
+    expect(devUnlockAllAllowed({ DEV_UNLOCK_ALL: '1', ACCESS: 'open' })).toBe(true);
+    expect(devUnlockAllAllowed({ DEV_UNLOCK_ALL: '1', ACCESS: 'open', NODE_ENV: 'production' })).toBe(false);
+    expect(devUnlockAllAllowed({ DEV_UNLOCK_ALL: '1' })).toBe(false);
+    expect(devUnlockAllAllowed({ ACCESS: 'open' })).toBe(false);
+  });
+  it('unlocks dungeons, looks and level on hello, and does nothing when off', async () => {
+    for (const on of [false, true]) {
+      const g = new Game(new MemoryStore(), { autoStart: false, devUnlockAll: on });
+      await g.start();
+      const p = g.createPlayer('Kåre', appearance)!;
+      g.connect(fakeLink())({ t: 'hello', playerId: p.id });
+      const saga = g.world.players[p.id]!.saga;
+      if (on) {
+        expect(saga?.cls).toBe('krigare');
+        expect(saga!.cleared.length).toBeGreaterThan(5);
+        expect(Object.keys(saga!.looks ?? {}).length).toBeGreaterThan(10);
+      } else expect(saga?.cleared ?? []).toEqual([]);
+    }
   });
 });
 
