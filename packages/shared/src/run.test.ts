@@ -375,7 +375,7 @@ describe('the route generator (generateRoute)', () => {
     const used = new Set<string>();
     for (let seed = 1; seed < 80; seed++) {
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
-      const plan = generateRun(seed, { boss });
+      const plan = generateRun(seed, { boss, kit: baseKit(boss) }); // (the rooms and packs, not the terrain: the base kit)
       const mobs = dungeonMobs(boss);
       const species = new Set([...mobs.small, ...mobs.medium, ...mobs.big]);
       expect([...species].every((m) => (DUNGEONS[boss].rooms.flatMap((r) => r.packs ?? []).flat() as string[]).includes(m))).toBe(true);
