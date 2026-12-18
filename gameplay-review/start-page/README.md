@@ -1,29 +1,28 @@
-# Vem är du?
+# Vem är du? · B — Hearth
 
-Choose A, B or C in the PR before implementation. These 4:3 illustrations show the same four example profiles with Alva remembered. The roster comes from the server and can exceed four players.
+**Selected direction.** Use this revised roster for implementation. Each row shows the player as they entered their most recent run. One tap still chooses the player.
 
-## A · Fjord
+![Hearth with Alva as Magiker, Bo as Väktare, Liv as Helare and Ebbe as Krigare](hearth-roster.png)
 
-Large portraits help early readers find their character. Keep the sky clear behind the title and use the carved frames to separate the players from the scenery. Wrap the grid to two columns on narrow screens and scroll the roster vertically.
+## Visual direction
 
-![Sunlit fjord and four oak portrait cards](a-fjord.png)
+The room uses flat blocks of colour, a single shield, a moonlit window and a sleeping dog. Keep the warmest colours near the fire. Leave the blue roster quiet so the sprites and names stand out. The gold edge marks the remembered player. Give keyboard focus its own outline.
 
-## B · Hearth
+The mockup uses the game's drawCharacter and lookIcon with sample outfits and weapons. The lettering uses Pixelify Sans and Alegreya as visual references. Keep text live and scenery separate. Use the existing Swedish strings and CLASSES[cls].name.
 
-The wide rows leave the most room for names. Scroll the list inside the woven panel. On narrow screens, move the title above the list and crop the hearth to a header strip.
+## Last played class and full gear
 
-![A firelit longhouse beside a woven roster](b-hearth.png)
+- In [runsim.ts](../../packages/shared/src/runsim.ts), bring covers the starting party and first-time late joins. Save a per-human snapshot there after admission. Include class, class clothes, all worn looks with tier and colourway, and visible gear IDs (weapon, offhand and amulet). Copy nested values so later wardrobe edits cannot rewrite history. Never update on a class preview, rejected start or reconnect.
+- Persist the snapshot with the player. Add an optional preview to [PlayerSummary](../../packages/shared/src/protocol.ts) and return only display data from [playerSummaries](../../packages/server/src/game.ts). The existing outfit can change in town. Neither the currently selected class nor the last class dressed in the wardrobe proves what was played. Without history, show the current portrait and omit the class line.
+- In [Picker.renderList](../../packages/client/src/ui/picker.ts), compose the full 16×32 front-facing frame. [lookOf](../../packages/art/src/characters.ts) skips weapons. Add the weapon separately at the hand. Follow [the game view](../../packages/clientljs/src/view.ts) for equipped item fallbacks and cosmetic overrides. Avoid drawing an offhand twice. Leave headroom for hats and space beside the sprite for weapons.
+- Keep the entire row actionable, including name and sprite. Preserve canCreate, settings, loading, retry and access handling. Scroll only the roster for larger families. On narrow screens reduce the room to a header and let rows fill the width.
 
-## C · Aurora
+## Acceptance checks for implementation
 
-The characters stand together in the world. Make each sprite, stone and nameplate one button. Center short rosters and add visible paging controls when the pier fills. Keep the current focus in view.
+1. Start as a geared Magiker, change class and clothes in town, then reload. The picker still shows the Magiker and original gear. Join a run as Väktare and verify the preview changes and survives a server restart.
+2. Check all four classes with tall hats, bare slots, ordinary gear and cosmetic overrides. Verify the weapons stay clear of faces.
+3. Check old saves, no profiles, eight profiles, 16-character names, creation disabled, touch and keyboard at tablet and portrait widths.
 
-![Four characters on rune stones under the northern lights](c-aurora.png)
+## Earlier explorations
 
-## Implementation handoff
-
-- Start in [Picker.renderList](../../packages/client/src/ui/picker.ts) and scope styles to the [picker](../../packages/client/src/style.css). Keep the creator and access flow intact.
-- Treat the PNGs as visual references. Draw scenery and ornaments separately. Use portraitUrl with actual appearance and outfit, live names and [Swedish strings](../../packages/shared/src/sv.ts). Keep the title accessible.
-- Gold marks rememberedPlayer() when present. Give keyboard focus a separate visible outline. Activate onPick(id) directly on tap or keyboard activation.
-- Show Ny spelare only when canCreate permits it. Keep Inställningar reachable even with no profiles. Preserve loading, retry and gate behavior.
-- Check empty, one, four and eight profiles, 16-character names, creation disabled and returning from the creator. Verify touch and keyboard at 1024×768, wide desktop and narrow portrait widths.
+[A · Fjord](a-fjord.png) · [B · Original Hearth](b-hearth.png) · [C · Aurora](c-aurora.png)
