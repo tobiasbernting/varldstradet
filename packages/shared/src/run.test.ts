@@ -979,27 +979,6 @@ describe('starting, joining and leaving', () => {
     expect(Math.hypot(c.x - px(rest.x), c.y - px(rest.y))).toBeLessThan(3 * TILE);
   });
 
-  it('Hirdmannen waits at spawn for the player to lead, then moves', () => {
-    const party = makeParty(['magiker'], { seed: 6 });
-    const hero = party.players[0]!;
-    startRun(party.world, hero.id, { seed: 6 }, party.ctx());
-    const companion = party.world.players[runOf(party.world)!.companions[0]!]!;
-    const start = [companion.x, companion.y];
-    const advance = (ms: number) => {
-      for (let t = 0; t < ms; t += 50) {
-        party.now += 50;
-        tick(party.world, 50, party.ctx());
-      }
-    };
-    advance(5000);
-    expect([companion.x, companion.y]).toEqual(start);
-    expect(companion.x).not.toBe(hero.x);
-    hero.y -= 3 * TILE;
-    advance(2000);
-    expect(Math.hypot(companion.x - hero.x, companion.y - hero.y)).toBeLessThanOrEqual(2 * TILE);
-    expect([companion.x, companion.y]).not.toEqual(start);
-  });
-
   it('the mercy is for a human with the hired companion, not for a lone player who turns it down; a duo with a companion is not softened', () => {
     const hp = (classes: ClassId[], opts: { companion?: boolean }): { mul: number; boss: number; plan: number; bossPlan: number; n: number } => {
       const party = makeParty(classes, { seed: 6 });

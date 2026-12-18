@@ -105,7 +105,6 @@ import {
   getArea,
   giveItems,
   openTileNear,
-  isSolidForPlayer,
   placeIn,
   playerChange,
   toast,
@@ -917,11 +916,7 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
   if (def.spiritPerStop > 0 && run.path.length > 1) for (const q of humans(farm, run)) out.push(toast(q.id, RUN_T.spiritGained));
   for (const p of members(farm, run)) {
     if (p.online) {
-      // Leave the hero and their nameplate visible while Hirdmannen waits.
-      const { x, y } = inst.start;
-      const offset = p.bot ? [2, -2, 1, -1].find(dx =>
-        !isSolidForPlayer(world, x + Math.sign(dx), y) && !isSolidForPlayer(world, x + dx, y)) : 0;
-      placeIn(farm, p, key, x + (offset ?? 0), y, 'up', out);
+      placeIn(farm, p, key, inst.start.x, inst.start.y, 'up', out);
       out.push(banner(p.id, key, z.name, z.intro, 'enter'));
       if (run.survivor) out.push(toast(p.id, SURVIVOR_TEXT.offer));
     } else {
