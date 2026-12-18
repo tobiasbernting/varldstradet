@@ -68,6 +68,8 @@ import {
   type PlayerState,
   type SimCtx,
   type WorldState,
+  ensureGear,
+  STARTER_WEAPON,
 } from './index.ts';
 import { NORSE_DECOR } from './data.ts';
 
@@ -720,6 +722,36 @@ describe('Lokes list: gear and levels', () => {
     p.saga = { cls: 'vaktare', chapter: 1, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], gear: { weapon: 'runsvard', offhand: 'traskold' } };
     expect(shownHeld(p)).toBe('runsvard');
     expect(p.inventory[p.selected]?.item).toBe('healing_potion');
+  });
+
+  it('every class starts with its starter weapon on', () => {
+    for (const cls of ['vaktare', 'krigare', 'helare', 'magiker'] as const) {
+      const d = family();
+      const p = d.players[0]!;
+      chooseClass(d.world, p.id, cls);
+      expect(p.saga?.gear?.weapon).toBe(STARTER_WEAPON[cls]);
+      expect(shownHeld(p)).toBe(STARTER_WEAPON[cls]);
+    }
+  });
+
+  it('an unarmed hero with a class gets the starter weapon, but not over one in the bag', () => {
+    const p = family().players[0]!;
+    p.saga = { cls: 'magiker', chapter: 1, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], gear: {} };
+    expect(ensureGear(p)).toBe(true);
+    expect(p.saga.gear?.weapon).toBe('ekstav');
+    p.saga.gear = {};
+    p.inventory[0] = { item: 'runsvard', count: 1 };
+    expect(ensureGear(p)).toBe(false);
+    expect(p.saga.gear?.weapon).toBeUndefined();
+  });
+
+  it('an unarmed hero in a dungeon does not hold a selected potion like a weapon', () => {
+    const p = family().players[0]!;
+    p.area = 'saga:run1z0';
+    p.inventory[p.selected] = { item: 'healing_potion', count: 3 };
+    expect(shownHeld(p)).toBeNull();
+    p.inventory[p.selected] = { item: 'runsvard', count: 1 };
+    expect(shownHeld(p)).toBe('runsvard');
   });
 
   it('an old save puts on its best weapon; gear goes on and off by its rules', () => {

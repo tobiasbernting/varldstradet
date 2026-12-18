@@ -1440,6 +1440,8 @@ export const SAGA_ITEMS: SagaItemDef[] = [
   { id: 'traskold', name: 'Träsköld', rarity: 'uncommon', kind: 'offhand', text: 'En rund sköld av trä med en kant av guld.' },
   { id: 'stenamulett', name: 'Stenamulett', rarity: 'uncommon', kind: 'amulet', text: 'En slät sten med en kristall i, på ett läderband.' },
 ];
+/** Each class's starter weapon (from the starter set): every hero has one on from the start, so no one fights empty-handed. */
+export const STARTER_WEAPON: Record<ClassId, string> = { vaktare: 'jarnsvard', krigare: 'jarnyxa', helare: 'ekstav', magiker: 'ekstav' };
 export const sagaItem = (id: string): SagaItemDef | undefined => SAGA_ITEMS.find((i) => i.id === id);
 
 // Weapons, shields and amulets no longer come out of a chest as items: cool gear is a look (looks.ts), earned by completing a dungeon.
