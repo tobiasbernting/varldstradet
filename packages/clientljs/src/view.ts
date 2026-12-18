@@ -381,6 +381,7 @@ export class View implements HudTarget {
       if (a) a.squashV += power;
     };
     this.looksFx = new LooksFx(this.art);
+    this.looksFx.painted = !!this.skin;
     (window as unknown as { __looksFx?: LooksFx }).__looksFx = this.looksFx; // (for the frame cost check)
     this.weather = new WeatherView(this.art);
     this.atmo = new Atmosphere(this.art);
