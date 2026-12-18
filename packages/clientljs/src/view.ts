@@ -88,7 +88,7 @@ import type { Scene } from './scene.ts';
 import { skyLight, type SkyLight } from './sky.ts';
 import { Ground } from './terrain.ts';
 import { Water } from './water.ts';
-import { drawBridgeRails, drawRootDoors, drawVoidDepth } from './void.ts';
+import { drawAskenGrowth, drawBridgeRails, drawRootDoors, drawVoidDepth } from './void.ts';
 import { WeatherView } from './weather.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { runAtmosphere, scaledAmbient } from '@v1/atmosphere.ts';
@@ -481,7 +481,8 @@ export class View implements HudTarget {
 
   private putObject(o: WorldObject, animate = true, refresh = true): void {
     const old = this.objects.get(o.id);
-    const art = this.art.objects[o.kind] ?? null;
+    // winter: the town's and the holmar's buildings with snow on them (art/tinget.ts `<kind>_snow`)
+    const art = (this.snowGround ? this.art.objects[`${o.kind}_snow`] : undefined) ?? this.art.objects[o.kind] ?? null;
     const def = objectDef(o.kind);
     if (!art) {
       old?.lamp?.destroy();
@@ -1189,7 +1190,7 @@ export class View implements HudTarget {
       this.snowGround = snowy;
       this.ground.snowy = snowy;
       this.ground.rebuild();
-      if (on('seasons')) for (const ov of [...this.objects.values()]) if (SNOWY.has(ov.o.kind)) this.putObject(ov.o, false, false);
+      if (on('seasons')) for (const ov of [...this.objects.values()]) if (SNOWY.has(ov.o.kind) || this.art.objects[`${ov.o.kind}_snow`]) this.putObject(ov.o, false, false);
     }
   }
 
@@ -2056,7 +2057,10 @@ export class View implements HudTarget {
     if (outdoors && this.scene) {
       setAdditiveBlendMode(true);
       const inv = runClient.invitation;
-      drawRootDoors(this.scene, inv?.door ? inv.dungeon : undefined);
+      drawRootDoors(this.scene, inv?.door ? inv.dungeon : undefined, night);
+      // Asken grows with everyone's sagaträd (its stage is the shoot's on the square)
+      const shoot = Object.values(this.world.objects).find((o) => o.kind === 'yggdrasil');
+      drawAskenGrowth(this.scene, shoot?.variant ?? 0, night);
       setAdditiveBlendMode(false);
     }
     if (outdoors) this.weather.drawBright(vx, vy);

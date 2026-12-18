@@ -962,6 +962,13 @@ stand you hold goes down on the holme's ground (`placeHeld` with `yardFits`: not
 step), and tapping a piece you put there takes it back up. The holme's own things (chest, kennel, Sagastigen) never move, and
 visitors place nothing.
 
+**Asken grows, night and winter.** Asken shows the server's sagaträd stage (the shoot's `treeStage`, from everyone's
+planted nodes): golden leaves drifting over the square, then light orbs about the trunk, blossoms of light on the bark, and
+at the last stage glowing furrows and a crown light (`drawAskenGrowth`, clientljs void.ts; brighter at night). At night the
+root doors glow faintly in their worlds' colours and the longhouse and Sagahallen windows are lit. With snow on the ground
+(all of jul, or after snowfall) the town's and holmar's buildings use `<kind>_snow` art: snow on every upward surface and
+the turf roofs white (`snowCap` in art/tinget.ts).
+
 **Meeting by place (phase 6).** The nine root doors are where parties meet. Tapping a door opens the färdport's window with
 that door's dungeon chosen (a door whose dungeon the hero has not reached is sealed and says so). Standing at a door counts as
 standing at the färdport for that dungeon: an invitation sent there (`door` on the invitation) is offered to whoever walks up to

@@ -1,0 +1,379 @@
+/* "Vem är du?": the character picker (ui/picker.ts). Scenery beside a dark blue roster on tablets and computers, a scenic header
+   above it in portrait and narrow windows (the .stacked class, set from the window's size and the text size). Only the list
+   scrolls, unless the window is too short for even one row: then the decoration shrinks and the whole picker scrolls. */
+.picker {
+  --pk-bg: #1b2a3d;
+  --pk-row: #233650;
+  --pk-row-hover: #2b4160;
+  --pk-last: #3a3c40;
+  --pk-gold: #f0c060;
+  --pk-text: #f6eedc;
+  --pk-sub: #a9b8c9;
+  --pk-focus: #7ae8ff;
+  /* the sprite's scale: whole numbers keep the pixels even */
+  --spr: 3;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr) clamp(16px, 4%, 64px);
+  grid-template-rows: 100%;
+  background: var(--pk-bg);
+  color: var(--pk-text);
+  font-family: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.2;
+  overflow: hidden auto;
+  touch-action: pan-y;
+}
+
+/* ---- the scenery ---- */
+.pk-scene {
+  position: relative;
+  overflow: hidden;
+  background: rgb(20, 32, 58);
+  min-height: 0;
+}
+.pk-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+.pk-words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(5vh, env(safe-area-inset-top), 16px) max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  text-align: center;
+}
+.pk-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  text-shadow:
+    0 3px 0 rgba(12, 8, 6, 0.8),
+    0 0 12px rgba(12, 8, 6, 0.6);
+}
+.pk-pre {
+  color: var(--pk-gold);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  font-size: max(var(--fs), calc(clamp(18px, 2.4vw, 34px) * var(--txt)));
+}
+.pk-main {
+  color: #fbe9c4;
+  font-family: 'Alegreya', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: calc(clamp(32px, 5vw, 76px) * var(--txt));
+  line-height: 1;
+}
+.pk-place {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 4px;
+  border-radius: 4px;
+  background: rgba(14, 18, 30, 0.55);
+}
+.pk-caption {
+  color: #fbe9c4;
+  font-weight: 900;
+  font-size: max(var(--fs), calc(18px * var(--txt)));
+}
+.pk-dots {
+  display: flex;
+  gap: 10px;
+}
+.pk-dot {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: #6a7a9a;
+}
+.pk-dot.on {
+  background: var(--pk-gold);
+}
+
+/* ---- the roster ---- */
+.pk-panel {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) clamp(20px, 4%, 56px) max(16px, env(safe-area-inset-bottom));
+}
+/* the stitched edges */
+.pk-panel::before,
+.pk-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed #3c5474;
+  pointer-events: none;
+}
+.pk-panel::before {
+  left: 10px;
+}
+.pk-panel::after {
+  right: 10px;
+}
+.pk-roster {
+  width: 100%;
+  max-width: calc(680px * max(1, var(--txt)));
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(10px, 2.2vh, 24px);
+}
+.pk-head {
+  margin: 0;
+  color: var(--pk-text);
+  font-weight: 900;
+  font-size: max(var(--fs), calc(clamp(28px, 3.4vw, 48px) * var(--txt)));
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.pk-status {
+  margin: 0;
+  font-weight: 800;
+  color: var(--pk-sub);
+}
+.pk-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 14px);
+  /* room for the focus ring */
+  padding: 8px;
+  margin: -8px;
+  scrollbar-color: #3c5474 transparent;
+}
+.picker .pk-row {
+  width: 100%;
+  min-height: var(--tap);
+  display: grid;
+  grid-template-columns: calc(34px * var(--spr)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  padding: 4px clamp(14px, 2.5vw, 30px) 4px 6px;
+  margin: 0;
+  background: var(--pk-row);
+  color: var(--pk-text);
+  border: 3px solid transparent;
+  border-radius: 3px;
+  box-shadow: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.picker .pk-row:hover {
+  background: var(--pk-row-hover);
+}
+.picker .pk-row:active {
+  transform: translateY(1px);
+}
+.picker .pk-row.last {
+  background: var(--pk-last);
+  border-color: var(--pk-gold);
+}
+/* the keyboard's and the pad's focus: a cyan ring, never the remembered hero's gold */
+.picker .pk-row:focus-visible,
+.picker .pk-row.pad-focus,
+.picker .pk-actions button:focus-visible,
+.picker .pk-actions button.pad-focus {
+  box-shadow:
+    0 0 0 3px var(--pk-bg),
+    0 0 0 6px var(--pk-focus) !important;
+}
+.pk-sprite {
+  width: calc(34px * var(--spr));
+  height: calc(32px * var(--spr));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  justify-self: center;
+}
+.pk-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pk-name {
+  font-weight: 900;
+  font-size: max(var(--fs), calc(clamp(22px, 2.6vw, 34px) * var(--txt)));
+  overflow-wrap: anywhere;
+}
+.pk-cls {
+  font-weight: 800;
+  color: var(--pk-sub);
+  font-size: max(var(--fs), calc(clamp(16px, 1.8vw, 22px) * var(--txt)));
+}
+.pk-row.last .pk-cls {
+  color: var(--pk-gold);
+}
+.pk-arrow {
+  width: 0;
+  height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 14px solid #8aa0b8;
+}
+.pk-row.last .pk-arrow {
+  border-left-color: var(--pk-gold);
+}
+.pk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.picker .pk-actions button {
+  min-height: var(--tap);
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 900;
+  font-size: max(var(--fs), calc(clamp(18px, 1.9vw, 24px) * var(--txt)));
+  color: #d8e0ea;
+}
+.picker .pk-actions .pk-new {
+  color: var(--pk-gold);
+}
+.picker .pk-actions button:hover {
+  text-decoration: underline;
+}
+.pk-panel .status {
+  position: static;
+  transform: none;
+  align-self: flex-end;
+}
+
+/* the creator keeps its own parchment window, scrolling on its own */
+.picker.creating .pk-panel {
+  align-items: center;
+}
+.picker.creating .panel {
+  max-height: 100%;
+  max-width: 100%;
+  font-size: max(var(--fs), calc(5 * var(--u) * var(--txt)));
+}
+
+/* ---- timber at the side ---- */
+.pk-timber {
+  background:
+    linear-gradient(90deg, #2e1814 0 3px, transparent 3px calc(100% - 3px), #2e1814 calc(100% - 3px)),
+    repeating-linear-gradient(#5a3028 0 70px, #4a2620 70px 74px, #62342a 74px 160px, #2e1814 160px 164px);
+}
+
+/* ---- bigger screens: a bigger figure; short ones: smaller, less space ---- */
+@media (min-width: 1500px) and (min-height: 960px) {
+  .picker {
+    --spr: 4;
+  }
+}
+@media (max-height: 560px) {
+  .picker {
+    --spr: 2;
+  }
+  .pk-words {
+    padding-top: 10px;
+  }
+  .pk-panel {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+}
+
+/* ---- stacked: a scenic header over the full-width roster ---- */
+.picker.stacked {
+  grid-template-columns: 100%;
+  grid-template-rows: clamp(120px, 30%, 380px) minmax(0, 1fr);
+}
+.picker.stacked .pk-timber {
+  display: none;
+}
+.picker.stacked .pk-words {
+  right: auto;
+  width: 48%;
+  justify-content: center;
+  padding: max(10px, env(safe-area-inset-top)) 8px 10px max(12px, env(safe-area-inset-left));
+  gap: 10px;
+}
+.picker.stacked .pk-place {
+  margin-top: 0;
+}
+.picker.stacked .pk-pre {
+  font-size: max(var(--fs), calc(clamp(16px, 2.6vw, 28px) * var(--txt)));
+}
+.picker.stacked .pk-main {
+  font-size: calc(clamp(26px, 6vw, 60px) * var(--txt));
+}
+.picker.stacked .pk-panel {
+  padding-top: 16px;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.picker.stacked .pk-panel::before,
+.picker.stacked .pk-panel::after {
+  display: none;
+}
+@media (max-width: 520px) {
+  .picker.stacked .pk-words {
+    width: 56%;
+  }
+  .picker .pk-row {
+    gap: 8px;
+    padding-right: 12px;
+  }
+}
+
+/* ---- a very short window (big zoom, big text): decoration first, then the whole picker scrolls ---- */
+@media (max-height: 420px) {
+  .picker.stacked {
+    grid-template-rows: 96px auto;
+  }
+  .picker.stacked .pk-place {
+    display: none;
+  }
+}
+/* never less than one row: below that the picker itself scrolls */
+.picker .pk-list {
+  min-height: calc(32px * var(--spr) + 30px);
+}
+
+/* ---- high contrast ---- */
+.a11y-contrast .picker {
+  --pk-bg: #000;
+  --pk-row: #0d1a2c;
+  --pk-row-hover: #16283e;
+  --pk-last: #1a1a1a;
+  --pk-sub: #fff;
+  --pk-text: #fff;
+}
+.a11y-contrast .picker .pk-row {
+  border-color: #fff;
+}
+.a11y-contrast .picker .pk-row.last {
+  border-color: var(--pk-gold);
+  border-width: 4px;
+}
+.a11y-contrast .pk-place {
+  background: #000;
+}
