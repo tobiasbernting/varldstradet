@@ -1687,7 +1687,11 @@ export class View implements HudTarget {
       const an = world.animals[id];
       if (!an || !inView(a.x - 30, a.y - 64, 60, 74)) continue;
       const rider = isMount(an) ? Object.values(world.players).some((p) => p.riding === id) : false;
-      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt, a)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+      // a pet in gear is painted once its gear is (else the pixel pet wears the pixel gear)
+      const paintedWear = !an.wear || !!this.skin?.petWearPainted(an.wear);
+      const paintedPet = paintedWear ? this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt, a) : undefined;
+      const petGear = an.wear && paintedPet ? this.skin?.petGear(an.wear) : undefined;
+      const s = paintedPet || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
       if (!s) continue;
       const hop = rider ? 0 : this.hopOf(a);
       // Stjärnmonster: one star is 15 % bigger, two stars 30 %
@@ -1755,6 +1759,12 @@ export class View implements HudTarget {
           tint = an.pf.st === 'hidden' ? alpha(0.4) : an.pf.st === 'scared' ? rgba(0.72, 0.82, 1, 1) : undefined;
         }
         q.push(a.y + 4, s, a.x + dx, a.y + 4 - hop - sh / 2 + dy, sw, sh, ang, tint);
+        // its painted gear at the painting's sockets, scaled and mirrored with it
+        if (petGear) {
+          const kx = sw / s.w;
+          const ky = sh / s.h;
+          for (const g of petGear) q.push(a.y + 4.01, g.s, a.x + dx + (g.x - g.ax) * kx, a.y + 4 - hop + dy + (g.y - g.ay) * ky, g.s.w * kx, g.s.h * ky, ang, tint);
+        }
         continue;
       }
       // a hit monster flashes white for a moment
@@ -1911,7 +1921,7 @@ export class View implements HudTarget {
     // the pets' gear: each animal with something on is its own small actor (looksfx.ts gives it a smaller budget)
     for (const [id, a] of this.animals) {
       const an = world.animals[id];
-      if (!an?.petKind || !an.wear || a.x < vx - 40 || a.x > vx + vw + 40 || a.y < vy - 50 || a.y > vy + vh + 40) continue;
+      if (!an?.petKind || !an.wear || this.skin?.petWearPainted(an.wear) || a.x < vx - 40 || a.x > vx + vw + 40 || a.y < vy - 50 || a.y > vy + vh + 40) continue;
       const def = PETS[an.petKind];
       if (!def) continue;
       const size = ANIMAL_SIZE[an.species] ?? { w: 16, h: 16 };
