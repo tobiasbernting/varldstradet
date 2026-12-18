@@ -109,40 +109,90 @@ export class Cast {
     return !!index.cast[id];
   }
 
-  /** Decode each sheet once and cut it into pivot-centred frames: a frame's bottom centre is the ground contact. */
-  async preload(): Promise<void> {
-    const bySheet = new Map<string, { key: string; f: CastFrame; s: number }[]>();
+  /** Per sheet, the frames cut from it (atlas key, crop, scale). */
+  private bySheet = new Map<string, { key: string; f: CastFrame; s: number }[]>();
+  /** Per cast id, the sheets its frames live on. */
+  private sheetsOfId = new Map<string, Set<string>>();
+  /** Sheets already cut (their frames are in the atlas, or waiting in `pictures` to be packed). */
+  private cutSheets = new Set<string>();
+
+  private plan(): void {
+    if (this.bySheet.size) return;
     for (const [id, actor] of Object.entries(index.cast)) {
+      const mine = new Set<string>();
       for (const [dir, view] of Object.entries(actor.views)) {
         if (!view) continue;
         const h = standingHeight(id, actor.kind);
         view.frames.forEach((f, i) => {
           const sheet = f.sheet ?? view.sheet;
           const s = (PX * h * (f.scale ?? 1)) / view.height;
-          let list = bySheet.get(sheet);
-          if (!list) bySheet.set(sheet, (list = []));
+          let list = this.bySheet.get(sheet);
+          if (!list) this.bySheet.set(sheet, (list = []));
           list.push({ key: `${id}:${dir}:${i}`, f, s });
+          mine.add(sheet);
         });
       }
+      this.sheetsOfId.set(id, mine);
     }
-    // (one sheet decoded at a time: the full paintings never sit in memory together)
-    for (const [sheet, list] of bySheet) {
-      const url = urlOf(sheet);
-      if (!url) continue;
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      for (const { key, f, s } of list) {
-        const half = Math.max(f.px, f.w - f.px);
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.ceil(2 * half * s));
-        c.height = Math.max(1, Math.ceil(f.py * s));
-        const ctx = c.getContext('2d')!;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, f.x, f.y, f.w, f.py, (half - f.px) * s, 0, f.w * s, f.py * s);
-        this.pictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
-      }
+  }
+
+  /** Decode one sheet and cut it into pivot-centred frames (a frame's bottom centre is its ground contact), into `pictures`. */
+  private async cut(sheet: string): Promise<void> {
+    if (this.cutSheets.has(sheet)) return;
+    this.cutSheets.add(sheet);
+    const url = urlOf(sheet);
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    for (const { key, f, s } of this.bySheet.get(sheet) ?? []) {
+      const half = Math.max(f.px, f.w - f.px);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil(2 * half * s));
+      c.height = Math.max(1, Math.ceil(f.py * s));
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f.x, f.y, f.w, f.py, (half - f.px) * s, 0, f.w * s, f.py * s);
+      this.pictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
     }
+  }
+
+  /** The sheets an id needs. */
+  sheetsOf(id: string): ReadonlySet<string> {
+    this.plan();
+    return this.sheetsOfId.get(id) ?? new Set();
+  }
+  /** Whether every sheet of these ids is cut. */
+  ready(ids: Iterable<string>): boolean {
+    for (const id of ids) for (const sh of this.sheetsOf(id)) if (!this.cutSheets.has(sh)) return false;
+    return true;
+  }
+  /** The next sheet to cut: one of `want`'s first, then any; undefined when all are cut. */
+  nextSheet(want: Iterable<string>): string | undefined {
+    this.plan();
+    for (const id of want) for (const sh of this.sheetsOf(id)) if (!this.cutSheets.has(sh)) return sh;
+    for (const sh of this.bySheet.keys()) if (!this.cutSheets.has(sh)) return sh;
+    return undefined;
+  }
+  /** Cut one more sheet; its pictures come back from `pictureList()` for packing. */
+  async more(sheet: string): Promise<void> {
+    await this.cut(sheet);
+  }
+
+  /**
+   * At start: only what every screen needs (heroes, town people, gear, the town's doors and growth). Creatures, props
+   * and dungeon tiles follow in the background (skin.ts), the current area's first.
+   */
+  async preload(): Promise<void> {
+    this.plan();
+    const core = new Set(['hero', 'npc', 'wanderer']);
+    const sheets = new Set<string>();
+    for (const [id, actor] of Object.entries(index.cast)) if (core.has(actor.kind)) for (const sh of this.sheetsOf(id)) sheets.add(sh);
+    // three at a time: the browser decodes them side by side, and at most three full paintings are in memory
+    const queue = [...sheets];
+    await Promise.all([0, 1, 2].map(async () => {
+      for (let sh = queue.shift(); sh; sh = queue.shift()) await this.cut(sh);
+    }));
     // equipment layers: the whole painting, with its grip (px, py) remembered as an offset from the centre
     const equipment = (castIndex as { equipment?: Record<string, CastFrame & { sheet: string; socket: string }> }).equipment ?? {};
     const images = new Map<string, HTMLImageElement>();
@@ -245,8 +295,9 @@ export class Cast {
         if (pic) this.stillPictures.set(key, pic);
       }
     }
-    for (const [id, g] of this.gearPictures) this.pictures.set(`gear:${id}`, g.pic);
-    for (const [key, pic] of this.townPictures) this.pictures.set(`town:${key}`, pic);
+    // (gear and the town's pictures go with the first batch only)
+    for (const [id, g] of this.gearPictures) if (!this.gearArt.has(id)) this.pictures.set(`gear:${id}`, g.pic);
+    for (const [key, pic] of this.townPictures) if (!this.townSprites.has(key)) this.pictures.set(`town:${key}`, pic);
     return this.pictures;
   }
   adopt(key: string, s: Sprite): void {

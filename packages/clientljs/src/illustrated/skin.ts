@@ -4,7 +4,9 @@ import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
   CLASSES,
+  DUNGEONS,
   DUNGEON_IDS,
+  dungeonSpecies,
   rootDoorSpot,
   STARTER_WEAPON,
   hashInts,
@@ -87,8 +89,8 @@ export class IllustratedSkin {
   /** HUD pictures from the cast index, ready once preload is done. */
   icons = new Map<string, string>();
   async preload() {
-    await this.cast.preload();
-    this.icons = await this.cast.icons();
+    // the cast, the HUD's icons and the older paintings below decode side by side
+    const cast = Promise.all([this.cast.preload(), this.cast.icons().then((icons) => (this.icons = icons))]);
     const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme', 'sky']);
     await Promise.all(
       [...sheets].map(async (sheet) => {
@@ -119,6 +121,7 @@ export class IllustratedSkin {
           }
       }),
     );
+    await cast;
 
     const hero = this.cast.portrait('hird') ?? this.pictures.get('hird')!;
     this.startingHero.width = hero.sw;
@@ -166,8 +169,61 @@ export class IllustratedSkin {
     for (const key of cast.keys()) this.cast.adopt(key, castPacked[j++]!);
     cast.clear();
     atlas.flush();
+    this.stream();
   }
+
+  /** The cast ids the current area shows (its creatures, ground and props): their sheets are cut first. */
+  private want: string[] = [];
+  /** The area was drawn before all of its art had arrived: redraw it once it has. */
+  private wantMissing = false;
+  /** Set by the view: draw the current area again (its art just arrived). */
+  onArt?: () => void;
+  private streaming = false;
+  /** Cut the sheets left after the start in the background, one at a time, the current area's first. */
+  private stream(): void {
+    if (this.streaming) return;
+    this.streaming = true;
+    void (async () => {
+      // (after the first area is loaded, so its paintings come first)
+      await new Promise((r) => setTimeout(r, 0));
+      for (;;) {
+        const sheet = this.cast.nextSheet(this.want);
+        if (!sheet) break;
+        await this.cast.more(sheet);
+        const cast = this.cast.pictureList();
+        const packed = atlas.addMany([...cast.values()]);
+        let j = 0;
+        for (const key of cast.keys()) this.cast.adopt(key, packed[j++]!);
+        cast.clear();
+        atlas.flush();
+        if (this.wantMissing && this.cast.ready(this.want)) {
+          this.wantMissing = false;
+          this.onArt?.();
+        }
+        // (a breath between sheets, so walking around stays smooth)
+        await new Promise((r) => setTimeout(r, 30));
+      }
+    })().catch((error) => console.warn('Painted art stopped loading', error));
+  }
+  /** Whether every painting the current area needs is in (tests and the preview wait on it). */
+  areaReady(): boolean {
+    return this.cast.ready(this.want);
+  }
+
   load(world: WorldState, area: string) {
+    const want = new Set<string>();
+    for (const a of Object.values(world.animals)) want.add(a.species);
+    const d = world.saga?.id;
+    if (d && DUNGEONS[d]) {
+      for (const sp of dungeonSpecies(d)) want.add(sp);
+      want.add(DUNGEONS[d].boss);
+    }
+    for (const t of new Set(world.terrain)) want.add(t);
+    want.add('saga_wall');
+    for (const o of Object.values(world.objects)) want.add(o.kind);
+    this.want = [...want].filter((id) => this.cast.has(id));
+    // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
+    this.wantMissing = !this.cast.ready(this.want);
     this.tiles.clear();
     this.objects.clear();
     this.decorations = [];
