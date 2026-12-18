@@ -944,6 +944,11 @@ opens the names of everyone who has beaten its boss, best trophy first; tapping 
 open (`memorial`). The trophy beside each stone shows the best level anyone has won it on (`syncMemorials`, at start and with
 every trophy). Sagahallen opens the town's best time in every dungeon and who ran it (`sagaHall`, from `sagaBest`).
 
+**Loot in the yard.** On your own holme, the furnish button works as in your house: a trophy, a piece of decor or the gear
+stand you hold goes down on the holme's ground (`placeHeld` with `yardFits`: not the void, a bridge, water or the longhouse's
+step), and tapping a piece you put there takes it back up. The holme's own things (chest, kennel, Sagastigen) never move, and
+visitors place nothing.
+
 **Meeting by place (phase 6).** The nine root doors are where parties meet. Tapping a door opens the färdport's window with
 that door's dungeon chosen (a door whose dungeon the hero has not reached is sealed and says so). Standing at a door counts as
 standing at the färdport for that dungeon: an invitation sent there (`door` on the invitation) is offered to whoever walks up to

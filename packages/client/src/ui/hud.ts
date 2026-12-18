@@ -3,7 +3,7 @@ import { A11Y_T, GARDEN_T, HOLME_T, HOTBAR_SIZE, HOUSE_T, holmeKey, MAX_HEARTS, 
 import { Minimap } from './minimap.ts';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
-import { bus, client, furnish, inOwnHouse, myPlayer, serverNow } from '../state.js';
+import { bus, client, furnish, canFurnish, myPlayer, serverNow } from '../state.js';
 import { clear, h, icon, onTap } from './dom.js';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
@@ -128,14 +128,14 @@ export class Hud {
 
   /** Möblera on or off (only in your own house). */
   toggleFurnish(): void {
-    if (!inOwnHouse()) return;
+    if (!canFurnish()) return;
     furnish.on = !furnish.on;
     this.toast(furnish.on ? HOUSE_T.furnishOn : HOUSE_T.furnishOff, furnish.on ? 4500 : 2000);
     this.render();
   }
 
   private renderFurnish(): void {
-    if (!inOwnHouse()) furnish.on = false;
+    if (!canFurnish()) furnish.on = false;
     // Möblera is in the menu: while it is on, ☰ carries a little chair, so it is plain where to turn it off
     this.menuBtn.classList.toggle('furnishing', furnish.on);
   }
@@ -173,7 +173,7 @@ export class Hud {
 
   select(i: number): void {
     const me = myPlayer();
-    if (!me || !furnish.on || !inOwnHouse()) return;
+    if (!me || !furnish.on || !canFurnish()) return;
     me.selected = i;
     net.send({ t: 'select', slot: i });
     this.render();

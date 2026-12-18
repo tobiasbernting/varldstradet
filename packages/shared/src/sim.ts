@@ -362,6 +362,7 @@ export function performAction(world: WorldState, playerId: string, tx: number, t
 
 /** In your own house: put a placeable piece down on the floor, use the gear stand. (Picking a piece up is the house message, in house.ts.) */
 function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
+  void ctx;
   const held = heldItem(p);
   const obj = objectAt(world, tx, ty);
   if (obj) {
@@ -369,16 +370,28 @@ function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number,
     else if (objectDef(obj.kind).interact === 'lectern') out.push({ t: 'open', to: p.id, ui: 'journal' });
     return out;
   }
+  return placeHeld(world, p, tx, ty, out);
+}
+
+/**
+ * Puts the placeable piece the player holds down at a tile (their own house's floor, or their own holme's yard: `fits` says
+ * which tiles may take it). Nothing happens when they hold none or someone stands there.
+ */
+export function placeHeld(world: WorldState, p: PlayerState, tx: number, ty: number, out: Change[], fits?: (x: number, y: number) => boolean): Change[] {
+  const held = heldItem(p);
   const def = held ? item(held.item) : null;
   if (!held || !def || def.category !== 'placeable' || !def.places) return out;
   if (footprintBlocked(world, tx, ty, def.places)) return out;
+  if (fits) {
+    const d = objectDef(def.places);
+    for (let dy = 0; dy < d.h; dy++) for (let dx = 0; dx < d.w; dx++) if (!fits(tx + dx, ty + dy)) return [toast(p.id, T.cantPlaceHere)];
+  }
   const extra: Partial<WorldObject> = { by: p.id };
   Object.assign(extra, placedExtra(def.places, held.data));
   const placed = addObject(world, def.places, tx, ty, extra);
   if (!placed) return [toast(p.id, T.cantPlaceHere)];
   takeFromSlot(p.inventory, p.selected, 1);
   out.push({ t: 'object', id: placed.id, obj: placed }, fx(tx, ty, 'poof'), playerChange(p));
-  void ctx;
   return out;
 }
 

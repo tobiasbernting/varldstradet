@@ -7,7 +7,7 @@
 import { A11Y_T, GARDEN_T, HOUSE_T, LOG_T, MENU_T, RUN_UI, T } from '@varldstradet/shared';
 import { myRun } from '../run.ts';
 import { isMuted, setMuted } from '../sound.ts';
-import { furnish, inOwnHouse } from '../state.ts';
+import { furnish, canFurnish } from '../state.ts';
 import { clear, h, onTap } from './dom.ts';
 import './hudmenu.css';
 import { cards } from './info.ts';
@@ -196,7 +196,7 @@ export class HudMenu {
         tile('journal', '📖', MENU_T.journal, A11Y_T.btnJournal, event('vt:journal'), { key: 'J' }),
         // the Logg (plan 5.1): its button left the top right in a run; the L key and the gamepad still open it.
         tile('log', '📜', LOG_T.btn, LOG_T.tileInfo, event('vt:log'), { key: 'L' }),
-        inOwnHouse() && tile('furnish', '🪑', HOUSE_T.furnish, A11Y_T.btnFurnish, () => this.act.furnish(), { key: GARDEN_T.furnishKey, pressed: furnish.on }),
+        canFurnish() && tile('furnish', '🪑', HOUSE_T.furnish, A11Y_T.btnFurnish, () => this.act.furnish(), { key: GARDEN_T.furnishKey, pressed: furnish.on }),
       ),
       // what stood in the row of round buttons at the bottom left (plan 5.4): talking, the family, and the commands for your animals
       group(
