@@ -1,8 +1,8 @@
 {
   "_comment": [
-    "Seconds per shared test file, read from a CI log (PR 123, 4-core runner, three files at a time); stoplayout and stopcheck are estimates.",
+    "Seconds per shared test file, read from CI logs (PRs 123 and 124, 4-core runners).",
     "Refresh after a big change in test runtime: copy each file's time from the 'shared' jobs' logs. A file missing here counts as 30 s.",
-    "split: regular expressions on full test names (describe + test) that cut a slow file into parts for different shards, see .github/scripts/shared-shards.mjs."
+    "split: regular expressions on full test names (describe + test) that cut a slow file into parts for different shards, see .github/scripts/shared-shards.mjs. Tests that share state (a summary test that reads what earlier tests counted) must stay in one part: stopterrain splits by describe block, stoplayout by chapter."
   ],
   "times": {
     "src/features2d.test.ts": 0,
@@ -37,11 +37,11 @@
     "src/runstops.test.ts": 51,
     "src/saga.test.ts": 4,
     "src/sim.test.ts": 0,
-    "src/stopcheck.plans.test.ts": 234,
+    "src/stopcheck.plans.test.ts": 330,
     "src/stopcheck.runs.test.ts": 121,
-    "src/stopcheck.test.ts": 600,
-    "src/stoplayout.test.ts": 700,
-    "src/stopterrain.test.ts": 385,
+    "src/stopcheck.test.ts": 715,
+    "src/stoplayout.test.ts": 850,
+    "src/stopterrain.test.ts": 570,
     "src/storyengine.test.ts": 74,
     "src/survivor.test.ts": 25,
     "src/terrainengine.test.ts": 69,
@@ -50,22 +50,21 @@
   },
   "split": {
     "src/stoplayout.test.ts": [
-      "\\b(draug|frost|surt)\\b",
-      "\\b(hel|dvarg|orm)\\b"
+      "\\b(draug|frost)\\b",
+      "\\b(surt|hel)\\b",
+      "\\b(dvarg|orm)\\b"
     ],
     "src/stopcheck.test.ts": [
-      "\\b(draug|frost|surt)\\b",
-      "\\b(hel|dvarg|orm)\\b"
+      "\\b(draug|frost)\\b",
+      "\\b(surt|hel)\\b",
+      "\\b(dvarg|orm)\\b"
     ],
     "src/stopcheck.plans.test.ts": [
       "\\b(draug|frost|surt)\\b",
       "\\b(hel|dvarg|orm)\\b"
     ],
     "src/stopterrain.test.ts": [
-      "surt-assjan",
-      "surt-kallnade",
-      "surt-gjuteriet",
-      "\\b(draug|frost|hel|dvarg)-"
+      "Surts smedja"
     ]
   }
 }
