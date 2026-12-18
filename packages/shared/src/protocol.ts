@@ -6,6 +6,7 @@ import type {
   Outfit,
   PlayerState,
   Quest,
+  LastRunLook,
   Season,
   Terrain,
   WeatherState,
@@ -250,4 +251,6 @@ export interface PlayerSummary {
   name: string;
   appearance: Appearance;
   outfit: Outfit;
+  /** How they looked going into their last run (class, clothes, gear): the picker draws this. None before a first run. */
+  preview?: LastRunLook;
 }

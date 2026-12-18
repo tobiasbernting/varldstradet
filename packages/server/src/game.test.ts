@@ -20,6 +20,18 @@ const fakeLink = (): Link & { msgs: ServerMsg[]; closed: boolean; closeCode?: nu
 };
 
 describe('Game', () => {
+  it('lists a hero with how they looked going into their last run (display data only)', async () => {
+    const game = new Game(new MemoryStore(), { autoStart: false });
+    await game.start();
+    const a = game.createPlayer('Astrid', { skin: '#f1c9a5', hair: '#5a3a1e', hairStyle: 'short' })!;
+    expect(game.playerSummaries()[0]!.preview).toBeUndefined();
+    const p = game.world.players[a.id]!;
+    p.lastRun = { cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } };
+    const s = game.playerSummaries()[0]!;
+    expect(s.preview).toEqual({ cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } });
+    expect(Object.keys(s).sort()).toEqual(['appearance', 'id', 'name', 'outfit', 'preview']);
+  });
+
   it('creates players, welcomes them, runs actions and broadcasts', async () => {
     const game = new Game(new MemoryStore(), { autoStart: false, seasonOverride: 'jul' });
     await game.start();

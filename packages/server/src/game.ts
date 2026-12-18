@@ -306,7 +306,7 @@ export class Game {
   playerSummaries(): PlayerSummary[] {
     return Object.values(this.world.players)
       .filter((p) => !p.bot)
-      .map((p) => ({ id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit }));
+      .map((p) => ({ id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit, ...(p.lastRun ? { preview: p.lastRun } : {}) }));
   }
 
   /** How many characters the server holds. */

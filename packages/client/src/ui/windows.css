@@ -10,7 +10,7 @@ html:not(.a11y-contrast) {
 
   & .social .pet-toggle.out { background: #10152e; border-color: #8f93c9; }
 
-  & :is(.picker, .chat-box, .panel:not(.run-panel, .saga-panel), .saga-panel:is(.journal, .family, .volva),
+  & :is(.chat-box, .panel:not(.run-panel, .saga-panel), .saga-panel:is(.journal, .family, .volva),
         .run-panel:is(.map, .tree, .runor, .rest, .leave, .path)) {
     --panel: #1b2354;
     --panel-dark: #232b5c;
