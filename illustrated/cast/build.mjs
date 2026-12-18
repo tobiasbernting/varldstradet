@@ -11,7 +11,7 @@ if (process.argv.includes('--update')) {
   extend(JSON.parse(readFileSync('sheets/index.json')));
   process.exit(0);
 }
-if (!existsSync('source'))
+if (!existsSync('source/hird-front.png'))
   throw Error(
     'Extract varldstradet-cast-masters-v1.zip into illustrated/cast before rebuilding. See README.md.',
   );
