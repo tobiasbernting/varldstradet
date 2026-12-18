@@ -1,4 +1,4 @@
-import { Cast, release, type Motion } from './cast.ts';
+import { Cast, release, type CreatureAttack, type Motion } from './cast.ts';
 import { UiArt } from './uiart.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
@@ -368,8 +368,8 @@ export class IllustratedSkin {
     return spec ? this.frames(...spec) : undefined;
   }
   /** A creature's painting for this moment, when the cast has it. */
-  creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number) {
-    return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm, hurtAt) : undefined;
+  creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number, attack?: CreatureAttack) {
+    return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm, hurtAt, attack) : undefined;
   }
   /** A slain creature's painted fall, `ms` after it died (undefined when it has none or it is over). */
   creatureFall(species: string, ms: number) {
