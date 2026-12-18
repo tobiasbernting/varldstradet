@@ -192,6 +192,8 @@ interface Actor {
   squash: number;
   squashV: number;
   hurtUntil?: number;
+  /** When a creature was last hit (the painted cast flinches). */
+  hurtAt?: number;
   wasMoving: boolean;
   held?: { s: Sprite; key: string } | null;
   /** Seconds left of a tool swing. */
@@ -677,9 +679,13 @@ export class View implements HudTarget {
     actor.label.classList.toggle('mob', !!mob);
   }
 
-  private removeAnimal(id: number): void {
+  /** Slain creatures of the painted cast, lying where they fell for their fall clip (illustrated only). */
+  private fallen: { species: string; x: number; y: number; flip: number; at: number }[] = [];
+
+  private removeAnimal(id: number, slain = false): void {
     const a = this.animals.get(id);
     if (!a) return;
+    if (slain && this.skin && a.species && this.area.startsWith('saga:')) this.fallen.push({ species: a.species, x: a.x, y: a.y, flip: a.flip < 0 ? -1 : 1, at: this.t });
     a.lamp?.destroy();
     a.label.remove();
     this.animals.delete(id);
@@ -703,7 +709,7 @@ export class View implements HudTarget {
         break;
       case 'animal':
         if (c.animal) this.putAnimal(c.animal);
-        else this.removeAnimal(c.id);
+        else this.removeAnimal(c.id, true);
         break;
       case 'drop':
         if (c.drop) this.putDrop(c.drop);
@@ -716,9 +722,14 @@ export class View implements HudTarget {
         break;
       }
       case 'hit': {
-        if (this.skin && c.area === this.area && typeof c.on === 'string' && (c.kind === 'dmg' || c.kind === 'crit') && !prefs().calm) {
-          const actor = this.players.get(c.on);
-          if (actor) actor.hurtUntil = this.t + 0.18;
+        if (this.skin && c.area === this.area && (c.kind === 'dmg' || c.kind === 'crit') && !prefs().calm) {
+          if (typeof c.on === 'string') {
+            const actor = this.players.get(c.on);
+            if (actor) actor.hurtUntil = this.t + 0.18;
+          } else if (typeof c.on === 'number') {
+            const actor = this.animals.get(c.on);
+            if (actor) actor.hurtAt = this.t;
+          }
         }
         break;
       }
@@ -1548,7 +1559,7 @@ export class View implements HudTarget {
         const hop = this.hopOf(a);
         const k = 1 - hop / 8;
         drawSprite(small, a.x, a.y + 2, (size.w / 12) * small.w * k, small.h * k, 0, alpha(0.5 * k));
-        const s = this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm) ?? a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+        const s = this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt) ?? a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
         if (s) this.castShadow(s, a.x, a.y + 4 - hop, s.w, s.h, 0.75, s.h * 0.3, a.flip < 0 ? -1 : 1);
       }
     }
@@ -1560,6 +1571,17 @@ export class View implements HudTarget {
     // --- everything else, back to front ---
     const q = this.queue;
     if (this.area === 'farm') this.skin?.queueTown(q, world, t, prefs().calm);
+    // the painted fall of what was just slain, then it is gone
+    if (this.skin && this.fallen.length) {
+      this.fallen = this.fallen.filter((f) => {
+        const ms = (t - f.at) * 1000;
+        const s = this.skin!.creatureFall(f.species, prefs().calm ? 1e9 : ms);
+        if (!s || !inView(f.x - 40, f.y - 60, 80, 80)) return !!s;
+        const fade = Math.min(1, Math.max(0, 1 - (ms - 500) / 600));
+        q.push(f.y + 4, s, f.x, f.y + 4 - s.h / 2, s.w * f.flip, s.h, 0, alpha(fade));
+        return true;
+      });
+    }
     for (const ov of this.objects.values()) {
       if (ov.flat) continue;
       const s = ov.sprite;
@@ -1626,7 +1648,7 @@ export class View implements HudTarget {
       const an = world.animals[id];
       if (!an || !inView(a.x - 30, a.y - 64, 60, 74)) continue;
       const rider = isMount(an) ? Object.values(world.players).some((p) => p.riding === id) : false;
-      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm, a.hurtAt)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
       if (!s) continue;
       const hop = rider ? 0 : this.hopOf(a);
       // Stjärnmonster: one star is 15 % bigger, two stars 30 %
