@@ -3,6 +3,7 @@
 // get 27 runs per option. Every stop must pass the validator (6.3, rules 1-5 and 8; rule 4 walks the built hazards and bridges), and a
 // careful bot must get through a whole forced Surt run with no hero stuck. The attempt stats are printed for tuning.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { FULL_SWEEP } from './test-sweep.ts';
 import { DUNGEON_IDS, KITS, generateRun, type ChapterKit, type RunLevel } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
 import { devTerrain, rollLook, runTest } from './runmap.ts';
@@ -16,8 +17,9 @@ beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
 const SURT: ChapterKit = KITS.surt;
 const OPTIONS = [0, 1, 2] as const;
 /** Seeds 1-72 in chunks of three, so no test runs long: with the story and atmosphere from the seed, every terrain option meets all nine
- * story and atmosphere options eight times (all 27 roll combinations, 216 runs). */
-const CHUNKS = Array.from({ length: 24 }, (_, k) => [3 * k + 1, 3 * k + 2, 3 * k + 3]);
+ * story and atmosphere options eight times (all 27 roll combinations, 216 runs). On a pull request seeds 1-27, every combination once
+ * (see test-sweep.ts). */
+const CHUNKS = Array.from({ length: FULL_SWEEP ? 24 : 9 }, (_, k) => [3 * k + 1, 3 * k + 2, 3 * k + 3]);
 const lookOf = (seed: number, terrain: 0 | 1 | 2) => ({ terrain, story: (seed % 3) as 0 | 1 | 2, atmosphere: (Math.floor(seed / 3) % 3) as 0 | 1 | 2 });
 const stats = OPTIONS.map(() => ({ stops: 0, hazard: 0, bridged: 0, blockers: 0, terrainTries: 0, layoutAttempts: 0 }));
 

@@ -1,7 +1,7 @@
 // Runs: the generator, the data, every effect of every runa and node, the run's rules (the vote, sagafrön, the timer,
 // the wipe, joining, the companion, the sagaträd, the farm's objects, saves) and whole runs played by bot parties.
 import { baseKit } from './kits.ts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   classSpells,
   RUN_LEVEL_MEDEL,
@@ -131,6 +131,10 @@ import {
 } from './index.ts';
 import { makeParty, playRun, step, type Party } from './runplay.ts';
 import { GILLET } from './run.ts';
+import { freshRun } from './test-runcache.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 
 // (these tests pin a hero's exact numbers: nobody eats a dish here; fight3.test.ts has the dishes)
 GILLET.on = false;
@@ -2289,7 +2293,7 @@ describe('Lätt and the Sagoandan (DESIGN.md 4.5 and 5.3)', () => {
         const aff = plan.modifiers.filter((m) => AFFIX_IDS.includes(m));
         expect(aff.length, `level ${level} seed ${seed}`).toBe(RUN_LEVELS[level].affixes);
         expect(new Set(aff).size).toBe(aff.length);
-        expect(generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).modifiers).toEqual(plan.modifiers);
+        expect(freshRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).modifiers).toEqual(plan.modifiers);
       }
     }
     expect(new Set(Array.from({ length: 30 }, (_, i) => generateRun(i + 1, { boss: 'draug', level: 3, kit: baseKit('draug') }).modifiers[0])).size).toBeGreaterThan(2);

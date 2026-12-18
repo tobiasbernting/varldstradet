@@ -1,14 +1,14 @@
 {
   "_comment": [
-    "Seconds per shared test file, read from CI logs (PRs 123 and 124, 4-core runners).",
+    "Seconds per shared test file on a pull request (a quarter of the generator sweeps, see packages/shared/src/test-sweep.ts), from CI logs on 4-core runners; the trimmed files are estimates until refreshed.",
     "Refresh after a big change in test runtime: copy each file's time from the 'shared' jobs' logs. A file missing here counts as 30 s.",
-    "split: regular expressions on full test names (describe + test) that cut a slow file into parts for different shards, see .github/scripts/shared-shards.mjs. Tests that share state (a summary test that reads what earlier tests counted) must stay in one part: stopterrain splits by describe block, stoplayout by chapter."
+    "split: regular expressions on full test names (describe + test) that cut a slow file into parts for different shards, see .github/scripts/shared-shards.mjs. Tests that share state (a summary test that reads what earlier tests counted) must stay in one part: stopterrain splits by describe block, stopcheck by chapter (its attempts summary reads its own runs)."
   ],
   "times": {
     "src/features2d.test.ts": 0,
-    "src/fight.test.ts": 69,
-    "src/fight2.test.ts": 59,
-    "src/fight3.test.ts": 36,
+    "src/fight.test.ts": 20,
+    "src/fight2.test.ts": 20,
+    "src/fight3.test.ts": 12,
     "src/frostpilot.test.ts": 0,
     "src/frostrescue.test.ts": 6,
     "src/holme.test.ts": 0,
@@ -17,8 +17,8 @@
     "src/lastrun.test.ts": 2,
     "src/looks.test.ts": 0,
     "src/mobs.test.ts": 89,
-    "src/packcounts.test.ts": 156,
-    "src/paths.test.ts": 123,
+    "src/packcounts.test.ts": 52,
+    "src/paths.test.ts": 10,
     "src/petgear.test.ts": 0,
     "src/pets.test.ts": 16,
     "src/rootdoors.test.ts": 1,
@@ -30,34 +30,27 @@
     "src/run.skill.magiker.test.ts": 80,
     "src/run.skill.powers-and-gentle.test.ts": 109,
     "src/run.solo.test.ts": 69,
-    "src/run.test.ts": 193,
+    "src/run.test.ts": 100,
     "src/runlook.test.ts": 8,
     "src/runor.test.ts": 3,
     "src/runstart.test.ts": 1,
-    "src/runstops.test.ts": 51,
+    "src/runstops.test.ts": 20,
     "src/saga.test.ts": 4,
     "src/sim.test.ts": 0,
     "src/stopcheck.plans.test.ts": 330,
     "src/stopcheck.runs.test.ts": 121,
-    "src/stopcheck.test.ts": 715,
-    "src/stoplayout.test.ts": 850,
-    "src/stopterrain.test.ts": 570,
+    "src/stopcheck.test.ts": 180,
+    "src/stoplayout.test.ts": 150,
+    "src/stopterrain.test.ts": 390,
     "src/storyengine.test.ts": 74,
-    "src/survivor.test.ts": 25,
+    "src/survivor.test.ts": 21,
     "src/terrainengine.test.ts": 69,
     "src/terrainspecs.test.ts": 0,
     "src/tinget.test.ts": 0
   },
   "split": {
-    "src/stoplayout.test.ts": [
-      "\\b(draug|frost)\\b",
-      "\\b(surt|hel)\\b",
-      "\\b(dvarg|orm)\\b"
-    ],
     "src/stopcheck.test.ts": [
-      "\\b(draug|frost)\\b",
-      "\\b(surt|hel)\\b",
-      "\\b(dvarg|orm)\\b"
+      "\\b(draug|frost|surt|hel)\\b"
     ],
     "src/stopcheck.plans.test.ts": [
       "\\b(draug|frost|surt)\\b",
