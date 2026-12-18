@@ -1,8 +1,21 @@
-# Vem är du? · B — Hearth
+# Vem är du? · Hearth and the world beyond
 
-**Selected direction.** Use this revised roster for implementation. Each row shows the player as they entered their most recent run. One tap still chooses the player.
+![Animated concept showing the hearth, Tinget vid Asken and Frostjättens borg beside a fixed roster](world-cycle.gif)
 
-![Hearth with Alva as Magiker, Bo as Väktare, Liv as Helare and Ebbe as Krigare](hearth-roster.png)
+[Still reference](hearth-roster.png) · 18-second concept loop at 12 fps. Keep the wide rows from B and the last-run gear shown here. Only the scenery changes.
+
+## Motion handoff
+
+| Scene | Motion | World connection |
+| --- | --- | --- |
+| Vid härden | Flames bend, embers rise and snow passes the window next to the sleeping dog. | A quiet home before the journey. |
+| Tinget vid Asken | Leaves fall past the glowing trunk and fireflies wander between the roots. | The village where the party meets. |
+| Frostjättens borg | Snow crosses the towers at different speeds under a moving aurora. | A glimpse of the frost dungeon. |
+
+- Start at the hearth. The preview gives each scene six seconds including a short fade through dark blue on the scenery side. Try 12–18 seconds per scene in play so children have time to look around. The diamonds show position. Keep the location caption in Swedish.
+- Draw the backdrop on its own canvas behind the DOM, with a fixed pixel grid and nearest-neighbour scaling. Cache scenery and animate only local details. Keep particles clipped to the scene. The GIF is a review reference. Keep live player data, focus and hit areas independent of the animation.
+- Follow [calm screen](../../packages/client/src/a11y.ts) and [effects preferences](../../packages/client/src/fxprefs.ts). Calm freezes a fully lit scene and stops cycling. Reduced lowers particle counts. Off removes particles. Apply changes immediately, pause when hidden and stop drawing when the picker closes.
+- Check a transition with a row focused and the list scrolled. Neither focus nor scroll position should move. Check calm mode during a fade and confirm the scene never stays dark.
 
 ## Visual direction
 
