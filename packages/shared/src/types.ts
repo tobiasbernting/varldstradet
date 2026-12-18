@@ -73,10 +73,14 @@ export type Terrain =
   // Sagan om Världsträdet II (2026-10-31)
   | 'bifrost' // the rainbow bridge: pale glass tiles with faint rainbow bands
   // The town and the homes (DESIGN.md 7.5)
-  | 'void'; // Ginnungagap, the void the islets float in
+  | 'void' // Ginnungagap, the void the islets float in
+  // Terrain engine (plans/06-dungeon-layouts.md PR 4)
+  | 'chasm' // a crack in the floor nobody walks on; only bridges cross it
+  | 'bridge' // the deck of a bridge over lava, water or a chasm (walkable); which look it has is in the stop's `bridges` (SagaInstance)
+  | 'crust'; // Surts smedja: cooled crust over the floor (walkable)
 
 /** Ground nobody walks on or builds on: water and the like, cliffs, and the sky around the moon. */
-export const WALL_TERRAIN: ReadonlySet<Terrain> = new Set<Terrain>(['water', 'bog', 'lava', 'choco', 'rock', 'sandstone', 'basalt', 'space', 'void']);
+export const WALL_TERRAIN: ReadonlySet<Terrain> = new Set<Terrain>(['water', 'bog', 'lava', 'choco', 'rock', 'sandstone', 'basalt', 'space', 'void', 'chasm']);
 /** Cliffs (and the rock around a cave). */
 export const isCliff = (t: Terrain | undefined): boolean => t === 'rock' || t === 'sandstone' || t === 'basalt';
 

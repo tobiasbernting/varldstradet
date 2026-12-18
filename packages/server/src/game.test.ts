@@ -229,6 +229,18 @@ describe('the dev switch for later chapters', () => {
     on.h({ t: 'dev', a: 'unlock' });
     expect(on.g.world.players[on.p.id]!.saga!.cleared).toEqual(DUNGEON_IDS.slice(0, -1));
   });
+
+  it('`dev terrain` opens the chapters and answers with a toast', async () => {
+    const on = await mk(true);
+    on.h({ t: 'saga', a: 'class', cls: 'krigare' });
+    try {
+      on.h({ t: 'dev', a: 'terrain', id: 'surt-assjan' });
+      expect(on.g.world.players[on.p.id]!.saga!.cleared).toEqual(DUNGEON_IDS.slice(0, -1));
+      expect(JSON.stringify(on.link.msgs)).toContain('Glödande ässjan');
+    } finally {
+      on.h({ t: 'dev', a: 'terrain', id: 'off' });
+    }
+  });
 });
 
 describe('runs over the socket', () => {

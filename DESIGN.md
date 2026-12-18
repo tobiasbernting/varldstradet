@@ -132,6 +132,15 @@ rectangle, oval, octagon, cross, cave or gallery (`roomshape.ts`; a kit lists th
 A shaped room grows until it has the floor its rectangle would have had, and the halls keep today's floor (`MIN_HALL_FLOOR`) plus
 the landmark and decor. Torches and decor stand on the room's real edges.
 
+**Terrain.** A kit has three terrain options (`terrainspecs.ts`); the base kits have only `plain`, so no chapter shows terrain yet.
+The terrain engine (`terrainengine.ts`, wired in `stopterrain.ts`) puts an option on a laid-out stop from the terrain stream: hazard
+bands (lava, water, chasm) that run through the rooms they fit, with bridges at least three tiles wide wherever they cross a
+corridor or a room, pools, blockers (`blocker_*`, `vent_surt`, Frost's crystals, Hel's gravestones) and walkable patches (crust,
+ice, snow, sand, moss). Nothing blocking stands within two tiles of a mouth, a rune, the spawn or the gate, and every must-reach place
+keeps a three-wide way. A try that breaks a rule is made again from the next draw of the terrain stream (up to six), then from the
+next layout attempt; a band that no room of a stop can take is left out of that stop. Decor and torches keep three tiles from the
+terrain. The validator's rule 4 checks every bridge deck: clear, three wide, and landing on floor at both ends.
+
 **Landmark.** One blocking object of 4 × 4 tiles with its own light stands in the stop's main room (hall, else Vilosten or glade, else
 the last room of packs), never on a corridor mouth; the chapter's landmarks follow one another through the rows of a run.
 

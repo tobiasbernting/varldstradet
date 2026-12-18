@@ -9,7 +9,7 @@ import { mobSkins, mobVariant } from './mobs.ts';
 import { DUNGEONS, SAGA_BOSSES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
 import { mobRoleName } from './sv.ts';
 import { edgeTiles, inRoom } from './roomshape.ts';
-import { MAP_H, MAP_W, STANDARD_MAP, TILE, type AnimalState, type Terrain, type WorldState } from './types.ts';
+import { MAP_H, MAP_W, STANDARD_MAP, TILE, WALL_TERRAIN, type AnimalState, type Terrain, type WorldState } from './types.ts';
 
 /** What is outside the rooms: rock nobody walks on (the sea around the temple, the starry sky under Bifrost). */
 export const SOLID: Record<DungeonId, Terrain> = { draug: 'rock', frost: 'rock', surt: 'basalt', hel: 'rock', dvarg: 'rock', orm: 'water', alv: 'rock', fenrir: 'rock', loke: 'space' };
@@ -270,10 +270,16 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
   const isFloor = (x: number, y: number): boolean => inBounds(STANDARD_MAP, x, y) && floor[tileIndex(STANDARD_MAP, x, y)]! > 0;
   for (let k = 0; k < floor.length; k++) if (floor[k]) T[k] = roomOf[k]! >= 0 && def.rooms[roomOf[k]!]!.kind === 'boss' ? def.bossFloor : def.floor;
 
+  // The terrain engine's ground (a run's stop): hazards, the deck of every bridge, patches, and the blockers standing in the rooms.
+  const terr = def.terrain;
+  if (terr) for (const t of terr.tiles) T[tileIndex(STANDARD_MAP, t.x, t.y)] = t.terrain;
+  // (a river in the rock beside a bridge stays open: no wall stands on it)
+  const river = new Set(terr ? terr.tiles.filter((t) => WALL_TERRAIN.has(t.terrain)).map((t) => tileIndex(STANDARD_MAP, t.x, t.y)) : []);
+
   // Walls: every rock tile that touches the floor.
   for (let y = 0; y < MAP_H; y++)
     for (let x = 0; x < MAP_W; x++) {
-      if (isFloor(x, y)) continue;
+      if (isFloor(x, y) || river.has(tileIndex(STANDARD_MAP, x, y))) continue;
       let touch = false;
       for (let dy = -1; dy <= 1 && !touch; dy++) for (let dx = -1; dx <= 1; dx++) if (isFloor(x + dx, y + dy)) touch = true;
       if (!touch) continue;
@@ -306,6 +312,9 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
     mobHeals: 0,
   };
   world.saga = inst;
+  if (terr?.bridges.length) inst.bridges = terr.bridges.map((b) => ({ ...b }));
+  // (a blocker is an object that blocks, so the decor, the torches and the packs, which look for free tiles, keep clear of it)
+  if (terr) for (const b of terr.blockers) addObject(world, b.kind, b.x, b.y, { variant: (b.x * 7 + b.y * 13) % 2 });
 
   /** Closes corridor `li` with a gate where it meets room `ri`. */
   const gateAt = (li: number, ri: number, into: { x: number; y: number }[]): void => {
@@ -342,7 +351,18 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       }
     return false;
   };
-  const free = (x: number, y: number): boolean => isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined;
+  // The terrain engine measured its paths without the decor and the torches, which stand along the walls: they keep three tiles from its
+  // hazards, bridges and blockers, so they never narrow a way between a wall and the terrain.
+  const nearTerrain = new Uint8Array(MAP_W * MAP_H);
+  if (terr) {
+    const mark = (x0: number, y0: number, w: number, h: number) => {
+      for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (inBounds(STANDARD_MAP, x, y)) nearTerrain[tileIndex(STANDARD_MAP, x, y)] = 1;
+    };
+    for (const t of terr.tiles) if (WALL_TERRAIN.has(t.terrain) || t.terrain === 'bridge') mark(t.x, t.y, 1, 1);
+    for (const b of terr.blockers) mark(b.x, b.y, b.w, b.h);
+  }
+  const free = (x: number, y: number): boolean =>
+    isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined && !WALL_TERRAIN.has(T[tileIndex(STANDARD_MAP, x, y)]!) && T[tileIndex(STANDARD_MAP, x, y)] !== 'bridge' && !nearTerrain[tileIndex(STANDARD_MAP, x, y)];
   const px = (t: number): number => t * TILE + TILE / 2;
 
   def.rooms.forEach((r, ri) => {

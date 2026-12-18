@@ -27,6 +27,7 @@ import {
   devSagaBest,
   devHeroLevel,
   devUnlockChapters,
+  devTerrain,
   equipGear,
   shownHeld,
   drinkPotion,
@@ -571,6 +572,8 @@ export class Game {
         else if (msg.a === 'petgear') changes = devPetGear(this.world, pid, Number(msg.tier ?? 5), typeof msg.set === 'string' ? msg.set : undefined);
         else if (msg.a === 'looks') changes = devGrantLooks(me, typeof msg.set === 'string' ? msg.set : undefined, Number(msg.tier ?? 5), msg.ways !== false, true, typeof msg.cls === 'string' ? msg.cls : undefined);
         else if (msg.a === 'level') changes = devHeroLevel(this.world, pid, Number(msg.n));
+        // (forcing a chapter's terrain also opens every chapter, so its run can be started at once)
+        else if (msg.a === 'terrain') changes = [...devUnlockChapters(this.world, pid), ...devTerrain(pid, String(msg.id ?? ''))];
         else if (msg.a === 'sagaBest') changes = devSagaBest(this.world, pid, String(msg.id ?? ''), Number(msg.ms));
         break;
       case 'voice':
