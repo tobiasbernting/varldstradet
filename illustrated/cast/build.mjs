@@ -1,10 +1,16 @@
 // Node 24, ImageMagick 6. Only writes the art package.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { ANIMALS, CLASSES, NPCS } from '../../packages/shared/src/index.ts';
+import { ANIMALS, NPCS } from '../../packages/shared/src/data.ts';
+import { CLASSES } from '../../packages/shared/src/saga.ts';
+import { extend } from './extend.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+if (process.argv.includes('--update')) {
+  extend(JSON.parse(readFileSync('sheets/index.json')));
+  process.exit(0);
+}
 if (!existsSync('source'))
   throw Error(
     'Extract varldstradet-cast-masters-v1.zip into illustrated/cast before rebuilding. See README.md.',
@@ -12,7 +18,8 @@ if (!existsSync('source'))
 mkdirSync('sheets', { recursive: true });
 const groups = JSON.parse(readFileSync('roster.json'));
 const animalIds = Object.values(groups).flatMap(Object.keys);
-assert.deepEqual(animalIds.sort(), Object.keys(ANIMALS).sort());
+assert.deepEqual(animalIds.sort(), [...new Set([...Object.keys(ANIMALS), 'bunden_vandrare'])].sort());
+delete groups.wanderer;
 groups.village = { farmer: 'Liv', bard: 'Tor', boy: 'Olle', sheep: 'sheep', hen: 'hen', goat: 'goat' };
 const convert = (...args) => execFileSync('convert', args, { maxBuffer: 16 << 20 });
 const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
@@ -208,5 +215,5 @@ for (const [id, { kind, views }] of Object.entries(cast)) {
     }
   }
 }
-writeFileSync('sheets/index.json', JSON.stringify({ version: 1, clips, cast }, null, 2) + '\n');
+extend({ version: 1, clips, cast });
 console.log(Object.keys(cast).length, 'actors');
