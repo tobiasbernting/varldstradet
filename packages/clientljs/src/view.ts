@@ -66,7 +66,7 @@ import { prefs } from '@v1/a11y.ts';
 import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { setHuginView } from '@v1/ui/hugin.ts';
-import { attackTarget, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
+import { attackTarget, isSagaMonster, levelOf, sagaMarker, sagaSpeed, titleOf, toggleMark } from '@v1/saga.ts';
 import { KIND_COLOR, KIND_ICON, myRun, runClient } from '@v1/run.ts';
 import { portraitUrl } from '@art/textures.ts';
 import type { HudTarget } from '@v1/ui/hud.ts';
@@ -924,6 +924,8 @@ export class View implements HudTarget {
     const boost = me.boostUntil !== undefined && me.boostUntil > serverNow() ? BOOST_SPEED_MUL : 1;
     // (Gillet: the dish Rökt fisk makes the hero faster for the whole run; the server allows the same and no more)
     stepPlayer(world, me, dx, dy, dtMs, (me.riding !== undefined ? rideSpeedMul(world, me) : running ? 1.7 : 1) * boost * sagaMul * (1 + (me.runSpeed ?? 0)));
+    // personal space in a dungeon: a hero standing still on a friend or a monster shuffles a step aside
+    if (this.saga && dx === 0 && dy === 0 && sagaMul > 0 && me.riding === undefined && !this.uiOpen) this.makeRoom(me, dtMs);
     if (me.moving || this.wasMoving) this.sendMove(!me.moving && this.wasMoving);
     this.wasMoving = me.moving;
 
@@ -1080,6 +1082,31 @@ export class View implements HudTarget {
   }
 
   /** 0..1: how close the player stands to a burning torch or stove (for its crackle). */
+  /** Shuffles my hero out from on top of a friend (14 px apart) or a monster (12 px), slowly and still facing the same way. */
+  private makeRoom(me: PlayerState, dtMs: number): void {
+    const world = this.world;
+    if (!world) return;
+    let px = 0;
+    let py = 0;
+    const away = (x: number, y: number, want: number, salt: number): void => {
+      const dx = me.x - x;
+      const dy = me.y - y;
+      const d = Math.hypot(dx, dy);
+      if (d >= want) return;
+      // (on the very same spot: each hero its own way out)
+      const ang = salt * 2.4;
+      px += (d < 0.01 ? Math.cos(ang) : dx / d) * (want - d);
+      py += (d < 0.01 ? Math.sin(ang) : dy / d) * (want - d);
+    };
+    for (const [id, a] of this.players) if (id !== me.id) away(a.x, a.y, 14, me.id.charCodeAt(me.id.length - 1));
+    for (const [id, a] of this.animals) if (isSagaMonster(world.animals[id])) away(a.x, a.y, 12, id);
+    // (a pixel or two is not worth a step; that keeps a hero from twitching at the edge)
+    if (Math.hypot(px, py) < 1.5) return;
+    const facing = me.facing;
+    stepPlayer(world, me, px, py, dtMs, 0.35);
+    me.facing = facing;
+  }
+
   private nearFire(me: PlayerState): number {
     let best = 0;
     for (const ov of this.objects.values()) {

@@ -1421,6 +1421,11 @@ button.pick {
     opacity: 0;
   }
 }
+.label.saga-fct.quiet {
+  font-size: max(calc(var(--fs) * 0.85), calc(3.6 * var(--u) * var(--txt)));
+  opacity: 0.85;
+  animation-duration: 0.9s;
+}
 .label.saga-fct.me {
   font-size: max(var(--fs), calc(6 * var(--u) * var(--txt)));
   color: #ff3a2a;

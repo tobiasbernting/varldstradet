@@ -59,6 +59,7 @@ import {
   type RunEffect,
   type RunLevel,
   type SagaMob,
+  MOB_SPACE,
 } from './index.ts';
 import { makeParty } from './runplay.ts';
 import { GILLET } from './run.ts';
@@ -1025,5 +1026,28 @@ describe('what the clients are told', () => {
     expect(T.sagaTargetHint).toContain('Tab');
     expect(T.sagaTargetHintTouch).toContain('Tryck på ett monster');
     expect(T.sagaTargetHintPad).toContain('styrkorset');
+  });
+});
+
+describe('personal space: a pack stands round its hero, not in one pile', () => {
+  it('four monsters on the very same spot spread out round the hero they fight and all stay in reach', () => {
+    const l = lab(['krigare']);
+    l.mute();
+    const ms = [0, 1, 2, 3].map(() => l.place('fladdermoss', 1));
+    l.go(3000);
+    const at = ms.map((m) => l.area.animals[m.id]!);
+    for (let i = 0; i < at.length; i++)
+      for (let j = i + 1; j < at.length; j++) expect(Math.hypot(at[i]!.x - at[j]!.x, at[i]!.y - at[j]!.y)).toBeGreaterThan(MOB_SPACE * 0.85);
+    for (const a of at) expect(Math.hypot(a.x - l.p.x, a.y - l.p.y) / TILE).toBeLessThanOrEqual(1.5);
+  });
+
+  it('a blow on a monster says who struck it, so each screen can show only its own hero\'s numbers', () => {
+    const l = lab(['krigare']);
+    l.mute();
+    const m = l.place('fladdermoss', 1);
+    const out = press(l, CLASSES.krigare.spells[0]!, m.id, 1);
+    const hits = out.filter((c) => c.t === 'hit' && c.on === m.id);
+    expect(hits.length).toBeGreaterThan(0);
+    for (const c of hits) expect(c.t === 'hit' && c.from).toBe(l.p.id);
   });
 });

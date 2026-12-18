@@ -24,7 +24,10 @@ export interface Prefs {
   hugin: boolean;
   /** HUD size; null until the player chooses (then it follows the screen: see defaultHud). */
   hud: HudSize | null;
+  /** Siffror: which damage and healing numbers float up in a fight: only those about your own hero, everyone's, or none. */
+  nums: NumbersSetting;
 }
+export type NumbersSetting = 'mine' | 'all' | 'off';
 export const TEXT_SCALE: Record<TextSize, number> = { normal: 1, large: 1.25, xlarge: 1.5 };
 /** What the HUD's size is until the player chooses: small on a phone held sideways or a small window, big only on a big touch screen, else normal. */
 export function defaultHud(): HudSize {
@@ -50,7 +53,7 @@ const systemCalm = (): boolean => {
     return false;
   }
 };
-const defaults = (): Prefs => ({ text: 'normal', contrast: false, calm: systemCalm(), shake: true, cb: false, hold: 450, left: false, read: false, hugin: true, hud: null });
+const defaults = (): Prefs => ({ text: 'normal', contrast: false, calm: systemCalm(), shake: true, cb: false, hold: 450, left: false, read: false, hugin: true, hud: null, nums: 'mine' });
 
 let cur: Prefs | null = null;
 
@@ -63,6 +66,7 @@ function load(): Prefs {
       if (o.text === 'normal' || o.text === 'large' || o.text === 'xlarge') p.text = o.text;
       for (const k of ['contrast', 'calm', 'shake', 'cb', 'left', 'read', 'hugin'] as const) if (typeof o[k] === 'boolean') p[k] = o[k]!;
       if (o.hud === 'small' || o.hud === 'normal' || o.hud === 'large') p.hud = o.hud;
+      if (o.nums === 'mine' || o.nums === 'all' || o.nums === 'off') p.nums = o.nums;
       if (typeof o.hold === 'number' && o.hold >= 200 && o.hold <= 1500) p.hold = o.hold;
     }
   } catch {
