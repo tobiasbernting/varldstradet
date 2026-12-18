@@ -1297,3 +1297,18 @@ body.touch .round.pet-btn i {
 .hall-row.none span {
   opacity: 0.5;
 }
+
+/* Painted pictures (illustrated art, ui/painted.ts) are smooth paintings, not pixel art */
+img.painted,
+img[src^='data:image/webp'],
+.painted-stage canvas {
+  image-rendering: auto !important;
+}
+.painted-stage {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+}

@@ -547,6 +547,14 @@
   object-fit: contain;
   margin-bottom: 8px;
 }
+.dress-stage .painted-stage {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 8px;
+}
+.dress-stage .painted-stage canvas {
+  height: 280px !important;
+}
 .dress-stage .platform {
   position: absolute;
   bottom: 0;
@@ -651,8 +659,9 @@
   .dress-side {
     grid-template-columns: 88px;
   }
-  .dress-stage .hero {
-    height: 240px;
+  .dress-stage .hero,
+  .dress-stage .painted-stage canvas {
+    height: 240px !important;
   }
   .dress-stage {
     height: 260px;

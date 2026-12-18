@@ -6,6 +6,7 @@ import { spellPicture } from './spellpicture.ts';
 // banners (with fireworks for a beaten boss), the loot window, and what happens while you are fallen or frozen.
 // Out in the world with hero mode on, the spell bar and your frame (hearts for health) and your target's come along,
 // and the gear window puts a weapon, an offhand and an amulet on the hero.
+import { heroPortraitUrl, npcPortraitUrl, paintedArt } from './painted.ts';
 import {
   RUN_T,
   LOG_T,
@@ -92,7 +93,7 @@ import {
   RUN_LEVELS,
   HOLME_T,
 } from '@varldstradet/shared';
-import { getArt, portraitUrl } from '@art/textures.ts';
+import { getArt } from '@art/textures.ts';
 import { drawAnimal } from '@art/animals.ts';
 import { net } from '../net.ts';
 import {
@@ -299,8 +300,15 @@ function hasIcon(id: string): boolean {
   }
   return ok;
 }
+/** A class's face on Kämpastenen's buttons: its painting when the painted art is on, else its emoji. */
+function clsFace(id: string, emoji: string): HTMLElement {
+  const url = paintedArt()?.still(id, 64, 88);
+  return url ? h('img', { class: 'em painted', src: url, alt: '', draggable: 'false' }) : h('span', { class: 'em' }, emoji);
+}
 /** An item's picture for the HTML windows (an emoji while it has none yet). */
 export const itemIcon = (id: string, fallback?: string): HTMLElement => {
+  const painted = paintedArt()?.item(id);
+  if (painted) return h('img', { class: 'painted', src: painted, alt: '', draggable: 'false' });
   const url = getArt().iconUrl[id];
   return url && hasIcon(id) ? h('img', { src: url, alt: '', draggable: 'false' }) : h('span', { class: 'em' }, fallback ?? KIND_EMOJI[sagaItem(id)?.kind ?? ''] ?? '🎁');
 };
@@ -1506,7 +1514,7 @@ export class SagaUi {
     const tabs = h('div', { class: 'saga-classes' });
     for (const id of CLASS_IDS) {
       const c = CLASSES[id];
-      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}`, 'aria-pressed': String(id === pick) }, h('span', { class: 'em' }, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
+      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}`, 'aria-pressed': String(id === pick) }, clsFace(id, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
       onTap(b, () => {
         this.pickCls = id;
         SFX.talk();
@@ -1535,7 +1543,10 @@ export class SagaUi {
       }
     });
     const top = h('div', { class: 'top' }, h('span', { class: 'em' }, c.emoji), h('div', null, h('b', null, c.name), h('div', { class: 'tags' }, h('span', { class: 'role' }, c.roleName), h('span', null, `❤️ ${fmt(T.sagaHealth, { hp: c.hp })}`))));
-    const card = h('div', { class: 'saga-classcard' }, top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells);
+    // with the painted art the class stands beside its card, alive (tap to turn it)
+    const live = paintedArt()?.stage(pick, 220, [], c.name);
+    const text = [top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells];
+    const card = live ? h('div', { class: 'saga-classcard with-hero' }, h('div', { class: 'cc-hero' }, live), h('div', { class: 'cc-text' }, ...text)) : h('div', { class: 'saga-classcard' }, ...text);
     panel.append(h('div', { class: 'q-act' }, choose));
     body.append(vars(card, { '--c': c.color }));
   }
@@ -1569,7 +1580,7 @@ export class SagaUi {
     const prog = readProgress(me);
     const npc = NPCS[VOLVA_ID]!;
     const ch = SAGA_CHAPTERS[prog.chapter];
-    const portrait = h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) });
+    const portrait = h('img', { class: 'portrait', src: npcPortraitUrl(npc, 4) });
     if (!ch) {
       body.append(h('div', { class: 'npc-talk' }, portrait, h('div', { class: 'bubble-text' }, T.sagaAllDone)));
       return;
@@ -1692,12 +1703,13 @@ export class SagaUi {
         const mobs = h('div', { class: 'mobs' });
         for (const sp of dungeonSpecies(id)) {
           const px = drawAnimal(sp, 0, false, false, mobVariant(0, !!d.illusions));
+          const paintedMob = paintedArt()?.still(sp, px.w * 2, px.h * 2, 'right');
           const kind = MOB_ARCHETYPE[sp];
           mobs.append(
             h(
               'div',
               { class: 'mob' },
-              h('span', { class: 'pic' }, h('img', { src: px.dataUrl(), alt: '', draggable: 'false', style: { width: `${px.w * 2}px`, height: `${px.h * 2}px` } })),
+              h('span', { class: 'pic' }, h('img', { class: paintedMob ? 'painted' : '', src: paintedMob ?? px.dataUrl(), alt: '', draggable: 'false', style: { width: `${px.w * 2}px`, height: `${px.h * 2}px` } })),
               h('span', { class: 'what' }, h('b', null, SPECIES_NAMES[sp] ?? sp), kind ? h('span', { class: 'kind' }, ` · ${MOB_T.archetype[kind]}`) : null, h('br'), MOB_TEXT[sp] ?? ''),
             ),
           );
@@ -1790,7 +1802,7 @@ export class SagaUi {
       const row = h(
         'div',
         { class: `row${p.online ? '' : ' off'}` },
-        h('img', { class: 'face', src: portraitUrl(p.appearance, p.outfit, 2) }),
+        h('img', { class: 'face', src: heroPortraitUrl(p, 2) }),
         h('span', { class: 'name' }, `${c ? `${c.emoji} ` : ''}${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`, title ? h('span', { class: 'ttl' }, ` <${title}>`) : null, h('br'), h('span', { class: 'need' }, where)),
       );
       rows.append(row);

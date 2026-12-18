@@ -1,9 +1,9 @@
 // The Köpman's window and the Händelse window of a run (DESIGN.md 3.4 and 2.5), next to ui/run.ts so that file stays what it was.
 // Every ware is a card with a picture, a name, one sentence and a price in silver coins; a price is never only a colour (a card you cannot
 // afford says so in words); a Händelse is a story and two or three big choices, everyone votes, nobody is punished for a choice.
+import { heroPortraitUrl } from './painted.ts';
 import { FIGHT_UI, seedsFromSilver, SHOP_PRICE } from '@varldstradet/shared';
 import { EVENT_CHOICES, EVENT_TEXT, RUN_T, RUN_UI, canSharpen, eventDef, fmt, type RunSnap } from '@varldstradet/shared';
-import { portraitUrl } from '@art/textures.ts';
 import { client } from '../state.ts';
 import { clear, h } from './dom.ts';
 import { artFrame, numText, runaCard, type PickHost, type RunaCardOpts } from './runpick.ts';
@@ -210,7 +210,7 @@ export function renderEventWindow(host: PickHost, body: HTMLElement, run: RunSna
     const player = client.world?.players[run.finder];
     const name = names.get(run.finder);
     if (name) body.append(h('div', { class: 'purse-line' },
-      player ? h('img', { src: portraitUrl(player.appearance, player.outfit, 3), alt: '', style: { height: '36px', verticalAlign: 'middle' } }) : '🧭',
+      player ? h('img', { src: heroPortraitUrl(player, 3), alt: '', style: { height: '36px', verticalAlign: 'middle' } }) : '🧭',
       fmt(RUN_UI.eventFinder, { name })));
   }
   const mine = ev.votes[me];
