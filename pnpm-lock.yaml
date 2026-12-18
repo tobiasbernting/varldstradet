@@ -180,6 +180,10 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/art-illustrated: {}
+
+  packages/art-pipeline: {}
+
   packages/client:
     dependencies:
       '@varldstradet/shared':

@@ -1,3 +1,4 @@
+import { loadCrypt } from './crypt';
 import './style.css';
 import { CLASSES, SPELLS, TILE, isSolidForPlayer, classSpells, type ClassId } from '@varldstradet/shared';
 import { chapter, type Chapter } from './chapter';
@@ -70,6 +71,7 @@ function menu(title: string, body: string, choices: Choice[] = [], required = fa
   if (!dialog.open) dialog.showModal();
 }
 function travel(to: Place, x: number, y: number) {
+  route = [];
   place = to;
   player.x = x;
   player.y = y;
@@ -80,20 +82,37 @@ function travel(to: Place, x: number, y: number) {
   if (to !== 'crypt') fight = undefined;
   hud();
 }
-function start() {
-  fight = chapter(player.cls);
-  wave = 0;
-  fight.wave(wave);
-  travel('crypt', 12, 15);
+const query = new URLSearchParams(location.search);
+let seed = 3;
+let route: { x: number; y: number }[] = [];
+function enter(index: number) {
+  const old = fight;
+  wave = index;
+  fight = chapter(player.cls, seed, index);
+  if (old && index === 2) fight.inst.run!.buffs[fight.p.id] = old.inst.run!.buffs[old.p.id]!;
+  travel('crypt', fight.p.x / TILE, fight.p.y / TILE);
+}
+async function start() {
+  try {
+    await loadCrypt();
+  } catch {
+    menu('Draugrkryptan', 'Kunde inte läsa in bilderna.', [['Försök igen', start]]);
+    return;
+  }
+  seed = query.has('seed') ? Number(query.get('seed')) >>> 0 : crypto.getRandomValues(new Uint32Array(1))[0]! >>> 1;
+  enter(0);
 }
 function next() {
+  enter(wave + 1);
+}
+function walk(to?: { x: number; y: number }) {
   if (!fight) return;
-  fight.wave(++wave);
-  travel('crypt', 12, 15);
+  route = fight.path(to);
+  goal = route.shift();
 }
 function finish() {
   if (!fight || dialog.open) return;
-  if (wave === 0) menu('Portvakten', 'Längre in väntar en sjödraug och en bågskytt.', [['Gå vidare', next]], true);
+  if (wave === 0) menu('Portvakten', 'Porten är öppen. Nästa gravkammare väntar.', [['Gå vidare', next]], true);
   else if (wave === 1)
     menu(
       'Välj en runa',
@@ -307,7 +326,7 @@ function act(id?: string) {
     default:
       menu(
         'Sagan om Världsträdet',
-        'Gå med WASD, piltangenter eller tryck på marken. Tryck på ett föremål eller använd E nära det.\n\nI strid väljer du mål med Tab. Mellanslag anfaller, 1 använder kraft, 2–4 är förmågor och 5 är läkande dryck. Spelet pausas här.',
+        'Gå med WASD, piltangenter eller tryck på marken. Tryck på ett föremål eller använd E nära det.\n\nF visar vägen till nästa fiende. I strid väljer du mål med Tab. Mellanslag anfaller, 1 använder kraft, 2–4 är förmågor och 5 är läkande dryck. Spelet pausas här.',
         fight
           ? [['Avbryt färden', () => travel('town', 32.5, 24)]]
           : [
@@ -338,6 +357,7 @@ function hud() {
       const sp = SPELLS[id]!;
       button(bar, i ? sp.name : 'Slå', () => fight?.use(i), i ? String(i) : '␣').title = sp.text;
     });
+    button(bar, 'Sök fiende', () => walk(), 'F');
     button(bar, 'Dryck', () => fight?.use(5), '5');
   } else {
     button(bar, 'Hjälte', () => act('class'), 'H');
@@ -373,7 +393,7 @@ function updateHud() {
     : fight
       ? f?.down
         ? 'Du föll'
-        : paint.message || (!fight.inst.inFight ? 'Gå fram eller välj en fiende' : '')
+        : paint.message || (!fight.inst.inFight ? 'F  ·  Sök fiende' : '')
       : near?.label
         ? 'E  ·  ' + near.label
         : apples === 'basket' && !fight
@@ -398,6 +418,7 @@ window.onkeydown = (e) => {
   if (k === 'escape' || k === '?') act();
   else if (k === 'l' && !fight) act('sky');
   else if (fight) {
+    if (k === 'f') walk();
     if (k === 'tab') {
       const ids = Object.keys(fight.inst.mobs).map(Number);
       fight.use(0, ids[(ids.indexOf(fight.hero.target ?? -1) + 1) % ids.length]);
@@ -416,15 +437,14 @@ canvas.onpointerdown = (e) => {
       if (Math.abs(x - a.x / TILE) < 1.1 && y < a.y / TILE + 0.4 && y > a.y / TILE - 3.5) {
         fight.use(0, m.id);
         const target = { x: a.x / TILE, y: a.y / TILE };
+        route = [];
         goal = undefined;
-        if (distance(target) > SPELLS[CLASSES[player.cls].auto]!.range) {
-          const d = distance(target);
-          goal = { x: target.x + (player.x - target.x) / d, y: target.y + (player.y - target.y) / d };
-        }
+        if (distance(target) > SPELLS[CLASSES[player.cls].auto]!.range) walk(target);
         return;
       }
     }
   }
+  if (fight) return walk({ x, y });
   if (place === 'interior' && y < 7) {
     act(x < 12 ? 'hall' : 'gear');
     return;
@@ -440,13 +460,16 @@ canvas.onpointerdown = (e) => {
 function move(dt: number) {
   let dx = +(keys.has('d') || keys.has('arrowright')) - +(keys.has('a') || keys.has('arrowleft'));
   let dy = +(keys.has('s') || keys.has('arrowdown')) - +(keys.has('w') || keys.has('arrowup'));
-  if (dx || dy) goal = undefined;
-  if (goal && distance(goal) < 0.15) goal = undefined;
+  if (dx || dy) {
+    goal = undefined;
+    route = [];
+  }
+  if (goal && distance(goal) < 0.15) goal = route.shift();
   if (goal) {
     dx = goal.x - player.x;
     dy = goal.y - player.y;
   }
-  const speed = (dt * 6) / (Math.hypot(dx, dy) || 1);
+  const speed = Math.min(goal ? 1 : Infinity, (dt * 6) / (Math.hypot(dx, dy) || 1));
   const world = fight?.area ?? (place === 'town' ? town : holme);
   const free = (x: number, y: number) =>
     place === 'interior'
@@ -474,8 +497,8 @@ function move(dt: number) {
       fight.step();
       acc -= 0.05;
     }
-    player.x = Math.max(2.1, Math.min(21.9, fight.p.x / TILE));
-    player.y = Math.max(7.1, Math.min(17.9, fight.p.y / TILE));
+    player.x = fight.p.x / TILE;
+    player.y = fight.p.y / TILE;
     paint.events(fight);
     if (fight.hero.down !== undefined)
       menu(
@@ -485,18 +508,14 @@ function move(dt: number) {
           [
             'Försök igen',
             () => {
-              const old = fight!;
-              fight = chapter(player.cls);
-              fight.inst.run!.buffs[fight.p.id] = old.inst.run!.buffs[old.p.id]!;
-              fight.wave(wave);
-              travel('crypt', 12, 15);
+              enter(wave);
             },
           ],
           ['Till Tinget', () => travel('town', 32.5, 24)],
         ],
         true,
       );
-    else if (!Object.keys(fight.inst.mobs).length || fight.inst.bossDown) finish();
+    else if (fight.cleared()) finish();
   } else {
     near = scene[place].filter((s) => s.action && distance(s) < 3.3).sort((a, b) => distance(a) - distance(b))[0];
     if (place === 'interior' && player.y > 16.8) travel('holme', 24, 36);

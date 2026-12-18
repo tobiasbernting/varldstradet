@@ -96,7 +96,7 @@ export const X = 48,
 export const images: Record<string, HTMLImageElement> = {};
 export async function load() {
   await Promise.all(
-    ['village', 'locals', 'mage', 'sky', 'interior', 'actors', 'gear', 'props', 'houses', 'holme', 'town', 'crypt'].map(
+    ['village', 'locals', 'mage', 'sky', 'interior', 'actors', 'gear', 'props', 'houses', 'holme', 'town'].map(
       async (id) => {
         const img = new Image();
         img.src = '/saga/' + id + '.webp';

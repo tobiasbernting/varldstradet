@@ -1,3 +1,4 @@
+import { Crypt } from './crypt';
 import { TILE, SAGA_BOSSES, SPELLS, type ClassId, type SagaZone } from '@varldstradet/shared';
 import { X, Y, draw, images, terrain, town, holme, type Art, type Place, type Sprite } from './world';
 import { Atmosphere } from './atmosphere';
@@ -31,6 +32,7 @@ const sockets: Partial<Record<Art, number[]>> = {
   down: [28, -7, 11],
 };
 export class Painter {
+  crypt?: Crypt;
   readonly atmosphere = new Atmosphere();
   c: CanvasRenderingContext2D;
   maps = { town: terrain(town), holme: terrain(holme) };
@@ -228,17 +230,23 @@ export class Painter {
     this.t = t;
     if (t > this.until) this.message = '';
     const room = place === 'crypt' || place === 'interior';
-    const scale = (this.scale = room ? Math.min(W / 1152, H / 720) : Math.max(0.63, Math.min(W / 1230, H / 765)));
-    this.cx = W / 2 - (room ? 12 : p.x) * X * scale;
-    this.cy = H * (room ? 0.5 : 0.6) - (room ? 10 : p.y) * Y * scale;
+    if (f && this.crypt?.fight !== f) this.crypt = new Crypt(f);
+    if (!f) this.crypt = undefined;
+    const dungeon = this.crypt;
+    const fixed = place === 'interior';
+    const scale = (this.scale = fixed
+      ? Math.min(W / 1152, H / 720)
+      : Math.max(0.63, Math.min(W / 1230, H / 765)) * (f ? 0.9 : 1));
+    this.cx = W / 2 - (fixed ? 12 : p.x) * X * scale;
+    this.cy = H * (fixed ? 0.5 : 0.6) - (fixed ? 10 : p.y) * Y * scale;
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (room) {
       c.fillStyle = '#101825';
       c.fillRect(0, 0, W, H);
     } else c.drawImage(images.sky!, -p.x * 2, -p.y * 2, W + 140, H + 140);
     c.setTransform(scale, 0, 0, scale, this.cx, this.cy);
-    if (room) c.drawImage(images[place]!, 0, 0, 1152, 720);
-    else {
+    if (place === 'interior') c.drawImage(images[place]!, 0, 0, 1152, 720);
+    else if (place !== 'crypt') {
       const map = this.maps[place];
       const sx = -this.cx / scale,
         sy = -this.cy / scale;
@@ -247,6 +255,7 @@ export class Painter {
     const env = this.atmosphere,
       reduce = !env.animated;
     env.begin(t, place, p.x * X, p.y * Y);
+    dungeon?.terrain(c, env, p.x, p.y);
     this.effects = this.effects.filter((e) => t - e.start < 0.8);
     if (f && !reduce)
       for (const e of this.effects) {
@@ -287,6 +296,15 @@ export class Painter {
         },
       });
     }
+    if (dungeon)
+      for (const obj of dungeon.props) {
+        if (obj.kind === 'saga_gate' && f?.inst.gateOpen) continue;
+        if (Math.abs(obj.x - p.x) > 20 || Math.abs(obj.y - p.y) > 18) continue;
+        add(obj.x, obj.y, obj.h, () => {
+          if (obj.y > p.y && obj.y - p.y < obj.h / Y && Math.abs(obj.x - p.x) < 1.25) c.globalAlpha = 0.35;
+          dungeon.draw(c, obj, 0, 0);
+        });
+      }
     const motion = reduce ? 0 : t;
     for (const s of scene) {
       if (Math.abs(s.x - p.x) * X > W / scale / 2 + s.h || Math.abs(s.y - p.y) * Y > (H / scale) * 0.65 + s.h) continue;
@@ -361,7 +379,11 @@ export class Painter {
           if (overlap) c.globalAlpha = 0.48;
           c.scale(x > p.x ? -1 : 1, 1);
           c.rotate(m.cast ? -0.15 : a.moving ? 0.08 * Math.sin(motion * 13) : m.atkAt - f.party.now < 220 ? 0.14 : 0);
-          draw(c, art, 0, 0, h + Math.sin(motion * 4) * 2);
+          if (dungeon?.pixel) dungeon.actor(c, m.species, h, Math.floor(motion * 5) % 2);
+          else if (m.species === 'gravljus') {
+            this.glow(0, -38, 55, '#54ffff');
+            dungeon!.draw(c, { id: 'lamp.ice', w: 63, h: 63, x, y, raised: true }, 0, -12 + Math.sin(motion * 3) * 6);
+          } else draw(c, m.species === 'fladdermoss' ? 'korp' : art, 0, 0, h + Math.sin(motion * 4) * 2);
           c.restore();
           labels.push(() => {
             c.save();
@@ -393,7 +415,10 @@ export class Painter {
     add(p.x, p.y, 100, () => {
       this.glow(0, -35, 84, '#ffef9766');
       c.save();
-      this.actor(p, f);
+      if (dungeon?.pixel) {
+        if (p.left) c.scale(-1, 1);
+        dungeon.actor(c, 'hero', 100, p.moving ? Math.floor(motion * 8) % 4 : 0);
+      } else this.actor(p, f);
       c.restore();
       if (f) {
         const hero = f.hero,
@@ -426,5 +451,6 @@ export class Painter {
     shade.addColorStop(1, '#0e122c77');
     c.fillStyle = shade;
     c.fillRect(0, 0, W, H);
+    dungeon?.minimap(c);
   }
 }

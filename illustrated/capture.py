@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1366, "height": 768})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto("http://127.0.0.1:5180/illustrated.html")
+    page.goto("http://127.0.0.1:5180/illustrated.html?seed=3&art=illustrated")
     page.wait_for_selector('#bar button')
     def shot(name):
         page.wait_for_timeout(200)
@@ -87,17 +87,19 @@ with sync_playwright() as pw:
     click('Magiker')
     press('e')
     click('Starta färden')
+    page.get_by_role('button', name='Sök fiende').wait_for()
     shot('entrance')
     for wave, choice in enumerate(['Gå vidare', 'Eld • +45 % kraft', 'Tillbaka till Tinget']):
-        press('Tab')
-        for i in range(150):
+        for i in range(450):
             if page.locator('dialog').is_visible():
                 break
+            if i % 4 == 0:
+                press('f')
             for key in ['Space', '2', '3', '1']:
                 press(key)
-            if i == 0 and wave:
+            if i == 16 and wave:
                 shot('hrolf' if wave == 2 else 'spells')
-            if i == 11 and wave == 2 and not page.locator("dialog").is_visible():
+            if i == 48 and wave == 2 and not page.locator("dialog").is_visible():
                 shot('duel')
             page.wait_for_timeout(240)
         if wave:

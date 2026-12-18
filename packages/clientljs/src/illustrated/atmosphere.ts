@@ -43,8 +43,6 @@ export class Atmosphere {
     this.flash = this.mode === 'storm' && this.animated ? Math.max(0, 1 - Math.abs((t % 9) - 3) * 3) : 0;
     this.lights = [];
     if (place === 'crypt') {
-      for (const x of [423, 729]) this.add(x, 137, 180 * crypt.lampReachScale, cyan, 0.82, true);
-      for (const x of [92, 1060]) this.add(x, 268, 157, amber, 0.94, true);
       this.add(px, py - 36, 194, '#ffe9b9', 0.48);
     } else if (place === 'interior') {
       this.add(576, 155, 337, amber, 0.83, true);
@@ -55,6 +53,9 @@ export class Atmosphere {
         this.add(32.5 * X, y * Y, 135, '#96caff', 0.48);
       }
     }
+  }
+  lamp(x: number, y: number, ice: boolean) {
+    this.add(x, y, 190 * crypt.lampReachScale, ice ? cyan : amber, 0.93, true);
   }
   private add(x: number, y: number, radius: number, color: string, power: number, sparks = false) {
     if (power <= 0) return;
@@ -135,7 +136,7 @@ export class Atmosphere {
     c.drawImage(m.canvas, 0, 0, w, h);
     c.restore();
     c.save();
-    if (room) {
+    if (place === 'interior') {
       c.beginPath();
       c.rect(0, 0, 1152, 720);
       c.clip();
@@ -145,7 +146,10 @@ export class Atmosphere {
     if (place === 'crypt') {
       for (let i = 0; i < 7; i++) {
         c.save();
-        c.translate(i * 189 + Math.sin(t * 0.21 + i) * 122, 330 + noise(i) * 290);
+        c.translate(
+          -matrix.e / matrix.a + (i * w) / matrix.a / 6 + Math.sin(t * 0.21 + i) * 122,
+          -matrix.f / matrix.d + ((0.27 + noise(i) * 0.55) * h) / matrix.d,
+        );
         c.scale(1, 0.24);
         halo(c, 0, 0, 340, '#93d7c8', crypt.fog * 0.29);
         c.restore();
