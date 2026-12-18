@@ -286,6 +286,8 @@ export class View implements HudTarget {
   /** How much lamps shine now (0 daylight … 1 night or underground). */
   private lampsOn = 0;
   private snowGround = false;
+  /** Painted buildings show their night painting (see the end of `update`). */
+  private nightLook = false;
   private talk = new Map<string, { partner: string | null; until: number; text: string; cooldownUntil: number }>();
   private hoverTile: { tx: number; ty: number } | null = null;
   private lastMoveSent = 0;
@@ -532,7 +534,7 @@ export class View implements HudTarget {
     // trees through the year: autumn colours, snow on the branches, blossom
     const look = treeLook(o.kind, o.x, o.y, this.year, this.snowGround, this.extras);
     const frames = look?.frames ?? art.frames;
-    const illustration = this.skin?.object(o, this.area, this.year === 'winter' || this.snowGround);
+    const illustration = this.skin?.object(o, this.area, this.year === 'winter' || this.snowGround, this.nightLook);
     const sprite = illustration?.sprite ?? frames[variant] ?? frames[0]!;
     const x = o.x * TILE + (illustration?.ox ?? art.ox);
     const y = o.y * TILE + (illustration?.oy ?? art.oy);
@@ -1267,6 +1269,12 @@ export class View implements HudTarget {
       this.ground.snowy = snowy;
       this.ground.rebuild();
       if (on('seasons')) for (const ov of [...this.objects.values()]) if (SNOWY.has(ov.o.kind) || this.art.objects[`${ov.o.kind}_snow`]) this.putObject(ov.o, false, false);
+    }
+    // painted buildings with night paintings (the hall, the trunk) change over at dusk and dawn
+    const night = this.darkness() > 0.5;
+    if (night !== this.nightLook) {
+      this.nightLook = night;
+      if (this.skin) for (const ov of [...this.objects.values()]) if (this.skin.hasNight(ov.o.kind)) this.putObject(ov.o, false, false);
     }
   }
 

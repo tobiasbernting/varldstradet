@@ -207,6 +207,10 @@
   image-rendering: crisp-edges;
   justify-self: center;
 }
+.pk-sprite.painted {
+  image-rendering: auto;
+  object-fit: contain;
+}
 .pk-who {
   min-width: 0;
   display: flex;

@@ -12,7 +12,8 @@ import { prefs, TEXT_SCALE } from '../a11y.ts';
 import { scan } from './access.ts';
 import { clear, h, onTap } from './dom.js';
 import { SCENES, sceneView, type SceneView } from './pickerscene.ts';
-import { drawPickerSprite } from './pickersprite.ts';
+import { drawPickerSprite, SPRITE_H, SPRITE_W } from './pickersprite.ts';
+import { paintedArt } from './painted.ts';
 import { pickerLook, stackedFor } from './pickerlayout.ts';
 
 const STYLE_NAMES: Record<string, string> = { short: 'Kort', long: 'Långt', curly: 'Lockigt', ponytail: 'Tofs', bald: 'Inget' };
@@ -125,8 +126,10 @@ export class Picker {
     const rows: HTMLButtonElement[] = [];
     for (const p of players) {
       const look = pickerLook(p);
-      const sprite = drawPickerSprite(p.appearance, look.outfit, look.gear);
-      sprite.className = 'pk-sprite';
+      // with the painted art: the painting of the class they last played (or the classless starter), in the same box
+      const painted = paintedArt()?.still(p.preview?.cls ?? 'hird', SPRITE_W * 4, SPRITE_H * 4);
+      const sprite: HTMLElement = painted ? h('img', { src: painted, alt: '', draggable: 'false' }) : drawPickerSprite(p.appearance, look.outfit, look.gear);
+      sprite.className = painted ? 'pk-sprite painted' : 'pk-sprite';
       sprite.setAttribute('aria-hidden', 'true');
       const cls = p.preview ? CLASSES[p.preview.cls]?.name : undefined;
       const row = h(

@@ -402,12 +402,16 @@ export class IllustratedSkin {
       if (visible(x - w / 2, cy - h / 2, w, h)) drawSprite(s, x, cy, s.w, s.h, angle);
     }
   }
-  object(o: WorldObject, area: string, winter = false) {
+  /** Whether a prop has night paintings (four: day, snow, night, snowy night). */
+  hasNight(kind: string): boolean {
+    return this.cast.kindOf(kind) === 'prop' && this.cast.count(kind) >= 4;
+  }
+  object(o: WorldObject, area: string, winter = false, night = false) {
     let sprite = this.objects.get(o.id);
-    // a painted prop from the cast (its second painting, when there is one, is the winter look)
+    // a painted prop from the cast: its paintings are day, then snow, then (the hall, the trunk) night and snowy night
     if (!sprite && this.cast.kindOf(o.kind) === 'prop') {
       const n = this.cast.count(o.kind);
-      const still = this.cast.still(o.kind, winter && n >= 2 ? 1 : 0);
+      const still = this.cast.still(o.kind, (winter && n >= 2 ? 1 : 0) + (night && n >= 4 ? 2 : 0));
       if (still) {
         const across = objectDef(o.kind).w * TILE;
         sprite = resized(still, (across * still.h) / still.w, across);
