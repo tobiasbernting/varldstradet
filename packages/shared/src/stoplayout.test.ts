@@ -51,26 +51,24 @@ describe('the stop generator', () => {
     }
   }, 60_000);
 
-  it.each(DUNGEON_IDS)('%s: a stop is nearly always the first layout tried (attempts stay low)', (boss) => {
-    let stops = 0;
-    let sum = 0;
-    let max = 0;
+  // (counted a slice of seeds at a time, so each test stays short: Surts smedja's runs draw terrain and take longer to make)
+  for (const boss of DUNGEON_IDS) {
     const hist: number[] = [];
-    for (let seed = 1; seed <= 200; seed++) {
-      const plan = generateRun(seed, { boss, level: (seed % 2 ? 0 : 2) as RunLevel });
-      for (const z of plan.stops) {
-        stops++;
-        sum += z.attempts;
-        max = Math.max(max, z.attempts);
-        hist.push(z.attempts);
-      }
+    for (let from = 1; from <= 200; from += 25) {
+      it(`${boss}: a stop is nearly always the first layout tried (attempts stay low), seeds ${from}-${from + 24}`, () => {
+        for (let seed = from; seed < from + 25; seed++) {
+          const plan = generateRun(seed, { boss, level: (seed % 2 ? 0 : 2) as RunLevel });
+          for (const z of plan.stops) hist.push(z.attempts);
+        }
+        if (from + 24 < 200) return;
+        const sorted = [...hist].sort((x, y) => x - y);
+        const p99 = sorted[Math.floor(sorted.length * 0.99)]!;
+        expect(sorted.reduce((a, b) => a + b, 0) / sorted.length, `${boss} mean`).toBeLessThan(0.5);
+        expect(p99, `${boss} 99th percentile`).toBeLessThanOrEqual(6);
+        expect(sorted[sorted.length - 1]!, `${boss} most`).toBeLessThan(60);
+      }, 60_000);
     }
-    hist.sort((x, y) => x - y);
-    const p99 = hist[Math.floor(hist.length * 0.99)]!;
-    expect(sum / stops, `${boss} mean`).toBeLessThan(0.5);
-    expect(p99, `${boss} 99th percentile`).toBeLessThanOrEqual(6);
-    expect(max, `${boss} most`).toBeLessThan(60);
-  }, 60_000);
+  }
 
   it.each(DUNGEON_IDS)('%s: the deck is the seven plans, and no stop shares a plan with one that leads to it', (boss) => {
     for (let seed = 1; seed <= 40; seed++) {

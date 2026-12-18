@@ -5,7 +5,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, generateRun, type ChapterKit, type RunLevel } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
-import { devTerrain, runTest } from './runmap.ts';
+import { devTerrain, rollLook, runTest } from './runmap.ts';
 import { terrainLog } from './stopterrain.ts';
 import { TERRAIN_OPTIONS } from './terrainspecs.ts';
 import { makeParty, playRun } from './runplay.ts';
@@ -89,7 +89,8 @@ describe("Surts smedja's terrain options on whole runs", () => {
       expect(generateRun(2, { boss: 'draug', level: 1 }).look.story).toBe(1);
       devTerrain('p', 'off');
       expect(runTest.kit).toBeUndefined();
-      expect(generateRun(2, { boss: 'surt', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
+      // (back to the chapter's own kit: Surts smedja's own options, not only Det rasade gjuteriet's spires)
+      expect(generateRun(2, { boss: 'surt', level: 1 }).look.terrain).toBe(rollLook(2, 'surt').terrain);
     } finally {
       delete runTest.kit;
       delete runTest.look;

@@ -11,9 +11,9 @@ const LEVELS: RunLevel[] = [0, 1, 2];
 const SEEDS = 200;
 
 /** Per stop: the packs of each room as the number of monsters in each pack. */
-function counts(boss: DungeonId, level: RunLevel): string[] {
+function counts(boss: DungeonId, level: RunLevel, from = 1, to = SEEDS): string[] {
   const out: string[] = [];
-  for (let seed = 1; seed <= SEEDS; seed++) {
+  for (let seed = from; seed <= to; seed++) {
     const plan = generateRun(seed, { boss, level });
     out.push(plan.stops.map((z) => `${z.kind}:${z.def.rooms.map((r) => (r.packs ?? []).map((p) => p.length).join('.')).join('/')}`).join(' '));
   }
@@ -55,13 +55,21 @@ const EXPECTED: Record<string, string> = {
 describe('pack counts per stop (seeds 1-200)', () => {
   // yield to the worker between the heavy tests, so vitest's RPC does not time out (one test per dungeon and level keeps each short)
   beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
+  // (Surts smedja draws its terrain, so its runs take longer to make: its seeds are counted a slice at a time, each test short)
   for (const boss of DUNGEON_IDS) {
     for (const level of LEVELS) {
-      it(`${boss} level ${level}`, () => {
-        const h = hash(counts(boss, level));
-        if (process.env.SNAPSHOT_PRINT) console.log(`  '${boss}:${level}': '${h}',`);
-        else expect(h).toBe(EXPECTED[`${boss}:${level}`]);
-      });
+      const slice = boss === 'surt' ? 25 : SEEDS;
+      const got: string[] = [];
+      for (let from = 1; from <= SEEDS; from += slice) {
+        const to = Math.min(SEEDS, from + slice - 1);
+        it(`${boss} level ${level}${slice < SEEDS ? ` (seeds ${from}-${to})` : ''}`, () => {
+          got.push(...counts(boss, level, from, to));
+          if (to < SEEDS) return;
+          const h = hash(got);
+          if (process.env.SNAPSHOT_PRINT) console.log(`  '${boss}:${level}': '${h}',`);
+          else expect(h).toBe(EXPECTED[`${boss}:${level}`]);
+        });
+      }
     }
   }
 });
