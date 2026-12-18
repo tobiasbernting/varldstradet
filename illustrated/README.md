@@ -29,13 +29,23 @@ To compare the pictures, open [pixel mode](http://127.0.0.1:5180/?art=pixel) in 
 
 `packages/clientljs/illustrated.mjs` starts Vite in illustrated mode alongside the real Game and MemoryStore. It uses the release LittleJS engine so Escape and the combat keys stay available to the game. The standard entry point, input, gamepad handling, accessibility settings, HUD, menus, multiplayer protocol, movement prediction and run progression are shared with the original client.
 
-`src/illustrated/skin.ts` supplies pictures to the original WebGL atlas, terrain and depth-sorted draw queue. The original lighting, particles, camera, interaction tiles, collision and telegraphs stay in place. The HUD keeps its original portraits and icons.
+`src/illustrated/skin.ts` supplies pictures to the original WebGL atlas, terrain and depth-sorted draw queue. The original lighting, particles, camera, interaction tiles, collision and telegraphs stay in place. The HUD keeps its original layout and supports illustrated spell icons.
+
+## Magiker and Isspjut
+
+[Watch the animation study](screenshots/magiker.mp4). This staged preview uses the same pose selector and sheets, with the cast slowed to one-third speed. The screenshots show the running game.
+
+Choose Magiker at Völvan Sigrun and start a run. Walk in each direction and hold Shift to sprint. Use Tab to select a monster within eight tiles, then press 2. Try casting while moving away from it. The mage turns to cast while movement continues in the original direction.
+
+The three 4×4 sheets in `originals/mageFront.png`, `mageSide.png` and `mageBack.png` each contain a walk cycle, a sprint cycle, a cast and a row of idle, breath, recoil and fallen poses. Left mirrors right. The rendering clock in `packages/clientljs/src/illustrated/mage.ts` also sequences collapse and recovery. The client knows sprint input for the local player. Remote players use their walking cycle. On foot the painted robe takes priority over wardrobe changes. Gear without illustrated art remains equipped but is hidden on the mage. Mounted characters still use the original rider artwork.
+
+`originals/frost.png` supplies the Isspjut button, projectile, casting ring and impact. The ring also marks slowed enemies while the server flag is active. The projectile launches 110 ms into the cast. This timing affects only presentation. The server still owns range, cooldowns, damage, slow and interrupts.
 
 ## Conversion phases
 
 1. **Art pipeline.** The live client packs the source frames into LittleJS textures. `illustrated/atlas.mjs` registers the hero, creature and island sheets, with 41 additional frames across the three sheets. Run `node illustrated/atlas.mjs` with ImageMagick 6 after changing a sheet. Keep the PNG originals, WebPs and `frames.json` together in the commit. The whole-sheet builder and the individual crypt sprite packer are separate commands.
 2. **Tinget and Holme.** The renderer uses server terrain for paths and deterministic plant placement. Holme has stepping stones, mushrooms, rune plates and shoreline plants. Larger illustrated props fade when they would hide the local hero. Hugin uses the same tutorial logic with painted bird poses.
-3. **Heroes and gear.** The four class rows use the suffixes Back, Away, Step and Strike. The original walk clock, facing, swing, damage and downed state select the pictures. Magiker has extra running, recoil and defeat poses. The other classes reuse the standing picture for some steps and fall sideways. The unclassed hero still has one pose. Supported equipped items include the iron and rune swords, two axes, two staves, the wooden shield, the winged helmet and the draug crown. Edit grip height and shaft pivot in `skin.ts`. Unsupported wardrobe looks and mounts fall back to the original sprites. Character creator details are not fully represented.
+3. **Heroes and gear.** The four class rows use the suffixes Back, Away, Step and Strike. The original walk clock, facing, swing, damage and downed state select the pictures. Magiker uses the dedicated animation sheets described below. The other classes reuse the standing picture for some steps and fall sideways. The unclassed hero still has one pose. Supported equipped items include the iron and rune swords, two axes, two staves, the wooden shield, the winged helmet and the draug crown. Edit grip height and shaft pivot in `skin.ts`. Other classes use the original sprites for unsupported wardrobe looks and mounts. Character creator details are not fully represented.
 4. **Draugrkryptan.** `packages/art-illustrated/creatures.ts` maps server species to the base picture, height and optional step picture. The crypt's eight generated enemy types have illustrated art. The original attack warnings and spell effects remain in the game. Other chapters, some equipment and some animals still use pixel art.
 5. **Verification.** Use the checks below for both generated layouts and actual input. The screenshots show the running client, including its original HUD. Four simultaneous players and tablet performance still need a separate playtest.
 

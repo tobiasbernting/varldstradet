@@ -1,3 +1,4 @@
+import { spellPicture } from './spellpicture.ts';
 // Färderna (runs) as HTML over the game: the arch window where a run is chosen and started, the HUD of a run (the road
 // rail, the clock, the Sagoandar, the runor you hold, the vote on the way on), the three cards of a runa, the map of the
 // route, the summary of a run that ended and the sagaträd. The windows are `.modal`s like everybody else's, so the touch
@@ -1053,9 +1054,9 @@ export class RunUi {
       spells.append(this.info(autoBtn, autoSp.icon, `${T.sagaAutoName}: ${autoSp.name}`, `${T.sagaAutoText} ${PIP_TEXT[look]}`));
       CLASSES[look].spells.forEach((sid, i) => {
         const sp = SPELLS[sid]!;
-        const b = h('button', { class: 'alt spell', 'aria-label': sp.name }, h('span', { class: 'ic' }, sp.icon), h('span', { class: 'nm' }, sp.name));
+        const b = h('button', { class: 'alt spell', 'aria-label': sp.name }, h('span', { class: 'ic' }, spellPicture(sp.id) ?? sp.icon), h('span', { class: 'nm' }, sp.name));
         this.tap(b, () => this.showInfo(b));
-        spells.append(this.info(b, sp.icon, sp.name, i === 0 ? `${sp.text} ${COMBO_TEXT[look]}` : sp.text));
+        spells.append(this.info(b, b.querySelector('img') ? '' : sp.icon, sp.name, i === 0 ? `${sp.text} ${COMBO_TEXT[look]}` : sp.text));
         if (i === 0) b.dataset.infoPic = look;
       });
       body.append(h('div', { class: 'sect' }, `${CLASSES[look].emoji} ${CLASSES[look].name}`), spells);

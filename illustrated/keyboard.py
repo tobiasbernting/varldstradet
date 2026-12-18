@@ -82,9 +82,14 @@ with sync_playwright() as pw:
         const v=varldstradet.view(),p=v.world.players[varldstradet.client.me];
         return Object.values(v.world.animals).some(a=>Math.hypot(a.x-p.x,a.y-p.y)<48)
     }""")
+    page.wait_for_function("""() => {
+        const img=document.querySelector('.saga-spell[data-slot="1"] img');
+        return img?.naturalWidth > 100 && img.src.endsWith('/isspjut.webp')
+    }""")
     press('Tab')
     press('2')
-    page.wait_for_timeout(1000)
+    page.wait_for_selector('.saga-spell[data-slot="1"].cooling', timeout=10000)
+    page.wait_for_timeout(500)
     page.screenshot(path=out / 'client-combat.jpg', quality=92)
     assert not errors, errors
     assert any(m['t']=='target' and m['id'] for m in sent), sent[-12:]

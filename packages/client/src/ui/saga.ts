@@ -1,3 +1,4 @@
+import { spellPicture } from './spellpicture.ts';
 // Sagan om Världsträdet's windows and dungeon HUD, as HTML over the game. Out in the world: Kämpastenen's class
 // cards, Völvan Sigrun's story and the saga's journal, the villagers' saga quests, a quest tracker, the family list
 // to jump to someone. Inside a dungeon: the spell bar (keys 1–4 and a potion on 5) instead of the hotbar, your
@@ -768,7 +769,7 @@ export class SagaUi {
       // slot 1 is the spender (its card tells the combo too); the reactions say that they never wait
       const spender = i === 0;
       const text = spender ? `${sp.text} ${COMBO_TEXT[cls.id]}` : isReaction(id) ? `${sp.text} ${FIGHT_UI.reactionText}` : sp.text;
-      add(id, SPELL_ART[id] ? itemIcon(SPELL_ART[id]!, sp.icon) : h('span', { class: 'em' }, sp.icon), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
+      add(id, spellPicture(id) ?? (SPELL_ART[id] ? itemIcon(SPELL_ART[id]!, sp.icon) : h('span', { class: 'em' }, sp.icon)), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
       const s = this.slots[this.slots.length - 1]!;
       if (spender) {
         s.pips = pipRow(cls.id, 'on-btn');
@@ -1508,7 +1509,7 @@ export class SagaUi {
     const spells = h('div', { class: 'saga-spells' });
     c.spells.forEach((id, i) => {
       const sp = SPELLS[id]!;
-      spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
+      spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, spellPicture(sp.id) ?? sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
     });
     const choose = h('button', { class: 'pick', disabled: pick === mine }, pick === mine ? `✓ ${T.sagaMine}` : `${T.sagaPick}: ${c.emoji} ${c.name}`);
     onTap(choose, () => {

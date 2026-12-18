@@ -2557,3 +2557,5 @@ body.dev-pad .saga-explain .key.p {
     letter-spacing: -0.02em;
   }
 }
+
+img.spell-illustration { width: 1em; height: 1em; vertical-align: middle; }

@@ -1,3 +1,4 @@
+import { mageFrame, type MageMotion } from './mage.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
@@ -49,7 +50,7 @@ const props: Record<string, Spec> = {
   rock_small: ['rock', 13],
 };
 const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdall: 'heimdall' };
-const gait: Name[] = ['stride', 'pass', 'run', 'pass'];
+
 const hats: Record<string, Name> = { hat_draugkrona: 'crown', hat_norrskenshjalm: 'helm', hat_vaktarhjalm: 'helm' };
 // Height, pivot along the shaft from the top, and rotation at rest.
 const weapons: Record<string, [Name, number, number, number]> = {
@@ -102,6 +103,26 @@ export class IllustratedSkin {
           }
       }),
     );
+
+    // Rounded gilt corners leave the centre clear when aiming through the character.
+    const cursor = document.createElement('canvas');
+    cursor.width = cursor.height = 96;
+    const ctx = cursor.getContext('2d')!;
+    ctx.translate(48, 48);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ffdf98';
+    ctx.shadowColor = '#392213';
+    ctx.shadowBlur = 6;
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-41, -21);
+      ctx.arcTo(-41, -41, -21, -41, 12);
+      ctx.lineTo(-21, -41);
+      ctx.stroke();
+      ctx.rotate(Math.PI / 2);
+    }
+    this.pictures.set('cursor', { src: cursor, sx: 0, sy: 0, sw: 96, sh: 96 });
 
     for (const id of ['raven', 'ravenStep']) {
       const f = this.pictures.get(id)!;
@@ -205,24 +226,32 @@ export class IllustratedSkin {
     if (step) frames[1] = resized(this.sprites.get(step)!, h);
     return frames;
   }
-  hero(p: PlayerState, walk: number, swing: number, hurt: boolean, down = false) {
+  cursor() {
+    return resized(this.sprites.get('cursor')!, TILE);
+  }
+  frost() {
+    return { spear: this.sprites.get('iceSpear')!, rune: this.sprites.get('iceRune')!, burst: this.sprites.get('iceBurst')! };
+  }
+  hero(p: PlayerState, a: MageMotion, t: number, calm: boolean, down = false) {
+    const { walk, swing } = a;
     const cls = p.saga?.cls;
-    if (p.riding !== undefined || Object.values(p.outfit.looks ?? {}).some(Boolean)) return;
+    if (p.riding !== undefined) return;
+    // Keep the on-foot mage in the painted robe even with wardrobe cosmetics.
+    if (cls === 'magiker') {
+      const pose = mageFrame(p.facing, p.moving, a, t, calm);
+      return resized(this.sprites.get(pose.key)!, pose.height);
+    }
+    if (Object.values(p.outfit.looks ?? {}).some(Boolean)) return;
     const hat = p.outfit.hat;
     if (hat && !hats[hat] && (!cls || hat !== CLASSES[cls].outfit.hat)) return;
     if (cls && p.outfit.shirt !== CLASSES[cls].outfit.shirt) return;
     if (!cls) return resized(this.sprites.get('hird')!, 29);
     let key: Name = cls;
     const beat = Math.floor(walk * 7) % 4;
-    if (down && cls === 'magiker') return resized(this.sprites.get('down')!, 18);
     if (!down) {
       if (p.facing === 'up') key = p.moving && beat % 2 === 0 ? `${cls}Away` : `${cls}Back`;
-      else if (hurt && cls === 'magiker') key = 'hurt';
-      else if (swing > 0) key = cls === 'magiker' && p.facing === 'down' ? 'cast' : `${cls}Strike`;
-      else if (p.moving && p.facing !== 'down') {
-        if (cls === 'magiker') key = gait[beat]!;
-        else if (beat % 2 === 0) key = `${cls}Step`;
-      }
+      else if (swing > 0) key = `${cls}Strike`;
+      else if (p.moving && p.facing !== 'down' && beat % 2 === 0) key = `${cls}Step`;
     }
     return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
   }

@@ -58,6 +58,14 @@ sheet('locals', 'farmer bard boy sheep hen goat garden fence well', [0, 418, 841
 sheet('houses', 'home hall ash cryptgate', [0, 627, 1254], [0, 578, 1254]);
 sheet('gear', 'staff axe sword helm crown leaf', [0, 512, 1024, 1536], [0, 512, 1024]);
 sheet('mage', 'stride pass run cast hurt down', [0, 512, 1024, 1536], [0, 512, 1024]);
+for (const name of ['mageFront', 'mageSide', 'mageBack']) {
+  const keys = Array.from({ length: 16 }, (_, i) => name + i);
+  sheet(name, keys.join(' '), [0, 315, 627, 940, 1254], [0, 312, 624, 936, 1254]);
+}
+sheet('frost', 'iceIcon iceSpear iceRune iceBurst', [0, 627, 1254], [0, 579, 1254]);
+const icon = frames.iceIcon;
+convert('originals/frost.png', '-crop', icon.w + 'x' + icon.h + '+' + icon.x + '+' + icon.y,
+  '+repage', '-resize', '144x144', '-quality', 94, out + '/isspjut.webp');
 sheet('island', 'mushrooms plate clover pavingA pavingB pavingC grove reeds fern', [0, 414, 814, 1254], [0, 402, 778, 1254]);
 sheet(
   'heroes',

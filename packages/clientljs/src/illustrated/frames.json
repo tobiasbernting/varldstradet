@@ -426,6 +426,370 @@
     "w": 406,
     "h": 353
   },
+  "mageFront0": {
+    "sheet": "mageFront",
+    "x": 75,
+    "y": 14,
+    "w": 172,
+    "h": 290
+  },
+  "mageFront1": {
+    "sheet": "mageFront",
+    "x": 385,
+    "y": 14,
+    "w": 175,
+    "h": 289
+  },
+  "mageFront2": {
+    "sheet": "mageFront",
+    "x": 690,
+    "y": 14,
+    "w": 167,
+    "h": 290
+  },
+  "mageFront3": {
+    "sheet": "mageFront",
+    "x": 1004,
+    "y": 14,
+    "w": 174,
+    "h": 290
+  },
+  "mageFront4": {
+    "sheet": "mageFront",
+    "x": 39,
+    "y": 327,
+    "w": 219,
+    "h": 286
+  },
+  "mageFront5": {
+    "sheet": "mageFront",
+    "x": 347,
+    "y": 326,
+    "w": 216,
+    "h": 282
+  },
+  "mageFront6": {
+    "sheet": "mageFront",
+    "x": 659,
+    "y": 330,
+    "w": 213,
+    "h": 285
+  },
+  "mageFront7": {
+    "sheet": "mageFront",
+    "x": 974,
+    "y": 329,
+    "w": 225,
+    "h": 275
+  },
+  "mageFront8": {
+    "sheet": "mageFront",
+    "x": 78,
+    "y": 639,
+    "w": 176,
+    "h": 286
+  },
+  "mageFront9": {
+    "sheet": "mageFront",
+    "x": 359,
+    "y": 638,
+    "w": 219,
+    "h": 287
+  },
+  "mageFront10": {
+    "sheet": "mageFront",
+    "x": 664,
+    "y": 640,
+    "w": 227,
+    "h": 288
+  },
+  "mageFront11": {
+    "sheet": "mageFront",
+    "x": 994,
+    "y": 637,
+    "w": 204,
+    "h": 289
+  },
+  "mageFront12": {
+    "sheet": "mageFront",
+    "x": 65,
+    "y": 951,
+    "w": 194,
+    "h": 288
+  },
+  "mageFront13": {
+    "sheet": "mageFront",
+    "x": 359,
+    "y": 951,
+    "w": 206,
+    "h": 288
+  },
+  "mageFront14": {
+    "sheet": "mageFront",
+    "x": 672,
+    "y": 959,
+    "w": 210,
+    "h": 280
+  },
+  "mageFront15": {
+    "sheet": "mageFront",
+    "x": 965,
+    "y": 1011,
+    "w": 248,
+    "h": 226
+  },
+  "mageSide0": {
+    "sheet": "mageSide",
+    "x": 42,
+    "y": 15,
+    "w": 226,
+    "h": 286
+  },
+  "mageSide1": {
+    "sheet": "mageSide",
+    "x": 363,
+    "y": 15,
+    "w": 197,
+    "h": 287
+  },
+  "mageSide2": {
+    "sheet": "mageSide",
+    "x": 675,
+    "y": 15,
+    "w": 211,
+    "h": 286
+  },
+  "mageSide3": {
+    "sheet": "mageSide",
+    "x": 999,
+    "y": 16,
+    "w": 174,
+    "h": 286
+  },
+  "mageSide4": {
+    "sheet": "mageSide",
+    "x": 40,
+    "y": 334,
+    "w": 256,
+    "h": 276
+  },
+  "mageSide5": {
+    "sheet": "mageSide",
+    "x": 360,
+    "y": 331,
+    "w": 210,
+    "h": 282
+  },
+  "mageSide6": {
+    "sheet": "mageSide",
+    "x": 660,
+    "y": 334,
+    "w": 263,
+    "h": 269
+  },
+  "mageSide7": {
+    "sheet": "mageSide",
+    "x": 987,
+    "y": 331,
+    "w": 213,
+    "h": 282
+  },
+  "mageSide8": {
+    "sheet": "mageSide",
+    "x": 52,
+    "y": 644,
+    "w": 205,
+    "h": 281
+  },
+  "mageSide9": {
+    "sheet": "mageSide",
+    "x": 361,
+    "y": 643,
+    "w": 216,
+    "h": 283
+  },
+  "mageSide10": {
+    "sheet": "mageSide",
+    "x": 655,
+    "y": 646,
+    "w": 245,
+    "h": 279
+  },
+  "mageSide11": {
+    "sheet": "mageSide",
+    "x": 979,
+    "y": 643,
+    "w": 214,
+    "h": 283
+  },
+  "mageSide12": {
+    "sheet": "mageSide",
+    "x": 69,
+    "y": 956,
+    "w": 166,
+    "h": 286
+  },
+  "mageSide13": {
+    "sheet": "mageSide",
+    "x": 377,
+    "y": 955,
+    "w": 165,
+    "h": 287
+  },
+  "mageSide14": {
+    "sheet": "mageSide",
+    "x": 674,
+    "y": 963,
+    "w": 205,
+    "h": 278
+  },
+  "mageSide15": {
+    "sheet": "mageSide",
+    "x": 953,
+    "y": 1015,
+    "w": 258,
+    "h": 224
+  },
+  "mageBack0": {
+    "sheet": "mageBack",
+    "x": 56,
+    "y": 7,
+    "w": 187,
+    "h": 292
+  },
+  "mageBack1": {
+    "sheet": "mageBack",
+    "x": 378,
+    "y": 7,
+    "w": 169,
+    "h": 287
+  },
+  "mageBack2": {
+    "sheet": "mageBack",
+    "x": 685,
+    "y": 9,
+    "w": 184,
+    "h": 290
+  },
+  "mageBack3": {
+    "sheet": "mageBack",
+    "x": 1012,
+    "y": 10,
+    "w": 160,
+    "h": 289
+  },
+  "mageBack4": {
+    "sheet": "mageBack",
+    "x": 27,
+    "y": 329,
+    "w": 256,
+    "h": 283
+  },
+  "mageBack5": {
+    "sheet": "mageBack",
+    "x": 352,
+    "y": 323,
+    "w": 215,
+    "h": 293
+  },
+  "mageBack6": {
+    "sheet": "mageBack",
+    "x": 659,
+    "y": 327,
+    "w": 240,
+    "h": 285
+  },
+  "mageBack7": {
+    "sheet": "mageBack",
+    "x": 985,
+    "y": 329,
+    "w": 222,
+    "h": 282
+  },
+  "mageBack8": {
+    "sheet": "mageBack",
+    "x": 54,
+    "y": 637,
+    "w": 175,
+    "h": 287
+  },
+  "mageBack9": {
+    "sheet": "mageBack",
+    "x": 363,
+    "y": 636,
+    "w": 204,
+    "h": 287
+  },
+  "mageBack10": {
+    "sheet": "mageBack",
+    "x": 669,
+    "y": 639,
+    "w": 229,
+    "h": 284
+  },
+  "mageBack11": {
+    "sheet": "mageBack",
+    "x": 999,
+    "y": 638,
+    "w": 195,
+    "h": 285
+  },
+  "mageBack12": {
+    "sheet": "mageBack",
+    "x": 73,
+    "y": 951,
+    "w": 159,
+    "h": 287
+  },
+  "mageBack13": {
+    "sheet": "mageBack",
+    "x": 381,
+    "y": 947,
+    "w": 167,
+    "h": 291
+  },
+  "mageBack14": {
+    "sheet": "mageBack",
+    "x": 661,
+    "y": 957,
+    "w": 214,
+    "h": 281
+  },
+  "mageBack15": {
+    "sheet": "mageBack",
+    "x": 965,
+    "y": 1022,
+    "w": 230,
+    "h": 216
+  },
+  "iceIcon": {
+    "sheet": "frost",
+    "x": 64,
+    "y": 26,
+    "w": 531,
+    "h": 531
+  },
+  "iceSpear": {
+    "sheet": "frost",
+    "x": 656,
+    "y": 224,
+    "w": 563,
+    "h": 125
+  },
+  "iceRune": {
+    "sheet": "frost",
+    "x": 17,
+    "y": 610,
+    "w": 595,
+    "h": 588
+  },
+  "iceBurst": {
+    "sheet": "frost",
+    "x": 645,
+    "y": 619,
+    "w": 589,
+    "h": 543
+  },
   "mushrooms": {
     "sheet": "island",
     "x": 75,

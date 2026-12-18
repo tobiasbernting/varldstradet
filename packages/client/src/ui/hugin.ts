@@ -1,3 +1,5 @@
+import { PRIMER } from '../fight.ts';
+import { spellPicture } from './spellpicture.ts';
 // Hugin, the raven who teaches. The first time something new happens he flies in from the edge of the screen, lands beside the
 // hero (in the world, where the view says there is room: never on the hero, never in a telegraph; on a small screen beside the
 // party's frames), caws once, and says ONE thing: a picture and a short sentence in a speech bubble. He stays until he is
@@ -84,6 +86,10 @@ function caw(): void {
   (globalThis as { __sfxLog?: string[] }).__sfxLog?.push('caw');
 }
 
+const spellPictureForCombo = (pic: string) => {
+  const cls = myClass();
+  return (cls && spellPicture(PRIMER[cls.id])) ?? tipPic(pic);
+};
 export const tipPic = (pic: string): HTMLElement =>
   pic.startsWith('role:') ? roleMarker(pic.slice(5) as 'shield') : pic === 'skull' ? skullMark() : pic === 'star' ? starBadge('lone') : pic === 'bolt' ? boltBadge() : h('span', { class: 'em' }, pic);
 
@@ -226,7 +232,7 @@ class Hugin {
     const at = this.spot && me ? this.spot.wx < me.x : true;
     this.fromLeft = at;
     this.bubble.replaceChildren(
-      h('span', { class: 'pic', 'aria-hidden': 'true' }, tipPic(tip.pic)),
+      h('span', { class: 'pic', 'aria-hidden': 'true' }, tip.id === 'combo' ? spellPictureForCombo(tip.pic) : tipPic(tip.pic)),
       h('span', { class: 'tx' }, h('b', { class: 'who' }, HUGIN_T.name), h('span', null, tip.text)),
       h('button', { class: 'x', type: 'button', 'aria-label': HUGIN_T.close }, '✕'),
     );

@@ -1,3 +1,4 @@
+import { castFacing } from './illustrated/mage.ts';
 import type { IllustratedSkin } from './illustrated/skin.ts';
 // The world view: the 2D game's scene (GameScene) redrawn with LittleJS. Same rules, prediction and interpolation,
 // but drawn at screen resolution so things can lean, squash and turn smoothly, and lit by LittleJS's light system:
@@ -195,6 +196,10 @@ interface Actor {
   held?: { s: Sprite; key: string } | null;
   /** Seconds left of a tool swing. */
   swing: number;
+  running?: boolean;
+  aim?: Facing;
+  fallAt?: number;
+  riseAt?: number;
   whistled?: number;
   /** A lantern carried at night. */
   lamp?: Lamp;
@@ -354,7 +359,7 @@ export class View implements HudTarget {
     this.extras = loadExtras();
     new LightPainter(() => this.paintLight());
     this.fx = new Effects(this.art);
-    this.sagaFx = new SagaView(this.art, this.labels, this.fx, (id) => this.spotOf(id));
+    this.sagaFx = new SagaView(this.art, this.labels, this.fx, (id) => this.spotOf(id), this.skin?.frost());
     // Hugin lands beside the hero where there is room: never in a telegraph
     setHuginView({ pick: () => this.huginSpot(), screen: (wx, wy) => this.worldToScreen(wx, wy) });
     // a hit body squashes (the fight's juice decides how hard, under the settings)
@@ -722,6 +727,9 @@ export class View implements HudTarget {
         if (typeof c.by !== 'string' || c.area !== this.area || c.spell.startsWith('cast_') || c.spell.startsWith('land_') || c.spell === 'potion') break;
         const a = this.players.get(c.by);
         if (a) {
+          if (this.skin && world.players[c.by]?.saga?.cls === 'magiker') {
+            a.aim = castFacing((c.tx ?? c.x) - c.x, (c.ty ?? c.y) - c.y);
+          }
           a.swing = 0.26;
           a.squashV += 1.6;
         }
@@ -792,9 +800,9 @@ export class View implements HudTarget {
   /** Where a player (id) or an animal (number) stands on screen and how big it is (the dungeons' effects follow them). */
   private spotOf(id: string | number): Spot | null {
     if (typeof id === 'string') {
-      // a person is 24 pixels tall, as their name label has it
+      // Leave space for the illustrated hood and the top of the walk cycle.
       const p = this.players.get(id);
-      return p ? { x: p.x, y: p.y, w: 16, h: 24 } : null;
+      return p ? { x: p.x, y: p.y, w: 16, h: this.skin ? 31 : 24 } : null;
     }
     const a = this.animals.get(id);
     const s = a?.frames[0];
@@ -969,6 +977,15 @@ export class View implements HudTarget {
       }
       // (a hit-stop holds the picture for a blink: the swing, the step and the squash wait; where the hero stands never does)
       if (!this.sagaFx.held(id)) this.animateActor(actor, p.facing, p.moving, dt, id === me.id && (running || boost > 1) && p.riding === undefined);
+      if (this.skin && p.saga?.cls === 'magiker') {
+        if (this.sagaFx.pose(id) === 'down') {
+          actor.fallAt ??= this.t;
+          actor.swing = 0;
+        } else if (actor.fallAt !== undefined) {
+          actor.fallAt = undefined;
+          actor.riseAt = this.t;
+        }
+      }
       if (p.sleeping) actor.squash = 0;
     }
     for (const [id, actor] of this.animals) {
@@ -1114,6 +1131,7 @@ export class View implements HudTarget {
 
   /** Walk cycle, turning, squash-and-stretch and dust for one actor. */
   private animateActor(a: Actor, facing: Facing, moving: boolean, dt: number, running: boolean): void {
+    a.running = running;
     if (moving) a.walk += dt * (running ? 1.5 : 1);
     else a.walk = 0;
     // starting and stopping give a little bounce
@@ -1123,6 +1141,8 @@ export class View implements HudTarget {
     a.squashV += (-a.squash * 260 - a.squashV * 16) * dt;
     a.squash += a.squashV * dt;
     // turning around: squeeze through the middle instead of snapping
+    if (a.aim && a.swing > 0) facing = a.aim;
+    else a.aim = undefined;
     const target = (a.kind === 'animal' ? facing === 'left' : dirOf(facing).flip) ? -1 : 1;
     if (a.flip !== target) a.flip = target > a.flip ? Math.min(target, a.flip + dt * 12) : Math.max(target, a.flip - dt * 12);
     if (a.swing > 0) a.swing = Math.max(0, a.swing - dt);
@@ -1509,7 +1529,7 @@ export class View implements HudTarget {
         if (!p || !inView(a.x - 30, a.y - 40, 60, 60)) continue;
         if (p.riding !== undefined) continue;
         drawSprite(small, a.x, a.y + 3, small.w, small.h, 0, alpha(0.6));
-        const s = this.skin?.hero(p, a.walk, a.swing, (a.hurtUntil ?? 0) > t) ?? this.characterFrame(a, p.facing, p.moving);
+        const s = this.skin?.hero(a.aim ? { ...p, facing: a.aim } : p, a, t, prefs().calm) ?? this.characterFrame(a, p.facing, p.moving);
         if (s && this.sagaFx.pose(id) !== 'down') this.castShadow(s, a.x, a.y + 4, s.w, s.h, 0.85, 3, a.flip < 0 ? -1 : 1);
       }
       for (const [id, a] of this.npcs) {
@@ -1691,10 +1711,11 @@ export class View implements HudTarget {
     // the cursor on the tile you would use
     const target = !this.touch && this.hoverTile ? this.hoverTile : facingTile(me);
     const inReach = Math.abs(target.tx - tileOf(me.x)) <= REACH && Math.abs(target.ty - tileOf(me.y)) <= REACH;
-    const cursor = art.fx.cursor?.[0];
+    const cursor = this.skin?.cursor() ?? art.fx.cursor?.[0];
     if (cursor && inReach && !this.uiOpen) {
       const pulse = 1 + Math.sin(t * 5) * 0.04;
-      q.push(9000, cursor, target.tx * TILE + TILE / 2, target.ty * TILE + TILE / 2, cursor.w * pulse, cursor.h * pulse, 0, alpha(0.85));
+      const behind = this.skin && Math.abs(target.tx * TILE + TILE / 2 - me.x) < 14 && target.ty * TILE < me.y;
+      q.push(behind ? me.y + 3 : 9000, cursor, target.tx * TILE + TILE / 2, target.ty * TILE + TILE / 2, cursor.w * pulse, cursor.h * pulse, 0, alpha(0.85));
     }
     // the village houses get a chimney to smoke from
     if (on('smoke'))
@@ -1741,10 +1762,10 @@ export class View implements HudTarget {
     const pose = this.sagaFx.pose(p.id);
     if (pose === 'down') {
       // fallen in a dungeon: lying on the ground, grey, until a healer (or the rest stone) gets them up
-      const fallen = this.skin?.hero(p, 0, 0, false, true);
+      const fallen = this.skin?.hero(p, a, this.t, prefs().calm, true);
       if (fallen) {
         const kneeling = p.saga?.cls === 'magiker';
-        this.queue.push(a.y + 2, fallen, a.x, a.y + 4 - (kneeling ? fallen.h : fallen.w) / 2, fallen.w, fallen.h, kneeling ? 0 : Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
+        this.queue.push(a.y + 2, fallen, a.x, a.y + 4 - (kneeling ? fallen.h : fallen.w) / 2, fallen.w * (kneeling && p.facing === 'left' ? -1 : 1), fallen.h, kneeling ? 0 : Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
         return;
       }
       const s = this.characterFrame(a, 'down', false);
@@ -1752,12 +1773,14 @@ export class View implements HudTarget {
       if (s) this.queue.push(a.y + 2, s, a.x + HEADROOM / 2, a.y + 4 - s.w / 2, s.w, s.h, Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
       return;
     }
+    // Cast toward the target without changing the player's movement or interaction tile.
+    if (a.aim && a.swing > 0) p = { ...p, facing: a.aim };
     const ride = this.rideInfo(p);
     const lift = ride.lift;
     this.queueGhosts(a, p, lift);
     // Keep the original avatar when equipped looks or a mount need its exact clothing and leg masks.
     const hurt = (a.hurtUntil ?? 0) > this.t;
-    const picture = this.skin?.hero(p, a.walk, a.swing, hurt);
+    const picture = this.skin?.hero(p, a, this.t, prefs().calm);
     this.queueCharacterAt(a, p.facing, p.moving, lift, ride.cropLegs, picture, hurt);
     const hat = picture && this.skin?.headgear(p);
     if (picture && hat) {
@@ -1771,7 +1794,7 @@ export class View implements HudTarget {
   /** The fading copies behind a hero whose set leaves a trail (tier 5 Björnbärsärken, Skuggornas hatt, Lokes lek). */
   private queueGhosts(a: Actor, p: PlayerState, lift: number): void {
     for (const g of this.looksFx.ghostsOf(p.id)) {
-      const s = this.characterFrame(a, g.facing, true);
+      const s = this.skin?.hero({ ...p, facing: g.facing, moving: true }, a, this.t, prefs().calm) ?? this.characterFrame(a, g.facing, true);
       if (!s) continue;
       const [r, gg, b] = g.tint;
       this.queue.push(g.y + 3.5, s, g.x, g.y + 4 - lift - s.h / 2, s.w * (g.facing === 'left' ? -1 : 1), s.h, 0, rgba(0.55 + r * 0.45, 0.55 + gg * 0.45, 0.55 + b * 0.45, g.alpha));
@@ -1996,7 +2019,8 @@ export class View implements HudTarget {
     // Wardrobe offhands are already part of the character sprite.
     const offhand = p.saga?.gear?.offhand;
     const drawnShield = illustrated && offhand ? this.skin?.shield(offhand) : undefined;
-    const shield = offhand && !p.outfit.looks?.offhand ? (drawnShield ?? this.art.icons[offhand]) : undefined;
+    const mage = illustrated && p.saga?.cls === 'magiker';
+    const shield = offhand && !p.outfit.looks?.offhand ? (drawnShield ?? (mage ? undefined : this.art.icons[offhand])) : undefined;
     if (shield && !(drawnShield && p.saga?.cls === 'vaktare' && f !== 'up')) {
       const behind = f === 'up' || f === 'left';
       const dx = f === 'down' ? -6 : f === 'up' ? 6 : 0;
@@ -2008,6 +2032,8 @@ export class View implements HudTarget {
     const item = weapon ?? shownHeld(p);
     const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
     if (illustrated && weapon && this.skin?.weapon(this.queue, weapon, p, a.x, a.y + 4 + bob, a.y + 4, swing)) return;
+    // Never mix an inventory thumbnail or pixel wardrobe layer into the mage animation.
+    if (mage) return;
     const icon = lookCode ? lookSprite(lookCode) : item ? this.art.icons[item] : undefined;
     if (!icon) return;
     const looks = !!lookCode;
@@ -2256,10 +2282,11 @@ export class View implements HudTarget {
     this.placeBranchLabels(place);
     for (const [id, a] of this.players) {
       // a fallen friend lies down: the name comes down too
-      const low = this.sagaFx.pose(id) === 'down' ? 12 : 0;
+      const low = this.sagaFx.pose(id) === 'down' ? (this.skin ? 10 : 12) : 0;
+      const height = this.skin ? 31 : 24;
       // (in a dungeon a hero's pips stand over their health bar: the name goes above them)
-      place(a.label, a.x, a.y - 24 + low - (low ? 0 : this.sagaFx.nameLift(id) / z));
-      if (a.bubble) place(a.bubble, a.x, a.y - 34 + low);
+      place(a.label, a.x, a.y - height + low - (low ? 0 : this.sagaFx.nameLift(id) / z));
+      if (a.bubble) place(a.bubble, a.x, a.y - height - 10 + low);
     }
     for (const a of this.npcs.values()) {
       place(a.label, a.x, a.y - 24);

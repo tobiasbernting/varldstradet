@@ -1,3 +1,4 @@
+import { castFacing, mageFrame, release } from '../clientljs/src/illustrated/mage.ts';
 import { animals } from '../art-illustrated/creatures.ts';
 import frames from '../clientljs/src/illustrated/frames.json' with { type: 'json' };
 import assert from 'node:assert/strict';
@@ -71,3 +72,29 @@ for (const cls of ['krigare', 'vaktare', 'magiker', 'helare']) {
   for (const pose of ['', 'Back', 'Away', 'Step', 'Strike']) assert.ok(frames[cls + pose], cls + pose);
 }
 console.log('Verified', count, 'generated stops,', species.size, 'creature mappings and four hero pose sets');
+
+for (const [direction, row] of Object.entries({ down: 'mageFront', up: 'mageBack', right: 'mageSide', left: 'mageSide' })) {
+  const expectFrame = (i, overrides = {}, moving = false, t = 1, calm = false) => {
+    const { key } = mageFrame(direction, moving, { walk: 0, swing: 0, ...overrides }, t, calm);
+    assert.equal(key, row + i);
+    assert.equal(frames[key].sheet, row);
+  };
+  for (let i = 0; i < 4; i++) {
+    const walk = (i + 0.1) / 7;
+    expectFrame(i, { walk }, true);
+    expectFrame(i + 4, { walk, running: true }, true);
+    expectFrame(i + 8, { swing: 0.26 - [0, 0.07, release, 0.23][i] }, true);
+  }
+  expectFrame(12);
+  expectFrame(13, {}, false, 3);
+  expectFrame(12, {}, false, 3, true);
+  expectFrame(14, { hurtUntil: 1.1 });
+  expectFrame(14, { fallAt: 0.95 });
+  expectFrame(15, { fallAt: 0, swing: 0.2 });
+  expectFrame(15, { riseAt: 0.95 });
+  expectFrame(8, { riseAt: 0.85 });
+  expectFrame(12, { riseAt: 0.7 });
+}
+for (const key of ['iceIcon', 'iceSpear', 'iceRune', 'iceBurst']) assert.equal(frames[key].sheet, 'frost');
+console.log('Verified mage animation states in four directions and Isspjut art');
+assert.deepEqual([[2,1],[-2,1],[0,2],[0,-1],[0,0]].map(([x,y]) => castFacing(x,y)), ['right','left','down','up',undefined]);
