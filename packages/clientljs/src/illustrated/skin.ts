@@ -85,7 +85,8 @@ export class IllustratedSkin {
   /** The painted cast for the windows (portraits, items, the wardrobe's live hero). */
   readonly ui = new UiArt(this.cast);
   bird(pose: string) {
-    return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
+    // Astra's Hugin once his sheet is in (after the start), else the older raven painting
+    return this.cast.huginPoses.get(pose) ?? this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
   }
   /** HUD pictures from the cast index, ready once preload is done. */
   icons = new Map<string, string>();
@@ -174,7 +175,18 @@ export class IllustratedSkin {
     atlas.flush();
     this.cast.onWant = () => this.stream();
     this.stream();
-    // (after the first area is drawn: the bag's item pictures)
+    // (after the first area is drawn: the pets' gear and Hugin, then the bag's item pictures)
+    void new Promise<void>((r) => setTimeout(r, 1000))
+      .then(() => this.cast.petGear())
+      .then(() => {
+        const cast = this.cast.pictureList();
+        const packed = atlas.addMany([...cast.values()]);
+        let j = 0;
+        for (const key of cast.keys()) this.cast.adopt(key, packed[j++]!);
+        cast.clear();
+        atlas.flush();
+      })
+      .catch((error) => console.warn('Pet gear did not load', error));
     void new Promise<void>((r) => setTimeout(r, 1500))
       .then(() => this.cast.icons(128, 'items'))
       .then((more) => {
@@ -446,6 +458,20 @@ export class IllustratedSkin {
   /** A creature's painting for this moment, when the cast has it. */
   creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean, hurtAt?: number, attack?: CreatureAttack) {
     return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm, hurtAt, attack) : undefined;
+  }
+  /** A pet's painted gear (its worn pieces), placed on the creature painting `creatureFrame` just chose; undefined while
+   * any piece is not painted (then the pixel pet with its pixel gear is drawn). */
+  petGear(wear: Record<string, string | undefined>) {
+    const pieces = Object.values(wear).flatMap((code) => (code ? [code.split('|')[0]!] : []));
+    if (!this.cast.petPainted(pieces)) return;
+    return pieces.flatMap((id) => {
+      const g = this.cast.petGearAt(id);
+      return g ? [g] : [];
+    });
+  }
+  /** Whether a pet wearing these pieces can be drawn painted. */
+  petWearPainted(wear: Record<string, string | undefined>) {
+    return this.cast.petPainted(Object.values(wear).flatMap((code) => (code ? [code.split('|')[0]!] : [])));
   }
   /** A slain creature's painted fall, `ms` after it died (undefined when it has none or it is over). */
   creatureFall(species: string, ms: number) {

@@ -322,7 +322,9 @@ export class Cast {
   adopt(key: string, s: Sprite): void {
     const sized = { ...s, w: s.w / PX, h: s.h / PX };
     const anchor = this.lookAnchors.get(key);
-    if (anchor) {
+    const pet = key.startsWith('pet:') ? this.petArt.get(key.slice(4)) : undefined;
+    if (pet) pet.s = sized;
+    else if (anchor) {
       this.lookArt.set(key, { s: sized, ...anchor });
       this.lookAnchors.delete(key);
     } else if (key.startsWith('town:')) this.townSprites.set(key.slice(5), sized);
@@ -404,6 +406,73 @@ export class Cast {
     const f = view?.frames[pose.index];
     if (!point || !f) return;
     return { s: art.s, x: (((point[0] - f.px) * pose.scale) / PX) * flip, y: ((point[1] - f.py) * pose.scale) / PX, ax: art.ax * flip, ay: art.ay };
+  }
+  /** Pet gear (index `petLooks`) and Hugin (index `hugin`), cut once from their sheet after the start. */
+  private petArt = new Map<string, { s?: Sprite; pic: Picture; ax: number; ay: number; socket: string }>();
+  readonly huginPoses = new Map<string, HTMLCanvasElement>();
+  async petGear(): Promise<void> {
+    const ix = castIndex as { petLooks?: Record<string, CastFrame & { sheet: string; socket: string }>; hugin?: { sheet: string; frames: CastFrame[]; clips: Record<string, { frames: number[] }> } };
+    const images = new Map<string, Promise<HTMLImageElement | undefined>>();
+    const load = (sheet: string) => {
+      let p = images.get(sheet);
+      if (!p) {
+        const url = urlOf(sheet);
+        p = url ? (async () => { const i = new Image(); i.src = url; await i.decode(); return i; })().catch(() => undefined) : Promise.resolve(undefined);
+        images.set(sheet, p);
+      }
+      return p;
+    };
+    // game sizes (world units): a hat's height, a collar's and a saddle cloth's width
+    const size: Record<string, [number, 'w' | 'h']> = { head: [6, 'h'], neck: [7, 'w'], back: [10, 'w'] };
+    for (const [id, f] of Object.entries(ix.petLooks ?? {})) {
+      const img = await load(f.sheet);
+      const [units, by] = size[f.socket] ?? [7, 'w'];
+      if (!img) continue;
+      const k = (PX * units) / (by === 'w' ? f.w : f.h);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(f.w * k));
+      c.height = Math.max(1, Math.round(f.h * k));
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
+      const pic = { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height };
+      this.petArt.set(id, { pic, ax: (f.px * k - c.width / 2) / PX, ay: (f.py * k - c.height / 2) / PX, socket: f.socket });
+      this.pictures.set(`pet:${id}`, pic);
+    }
+    // Hugin: his poses in the box the raven used (160×168, feet at the bottom), as the helper draws them
+    const h = ix.hugin;
+    const img = h && (await load(h.sheet));
+    if (h && img)
+      for (const pose of ['land', 'up', 'down']) {
+        const f = h.frames[h.clips[pose]?.frames[0] ?? 0];
+        if (!f) continue;
+        const c = document.createElement('canvas');
+        c.width = 160;
+        c.height = 168;
+        const k = Math.min(152 / f.w, 162 / f.h);
+        const ctx = c.getContext('2d')!;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, f.x, f.y, f.w, f.h, 80 - f.px * k, 166 - f.py * k, f.w * k, f.h * k);
+        this.huginPoses.set(pose, c);
+      }
+  }
+  /** Whether every piece a pet wears is painted (then the painted pet is drawn, with its gear). */
+  petPainted(pieces: readonly string[]): boolean {
+    return pieces.every((id) => this.petArt.get(id)?.s);
+  }
+  /**
+   * Where a pet's gear goes on the creature painting shown last (call right after `creature`): the sprite, its socket point
+   * from the feet and its anchor, in world units at the painting's size (unmirrored).
+   */
+  petGearAt(piece: string): { s: Sprite; x: number; y: number; ax: number; ay: number } | undefined {
+    const art = this.petArt.get(piece);
+    const pose = this.last;
+    if (!art?.s || !pose) return;
+    const view = index.cast[pose.id]?.views[pose.dir as Facing] as (CastView & { sockets?: Record<string, [number, number][]> }) | undefined;
+    const point = view?.sockets?.[art.socket]?.[pose.index];
+    const f = view?.frames[pose.index];
+    if (!point || !f) return;
+    return { s: art.s, x: ((point[0] - f.px) * pose.scale) / PX, y: ((point[1] - f.py) * pose.scale) / PX, ax: art.ax, ay: art.ay };
   }
   /** Looks asked for and not cut yet. */
   wantsLooks(): boolean {
