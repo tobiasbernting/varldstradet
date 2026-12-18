@@ -50,8 +50,20 @@ describe('the look in the plan', () => {
     const base = generateRun(5, { boss: 'orm' });
     const plan = generateRun(5, { boss: 'orm', last: base.look });
     for (const k of KEYS) expect(plan.look[k]).not.toBe(base.look[k]);
-    const strip = (p: typeof base) => JSON.stringify({ ...p, look: 0, stops: p.stops.map((z) => ({ ...z, look: 0 })) });
-    expect(strip(plan)).toBe(strip(base));
+    // the route, the deck and every stop's rooms and corridors stay; the story moves only the packs and props (and, when a story does not
+    // fit a room on any of its tries, the stop takes its next layout attempt, plans/06 6.3: rare, and counted here)
+    expect(JSON.stringify(plan.route)).toBe(JSON.stringify(base.route));
+    expect(plan.deck).toEqual(base.deck);
+    let moved = 0;
+    for (const z of base.stops) {
+      const o = plan.stops[z.node]!;
+      expect(o.kind).toBe(z.kind);
+      expect(o.plan).toBe(z.plan);
+      if (o.attempts !== z.attempts) { moved++; continue; }
+      expect(o.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape])).toEqual(z.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape]));
+      expect(o.def.paths).toEqual(z.def.paths);
+    }
+    expect(moved).toBeLessThanOrEqual(1);
   });
 });
 

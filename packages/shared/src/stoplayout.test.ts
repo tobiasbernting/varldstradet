@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, MIN_HALL_FLOOR, ROOM_PLANS, generateRun, buildStop, inRoom, plansOf, type DungeonId, type RunLevel } from './index.ts';
 import { layoutDiffers } from './stopcheck.ts';
+import { storyLog } from './stoplayout.ts';
 
 // One test per dungeon, and none long: vitest's worker has to answer the runner in between (see stopcheck.test.ts).
 beforeEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
@@ -27,6 +28,8 @@ describe('the stop generator', () => {
       const other = generateRun(seed, { boss, level: 2, last: a.look });
       for (const z of a.stops) {
         const o = other.stops[z.node]!;
+        // (a story that fits none of its tries takes the next layout attempt, plans/06 6.3; storyretries.test counts how rarely)
+        if (o.attempts !== z.attempts) continue;
         expect(o.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape])).toEqual(z.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape]));
         expect(o.def.paths).toEqual(z.def.paths);
       }
@@ -124,4 +127,17 @@ describe('the stop generator', () => {
           if (r.kind === 'boss' || r.kind === 'mini') expect(r.w * r.h).toBeGreaterThanOrEqual(MIN_HALL_FLOOR[boss][r.kind === 'boss' ? 'boss' : 'mini']);
     }
   }, 30_000);
+});
+
+describe('story placement in whole runs', () => {
+  it('rarely needs another layout attempt, and reports how often it retried (6.3)', { timeout: 300_000 }, () => {
+    const before = { rooms: storyLog.rooms, failed: storyLog.failedAttempts, tries: [...storyLog.tries] };
+    for (const boss of DUNGEON_IDS) for (const seed of [1, 2, 3, 4]) generateRun(seed, { boss, level: 2 });
+    const rooms = storyLog.rooms - before.rooms;
+    const failed = storyLog.failedAttempts - before.failed;
+    const tries = storyLog.tries.map((n, i) => n - before.tries[i]!);
+    console.log(`story placement: ${rooms} rooms, first story try ${tries[0]}, second ${tries[1]}, third ${tries[2]}, new layout attempts ${failed}`);
+    expect(rooms).toBeGreaterThan(100);
+    expect(failed / rooms).toBeLessThan(0.02);
+  });
 });

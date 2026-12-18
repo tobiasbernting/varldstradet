@@ -258,6 +258,10 @@ export function lampFor(kind: string, variant: number | undefined): LampSpec | n
   const landmark = LANDMARK_LIGHT[kind];
   if (landmark) return { color: hexLight(landmark), radius: 5.5, strength: 0.9, flicker: 0.3, glow: 3, always: true };
   switch (kind) {
+    // a story's fire (a camp's): a warm, flickering light that reaches the whole ring of packs round it
+    case 'prop_fire':
+    case 'prop_fire_surt':
+      return { color: FIRE, radius: 5.2, strength: 1, flicker: 1, glow: 2.2, always: true };
     case 'torch':
     case 'cave_torch':
       return { color: FIRE, radius: 3.4, strength: 0.95, flicker: 1, glow: 1.6 };

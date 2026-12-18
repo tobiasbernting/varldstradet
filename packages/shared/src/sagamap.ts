@@ -6,7 +6,7 @@ import { addObject, emptyWorld, inBounds, tileIndex } from './map.ts';
 import { mulberry32, randInt } from './rng.ts';
 import { addSpecies, spawnSkin } from './mobpacks.ts';
 import { mobSkins, mobVariant } from './mobs.ts';
-import { DUNGEONS, SAGA_BOSSES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
+import { DUNGEONS, SAGA_BOSSES, SURVIVOR_SPECIES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
 import { mobRoleName } from './sv.ts';
 import { edgeTiles, inRoom } from './roomshape.ts';
 import { MAP_H, MAP_W, STANDARD_MAP, TILE, WALL_TERRAIN, type AnimalState, type Terrain, type WorldState } from './types.ts';
@@ -449,10 +449,19 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       const index = inst.packs.length;
       inst.packs.push(pack);
       members.forEach((species, mi) => {
-        const [ox, oy] = PACK_SPOTS[mi % PACK_SPOTS.length]!;
+        // the story engine's own tile for each member, else the old cross round the pack's spot
+        const own = r.members?.[pi]?.[mi];
+        const [ox, oy] = own ? [own.x - mx, own.y - my] : PACK_SPOTS[mi % PACK_SPOTS.length]!;
         pack.members.push(spawnSagaMob(world, inst, species, px(mx + ox), px(my + oy), 'mob', index, r.roles?.[pi]?.[mi], r.stars?.[pi]?.[mi]).id);
       });
     });
+    // the story's props: fire, barricades, wreckage (nothing in the way: none of them is solid)
+    for (const p of r.props ?? []) addObject(world, p.kind, p.x, p.y, { variant: p.variant });
+    // the survivor: a bound target (hit its bonds to free it); `runsim.ts` keeps the lifecycle
+    if (r.survivor) {
+      inst.survivor = spawnSagaMob(world, inst, SURVIVOR_SPECIES, px(r.survivor.x), px(r.survivor.y), 'ice', -1).id;
+      inst.mobs[inst.survivor]!.rescueTarget = true;
+    }
   });
   return world;
 }

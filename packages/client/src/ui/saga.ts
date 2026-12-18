@@ -12,6 +12,7 @@ import {
   A11Y_T,
   ATTACK_KINDS,
   BLOCK_SPECIES,
+  SURVIVOR_SPECIES,
   CLASSES,
   BOSS_POWERS,
   COMBO_TEXT,
@@ -1059,7 +1060,7 @@ export class SagaUi {
       const m = snap.m[t];
       // a monster still waiting has its full health (the server only sends those that are fighting or hurt)
       // a special pack monster: its role beside its name and its marker for a face; and what state it is in
-      this.targetFrame.set(a?.species === 'spindelnat' ? '🕸️' : a && BLOCK_SPECIES.has(a.species) ? '🧊' : a && SAGA_BOSSES[a.species] ? '💀' : '👹', a?.name ?? '', m ? [m[0], m[1], 0] : null, '#ff8a70', !!m, { role: a?.role, flags: m?.[2] ?? 0, extra: this.weakIcon(a?.species) });
+      this.targetFrame.set(a?.species === 'spindelnat' ? '🕸️' : a?.species === SURVIVOR_SPECIES ? '🩹' : a && BLOCK_SPECIES.has(a.species) ? '🧊' : a && SAGA_BOSSES[a.species] ? '💀' : '👹', a?.name ?? '', m ? [m[0], m[1], 0] : null, '#ff8a70', !!m, { role: a?.role, flags: m?.[2] ?? 0, extra: this.weakIcon(a?.species) });
     }
   }
 

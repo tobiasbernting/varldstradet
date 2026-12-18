@@ -46,9 +46,11 @@ import { TERRAIN_OPTIONS } from './terrainspecs.ts';
 import type { TerrainSpec } from './terrainengine.ts';
 import type { Change } from './protocol.ts';
 import { KITS, type ChapterKit } from './kits.ts';
+import { pickSurvivorStop, survivorMode } from './survivor.ts';
+import { storySpec } from './storyspecs.ts';
 export { stopStreams, ROOM_PLANS, roomSpecs, plansOf, linksOf, runeSlots, layoutLog } from './stoplayout.ts';
 export type { RunLook, StopStreams, RoomPlanId, RoomSpec, StopGeometry } from './stoplayout.ts';
-import { STOP_INTROS, STOP_NAMES } from './sv.ts';
+import { STOP_INTROS, STOP_NAMES, STORY_NAMES } from './sv.ts';
 import { type Terrain, type WeatherKind, type WorldState } from './types.ts';
 
 // ---------------------------------------------------------------------------
@@ -243,6 +245,13 @@ export function devTerrain(playerId: string, id: string): Change[] {
     delete runTest.look;
     return [{ t: 'toast', to: playerId, text: 'Terräng: kapitlens egna' }];
   }
+  // `story-camp`, `story-guard`, `story-aftermath`: the next Draugkryptan runs use that Story roll (the aftermath brings the survivor)
+  const story = ['story-camp', 'story-guard', 'story-aftermath'].indexOf(id);
+  if (story >= 0) {
+    runTest.kit = KITS.draug;
+    runTest.look = { story: story as 0 | 1 | 2 };
+    return [{ t: 'toast', to: playerId, text: `Berättelse: ${STORY_NAMES.draug![story]} i nästa draug-run` }];
+  }
   for (const [chapter, specs] of Object.entries(TERRAIN_OPTIONS) as [DungeonId, readonly TerrainSpec[]][]) {
     const k = specs.findIndex((s) => s.id === id);
     if (k < 0) continue;
@@ -393,6 +402,7 @@ export function planStop(
   streams: StopStreams = stopStreams(seed, node.id, look),
   plan: RoomPlanId = plansOf(node.kind, false)[0]!,
   kit: ChapterKit = KITS[boss],
+  survivor = false,
 ): StopPlan {
   const rnd = mulberry32(hashInts(seed, node.id, 0x20ae));
   // (the two flips of the old layouts and the template pick are still drawn, so the pack counts of every seed stay what they were)
@@ -407,6 +417,7 @@ export function planStop(
   const n = (range: readonly number[]): number => randInt(rnd, range[0]!, range[1]!);
   drawLegacyTemplate(rnd, node.kind);
   const guard = mod.some((m) => m.guard);
+  const story = storySpec(boss, look.story);
   const specs = roomSpecs(node.kind, guard);
   const required: number[] = [];
   let packIndex = 0;
@@ -428,7 +439,8 @@ export function planStop(
   const slots = { a: spec.a, b: spec.b, mini: mp.count, boss: bp.count };
   const sizes = { a: spec.size, b: spec.size, mini: mp.size, boss: bp.size };
   const roomPacks = specs.map((r) => (r.pack ? packRoom(n(slots[r.pack]), sizes[r.pack]) : undefined));
-  // the geometry (stoplayout.ts): rooms, outlines, corridors, landmark and pack spots, from the stop's layout stream; then the terrain
+  // the geometry (stoplayout.ts): rooms, outlines, corridors, landmark and pack spots, from the stop's layout stream, with the packs
+  // standing as the Story roll says (and the run's survivor kneeling in an aftermath, PR 6); then the terrain
   // option's ground on it (stopterrain.ts), from the terrain stream. When no try of the terrain stream fits the rooms, the next attempt
   // of the layout stream lays them out again (rule 6.3: no fallback layout)
   const tspec = specOf(kit, look);
@@ -436,7 +448,7 @@ export function planStop(
   let geo: StopGeometry;
   let terrain: StopTerrainResult | null | undefined;
   for (let from = 0; ; ) {
-    geo = layoutStop({ kind: node.kind, guard, plan, seed, node: node.id, boss, kit, landmark: kit.landmarks[(node.row - 1) % kit.landmarks.length]!, packs: packSizes, streams, from });
+    geo = layoutStop({ kind: node.kind, guard, plan, seed, node: node.id, boss, kit, landmark: kit.landmarks[(node.row - 1) % kit.landmarks.length]!, packs: packSizes, streams, from, story: { rule: story.rule, option: story.option, kit: story.kit }, survivor: survivor && story.rule === 'aftermath' && survivorMode(boss, look.story) === 'generic' });
     terrain = drawTerrain({ spec: tspec, kind: node.kind, seed, node: node.id, look, streams, geo, packs: packSizes, layoutAttempt: geo.attempts });
     if (terrain !== null) break;
     from = geo.attempts + 1;
@@ -541,7 +553,8 @@ export function generateRun(seed: number, opts: RunOptions): RunPlan {
   const kit = opts.kit ?? (forced ? runTest.kit : undefined) ?? KITS[opts.boss];
   const guard = modifiers.some((id) => modifier(id)?.guard);
   const deck = dealDeck(seed, opts.boss);
-  const stops = dealStops(route, deck, guard, opts.boss, kit, (n, plan) => planStop(seed, n, opts.boss, modifiers, route.level, look, stopStreams(seed, n.id, look), plan, kit));
+  const survivorStop = pickSurvivorStop(seed, route.nodes);
+  const stops = dealStops(route, deck, guard, opts.boss, kit, (n, plan) => planStop(seed, n, opts.boss, modifiers, route.level, look, stopStreams(seed, n.id, look), plan, kit, n.id === survivorStop));
   const moves = pickMoves(rnd, opts.boss, replay);
   return { seed, boss: opts.boss, replay, modifiers, ...(moves ? { moves } : {}), route, stops, look, deck };
 }

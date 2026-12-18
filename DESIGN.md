@@ -144,8 +144,23 @@ terrain. The validator's rule 4 checks every bridge deck: clear, three wide, and
 **Landmark.** One blocking object of 4 × 4 tiles with its own light stands in the stop's main room (hall, else Vilosten or glade, else
 the last room of packs), never on a corridor mouth; the chapter's landmarks follow one another through the rows of a run.
 
-**Packs.** A pack stands at a spot inside its (shaped) room, at least 4 tiles from the other packs (5 where it fits) and clear of the
-landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
+**Packs and story.** Where the packs of a room stand is the run's Story roll (`storyengine.ts`, names in `STORY_NAMES`), one of
+three rules shared by every chapter: a **camp** (one fire with light, the packs in a tight ring three to four tiles round it), a
+**guard** (the packs hold one of the room's doorways together, with barricades beside them, so the room stays one fight; packs spread
+over every doorway were pulled one at a time and Svår went from about three wins in four to nine in ten) and an **aftermath** (the
+packs scattered among wreckage). Pack centres stay at least 3.5 tiles apart, nothing stands within two tiles of a mouth, the spawn, a
+rune or a rest stone, and a three-wide path joins every doorway. Barricades and wrecks never block. Base kits use the generic
+`prop_*`, Surt its `prop_*_surt`. A pack room gets extra floor for every pack past the second, so a story fits; a room whose story
+fails tries the next story stream (three in all), then the next layout attempt. Monster sight and leash are unchanged: a story only
+changes where a fight starts.
+
+**Survivor.** One pack stop of a run (a Flock, Stark vakt or Skatt on row 1, 2, 6 or 7, from the seed: `pickSurvivorStop`) may hold
+a hurt traveller kneeling among the wreckage when the Story roll is an aftermath (`survivor.ts`). A toast offers it; a hero who chooses it (a tap
+or Tab) swings the everyday attack at its bonds, also once the room is quiet. The first blow starts a 90 second clock, freeing it pays `survivorSilver` once (40 hacksilver, 60 on the gentle levels). Skipping it,
+the clock, a wipe or a lost target end it for free. Frostjättens borg's third story is its own Frost rescue, so that run has no
+survivor. The bots leave it alone.
+
+Each pack stands at its spot inside its (shaped) room, clear of the landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
 are rolled first, from their own draws).
 
 **Pacing.** The generated corridors are about 18 % shorter than the old templates', so Mycket lätt and Lätt runs are about 13 % faster (bot means 22.3 to 19.1 and 21.2 to 18.5 minutes); Medel is unchanged (13.7 to 13.6). Evidence in GAMEPLAY-MAP.md.

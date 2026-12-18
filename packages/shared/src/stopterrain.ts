@@ -53,7 +53,12 @@ export function terrainGrid(geo: StopGeometry, kind: NodeKind, packs: number[][]
   const members: TPoint[] = [];
   geo.rooms.forEach((r, i) => {
     if (r.kind !== 'rest' && i !== start) targets.push(roomCentre(r));
-    (r.spots ?? []).forEach((s, pi) => {
+    // (the story engine's own tiles for each member where it placed them; otherwise round the pack's spot)
+    if (r.members?.length) for (const pm of r.members) members.push(...pm);
+    // the story's props and the survivor keep their ground too (no lava under a camp fire)
+    for (const pr of r.props ?? []) members.push({ x: pr.x, y: pr.y });
+    if (r.survivor) members.push(r.survivor);
+    else (r.spots ?? []).forEach((s, pi) => {
       for (let m = 0; m < (packs[i]?.[pi] ?? 1); m++) {
         const [ox, oy] = MEMBER_OFFSETS[m % MEMBER_OFFSETS.length]!;
         members.push({ x: s.x + ox, y: s.y + oy });

@@ -140,7 +140,7 @@ There are no feature flags, and every PR leaves the game fully playable. The wor
 
 - [ ] Three placement rules shared by all chapters:
   - **Camp**: each pack room gets one fire, and its packs stand around it.
-  - **Guard**: packs stand at the room's doorways, with barricades beside them, never on the path.
+  - **Guard**: packs hold one of the room's doorways together, with barricades beside them, never on the path (one doorway, so the room stays one fight: see DESIGN.md §2.3).
   - **Aftermath**: packs are scattered among wreckage. One stop per run (a pack stop on row 1, 2, 6 or 7) has a survivor.
 - [ ] Props: fire (gives light), barricade (does not block movement), wreck, survivor. Generic looks first; each kit PR draws its own.
 - [ ] Survivor: an optional rescue that reuses the Frost rescue lifecycle ([frostrescue.ts](../packages/shared/src/frostrescue.ts)). It follows the [event rules](../CONTRIBUTING.md): free to ignore, one payout, no penalty for skipping or failing, and safe if the target disappears. Frostjättens borg's aftermath story is the existing Frost rescue.

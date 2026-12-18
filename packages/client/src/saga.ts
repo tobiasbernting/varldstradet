@@ -5,6 +5,7 @@
 import {
   ATTACK_KINDS,
   BLOCK_SPECIES,
+  SURVIVOR_SPECIES,
   CLASSES,
   GCD_MS,
   MOB_FLAG,
@@ -185,9 +186,10 @@ export function nearbyMonsters(maxTiles = 12): number[] {
     const at = posOf(a.id) ?? a;
     const d = Math.hypot(at.x - me.x, at.y - me.y) / TILE;
     if (d > maxTiles) continue;
-    const ice = BLOCK_SPECIES.has(a.species);
+    const ice = BLOCK_SPECIES.has(a.species) && a.species !== SURVIVOR_SPECIES;
     const fighting = !!snap?.m[a.id];
-    list.push({ id: a.id, d: d - (ice ? 200 : 0) - (fighting ? 100 : 0) });
+    // (a stop's survivor is only targeted when nothing else is: Tab never turns away from a fight to it)
+    list.push({ id: a.id, d: d - (ice ? 200 : 0) - (fighting ? 100 : 0) + (a.species === SURVIVOR_SPECIES ? 100 : 0) });
   }
   return list.sort((a, b) => a.d - b.d).map((m) => m.id);
 }
