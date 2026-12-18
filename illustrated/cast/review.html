@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Världsträdet · Cast studies</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      background: #0d1920;
+      color: #e3ddcd;
+      font: 16px system-ui;
+      max-width: 1180px;
+      padding: 3vw;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #69573d;
+      padding-bottom: 12px;
+    }
+    h1 {
+      font: normal clamp(28px, 5vw, 46px) Georgia;
+      margin: 0;
+      color: #ffdf9a;
+    }
+    small {
+      color: #d8b274;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    nav {
+      padding: 18px 0;
+    }
+    input,
+    select,
+    button {
+      background: #1b303a;
+      color: inherit;
+      border: 1px solid #47606a;
+      border-radius: 6px;
+      padding: 10px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed='true'] {
+      border-color: #f4c572;
+      color: #ffdf9a;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      background: radial-gradient(ellipse at center, #324953, #121f28);
+    }
+    canvas.light {
+      background: #ddd4be;
+    }
+    #strip {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      padding: 12px 0;
+    }
+    #strip button {
+      padding: 0 6px 6px;
+      min-width: 80px;
+      font: 13px monospace;
+    }
+    #strip canvas {
+      background: none;
+    }
+    output {
+      color: #b4c7c9;
+      font: 14px monospace;
+    }
+  </style>
+  <header>
+    <h1>Världsträdet</h1>
+    <small>Cast studies &nbsp; / &nbsp; 01</small>
+  </header>
+  <nav>
+    <select id="actor" aria-label="Character"></select>
+    <select id="clip" aria-label="Animation"></select>
+    <select id="dir" aria-label="Facing"></select>
+    <button id="play">Pause</button>
+    <button id="light">Backdrop</button>
+    <button id="pins" aria-pressed="false">Pivots</button>
+  </nav>
+  <canvas
+    id="stage"
+    width="1600"
+    height="640"
+    aria-label="Selected animation, game scale sample and pose sequence"
+  ></canvas>
+  <div id="strip"></div>
+  <output id="info">Loading artwork…</output>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const { cast, clips } = await (await fetch('sheets/index.json')).json();
+    const actor = $('actor'),
+      clip = $('clip'),
+      dir = $('dir'),
+      stage = $('stage'),
+      strip = $('strip');
+    const ctx = stage.getContext('2d');
+    const options = (el, values, preferred) => {
+      el.replaceChildren(...values.map((v) => new Option(v, v)));
+      if (values.includes(preferred)) el.value = preferred;
+    };
+    options(actor, Object.keys(cast), location.hash.slice(1));
+    let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      pivots = false;
+    let epoch = 0,
+      index = 0,
+      seq,
+      view,
+      sheet,
+      flip,
+      token = 0;
+    function play(on) {
+      playing = on;
+      $('play').textContent = on ? 'Pause' : 'Play';
+      epoch = performance.now();
+    }
+    function draw(c, i, x, y, scale) {
+      const f = view.frames[i];
+      c.save();
+      c.translate(x, y);
+      scale *= f.scale ?? 1;
+      c.scale(flip ? -scale : scale, scale);
+      c.drawImage(sheet.get(f.sheet ?? view.sheet), f.x, f.y, f.w, f.h, -f.px, -f.py, f.w, f.h);
+      c.restore();
+      if (pivots) {
+        c.fillStyle = '#ff9473';
+        c.fillRect(x - 10, y, 20, 2);
+        c.fillRect(x - 1, y - 10, 2, 20);
+      }
+    }
+    function render() {
+      if (!sheet) return;
+      const frames = seq.frames.map((i) => view.frames[i]);
+      const fit = (w, h) =>
+        Math.min(
+          w / Math.max(...frames.map((f) => f.w * (f.scale ?? 1))),
+          h / Math.max(...frames.map((f) => f.h * (f.scale ?? 1))),
+        );
+      ctx.clearRect(0, 0, 1600, 640);
+      ctx.fillStyle = stage.className ? '#513929' : '#f1d398';
+      ctx.font = '34px Georgia';
+      ctx.fillText(actor.value, 50, 62);
+      ctx.font = '21px monospace';
+      ctx.fillText(clip.value + '  /  ' + dir.value, 50, 100);
+      draw(ctx, seq.frames[index], 390, 570, fit(620, 440));
+      draw(ctx, seq.frames[index], 1190, 240, 92 / view.height);
+      const step = 760 / frames.length;
+      frames.forEach((f, j) => {
+        const x = 810 + (j + 0.5) * step;
+        draw(ctx, seq.frames[j], x, 510, fit(step - 16, 210));
+        if (j === index) ctx.fillRect(x - step * 0.36, 546, step * 0.72, 3);
+        strip.children[j].setAttribute('aria-pressed', j === index);
+      });
+      $('info').textContent =
+        (frames[index].sheet ?? view.sheet) +
+        ' · frame ' +
+        seq.frames[index] +
+        ' · ' +
+        frames[index].w +
+        ' × ' +
+        frames[index].h +
+        ' px · ' +
+        (seq.loop ? 'loop' : 'one shot with review pause');
+    }
+    async function load() {
+      const stamp = ++token;
+      sheet = null;
+      const { kind, views } = cast[actor.value];
+      seq = clips[kind][clip.value];
+      flip = dir.value === 'left';
+      view = views[flip ? 'right' : dir.value];
+      const images = new Map();
+      for (const i of seq.frames) {
+        const src = view.frames[i].sheet ?? view.sheet;
+        if (images.has(src)) continue;
+        const img = new Image();
+        img.src = 'sheets/' + src;
+        images.set(src, img);
+      }
+      await Promise.all([...images.values()].map((img) => img.decode()));
+      if (stamp !== token) return;
+      sheet = images;
+      index = 0;
+      strip.replaceChildren();
+      seq.frames.forEach((i, j) => {
+        const f = view.frames[i],
+          b = document.createElement('button'),
+          thumb = document.createElement('canvas');
+        thumb.width = 160;
+        thumb.height = 160;
+        draw(thumb.getContext('2d'), i, 80, 150, Math.min(144 / f.w, 142 / f.h) / (f.scale ?? 1));
+        b.append(thumb, String(i));
+        b.onclick = () => {
+          play(false);
+          index = j;
+          render();
+        };
+        strip.append(b);
+      });
+      play(playing);
+      render();
+    }
+    function direction() {
+      const { kind, views } = cast[actor.value];
+      options(
+        dir,
+        kind === 'npc' && clip.value !== 'walk'
+          ? ['down']
+          : [...Object.keys(views), ...(views.right ? ['left'] : [])],
+        dir.value,
+      );
+      load();
+    }
+    function choose() {
+      const { kind } = cast[actor.value];
+      options(clip, Object.keys(clips[kind]), clip.value || 'walk');
+      history.replaceState(null, '', '#' + actor.value);
+      direction();
+    }
+    actor.onchange = choose;
+    clip.onchange = direction;
+    dir.onchange = load;
+    $('play').onclick = () => play(!playing);
+    $('light').onclick = () => {
+      stage.classList.toggle('light');
+      render();
+    };
+    $('pins').onclick = () => {
+      $('pins').setAttribute('aria-pressed', (pivots = !pivots));
+      load();
+    };
+    function tick(now) {
+      if (playing && sheet) {
+        const times = seq.frames.map((_, i) => seq.ms[i] ?? seq.ms);
+        let elapsed = (now - epoch) % (times.reduce((a, b) => a + b) + (seq.loop ? 0 : 600));
+        let i = 0;
+        while (i < times.length - 1 && elapsed >= times[i]) elapsed -= times[i++];
+        if (index !== i) {
+          index = i;
+          render();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    choose();
+    requestAnimationFrame(tick);
+  </script>
+</html>
