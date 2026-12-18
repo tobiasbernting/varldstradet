@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ANIMALS, CLASSES } from '../shared/src/index.ts';
+import { ANIMALS, CLASSES, ITEMS, KITS, OBJECTS } from '../shared/src/index.ts';
 import { clipFor, heroRelease, pick, stepAt, validateCast, type CastClip, type CastIndex } from './cast.ts';
 
 const dir = fileURLToPath(new URL('../../illustrated/cast/sheets/', import.meta.url));
@@ -26,16 +26,40 @@ const sheets = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.we
 // The game's ids: classes, creatures and pets, the starter, the town's NPCs, and the village extras the town will place.
 const NPCS = ['hird', 'sigrun', 'stina', 'heimdall'];
 const VILLAGE = ['farmer', 'bard', 'boy', 'sheep', 'hen', 'goat'];
-const ids = new Set([...Object.keys(CLASSES), ...Object.keys(ANIMALS), ...NPCS, ...VILLAGE]);
+// Ground tiles are named by the shared Terrain type (types.ts), props by object kind, keepsakes by item id.
+const terrainSrc = readFileSync(fileURLToPath(new URL('../shared/src/types.ts', import.meta.url)), 'utf8');
+const union = terrainSrc.slice(terrainSrc.indexOf('export type Terrain ='), terrainSrc.indexOf(';', terrainSrc.indexOf('export type Terrain =')));
+const TERRAIN = [...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]!);
+const ids = new Set([...Object.keys(CLASSES), ...Object.keys(ANIMALS), ...NPCS, ...VILLAGE, ...TERRAIN, ...Object.keys(OBJECTS), ...Object.keys(ITEMS), ...Object.keys(KITS)]);
+// The survivor is placed by the story engine, not by ANIMALS.
+ids.add('bunden_vandrare');
 
 describe('the painted cast (illustrated/cast/sheets/index.json)', () => {
   it('every id, sheet, crop, pivot, clip frame and timing point is valid', () => {
     expect(validateCast(index, ids, sheets)).toEqual([]);
   });
 
-  it('no sheet is larger than 2048 pixels a side (the client packs them into 2048 textures)', () => {
-    const big = Object.entries(sheets).filter(([, [w, h]]) => w > 2048 || h > 2048);
+  it('no sheet is larger than 4096 pixels a side (each is decoded whole while the client cuts its frames)', () => {
+    const big = Object.entries(sheets).filter(([, [w, h]]) => w > 4096 || h > 4096);
     expect(big).toEqual([]);
+  });
+
+  it('icons, equipment, riders, root doors and Asken growth crop inside their sheets', () => {
+    const extra = index as CastIndex & Record<string, unknown>;
+    const town = (extra.town ?? {}) as { doors?: Record<string, Crop>; growth?: Crop[] };
+    type Crop = { sheet: string; x: number; y: number; w: number; h: number };
+    const crops: [string, Crop][] = [
+      ...Object.entries((extra.icons ?? {}) as Record<string, Crop>).map(([k, c]) => [`icons.${k}`, c] as [string, Crop]),
+      ...Object.entries((extra.equipment ?? {}) as Record<string, Crop>).map(([k, c]) => [`equipment.${k}`, c] as [string, Crop]),
+      ...Object.entries((extra.riders ?? {}) as Record<string, Crop>).map(([k, c]) => [`riders.${k}`, c] as [string, Crop]),
+      ...Object.entries(town.doors ?? {}).map(([k, c]) => [`town.doors.${k}`, c] as [string, Crop]),
+      ...(town.growth ?? []).map((c, i) => [`town.growth[${i}]`, c] as [string, Crop]),
+    ];
+    const bad = crops.filter(([, c]) => {
+      const size = sheets[c.sheet];
+      return !size || c.x < 0 || c.y < 0 || c.w <= 0 || c.h <= 0 || c.x + c.w > size[0] || c.y + c.h > size[1];
+    });
+    expect(bad.map(([k]) => k)).toEqual([]);
   });
 
   it('every class and the starter can stand, walk, run, act, be hurt, fall and rise in all four facings', () => {
