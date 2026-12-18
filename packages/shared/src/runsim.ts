@@ -2079,7 +2079,13 @@ export function devRunNext(world: WorldState, playerId: string, kind: string, pu
     run.forceEvent = 'bakhall';
     kind = 'event';
   }
-  let node = run.plan.stops.findIndex((z, i) => z.kind === kind && !run.path.includes(i));
+  // `survivor`: the run's stop with a survivor, when it has one
+  let node = run.plan.stops.findIndex((z, i) => (kind === 'survivor' ? z.def.rooms.some((r) => r.survivor) : z.kind === kind) && !run.path.includes(i));
+  if (kind === 'survivor') {
+    if (node < 0) return [];
+    for (const p of members(farm, run)) if (!run.paths[p.id]) assignPath(run, p, ctx);
+    return enterStop(farm, run, node, ctx);
+  }
   if (purse !== undefined && Number.isFinite(purse)) run.purse = purse;
   // a seed without such a stop: the first unwalked fight stop becomes one (development only)
   if (node < 0 && kind !== 'boss' && kind !== 'mini') {

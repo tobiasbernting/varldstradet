@@ -107,7 +107,8 @@ describe('placeStory', () => {
       if (!res.ok) continue;
       if (rule === 'camp') {
         const fire = res.props.find((p) => p.kind === 'fire')!;
-        for (const p of res.packs) expect(Math.hypot(p.x - fire.x, p.y - fire.y)).toBeLessThan(7);
+        // a tight ring: about three to four tiles from the fire
+        for (const p of res.packs) expect(Math.hypot(p.x - fire.x, p.y - fire.y)).toBeLessThanOrEqual(5.5);
       }
       if (rule === 'guard') {
         // each pack is at a doorway: within nine tiles of one

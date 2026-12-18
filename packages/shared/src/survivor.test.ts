@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SURVIVOR, SURVIVOR_ROWS, acceptSurvivor, leaveSurvivor, newSurvivor, pickSurvivorStop, stepSurvivor, survivorMode, survivorSilver, type SurvivorSeen } from './survivor.ts';
 import { DUNGEON_IDS } from './saga.ts';
-import { generateRoute } from './runmap.ts';
+import { generateRoute, generateRun } from './runmap.ts';
+import { makeParty, step } from './runplay.ts';
+import { devRunNext, runOf, startRun } from './runsim.ts';
+import { farmOf } from './sim.ts';
 import { STORY_NAMES } from './sv.ts';
 import { storyPropArt, storySpecs } from './storyspecs.ts';
 
@@ -110,5 +113,86 @@ describe('story specs', () => {
     expect(storyPropArt('generic', 'barricade')).toEqual({ key: 'prop_barricade', looks: 1 });
     expect(storyPropArt('surt', 'wreck')).toEqual({ key: 'prop_wreck_surt', looks: 3 });
     expect(storyPropArt('surt', 'survivor').key).toBe('prop_survivor');
+  });
+});
+
+describe('the survivor in a run', () => {
+  // a Draugkryptan seed whose run has a survivor (an aftermath story roll)
+  const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) => generateRun(n, { boss: 'draug', level: 0 }).stops.some((z) => z.def.rooms.some((r) => r.survivor)))!;
+  function atSurvivor() {
+    const party = makeParty(['krigare'], { seed, level: 3 });
+    startRun(party.world, party.players[0]!.id, { seed, level: 0, dungeon: 'draug', companion: false }, party.ctx());
+    const run = runOf(party.world)!;
+    devRunNext(party.world, party.players[0]!.id, 'survivor', undefined, party.ctx());
+    step(party, false, []);
+    const inst = farmOf(party.world).areas![run.key]!.saga!;
+    return { party, run, inst, id: inst.survivor! };
+  }
+  const wait = (party: ReturnType<typeof makeParty>, ms: number) => { for (let t = 0; t < ms; t += 50) step(party, false, []); };
+
+  it('has a seed to test with, and never appears in Frostjättens borg story option 2', () => {
+    expect(seed).toBeDefined();
+    for (let n = 1; n <= 80; n++) {
+      const plan = generateRun(n, { boss: 'frost', level: 0 });
+      if (plan.look.story === 2) expect(plan.stops.some((z) => z.def.rooms.some((r) => r.survivor))).toBe(false);
+    }
+  });
+  it('is free to ignore: nothing starts and nothing is paid', () => {
+    const { party, run, inst, id } = atSurvivor();
+    expect(run.survivor?.stage).toBe('waiting');
+    expect(inst.mobs[id]?.rescueTarget).toBe(true);
+    const purse = run.purse;
+    wait(party, SURVIVOR.limitMs + 5000);
+    expect(run.survivor?.stage).toBe('waiting');
+    expect(run.purse).toBe(purse);
+  });
+  it('pays once when the bonds are broken', () => {
+    const { party, run, inst, id } = atSurvivor();
+    inst.mobs[id]!.hp -= 1;
+    step(party, false, []);
+    expect(run.survivor?.stage).toBe('rescuing');
+    const purse = run.purse;
+    // (what sagasim's mobDown does when the bonds break)
+    delete inst.mobs[id];
+    inst.rescueBroken = id;
+    step(party, false, []);
+    expect(run.survivor).toMatchObject({ stage: 'saved', paid: true });
+    expect(run.purse).toBe(purse + survivorSilver(run.level));
+    inst.rescueBroken = id;
+    wait(party, 1000);
+    expect(run.purse).toBe(purse + survivorSilver(run.level));
+  });
+  it('fails for free on the clock, and the target goes', () => {
+    const { party, run, inst, id } = atSurvivor();
+    inst.mobs[id]!.hp -= 1;
+    step(party, false, []);
+    const purse = run.purse;
+    const hp = inst.fighters[party.players[0]!.id]!.hp;
+    wait(party, SURVIVOR.limitMs + 1000);
+    expect(run.survivor).toMatchObject({ stage: 'ended', end: 'timeout', paid: false });
+    expect(inst.mobs[id]).toBeUndefined();
+    expect(run.purse).toBe(purse);
+    expect(inst.fighters[party.players[0]!.id]!.hp).toBe(hp);
+  });
+  it('ends cleanly when the target disappears', () => {
+    const { party, run, inst, id } = atSurvivor();
+    inst.mobs[id]!.hp -= 1;
+    step(party, false, []);
+    delete inst.mobs[id];
+    step(party, false, []);
+    expect(run.survivor).toMatchObject({ stage: 'ended', end: 'gone', paid: false });
+  });
+  it('ends without a payout on a wipe', () => {
+    const { party, run, inst, id } = atSurvivor();
+    inst.mobs[id]!.hp -= 1;
+    step(party, false, []);
+    const purse = run.purse;
+    // everyone falls
+    for (const p of party.players) Object.assign(inst.fighters[p.id]!, { hp: 0, down: party.now });
+    step(party, false, []);
+    step(party, false, []);
+    expect(inst.wipeAt).toBeDefined();
+    expect(run.survivor).toMatchObject({ stage: 'ended', end: 'wipe', paid: false });
+    expect(run.purse).toBe(purse);
   });
 });
