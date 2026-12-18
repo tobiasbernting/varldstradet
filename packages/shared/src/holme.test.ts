@@ -10,6 +10,8 @@ import {
   SAGASTIGEN,
   syncMemorials,
   syncSagastigen,
+  pickUpFurniture,
+  yardFits,
   enterHolme,
   enterHouseFromHolme,
   inviteHome,
@@ -254,5 +256,45 @@ describe('the saga on show', () => {
     expect(trophy.variant).toBe(3);
     expect(out.some((c) => c.t === 'object' && c.id === trophy.id)).toBe(true);
     expect(syncMemorials(farm)).toEqual([]);
+  });
+});
+
+describe('loot in the yard', () => {
+  it('the owner puts a trophy down on the holme\'s ground and picks it up again; not in the void, not by a guest', () => {
+    const { farm, a } = town();
+    const b = createPlayer(farm, 'Bo', look);
+    setOnline(farm, b.id, true);
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    settle(farm);
+    const trophy = { item: 'trophy_draugkung', count: 1, data: '2' };
+    a.inventory[0] = { ...trophy };
+    a.selected = 0;
+    // a free spot on the yard's grass, next to where Astrid stands
+    stand(a, 30, 31);
+    expect(yardFits(holme, 31, 31)).toBe(true);
+    const out = performAction(holme, a.id, 31, 31, ctx());
+    const placed = Object.values(holme.objects).find((o) => o.kind === 'trophy_draugkung')!;
+    expect(placed).toMatchObject({ x: 31, y: 31, by: a.id, variant: 2 });
+    expect(out.some((c) => c.t === 'object' && c.obj?.kind === 'trophy_draugkung')).toBe(true);
+    expect(a.inventory[0]).toBeNull();
+    // the void takes nothing
+    expect(yardFits(holme, 0, 0)).toBe(false);
+    // the fixed things of the holme stay put; the trophy comes back into the bag, still at its level
+    const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
+    stand(a, chest.x, chest.y + 1);
+    expect(pickUpFurniture(holme, a.id, chest.x, chest.y)).toEqual([]);
+    stand(a, 30, 31);
+    pickUpFurniture(holme, a.id, 31, 31);
+    expect(holme.objects[placed.id]).toBeUndefined();
+    expect(a.inventory.find((s) => s?.item === 'trophy_draugkung')).toMatchObject({ data: '2' });
+    // a guest holding a trophy places nothing on someone else's holme
+    enterHolme(farm, b.id, a.id);
+    settle(farm);
+    b.inventory[0] = { ...trophy };
+    b.selected = 0;
+    stand(b, 30, 31);
+    performAction(holme, b.id, 31, 31, ctx());
+    expect(Object.values(holme.objects).some((o) => o.kind === 'trophy_draugkung')).toBe(false);
   });
 });

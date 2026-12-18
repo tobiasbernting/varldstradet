@@ -1408,7 +1408,7 @@ export const HOUSE_T = {
   welcomeGuest: 'Du är på besök hos {name}. Du får titta, men inte flytta något.',
   guestLook: 'Du är gäst här. Du får bara titta!',
   furnish: 'Möblera',
-  furnishOn: 'Tryck på en möbel för att ta upp den. Tryck på golvet för att sätta ner.',
+  furnishOn: 'Tryck på en sak för att ta upp den. Tryck på golvet eller marken för att sätta ner den.',
   furnishOff: 'Klar med möbleringen.',
   pickedUp: 'Du tog upp {item}. Tryck på golvet för att sätta ner den.',
   cantMove: 'Den där kan inte flyttas.',

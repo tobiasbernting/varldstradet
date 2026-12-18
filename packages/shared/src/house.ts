@@ -5,7 +5,7 @@ import { HOUSE_DOOR, addObject, emptyWorld, objectAt, removeObject } from './map
 import { ITEMS, NORSE_DECOR, TROPHY_LEVELS, TROPHY_PREFIX } from './data.ts';
 import { DUNGEONS, HOUSE_LOOT, sagaItem } from './saga.ts';
 import { hasLooks, lookPiece, standData, standLook } from './looks.ts';
-import { HOUSE_ROOM, HOUSE_EXIT, HOUSE_H, HOUSE_W, homeKey, isHomeKey, ownerOfHome } from './homekeys.ts';
+import { HOUSE_ROOM, HOUSE_EXIT, HOUSE_H, HOUSE_W, holmeKey, homeKey, isHomeKey, ownerOfHome } from './homekeys.ts';
 import { TILE } from './types.ts';
 import { HOUSE_T, ITEM_TEXTS, LOOK_T, T, TROPHY_LEVEL_NAMES, TROPHY_TEXT, fmt, houseTitle, itemName } from './sv.ts';
 import { REACH, farmOf, fx, getArea, giveItems, giveStack, placeIn, playerChange, tileOf, toast } from './sim.ts';
@@ -162,10 +162,12 @@ function stackFor(obj: WorldObject): ItemStack | null {
 /** Picks a piece of furniture up into the bag and selects it (so one tap on the floor puts it down again). Owner, own house only. */
 export function pickUpFurniture(world: WorldState, playerId: string, tx: number, ty: number): Change[] {
   const p = world.players[playerId];
-  if (!p || !isHomeKey(world.area) || isGuestHere(world, p) || p.sleeping) return [];
-  if (Math.abs(tx - tileOf(p.x)) > REACH + 1 || Math.abs(ty - tileOf(p.y)) > REACH + 1 || !inHouseFloor(tx, ty)) return [];
+  // in your own house, or the yard of your own holme (there only what you put down yourself)
+  const yard = world.area === holmeKey(playerId);
+  if (!p || !(yard || (isHomeKey(world.area) && !isGuestHere(world, p))) || p.sleeping) return [];
+  if (Math.abs(tx - tileOf(p.x)) > REACH + 1 || Math.abs(ty - tileOf(p.y)) > REACH + 1 || (!yard && !inHouseFloor(tx, ty))) return [];
   const obj = objectAt(world, tx, ty);
-  if (!obj || obj.by === HOUSE_FIXED) return [];
+  if (!obj || obj.by === HOUSE_FIXED || (yard && obj.by !== playerId)) return [];
   const stack = stackFor(obj);
   if (!stack) return [toast(p.id, HOUSE_T.cantMove)];
   if (p.inventory.indexOf(null) < 0) return [toast(p.id, T.inventoryFull)];

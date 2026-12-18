@@ -61,7 +61,7 @@ import { EMOTE_GLYPH, PAINT_COLORS } from '@art/world.ts';
 import { net } from '@v1/net.ts';
 import { underHud } from '@v1/ui/lane.ts';
 import { SFX } from '@v1/sound.ts';
-import { activeWorld, bus, client, furnish, inOwnHouse, myArea, myPlayer, serverNow } from '@v1/state.ts';
+import { activeWorld, bus, client, furnish, canFurnish, myArea, myPlayer, serverNow } from '@v1/state.ts';
 import { prefs } from '@v1/a11y.ts';
 import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
@@ -872,7 +872,7 @@ export class View implements HudTarget {
       me.facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
     }
     // furnishing your own house: a tap on a piece takes it up (and selects it, so the next tap on the floor puts it down)
-    if (furnish.on && inOwnHouse() && objectAt(this.world, tx, ty)) {
+    if (furnish.on && canFurnish() && objectAt(this.world, tx, ty)) {
       net.send({ t: 'house', a: 'pick', x: tx, y: ty });
       return;
     }

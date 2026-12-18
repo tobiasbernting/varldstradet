@@ -2,6 +2,7 @@
 import {
   CHAT_BUBBLE_MS,
   isHomeKey,
+  holmeKey,
   objectDef,
   ownerOfHome,
   rebuildOccupancy,
@@ -94,6 +95,11 @@ export const client = {
 
 /** Furnishing your own house: a tap on a piece takes it up into the bag (the HUD's button, G, or a pad's Select). */
 export const furnish = { on: false };
+/** May the local player move pieces here: in their own house, or on their own holme (loot in the yard)? */
+export const canFurnish = (): boolean => {
+  const me = myPlayer();
+  return inOwnHouse() || (!!me && me.area === holmeKey(me.id));
+};
 /** Is the local player in their own house? */
 export const inOwnHouse = (): boolean => {
   const me = myPlayer();

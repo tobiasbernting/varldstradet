@@ -8,7 +8,8 @@ import { objectDef } from './data.ts';
 import { addObject, inBounds, objectAt, removeObject, tileIndex } from './map.ts';
 import { HOLME_T, HOUSE_T, fmt, holmeTitle } from './sv.ts';
 import { SAGA_CHAPTERS } from './saga.ts';
-import { farmOf, getArea, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { farmOf, getArea, heldItem, placeHeld, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { standAct } from './house.ts';
 import { SAGASTIGEN, rootDoorSpot } from './tinget.ts';
 import { isDungeonId } from './saga.ts';
 import type { Change } from './protocol.ts';
@@ -156,10 +157,17 @@ export function tickHolme(holme: WorldState, out: Change[]): void {
 /** What a hero can use on a holme: the longhouse (in), and on their own Klädkistan (clothes), Hundkojan (the first pet, then pets' gear) and Grinden (who may visit). */
 export function holmeAct(world: WorldState, p: PlayerState, tx: number, ty: number): Change[] {
   const obj = objectAt(world, tx, ty);
-  if (!obj) return [];
-  if (obj.kind === 'longhouse') return enterHouseFromHolme(world, p.id);
-  // a visitor looks and goes in, but the chest, the kennel and the gate are the owner's
   const own = world.area === holmeKey(p.id);
+  // loot in the yard: on your own holme a trophy, decor or the gear stand you hold goes down on the ground
+  if (!obj) return own ? placeHeld(world, p, tx, ty, [], (x, y) => yardFits(world, x, y)) : [];
+  if (obj.kind === 'longhouse') return enterHouseFromHolme(world, p.id);
+  // pieces you placed in the yard work as in the house (the gear stand)
+  if (own && obj.by === p.id && objectDef(obj.kind).interact === 'stand') {
+    const out: Change[] = [];
+    standAct(world, p, obj, heldItem(p), out);
+    return out;
+  }
+  // a visitor looks and goes in, but the chest, the kennel and the gate are the owner's
   if (!own && (obj.kind === 'sea_chest' || obj.kind === 'hound_hut' || obj.kind === 'yard_gate')) {
     const owner = world.area ? farmOf(world).players[ownerOfHolme(world.area)] : undefined;
     return owner ? [toast(p.id, fmt(HOLME_T.notYours, { holme: holmeTitle(owner.name) }))] : [];
@@ -173,6 +181,14 @@ export function holmeAct(world: WorldState, p: PlayerState, tx: number, ty: numb
     return [firstPet ? { t: 'open', to: p.id, ui: 'kennel', id: obj.id } : { t: 'open', to: p.id, ui: 'petGear' }];
   }
   return [];
+}
+
+/** May a placed piece stand on this tile of a holme: on its ground (not the void, a bridge or water), and not on the longhouse's step. */
+export function yardFits(world: WorldState, x: number, y: number): boolean {
+  if (!inBounds(world, x, y)) return false;
+  const t = world.terrain[tileIndex(world, x, y)];
+  if (t === 'void' || t === 'bifrost' || t === 'floor_wood' || t === 'water') return false;
+  return !(y >= HOLME_DOOR.y && y <= HOLME_DOOR.y + 1 && x >= HOLME_DOOR.x0 - 1 && x <= HOLME_DOOR.x1 + 1);
 }
 
 export const holmeName = (farm: WorldState, key: string): string => {
