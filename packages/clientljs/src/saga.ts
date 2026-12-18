@@ -17,7 +17,6 @@ import { activeWorld, bus, client, myPlayer, serverNow } from '@v1/state.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { calm, prefs } from '@v1/a11y.ts';
 import type { Sprite } from './atlas.ts';
-import { release } from './illustrated/mage.ts';
 import type { Sprites } from './art.ts';
 import type { Effects } from './fx.ts';
 import { clamp01, DrawQueue, drawSprite, easeOutBack, easeOutCubic, lerp, rgba } from './gfx.ts';
@@ -200,7 +199,7 @@ export class SagaView {
     private labels: HTMLElement,
     private fx: Effects,
     private find: Find,
-    private frost?: { spear: Sprite; rune: Sprite; burst: Sprite },
+    private frost?: { spear: Sprite; rune: Sprite; burst: Sprite; release: number },
   ) {
     bus.on('change', (c) => this.onChange(c));
   }
@@ -527,7 +526,7 @@ export class SagaView {
     const dist = Math.hypot(end0.x - start.x, end0.y - start.y);
     const travel = Math.max(0.1, Math.min(0.6, dist / b.speed));
     const frost = id === 'isspjut' ? this.frost : undefined;
-    const windup = frost ? release : 0;
+    const windup = frost ? frost.release : 0;
     this.holdNumbers(on, travel + windup);
     if (frost) {
       const still = calm();

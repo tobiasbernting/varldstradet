@@ -13,6 +13,8 @@ COPY packages/art/package.json packages/art/
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages/ packages/
+# the painted cast (index and sheets) is bundled into the illustrated client
+COPY illustrated/cast/sheets/ illustrated/cast/sheets/
 RUN pnpm --filter @varldstradet/server --filter @varldstradet/clientljs run build
 # Production node_modules for the server only
 RUN pnpm --filter @varldstradet/server deploy --prod --legacy /out/server
