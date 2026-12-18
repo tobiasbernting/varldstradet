@@ -88,7 +88,7 @@ import type { Scene } from './scene.ts';
 import { skyLight, type SkyLight } from './sky.ts';
 import { Ground } from './terrain.ts';
 import { Water } from './water.ts';
-import { drawBridgeRails, drawVoidDepth } from './void.ts';
+import { drawBridgeRails, drawRootDoors, drawVoidDepth } from './void.ts';
 import { WeatherView } from './weather.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { runAtmosphere, scaledAmbient } from '@v1/atmosphere.ts';
@@ -2050,6 +2050,13 @@ export class View implements HudTarget {
         drawSprite(this.art.glow, f.x, f.y, 7, 7, 0, rgba(0.75, 1, 0.35, blink * 0.8));
         drawSprite(this.art.glow, f.x, f.y, 2, 2, 0, rgba(1, 1, 0.8, blink));
       }
+      setAdditiveBlendMode(false);
+    }
+    // the root doors where heroes gather (the town only)
+    if (outdoors && this.scene) {
+      setAdditiveBlendMode(true);
+      const inv = runClient.invitation;
+      drawRootDoors(this.scene, inv?.door ? inv.dungeon : undefined);
       setAdditiveBlendMode(false);
     }
     if (outdoors) this.weather.drawBright(vx, vy);

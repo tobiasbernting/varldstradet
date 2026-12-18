@@ -5,11 +5,11 @@ import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from
 
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
-import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
+import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
 import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
-import { generateHolme } from './tinget.ts';
+import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
 import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
 import { addItem, makeInventory, moveStack, removeItem, sortInventory, takeFromSlot } from './inventory.ts';
@@ -401,7 +401,13 @@ function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx
     out.push(npc.id === HEIMDALL_ID ? { t: 'open', to: p.id, ui: 'holmar' } : { t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
     return out;
   }
-  // Minnesstenarna and Sagahallen (the town only)
+  // a root door (the town only): the färdport's window for its dungeon, where a party gathers by standing at the door
+  const door = isTinget(world) ? rootDoorTapped(world, tx, ty) : undefined;
+  if (door) {
+    if (p.saga?.cls && !runnableDungeons(p.saga.cleared).includes(door)) return [toast(p.id, HOLME_T.doorSealed)];
+    return openFardport(world, p, door);
+  }
+  // Minnesstenarna, Sagahallen and Budkavlen (the town only)
   const town = townAct(world, p, tx, ty);
   if (town) return town;
   const held = heldItem(p);

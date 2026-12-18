@@ -1,3 +1,4 @@
+import { runClient } from '../run.ts';
 import { replayTips } from './hugin.ts';
 import { HUGIN_T } from '@varldstradet/shared';
 // All in-game menus as HTML overlays: ryggsäck, kista, gårdsbutik, sälj, snickra, garderob, emotes, namn.
@@ -11,6 +12,7 @@ import {
   DUNGEONS,
   DUNGEON_IDS,
   TROPHY_LEVEL_NAMES,
+  RUN_PARTY_MAX,
   holmeKey,
   holmeTitle,
   houseTitle,
@@ -77,7 +79,7 @@ import {
 /** A boss's name, from its trophy's ("Trofé: Draugkungen"). */
 const bossName = (boss: string | null): string => (boss ? itemName(`trophy_${boss}`).replace(/^Trofé: /, '') : '');
 
-export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero' | 'memorial' | 'sagaHall';
+export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero' | 'memorial' | 'sagaHall' | 'budkavle';
 
 const SEARCH_KINDS: readonly MenuKind[] = ['inventory'];
 
@@ -139,6 +141,7 @@ export class Menus {
       } else if (c.ui === 'houses') this.open('houses');
       else if (c.ui === 'holmar') this.open('holmar');
       else if (c.ui === 'sagaHall') this.open('sagaHall');
+      else if (c.ui === 'budkavle') this.open('budkavle');
       else if (c.ui === 'memorial' && c.from) {
         this.open('memorial');
         this.bossId = c.from;
@@ -235,6 +238,7 @@ export class Menus {
       hero: `🏝️ ${holmeTitle(client.world?.players[this.heroId ?? '']?.name ?? '')}`,
       memorial: `🪨 ${fmt(HOLME_T.memorialTitle, { boss: bossName(this.bossId) })}`,
       sagaHall: `🏛️ ${HOLME_T.hallTitle}`,
+      budkavle: `🪄 ${HOLME_T.boardTitle}`,
       npc: this.npcId ? (NPCS[this.npcId]?.name ?? '') : '',
     }[this.kind];
     const closeBtn = h('button', { class: 'close' }, '✕');
@@ -264,6 +268,9 @@ export class Menus {
         break;
       case 'sagaHall':
         this.renderSagaHall(body);
+        break;
+      case 'budkavle':
+        this.renderBudkavle(body);
         break;
       case 'wardrobe':
         this.renderWardrobe(panel, body);
@@ -476,6 +483,35 @@ export class Menus {
       cards.append(c);
     }
     body.append(cards);
+  }
+
+  /** Budkavlen: who is gathering a party at which root door (tap Gå dit to walk there), and the run under way. */
+  private renderBudkavle(body: HTMLElement): void {
+    const world = client.world;
+    const inv = runClient.invitation;
+    const run = runClient.run && runClient.run.phase !== 'ended' ? runClient.run : null;
+    body.append(h('p', { class: 'intro' }, HOLME_T.boardIntro));
+    const cards = h('div', { class: 'cards' });
+    const starter = inv ? world?.players[inv.starter] : undefined;
+    if (inv && starter) {
+      const sub = fmt(HOLME_T.boardReady, { n: inv.ready.length + 1, max: RUN_PARTY_MAX });
+      const c = h('div', { class: 'card' }, h('img', { class: 'portrait', src: portraitUrl(starter.appearance, starter.outfit, 4) }), h('div', { class: 'nm' }, fmt(HOLME_T.boardGathering, { name: starter.name, dungeon: DUNGEONS[inv.dungeon].name })), h('div', { class: 'sub' }, `${T.runLevelName[inv.level] ?? ''} · ${sub}`));
+      if (inv.door && inv.starter !== client.me) {
+        const go = h('button', { type: 'button', class: 'gold' }, `🚪 ${HOLME_T.boardGo}`);
+        onTap(go, () => {
+          net.send({ t: 'holme', a: 'door', dungeon: inv.dungeon });
+          this.close();
+        });
+        c.append(go);
+      }
+      cards.append(c);
+    }
+    if (run) {
+      const names = run.party.filter((p) => !p.bot).map((p) => p.name).join(', ');
+      cards.append(h('div', { class: 'card' }, h('div', { class: 'nm' }, fmt(HOLME_T.boardRunning, { dungeon: DUNGEONS[run.boss].name })), h('div', { class: 'sub' }, names)));
+    }
+    if (!cards.childElementCount) body.append(h('p', { class: 'hint' }, HOLME_T.boardNone));
+    else body.append(cards);
   }
 
   /** Sagahallen: the town's best time in every dungeon, and who ran it. */

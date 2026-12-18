@@ -40,7 +40,7 @@ export type Change =
   | { t: 'player'; id: string; player: PlayerState | null }
   | { t: 'day'; day: number }
   | { t: 'toast'; to: string | null; text: string }
-  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal' | 'holmar' | 'holmeInvite' | 'memorial' | 'sagaHall'; id?: number; npc?: string; from?: string }
+  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal' | 'holmar' | 'holmeInvite' | 'memorial' | 'sagaHall' | 'budkavle'; id?: number; npc?: string; from?: string }
   | { t: 'quests'; quests: Quest[] }
   | { t: 'fx'; x: number; y: number; kind: 'heart' | 'sparkle' | 'water' | 'chop' | 'poof' | 'coin' | 'hit' | 'arrow' | 'rocket' | 'boom' | 'splash' | 'lasso' | 'honk'; area?: string; from?: { x: number; y: number } }
   /** 2D game: someone said something. `old` marks history sent to a player who just came online. */
@@ -73,7 +73,7 @@ export type Change =
    * Runs (DESIGN.md section 2): the run as it is now (`run` null: none), the three cards being voted on (`offer` null: the vote is
    * over), and how a run ended for one player. `to` null is everyone.
    */
-  | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number } | null }
+  | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number; /** Sent from the dungeon's root door: who walks up joins. */ door?: boolean } | null }
   | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null }
   | { t: 'run'; ev: 'offer'; to: string | null; offer: RunOfferSnap | null }
   /** Gillet: the three dishes the arch offers for the next run (ids of `DISHES`); sent with the answer to `run state` and when a hero chooses. */
@@ -139,6 +139,8 @@ export type ClientMsg =
   | { t: 'holme'; a: 'visit'; of?: string }
   | { t: 'holme'; a: 'invite'; to: string }
   | { t: 'holme'; a: 'gate' }
+  /** Budkavlen: walk over to a root door in the town (to answer the party gathering there). */
+  | { t: 'holme'; a: 'door'; dungeon: string }
   /** Röstprat: pick up (want voice) or hang up; make this device the room's speaker; move to a room of your own,
    * back to the automatic room, or into another player's room; a WebRTC signal to another speaker; speaking or not. */
   | { t: 'voice'; a: 'join' }

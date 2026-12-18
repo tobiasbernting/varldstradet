@@ -929,6 +929,14 @@ opens the names of everyone who has beaten its boss, best trophy first; tapping 
 open (`memorial`). The trophy beside each stone shows the best level anyone has won it on (`syncMemorials`, at start and with
 every trophy). Sagahallen opens the town's best time in every dungeon and who ran it (`sagaHall`, from `sagaBest`).
 
+**Meeting by place (phase 6).** The nine root doors are where parties meet. Tapping a door opens the färdport's window with
+that door's dungeon chosen (a door whose dungeon the hero has not reached is sealed and says so). Standing at a door counts as
+standing at the färdport for that dungeon: an invitation sent there (`door` on the invitation) gathers whoever walks up to
+the same door, and the run takes those at the door (`rootDoorNear`, `atStart` in `runsim.ts`). A door glows in its world's
+colour with one light for each hero at it, and a beam rises from the door a party is being called to. Budkavlen on the square
+shows who is gathering where and the run under way; "Gå dit" walks you to that door (`goToDoor`). There is still one run on
+the server at a time; parallel parties come with the online plan's phase 2, and the doors and board stay as they are.
+
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
 | Rule | What it means |

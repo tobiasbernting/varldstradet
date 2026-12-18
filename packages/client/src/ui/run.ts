@@ -57,7 +57,7 @@ import {
   type TreeNode,
 } from '@varldstradet/shared';
 import { CLASS_IDS, LOOK_T, PETS, PET_T, activePet, ownedPetIds, setsOf, nextLookSets, signatureFor, SIGNATURE_AFTER, readProgress, ownsLook, setComplete } from '@varldstradet/shared';
-import { COMBO_TEXT, FIGHT_UI, PIP_TEXT } from '@varldstradet/shared';
+import { COMBO_TEXT, FIGHT_UI, PIP_TEXT, ROOT_DOOR_REACH, isDungeonId, rootDoorNear, rootDoorSpot } from '@varldstradet/shared';
 import { SAGA_SFX } from '../sagasfx.ts';
 import { lookSummary } from './looks.ts';
 import { portraitUrl } from '@art/textures.ts';
@@ -111,21 +111,26 @@ const levelInfo = (level: number): { level: number; name: string; icon: string; 
 const ms = (v: number): string => fmtDuration(Math.max(0, v));
 const dungeonName = (id: DungeonId | undefined): string => (id ? DUNGEONS[id].name : '');
 
-/** The family members the arch would take along: standing near it, on the farm, with a class. */
-function atArch(): { me: PlayerState | undefined; party: PlayerState[]; extra: PlayerState[]; near: boolean } {
+/**
+ * The family members the arch would take along: standing near it, on the farm, with a class. In the town, standing at
+ * the chosen dungeon's root door counts as the arch, and those at that door are the party (meeting by place).
+ */
+function atArch(dungeon?: DungeonId | null): { me: PlayerState | undefined; party: PlayerState[]; extra: PlayerState[]; near: boolean } {
   const farm = client.world;
   const me = myPlayer();
+  const door = farm && me && dungeon && me.area === 'farm' && rootDoorNear(farm, me.x, me.y) === dungeon ? rootDoorSpot(farm, dungeon) : undefined;
   const arch = farm ? Object.values(farm.objects).find((o) => o.kind === 'fardport') : undefined;
-  if (!farm || !me || !arch) return { me, party: me ? [me] : [], extra: [], near: false };
-  const ax = (arch.x + 1.5) * TILE;
-  const ay = (arch.y + 1) * TILE;
+  if (!farm || !me || (!arch && !door)) return { me, party: me ? [me] : [], extra: [], near: false };
+  const ax = door ? door.x * TILE : (arch!.x + 1.5) * TILE;
+  const ay = door ? door.y * TILE : (arch!.y + 1) * TILE;
+  const reach = door ? ROOT_DOOR_REACH : RUN_JOIN_RADIUS;
   const at = (p: PlayerState): number => {
     const s = p.id === client.me ? p : (client.snaps.players.get(p.id) ?? p);
     return Math.hypot(s.x - ax, s.y - ay) / TILE;
   };
-  const near = me.area === 'farm' && at(me) <= RUN_JOIN_RADIUS;
+  const near = me.area === 'farm' && at(me) <= reach;
   const others = Object.values(farm.players)
-    .filter((q) => q.id !== me.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && at(q) <= RUN_JOIN_RADIUS)
+    .filter((q) => q.id !== me.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && at(q) <= reach)
     .sort((a, b) => a.name.localeCompare(b.name));
   return { me, party: [me, ...others.slice(0, RUN_PARTY_MAX - 1)], extra: others.slice(RUN_PARTY_MAX - 1), near };
 }
@@ -210,7 +215,11 @@ export class RunUi {
     this.info(this.runorStrip, '🎴', RUN_UI.runorHeld, RUN_UI.infoRunor);
 
     bus.on('open', (c) => {
-      if (c.ui === 'run') this.open('fard');
+      if (c.ui === 'run') {
+        // from a root door: its dungeon is the one chosen
+        if (c.from && isDungeonId(c.from)) this.dungeon = c.from;
+        this.open('fard');
+      }
       else if (c.ui === 'seed') this.open('tree');
     });
     bus.on('change', (c) => {
@@ -762,14 +771,14 @@ export class RunUi {
   // ---- the arch ----
 
   private archSig(): string {
-    const a = atArch();
+    const a = atArch(this.dungeon);
     const pets = a.me?.pets;
     return `${a.near}:${a.party.map((p) => `${p.id}:${treasureGoal(p) ?? ''}`).join(',')}:${a.extra.length}:${pets?.active ?? ''}:${pets?.out ? 1 : 0}:${Object.keys(pets?.owned ?? {}).join(',')}:${a.party.map((p) => p.levelCap ?? '-').join('')}`;
   }
 
   private renderFard(body: HTMLElement): void {
     const me = myPlayer()!;
-    const arch = atArch();
+    const arch = atArch(this.dungeon);
     this.fardSig = this.archSig();
     const cls = me.saga?.cls;
     const cleared = me.saga?.cleared ?? [];
