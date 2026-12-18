@@ -307,6 +307,9 @@ function attemptGuard(g: Grid, counts: number[], rnd: () => number): { packs: Pl
   const mouths = [...g.room.mouths];
   if (mouths.length === 0) return 'a guard needs a doorway';
   for (let i = mouths.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [mouths[i], mouths[j]] = [mouths[j]!, mouths[i]!]; }
+  // the guards hold one doorway together: their sight overlaps, so the room stays one fight (packs spread over every doorway are
+  // pulled one at a time, which made Svår wins rise from about three in four to nine in ten)
+  mouths.length = 1;
   const placed: PlacedPack[] = [];
   const props: StoryProp[] = [];
   for (let i = 0; i < counts.length; i++) {
