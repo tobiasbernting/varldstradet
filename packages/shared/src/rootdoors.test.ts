@@ -68,7 +68,7 @@ describe('the root doors', () => {
     expect(kinds(performAction(farm, a.id, Math.floor(loke.x), Math.floor(loke.y) - 1, ctx()))).toEqual(['toast']);
   });
 
-  it('a party called at a door gathers who walks up to it, and runs together', () => {
+  it('a party called at a door gathers who walks up to it; only those who confirm with Redo go along', () => {
     const farm = generateTown();
     const a = hero(farm, 'Astrid');
     const b = hero(farm, 'Bo');
@@ -87,6 +87,9 @@ describe('the root doors', () => {
     for (let i = 0; i < 3; i++) out.push(...tick(farm, 50, ctx()));
     const last = out.filter((x) => x.t === 'run' && x.ev === 'invitation').pop() as typeof inv;
     expect(last.invitation!.eligible).toEqual([a.id, b.id]);
+    // Cia walks up too, but never presses Redo: standing at the door is not joining
+    goToDoor(farm, c.id, 'frost');
+    for (let i = 0; i < 3; i++) tick(farm, 50, ctx());
     runMessage(farm, b.id, { t: 'run', a: 'ready', invitation: inv.invitation!.id, ready: true }, ctx());
     runMessage(farm, a.id, { t: 'run', a: 'start', dungeon: 'frost', level: 1, invitation: inv.invitation!.id, companion: false }, ctx());
     const run = runOf(farm)!;
