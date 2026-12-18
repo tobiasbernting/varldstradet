@@ -69,7 +69,7 @@ export function extend({ cast, clips }) {
     const v = cast[id].views.right;
     v.sockets = {
       saddle: v.frames.map((f, j) => [
-        Math.round(f.w * [0.43, 0.44, 0.43, 0.45][j]),
+        Math.round(f.w * ([0.43, 0.44, 0.43, 0.45][j] ?? 0.44)),
         Math.round(f.h * [0.38, 0.29, 0.43, 0.52, 0.36, 0.38][i]),
       ]),
     };
@@ -166,16 +166,19 @@ export function extend({ cast, clips }) {
   }
   catalog.objects.forEach((id,i)=>{
  const sheet='world'+(1+(i>>4))
+ if(!atlas[sheet])return // world3 and world7 are not painted yet
  add(id,sheet,[atlas[sheet][i%16]],'prop')
  })
  catalog.items.forEach((id,i)=>icons[id]=frame('loot'+(1+(i>>4)),i%16))
  icons.stone=frame('loot6',4)
+ const missingIcons=[]
  for(const id of Object.keys(ITEMS)){
  if(equipment[id]||icons[id])continue
  const view=cast[id]?.views.down??cast[id]?.views.right
- assert(view,id)
+ if(!view){missingIcons.push(id);continue}
  icons[id]={sheet:view.sheet,...view.frames[0]}
  }
+ if(missingIcons.length)console.warn('items without art:',missingIcons.join(' '))
  const scenes={hearth:{sheet:'hearth.webp',x:0,y:0,w:1254,h:1254,focus:[626,770],still:true}}
  const hugin={sheet:'petgear.webp',frames:atlas.petgear.slice(12,15),clips:{land:clip([0]),up:clip([1]),down:clip([2]),fly:clip([1,2],120)}}
  const crossings=Object.fromEntries(['plank','stone','iron','ice','rope','river','chasm','lava','floe'].map((key,i)=>[key,frame('world8',i+7)]))

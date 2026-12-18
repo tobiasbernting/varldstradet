@@ -71,6 +71,9 @@ const st: { cls: ClassId | null; sel: string | null; tab: 'wear' | 'set' | 'pet'
 const urls = new Map<string, string>();
 /** A look's picture as a data URL (cached by code). */
 export function lookIconUrl(code: string): string {
+  // Astra's painting of the piece when there is one (cut on the first ask, so that one may get the pixel picture)
+  const painted = paintedArt()?.item(code.split('|')[0] ?? '');
+  if (painted) return painted;
   let u = urls.get(code);
   if (u === undefined) {
     const d = decodeLook(code);
@@ -459,7 +462,7 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   if (looks) outfit.looks = looks;
   else delete outfit.looks;
   // with the painted art: the painted hero, alive, turning when tapped (looks show once they are painted too)
-  const live = paintedArt()?.stage(cls ?? 'hird', 280, paintedGear(me, cls), LOOK_T.stage);
+  const live = paintedArt()?.stage(cls ?? 'hird', 280, paintedGear({ ...me, outfit }, cls), LOOK_T.stage);
   const stage = h('div', { class: 'dress-stage' }, live ?? h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
   root.append(h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), stage, h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))));
 

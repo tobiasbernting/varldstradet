@@ -1,12 +1,13 @@
 // The painted cast in the live game: Astra's sheets and index (illustrated/cast/sheets) turned into atlas sprites, and the
 // game's clocks (walk, swing, hurt, fall) turned into the painting to show. Gameplay never reads this file; when an actor,
 // view or clip is missing the caller falls back to the older art.
-import { OBJECTS, sagaItem, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
+import { ITEMS, OBJECTS, sagaItem, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
 import { ANIMAL_SIZE } from '@art/animals.ts';
 import castIndex from '../../../../illustrated/cast/sheets/index.json' with { type: 'json' };
 import { clipMs, eventMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 import type { Picture, Sprite } from '../atlas.ts';
+import { cutLayer, cropOf, type Layer } from './layers.ts';
 
 export const index = castIndex as unknown as CastIndex;
 const sheetUrls = import.meta.glob('../../../../illustrated/cast/sheets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
@@ -29,7 +30,6 @@ export const HAT_H = 11;
  */
 const HOLD: Record<string, { len: number; at: number }> = { sword: { len: 12, at: 0.86 }, axe: { len: 12, at: 0.86 }, hammer: { len: 17, at: 0.86 }, bow: { len: 14, at: 0.5 } };
 const HOLD_ITEM: Record<string, { len?: number; at?: number; down?: boolean }> = {
-  jarnsvard: { down: true, at: 0.84 },
   gungner: { len: 18, at: 0.8 },
   korallspjut: { len: 18 },
   fafnerstand: { at: 0.8 },
@@ -113,6 +113,14 @@ export class Cast {
   private townPictures = new Map<string, Picture>();
   private stillPictures = new Map<string, Picture>();
   private townSprites = new Map<string, Sprite>();
+  /** Garderoben looks (layers.ts), cut when first worn: per `look:<key>|<way>|<dir>|<class>`, the sprite and its anchor. */
+  private lookArt = new Map<string, { s: Sprite; ax: number; ay: number }>();
+  private lookAnchors = new Map<string, { ax: number; ay: number }>();
+  private lookWant = new Map<string, { l: Layer; dir: Facing; cls: string }>();
+  private lookBusy = new Set<string>();
+  private lookSheets = new Map<string, Promise<HTMLImageElement | undefined>>();
+  /** Set by skin.ts: a look is wanted that is not cut yet (start the background loader). */
+  onWant?: () => void;
 
   has(id: string): boolean {
     return !!index.cast[id];
@@ -266,12 +274,14 @@ export class Cast {
     for (const [i, f] of (town.growth ?? []).entries()) await cut(`growth:${i}`, f, 12);
   }
 
-  /** HUD pictures (spells, potion, runes) from the index's `icons`, as small image URLs keyed by spell or `runa_<id>`. */
-  async icons(size = 128): Promise<Map<string, string>> {
+  /** HUD pictures (spells, potion, runes) from the index's `icons`, as small image URLs keyed by spell or `runa_<id>`; or the items'. */
+  async icons(size = 128, which: 'hud' | 'items' = 'hud'): Promise<Map<string, string>> {
     const out = new Map<string, string>();
     const icons = (castIndex as { icons?: Record<string, CastFrame & { sheet: string }> }).icons ?? {};
     const images = new Map<string, HTMLImageElement>();
     for (const [id, f] of Object.entries(icons)) {
+      // the HUD's (spells, runes) at start; the bag's items after, in the background (their six loot sheets are big)
+      if ((which === 'items') !== (id in ITEMS)) continue;
       let img = images.get(f.sheet);
       if (!img) {
         const url = urlOf(f.sheet);
@@ -311,7 +321,11 @@ export class Cast {
   }
   adopt(key: string, s: Sprite): void {
     const sized = { ...s, w: s.w / PX, h: s.h / PX };
-    if (key.startsWith('town:')) this.townSprites.set(key.slice(5), sized);
+    const anchor = this.lookAnchors.get(key);
+    if (anchor) {
+      this.lookArt.set(key, { s: sized, ...anchor });
+      this.lookAnchors.delete(key);
+    } else if (key.startsWith('town:')) this.townSprites.set(key.slice(5), sized);
     else if (key.startsWith('gear:')) {
       const id = key.slice(5);
       const g = this.gearPictures.get(id)!;
@@ -365,6 +379,68 @@ export class Cast {
     const f = view?.frames[pose.index];
     if (!point || !f) return;
     return { s: art.s, x: (((point[0] - f.px) * pose.scale) / PX) * flip, y: ((point[1] - f.py) * pose.scale) / PX, ax: art.ax * flip, ay: art.ay, socket };
+  }
+
+  /**
+   * Where a worn look goes on the hero this frame (as `gear`), or undefined until its painting is cut: the first ask
+   * queues the cut (skin.ts packs it in the background).
+   */
+  look(a: Motion, l: Layer, facing: Facing, flip: number): { s: Sprite; x: number; y: number; ax: number; ay: number } | undefined {
+    const pose = this.poses.get(a);
+    if (!pose) return;
+    const dir = (facing === 'left' ? 'right' : facing) as Facing;
+    const key = `look:${l.key}|${l.way}|${dir}|${pose.id}`;
+    const art = this.lookArt.get(key);
+    if (!art) {
+      if (!this.lookAnchors.has(key) && !this.lookBusy.has(key)) {
+        this.lookWant.set(key, { l, dir, cls: pose.id });
+        // (asked every frame until it is in: the loader may just have finished)
+        this.onWant?.();
+      }
+      return;
+    }
+    const view = index.cast[pose.id]?.views[pose.dir as Facing] as (CastView & { sockets?: Record<string, [number, number][]> }) | undefined;
+    const point = view?.sockets?.[l.socket]?.[pose.index];
+    const f = view?.frames[pose.index];
+    if (!point || !f) return;
+    return { s: art.s, x: (((point[0] - f.px) * pose.scale) / PX) * flip, y: ((point[1] - f.py) * pose.scale) / PX, ax: art.ax * flip, ay: art.ay };
+  }
+  /** Looks asked for and not cut yet. */
+  wantsLooks(): boolean {
+    return this.lookWant.size > 0;
+  }
+  /** Cut the wanted looks into `pictures` (for `pictureList`). */
+  async cutLooks(): Promise<void> {
+    const want = [...this.lookWant];
+    this.lookWant.clear();
+    for (const [key] of want) this.lookBusy.add(key);
+    for (const [key, { l, dir, cls }] of want) {
+      const f = cropOf(l, dir);
+      const heroH = index.cast[cls]?.views[dir]?.height;
+      if (!f || !heroH) continue;
+      let img = this.lookSheets.get(f.sheet);
+      if (!img) {
+        const url = urlOf(f.sheet);
+        img = url
+          ? (async () => {
+              const i = new Image();
+              i.src = url;
+              await i.decode();
+              return i;
+            })().catch(() => undefined)
+          : Promise.resolve(undefined);
+        this.lookSheets.set(f.sheet, img);
+      }
+      const sheet = await img;
+      if (!sheet) continue;
+      const { c, ax, ay } = cutLayer(sheet, l, f, PX, heroH);
+      this.pictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
+      this.lookAnchors.set(key, { ax: (ax - c.width / 2) / PX, ay: (ay - c.height / 2) / PX });
+    }
+    // (one that could not be cut stays busy: it is not asked for again)
+    for (const [key] of want) if (this.lookAnchors.has(key)) this.lookBusy.delete(key);
+    // (the wardrobe sheets are let go of once nothing more is being cut from them)
+    if (!this.lookWant.size) this.lookSheets.clear();
   }
 
   /** The painting for a clip at `ms` into it, or undefined when the actor lacks it. */
