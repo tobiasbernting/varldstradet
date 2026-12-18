@@ -155,8 +155,8 @@ fails tries the next story stream (three in all), then the next layout attempt. 
 changes where a fight starts.
 
 **Survivor.** One pack stop of a run (a Flock, Stark vakt or Skatt on row 1, 2, 6 or 7, from the seed: `pickSurvivorStop`) may hold
-a hurt traveller kneeling among the wreckage when the Story roll is an aftermath (`survivor.ts`). A toast offers it; the first blow
-on its bonds starts a 90 second clock, freeing it pays `survivorSilver` once (40 hacksilver, 60 on the gentle levels). Skipping it,
+a hurt traveller kneeling among the wreckage when the Story roll is an aftermath (`survivor.ts`). A toast offers it; a hero who chooses it (a tap
+or Tab) swings the everyday attack at its bonds, also once the room is quiet. The first blow starts a 90 second clock, freeing it pays `survivorSilver` once (40 hacksilver, 60 on the gentle levels). Skipping it,
 the clock, a wipe or a lost target end it for free. Frostjättens borg's third story is its own Frost rescue, so that run has no
 survivor. The bots leave it alone.
 
