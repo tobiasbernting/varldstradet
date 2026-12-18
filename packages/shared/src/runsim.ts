@@ -13,6 +13,7 @@ import type { Change } from './protocol.ts';
 import {
   CLASSES,
   DUNGEON_IDS,
+  GEAR_SLOTS,
   newSagaProgress,
   STARTER_WEAPON,
   type ClassId,
@@ -113,7 +114,7 @@ import {
   isMount,
   type SimCtx,
 } from './sim.ts';
-import { TILE, type PlayerState, type WorldObject, type WorldState } from './types.ts';
+import { TILE, type Outfit, type PlayerState, type LastRunLook, type WorldObject, type WorldState } from './types.ts';
 
 /** The boss attacks Lätt allows: its first two, whatever a first run's plan has locked (the lock is Vanlig's variety). */
 export const lattMoves = (): number[] => Array.from({ length: LATT.bossMoves }, (_, k) => k);
@@ -635,9 +636,27 @@ export function heroElement(held: readonly RunaHeld[], party: readonly string[])
   return n[best] >= 2 ? best : undefined;
 }
 
+/**
+ * Keeps how a hero looks going into a run (class, clothes with their looks, visible gear) for the character picker. Called
+ * only once a hero is admitted (bring), so a class preview, a refused start or a reconnect never changes it. Deep copies:
+ * the wardrobe edits the live outfit later.
+ */
+export function rememberRunLook(p: PlayerState): void {
+  const cls = p.saga?.cls;
+  if (p.bot || !cls) return;
+  const gear: NonNullable<LastRunLook['gear']> = {};
+  for (const slot of GEAR_SLOTS) {
+    const id = p.saga?.gear?.[slot];
+    if (id) gear[slot] = id;
+  }
+  const outfit: Outfit = { ...p.outfit, ...(p.outfit.looks ? { looks: { ...p.outfit.looks } } : {}) };
+  p.lastRun = { cls, outfit, ...(Object.keys(gear).length ? { gear } : {}) };
+}
+
 /** Adds up what the tree gives this player (and hands out the start potions). */
 function bring(farm: WorldState, run: RunState, p: PlayerState, out: Change[]): void {
   run.brought.add(p.id);
+  rememberRunLook(p);
   const e = farmEffect(farm, p);
   // Gillet: the dish the hero picked at the arch out of the run's three (none picked, or one that is not served: the first)
   const offer = dishOffer(run.seed);
