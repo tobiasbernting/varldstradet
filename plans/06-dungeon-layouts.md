@@ -132,7 +132,7 @@ There are no feature flags, and every PR leaves the game fully playable. The wor
 
 ### PR 5 · Surts smedja kit
 
-- [ ] Room shapes, the three terrain options, both landmarks and the chapter's props (6.5).
+- [x] Room shapes, the three terrain options, both landmarks and the chapter's props (6.5).
 - [ ] In-game checks from 6.6: two Surt runs back to back, solo and as a pair, at desktop and tablet scale, with before and after screenshots.
 - [ ] This is the decision point in 6.7: what is learned here shapes the other eight kits.
 

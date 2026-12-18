@@ -90,6 +90,8 @@ describe("Surts smedja's terrain options on whole runs", () => {
       expect(devTerrain('p', 'nope')[0]).toMatchObject({ text: 'Okänd terräng: nope' });
       expect(devTerrain('p', 'story-guard')[0]).toMatchObject({ text: 'Berättelse: Vakten i nästa draug-run' });
       expect(generateRun(2, { boss: 'draug', level: 1 }).look.story).toBe(1);
+      expect(devTerrain('p', 'atmosphere-2')[0]).toMatchObject({ text: 'Stämning 2 i nästa draug-run' });
+      expect(generateRun(2, { boss: 'draug', level: 1 }).look).toMatchObject({ story: 1, atmosphere: 2 });
       devTerrain('p', 'off');
       expect(runTest.kit).toBeUndefined();
       // (back to the chapter's own kit: Surts smedja's own options, not only Det rasade gjuteriet's spires)

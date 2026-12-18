@@ -94,6 +94,14 @@ Story placement (dungeon layouts PR 6: camps, guards and aftermaths place the pa
 
 Svår, careful Krigare + Magiker over seeds 1–48: main 35 wins, the PR 36 (an earlier version that spread guards over every doorway won 41, which broke the Svår band; guards now hold one doorway together).
 
+Surts smedja's own kit (dungeon layouts PR 5: shapes, terrain, landmarks). Same six setups and seeds 7–12, heroes at level 3 with Draugkryptan and Frostjättens borg cleared, main before and the PR after; no stalls and no wipes in either.
+
+| Standard game | Wins before | Wins after | Mean time before | Mean time after | Winning range after | Boss reached, mean after |
+|---|---:|---:|---:|---:|---:|---:|
+| Mycket lätt, kid7 | 36/36 | 36/36 | 21.4 min | 21.8 min (+2 %) | 17.9–26.7 min | 19.7 min |
+| Lätt, clumsy | 36/36 | 36/36 | 21.7 min | 23.0 min (+6 %) | 17.4–29.8 min | 20.4 min |
+| Medel, careful | 36/36 | 36/36 | 22.0 min | 22.5 min (+2 %) | 14.2–45.2 min | 18.4 min |
+
 Matched comparison using the clumsy bot, solo Krigare, duo and trio above. Same six seeds. First two rows use shipped rules. Last two changed only the in-memory simulation.
 
 | Rules | Solo | Duo | Trio | Total wins |

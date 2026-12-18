@@ -260,6 +260,13 @@ The mid-boss and boss each have a chest. A boss's chest gives its full loot (sta
 by chance) once per in-game day per player, and a smaller chest after that (a potion).
 Chest items that are gear do nothing in a fight.
 
+**Chapter kits.** Surts smedja is the first chapter with a kit of its own (`SURT_KIT`, `kits.ts`); the other eight still run on base
+kits (rectangles, no terrain, a generic landmark) until their Phase B PR. Surt's rooms are halls, octagons and cross halls; its
+terrain roll picks one of Glödande ässjan (lava rivers with iron bridges, lava pools), Den kallnade smedjan (walkable crust, hot vents
+that glow) or Det rasade gjuteriet (narrow chasm cracks, rock spires); its landmarks are Stora ässjan and Smedjejätten; its story props
+are its own (`prop_*_surt`). All 27 roll combinations pass the validator on every stop (216 runs, `stopterrain.test.ts`). A Surt run
+takes about a fifth to a third of a second to make (the terrain is drawn then), the base kits a fraction of that.
+
 ### 2.5 Events (Händelser)
 
 Ten quiet events and one ambush, in `events.ts`; the stop picks one by the seed, never one already met in the run. The party votes
