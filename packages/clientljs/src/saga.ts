@@ -56,6 +56,9 @@ interface Floater {
   life: number;
   /** Shown from this time (a fireball's number waits until it lands). */
   at: number;
+  /** An everyday swing's small number, and the sum it shows (more of them on the same body add up into it). */
+  quiet?: boolean;
+  n?: number;
 }
 
 const TAU = Math.PI * 2;
@@ -1231,6 +1234,23 @@ export class SagaView {
     }
     // healing someone already well (a lucky heal on full health) shows nothing
     if ((c.kind === 'heal' || (c.kind === 'crit' && !monster)) && c.n <= 0) return;
+    // Siffror: by default only the numbers about your own hero (what you dealt or healed, what hit or healed you); a friend's
+    // blow still flashes the monster and moves its bar. Words (stars, kicks, a miss) always show.
+    const mode = prefs().nums;
+    const me = client.me;
+    const about = c.on === me || (!!c.from && (c.from === me || c.from === `pet:${me}`)) || (monster && !c.from && c.on === liveTarget());
+    if ((hurt || c.kind === 'heal') && (mode === 'off' || (mode === 'mine' && !about))) return;
+    // the everyday swing: a small number, and blows on one body within 0.4 s add up into one
+    const quiet = monster && c.kind === 'dmg' && !spent && !c.weak && !cls.includes('onopen');
+    if (quiet) {
+      cls += ' quiet';
+      const prev = this.floaters.find((f) => f.quiet && f.on === c.on && this.t - f.born < 0.4 && f.el.isConnected);
+      if (prev) {
+        prev.n = (prev.n ?? 0) + c.n;
+        prev.el.textContent = `-${prev.n}`;
+        return;
+      }
+    }
     const el = document.createElement('div');
     el.className = `label saga-fct ${cls}`;
     el.textContent = text;
@@ -1241,8 +1261,8 @@ export class SagaView {
     // numbers that come together on the same body rise beside and above each other; healing rises to the right
     const n = this.floaters.filter((f) => f.on === c.on && Math.abs(f.born - at) < 0.4).length % 3;
     const side = cls.includes('heal') ? 10 : 0;
-    const life = c.kind === 'kick' ? 1.5 : marked || spent?.pips === PIP_MAX ? 1.4 : c.kind === 'crit' ? 1.25 : 1.1;
-    this.floaters.push({ el, on: c.on, x: s.x, y: s.y + 4 - s.h, dx: side + [0, 9, -9][n]! + (Math.random() - 0.5) * 3, dy: -6 * n, born: at, life, at });
+    const life = c.kind === 'kick' ? 1.5 : marked || spent?.pips === PIP_MAX ? 1.4 : c.kind === 'crit' ? 1.25 : quiet ? 0.9 : 1.1;
+    this.floaters.push({ el, on: c.on, x: s.x, y: s.y + 4 - s.h, dx: side + [0, 9, -9][n]! + (Math.random() - 0.5) * 3, dy: -6 * n, born: at, life, at, quiet, n: c.n });
     // sounds for what matters to you
     const t = performance.now();
     if (marked) {

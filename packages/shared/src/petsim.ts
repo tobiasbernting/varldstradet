@@ -539,7 +539,7 @@ function tickPet(h: Here, a: AnimalState, owner: PlayerState, def: PetDef, party
       if (dist(a, weak) > t.range || now < pf.cd) return;
       pf.cd = now + t.cd;
       act('pet_purr', weak);
-      heal(h, weak, h.inst.fighters[weak.id]!, t.heal * mul, out);
+      heal(h, weak, h.inst.fighters[weak.id]!, t.heal * mul, out, false, a.owner ? `pet:${a.owner}` : undefined);
       return;
     }
     case 'guard': {

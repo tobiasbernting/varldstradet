@@ -175,7 +175,16 @@ const upright = (h: Here, p: PlayerState): boolean => {
 };
 
 /** A floating number. `mark`: the hit came from a ground mark (a boss's telegraphed move, a Skytt's shot), for a sound and a flash of its own. */
-export const hit = (h: Here, on: string | number, n: number, kind: 'dmg' | 'heal' | 'crit' | 'block' | 'stun' | 'kick' | 'miss' | 'orb' | 'parry' | 'near', mark = false): Change => ({ t: 'hit', area: h.key, on, n: Math.round(n), kind, ...(mark ? { mark: true as const } : {}) });
+/** `from`: the hero (or `pet:<owner>`) who dealt it or healed, so each screen can show only the numbers about its own hero. */
+export const hit = (h: Here, on: string | number, n: number, kind: 'dmg' | 'heal' | 'crit' | 'block' | 'stun' | 'kick' | 'miss' | 'orb' | 'parry' | 'near', mark = false, from?: string): Change => ({
+  t: 'hit',
+  area: h.key,
+  on,
+  n: Math.round(n),
+  kind,
+  ...(mark ? { mark: true as const } : {}),
+  ...(from ? { from } : {}),
+});
 export const spellFx = (h: Here | string, by: string | number, spell: string, from: { x: number; y: number }, to?: { x: number; y: number }, on?: string | number): Change => ({
   t: 'spell',
   area: typeof h === 'string' ? h : h.key,
@@ -797,7 +806,7 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
       out.push(spellFx(h, p.id, sp.id, p, q, q.id));
       landed++;
       const pw = power(sp.power);
-      heal(h, q, h.inst.fighters[q.id]!, pw.n * (1 + rb.heal), out, pw.crit);
+      heal(h, q, h.inst.fighters[q.id]!, pw.n * (1 + rb.heal), out, pw.crit, p.id);
       healThreat(h, p.id, pw.n);
       if (mod.hot) giveHot(h.inst.fighters[q.id]!, now, (pw.n * (1 + rb.heal) * mod.hot) / 4);
       break;
@@ -871,7 +880,7 @@ export function castSpell(world: WorldState, playerId: string, spellId: string, 
           const ring = xf.hot && now < xf.hot.until && xf.hot.by === p.id ? SPEND.solstrale.combo : 1;
           const n = pw.n * (1 + rb.heal) * ring;
           out.push(spellFx(h, p.id, sp.id, p, x, x.id));
-          heal(h, x, xf, n, out, pw.crit);
+          heal(h, x, xf, n, out, pw.crit, p.id);
           if (mod.hot) giveHot(xf, now, (n * mod.hot) / 4);
           landed++;
         }
@@ -1139,11 +1148,11 @@ const inFight = (h: Here): boolean => Object.values(h.inst.mobs).some((m) => m.s
 // Damage, healing, falling and getting up
 // ---------------------------------------------------------------------------
 
-export function heal(h: Here, p: PlayerState, f: SagaFighter, amount: number, out: Change[], crit = false): void {
+export function heal(h: Here, p: PlayerState, f: SagaFighter, amount: number, out: Change[], crit = false, from = p.id): void {
   if (f.down !== undefined) return;
   const before = f.hp;
   f.hp = Math.min(f.max, f.hp + Math.round(amount));
-  if (f.hp > before || crit) out.push(hit(h, p.id, f.hp - before, crit ? 'crit' : 'heal'));
+  if (f.hp > before || crit) out.push(hit(h, p.id, f.hp - before, crit ? 'crit' : 'heal', false, from));
 }
 
 /** The särdrag that make a monster hit harder: Stormig (bosses), Stärkande (per fallen pack member) and Jakten (below a quarter health). */
@@ -1339,7 +1348,8 @@ export function hurtMob(h: Here, m: SagaMob, by: string, amount: number, threatM
   if (m.kind !== 'ice') m.threat[by] = (m.threat[by] ?? 0) + n * threatMul;
   const f = h.inst.fighters[by];
   if (f) f.fightAt = ctx.now;
-  out.push(weak ? { ...(hit(h, m.id, n, crit ? 'crit' : 'dmg') as Extract<Change, { t: 'hit' }>), weak: true } : hit(h, m.id, n, crit ? 'crit' : 'dmg'));
+  const struck = hit(h, m.id, n, crit ? 'crit' : 'dmg', false, by);
+  out.push(weak ? { ...(struck as Extract<Change, { t: 'hit' }>), weak: true } : struck);
   if (m.hp <= 0) {
     mobDown(h, m, ctx, out);
     return;
@@ -1809,6 +1819,94 @@ function tickMob(h: Here, m: SagaMob, dtMs: number, ctx: SimCtx, fields: Map<str
   }
 }
 
+/** Room between two monsters' middles (px): a little more than their bodies, more for a big one. */
+export const MOB_SPACE = 14;
+const BIG_SPACE = 20;
+const BOSS_SPACE = 22;
+
+/**
+ * Personal space: monsters in a fight step out of each other's way, so a pack stands round the hero it fights instead of in one
+ * pile. One that already stands at its target slides round the target (never away from it), so the pack opens into a ring.
+ * A boss is never pushed, but the others keep their distance from it. Deterministic: nothing is rolled.
+ */
+function spaceOut(h: Here, dtMs: number, now: number): void {
+  type Body = { m: SagaMob; a: { x: number; y: number; facing: string; moving: boolean }; r: number; fixed: boolean; px: number; py: number };
+  const bodies: Body[] = [];
+  for (const m of Object.values(h.inst.mobs)) {
+    if (m.state !== 'fight' || m.kind === 'ice') continue;
+    const a = h.area.animals[m.id];
+    if (!a) continue;
+    const boss = m.kind === 'boss' || !!SAGA_BOSSES[m.species];
+    const r = boss ? BOSS_SPACE : MOB_ARCHETYPE[mobBase(m.species)] === 'brute' ? BIG_SPACE : MOB_SPACE;
+    // (a boss, a stunned monster and one in the middle of a cast stand where they are; the others make room around them)
+    bodies.push({ m, a, r, fixed: boss || now < (m.stunUntil ?? 0) || !!m.cast, px: 0, py: 0 });
+  }
+  if (bodies.length < 2) return;
+  for (let i = 0; i < bodies.length; i++)
+    for (let j = i + 1; j < bodies.length; j++) {
+      const p = bodies[i]!;
+      const q = bodies[j]!;
+      if (p.fixed && q.fixed) continue;
+      const want = (p.r + q.r) / 2;
+      let dx = q.a.x - p.a.x;
+      let dy = q.a.y - p.a.y;
+      let d = Math.hypot(dx, dy);
+      if (d >= want) continue;
+      if (d < 0.01) {
+        // on the very same spot: split along a direction of their own
+        const ang = (p.m.id * 7 + q.m.id * 13) * 0.61;
+        dx = Math.cos(ang);
+        dy = Math.sin(ang);
+        d = 1;
+      }
+      const over = want - Math.hypot(q.a.x - p.a.x, q.a.y - p.a.y);
+      const ux = dx / d;
+      const uy = dy / d;
+      const pShare = p.fixed ? 0 : q.fixed ? 1 : 0.5;
+      const qShare = 1 - pShare;
+      p.px -= ux * over * pShare;
+      p.py -= uy * over * pShare;
+      q.px += ux * over * qShare;
+      q.py += uy * over * qShare;
+    }
+  for (const b of bodies) {
+    if (b.fixed) continue;
+    let { px: mx, py: my } = b;
+    const len = Math.hypot(mx, my);
+    if (len < 0.05) continue;
+    const t = b.m.target ? h.farm.players[b.m.target] : undefined;
+    const stats = SAGA_MOBS[b.m.species];
+    if (t && stats && stats.reach <= 2.5 && dist(b.a, t) <= stats.reach + 0.15) {
+      // at its target: only the part of the push that goes round the target, so it stays in reach
+      const rx = b.a.x - t.x;
+      const ry = b.a.y - t.y;
+      const rl = Math.hypot(rx, ry) || 1;
+      const ux = rx / rl;
+      const uy = ry / rl;
+      const along = mx * ux + my * uy;
+      mx -= ux * along;
+      my -= uy * along;
+      if (Math.hypot(mx, my) < len * 0.3) {
+        // pushed straight in or out (one behind the other): step to the side instead, each its own way
+        const side = b.m.id % 2 ? 1 : -1;
+        mx = -uy * side * len;
+        my = ux * side * len;
+      }
+    }
+    // a sidestep is a shuffle, never faster than a slow walk
+    const most = ((stats?.speed ?? 2) * TILE * 0.6 * dtMs) / 1000;
+    const l = Math.hypot(mx, my);
+    if (l > most) {
+      mx = (mx / l) * most;
+      my = (my / l) * most;
+    }
+    const r = resolveMove((x, y) => isSolidForAnimal(h.area, x, y), b.a.x, b.a.y, b.a.x + mx, b.a.y + my, MOB_HALF, MOB_HALF, h.area);
+    if (r.x !== b.a.x || r.y !== b.a.y) b.a.moving = true;
+    b.a.x = r.x;
+    b.a.y = r.y;
+  }
+}
+
 /** How far from its place a boss follows anyone (tiles). */
 const BOSS_HALL = 11;
 
@@ -2220,7 +2318,7 @@ export function tickSaga(area: WorldState, key: string, dtMs: number, ctx: SimCt
     if (f.hot && now < f.hot.until) {
       const before = f.hp;
       f.hp = Math.min(f.max, f.hp + f.hot.per * sec);
-      if (Math.floor(f.hp) > Math.floor(before) && Math.floor(now / 1000) !== Math.floor((now - dtMs) / 1000)) out.push(hit(h, p.id, f.hot.per, 'heal'));
+      if (Math.floor(f.hp) > Math.floor(before) && Math.floor(now / 1000) !== Math.floor((now - dtMs) / 1000)) out.push(hit(h, p.id, f.hot.per, 'heal', false, f.hot.by));
     } else if (f.hot) delete f.hot;
     // rest stones: they light up when someone comes near, heal, and become where you get up
     inst.rests.forEach((r, i) => {
@@ -2257,6 +2355,7 @@ export function tickSaga(area: WorldState, key: string, dtMs: number, ctx: SimCt
   // monsters
   const fields = new Map<string, Int16Array>();
   for (const m of Object.values(inst.mobs)) tickMob(h, m, dtMs, ctx, fields, out);
+  spaceOut(h, dtMs, now);
   // the pets (pets.ts) act after the monsters have moved
   tickPets(h, dtMs, ctx, out);
   // burning ground

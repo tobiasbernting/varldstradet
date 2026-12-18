@@ -3,7 +3,7 @@
 // Every change is applied at once and saved on the device (a11y.ts, fxprefs.ts). A window like the others: a dialog, Escape and the
 // gamepad's B close it, the focus comes back to what opened it.
 import { A11Y_T, HUGIN_T } from '@varldstradet/shared';
-import { HOLD_CHOICES, hudSize, prefs, type HudSize, setPref, textCapped, type Prefs, type TextSize } from '../a11y.ts';
+import { HOLD_CHOICES, hudSize, prefs, type HudSize, type NumbersSetting, setPref, textCapped, type Prefs, type TextSize } from '../a11y.ts';
 import { FX_SETTINGS, fxSetting, setFxSetting, type FxSetting } from '../fxprefs.ts';
 import { clear, h, onTap } from './dom.ts';
 import { canSpeak, speak } from './speech.ts';
@@ -89,6 +89,7 @@ export class SettingsUi {
     toggle('contrast', A11Y_T.contrast, A11Y_T.contrastText);
     body.append(h('h3', null, A11Y_T.secMotion));
     choice<FxSetting>('fx', A11Y_T.fx, A11Y_T.fxText, FX_SETTINGS.map((v) => [v, v === 'full' ? A11Y_T.fxFull : v === 'reduced' ? A11Y_T.fxReduced : A11Y_T.fxOff] as [FxSetting, string]), fxSetting(), (v) => setFxSetting(v));
+    choice<NumbersSetting>('nums', A11Y_T.nums, A11Y_T.numsText, [['mine', A11Y_T.numsMine], ['all', A11Y_T.numsAll], ['off', A11Y_T.numsOff]], p.nums, (v) => setPref('nums', v));
     toggle('calm', A11Y_T.calm, A11Y_T.calmText);
     toggle('shake', A11Y_T.shake, A11Y_T.shakeText);
     body.append(h('h3', null, A11Y_T.secColour));

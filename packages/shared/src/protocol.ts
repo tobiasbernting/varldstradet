@@ -56,7 +56,7 @@ export type Change =
   /** `mark`: the hit came from a ground mark the hero did not leave (a boss's telegraphed move, burning ground, a Skytt's shot): a sound and a flash of its own. `kick`: a cast was stopped (the monster is now open, see SagaSnap). */
   /** `weak`: the hit had the element the monster is weak to (25 % more). `parry`: Perfekt block (Väktare `on` took nothing; the attacker is open). `near`: Nära ögat (hero `on` left a mark at the last moment: +1 pip). */
   /** `combo`: a Samslag on monster `on`: `by` is [who dazed or slowed it (a player id, or `pet:<owner id>`), who spent]; show both names. `orb`: player `on` took a Kraftklot (`n` pips). */
-  | { t: 'hit'; area: string; on: string | number; n: number; kind: 'dmg' | 'heal' | 'crit' | 'block' | 'stun' | 'kick' | 'miss' | 'combo' | 'orb' | 'parry' | 'near'; mark?: true; by?: [string, string]; weak?: true }
+  | { t: 'hit'; area: string; on: string | number; n: number; kind: 'dmg' | 'heal' | 'crit' | 'block' | 'stun' | 'kick' | 'miss' | 'combo' | 'orb' | 'parry' | 'near'; mark?: true; by?: [string, string]; weak?: true; from?: string }
   /** Dungeons: a boss's attack marked on the ground until it lands, or burning ground; null when it is gone. */
   | { t: 'zone'; area: string; id: string; zone: SagaZone | null }
   /** Dungeons: a boss says something to everyone inside. */
