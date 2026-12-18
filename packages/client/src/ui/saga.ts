@@ -789,7 +789,7 @@ export class SagaUi {
       actBtn.append(this.actPips, this.actStar);
       actBtn.dataset.infoPic = cls.id;
     }
-    add('potion', itemIcon(SPELL_ART.potion!, '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
+    add('potion', spellPicture('healing_potion') ?? itemIcon(SPELL_ART.potion!, '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
     // the sixth slot: the next monster (key 6 or Tab; touch screens have no keys, so it is a button)
     add('aim', h('span', { class: 'em' }, '🎯'), '6', '◀ ▶', A11Y_T.aim, T.sagaAimName, T.sagaAimText, cycleTarget, ' aim');
     this.explainBtn.setAttribute('aria-pressed', String(cards.mode));

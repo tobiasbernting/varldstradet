@@ -4,7 +4,7 @@
 import type { Facing, PlayerState } from '@varldstradet/shared';
 import { ANIMAL_SIZE } from '@art/animals.ts';
 import castIndex from '../../../../illustrated/cast/sheets/index.json' with { type: 'json' };
-import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastFrame, type CastIndex } from '../../../art-illustrated/cast.ts';
+import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 import type { Picture, Sprite } from '../atlas.ts';
 
@@ -17,6 +17,9 @@ const PX = 4;
 /** Game height (world units) of a hero and a town person; creatures keep their sizes from the PoC or the pixel art. */
 const HERO_H = 29;
 const NPC_H = 28;
+/** Game height of an equipped hat and of a weapon in the hand. */
+const HAT_H = 11;
+const WEAPON_H = 17;
 
 /** Seconds from the start of a hero's action to the release, from the paintings' timing (Magiker: 0.11). */
 export const release = heroRelease(index);
@@ -43,6 +46,12 @@ export interface Motion {
 export class Cast {
   private sprites = new Map<string, Sprite>();
   private pictures = new Map<string, Picture>();
+  /** The painting a hero showed last, so gear can follow its hand and head. */
+  private poses = new WeakMap<Motion, { id: string; dir: string; index: number; scale: number }>();
+  private last?: { id: string; dir: string; index: number; scale: number };
+  /** Equipped weapons and hats: the sprite and where its grip sits from the sprite's centre (world units). */
+  private gearArt = new Map<string, { s: Sprite; ax: number; ay: number }>();
+  private gearPictures = new Map<string, { pic: Picture; ax: number; ay: number }>();
 
   has(id: string): boolean {
     return !!index.cast[id];
@@ -82,22 +91,100 @@ export class Cast {
         this.pictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
       }
     }
+    // equipment layers: the whole painting, with its grip (px, py) remembered as an offset from the centre
+    const equipment = (castIndex as { equipment?: Record<string, CastFrame & { sheet: string; socket: string }> }).equipment ?? {};
+    const images = new Map<string, HTMLImageElement>();
+    for (const [id, f] of Object.entries(equipment)) {
+      let img = images.get(f.sheet);
+      if (!img) {
+        const url = urlOf(f.sheet);
+        if (!url) continue;
+        img = new Image();
+        img.src = url;
+        await img.decode();
+        images.set(f.sheet, img);
+      }
+      const h = f.socket === 'head' ? HAT_H : WEAPON_H;
+      const s = (PX * h) / f.h;
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(f.w * s));
+      c.height = Math.max(1, Math.round(f.h * s));
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
+      this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: ((f.px - f.w / 2) * s) / PX, ay: ((f.py - f.h / 2) * s) / PX });
+    }
+  }
+
+  /** HUD pictures (spells, potion, runes) from the index's `icons`, as small image URLs keyed by spell or `runa_<id>`. */
+  async icons(size = 128): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const icons = (castIndex as { icons?: Record<string, CastFrame & { sheet: string }> }).icons ?? {};
+    const images = new Map<string, HTMLImageElement>();
+    for (const [id, f] of Object.entries(icons)) {
+      let img = images.get(f.sheet);
+      if (!img) {
+        const url = urlOf(f.sheet);
+        if (!url) continue;
+        img = new Image();
+        img.src = url;
+        await img.decode();
+        images.set(f.sheet, img);
+      }
+      const k = size / Math.max(f.w, f.h);
+      const c = document.createElement('canvas');
+      c.width = Math.round(f.w * k);
+      c.height = Math.round(f.h * k);
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
+      out.set(id, c.toDataURL('image/webp', 0.9));
+    }
+    return out;
   }
 
   /** After the atlas packs `pictures()`: keep the sprites, sized in world units. */
   pictureList(): Map<string, Picture> {
+    for (const [id, g] of this.gearPictures) this.pictures.set(`gear:${id}`, g.pic);
     return this.pictures;
   }
   adopt(key: string, s: Sprite): void {
-    this.sprites.set(key, { ...s, w: s.w / PX, h: s.h / PX });
+    const sized = { ...s, w: s.w / PX, h: s.h / PX };
+    if (key.startsWith('gear:')) {
+      const id = key.slice(5);
+      const g = this.gearPictures.get(id)!;
+      this.gearArt.set(id, { s: sized, ax: g.ax, ay: g.ay });
+    } else this.sprites.set(key, sized);
+  }
+
+  hasGear(id: string): boolean {
+    return this.gearArt.has(id);
+  }
+
+  /**
+   * Where an item goes on the hero this frame: the socket of the painting the hero last showed, from the feet, in world
+   * units (x already mirrored for a hero facing left). Undefined when the painting has no such socket.
+   */
+  gear(a: Motion, item: string, flip: number): { s: Sprite; x: number; y: number; ax: number; ay: number; socket: string } | undefined {
+    const pose = this.poses.get(a);
+    const art = this.gearArt.get(item);
+    const socket = (castIndex as { equipment?: Record<string, { socket: string }> }).equipment?.[item]?.socket;
+    if (!pose || !art || !socket) return;
+    const view = index.cast[pose.id]?.views[pose.dir as Facing] as (CastView & { sockets?: Record<string, [number, number][]> }) | undefined;
+    const point = view?.sockets?.[socket]?.[pose.index];
+    const f = view?.frames[pose.index];
+    if (!point || !f) return;
+    return { s: art.s, x: (((point[0] - f.px) * pose.scale) / PX) * flip, y: ((point[1] - f.py) * pose.scale) / PX, ax: art.ax * flip, ay: art.ay, socket };
   }
 
   /** The painting for a clip at `ms` into it, or undefined when the actor lacks it. */
   frame(id: string, clip: string, facing: Facing, ms: number): Sprite | undefined {
     const got = pick(index, id, clip, facing);
     if (!got) return;
-    const dir = Object.entries(index.cast[id]!.views).find(([, v]) => v === got.view)?.[0];
-    return this.sprites.get(`${id}:${dir}:${got.clip.frames[stepAt(got.clip, ms)]!}`);
+    const dir = Object.entries(index.cast[id]!.views).find(([, v]) => v === got.view)?.[0] ?? 'down';
+    const i = got.clip.frames[stepAt(got.clip, ms)]!;
+    this.last = { id, dir, index: i, scale: (PX * standingHeight(id, index.cast[id]!.kind) * (got.view.frames[i]?.scale ?? 1)) / got.view.height };
+    return this.sprites.get(`${id}:${dir}:${i}`);
   }
 
   private clip(id: string, name: string) {
@@ -107,6 +194,14 @@ export class Cast {
 
   /** A hero (class id, or 'hird' for the classless starter) from the view's clocks. Calm: no flinch, no breath, no stumble. */
   hero(id: string, p: PlayerState, a: Motion, t: number, calm: boolean): Sprite | undefined {
+    this.last = undefined;
+    const s = this.heroFrame(id, p, a, t, calm);
+    if (this.last) this.poses.set(a, this.last);
+    else this.poses.delete(a);
+    return s;
+  }
+
+  private heroFrame(id: string, p: PlayerState, a: Motion, t: number, calm: boolean): Sprite | undefined {
     if (a.fallAt !== undefined) return this.frame(id, 'fall', p.facing, calm ? 1e9 : (t - a.fallAt) * 1000);
     const rise = this.clip(id, 'rise');
     if (!calm && rise && a.riseAt !== undefined && (t - a.riseAt) * 1000 < clipMs(rise)) return this.frame(id, 'rise', p.facing, (t - a.riseAt) * 1000);

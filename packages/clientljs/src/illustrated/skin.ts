@@ -3,6 +3,7 @@ import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
   CLASSES,
+  STARTER_WEAPON,
   hashInts,
   isHolmeKey,
   mapW,
@@ -78,8 +79,11 @@ export class IllustratedSkin {
   bird(pose: string) {
     return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
   }
+  /** HUD pictures from the cast index, ready once preload is done. */
+  icons = new Map<string, string>();
   async preload() {
     await this.cast.preload();
+    this.icons = await this.cast.icons();
     const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme', 'sky']);
     await Promise.all(
       [...sheets].map(async (sheet) => {
@@ -335,7 +339,24 @@ export class IllustratedSkin {
     }
     return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
   }
+  /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The class's own
+   * starting weapon is already painted in, so only another weapon is layered; any hat with art is. */
+  gear(q: DrawQueue, p: PlayerState, a: Motion, x: number, foot: number, depth: number, flip: number) {
+    const cls = p.saga?.cls;
+    const weapon = p.saga?.gear?.weapon;
+    const hat = p.outfit.hat;
+    const items: string[] = [];
+    if (weapon && (!cls || weapon !== STARTER_WEAPON[cls])) items.push(weapon);
+    if (hat) items.push(hat);
+    for (const item of items) {
+      const g = this.cast.gear(a, item, flip);
+      if (!g) continue;
+      const behind = g.socket === 'hand' && p.facing === 'up';
+      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + g.x - g.ax, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+    }
+  }
   headgear(p: PlayerState) {
+    if (this.painted(p)) return;
     const key = hats[p.outfit.hat ?? ''];
     if (key) return resized(this.sprites.get(key)!, key === 'helm' ? 16 : 10);
   }

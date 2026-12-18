@@ -1,4 +1,4 @@
-import { spellPicture } from './spellpicture.ts';
+import { spellPicture, spellPictures } from './spellpicture.ts';
 // The personal choices of a run, in windows of their own so ui/run.ts stays what it was: the path (väg) every hero picks after the
 // Mellanboss. Everyone picks at once, nobody waits for a slow friend longer than the clock, and a choice can be explained by touch.
 import { ELEMENT_ICONS, FIGHT_UI } from '@varldstradet/shared';
@@ -120,7 +120,7 @@ export interface RunaCardOpts {
 
 /** The sprite of a thing in a round glowing frame; a picture from @art when there is one, else its emoji (a frame either way, so the cards look alike). */
 export function artFrame(icon: string, spriteKey?: string): HTMLElement {
-  const url = spriteKey ? getArt().iconUrl[spriteKey] : undefined;
+  const url = spriteKey ? (spellPictures.get(spriteKey) ?? getArt().iconUrl[spriteKey]) : undefined;
   return h('span', { class: 'rc-frame', 'aria-hidden': 'true' }, url ? h('img', { class: 'rc-sprite', src: url, alt: '' }) : h('span', { class: 'rc-emoji' }, icon));
 }
 
