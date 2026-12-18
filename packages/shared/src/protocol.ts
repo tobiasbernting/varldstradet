@@ -75,7 +75,8 @@ export type Change =
    * over), and how a run ended for one player. `to` null is everyone.
    */
   | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number; /** Sent from the dungeon's root door: who walks up joins. */ door?: boolean } | null }
-  | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null }
+  /** A run's state (several runs may be going on: each has its id); `run: null` with `id`: that run is over, without: none is going on. */
+  | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null; id?: string }
   | { t: 'run'; ev: 'offer'; to: string | null; offer: RunOfferSnap | null }
   /** Gillet: the three dishes the arch offers for the next run (ids of `DISHES`); sent with the answer to `run state` and when a hero chooses. */
   | { t: 'run'; ev: 'gillet'; to: string | null; dishes: string[] }
@@ -162,7 +163,8 @@ export type ClientMsg =
   | { t: 'run'; a: 'invite'; level: RunLevel; dungeon: DungeonId }
   | { t: 'run'; a: 'cancelInvite'; invitation: string }
   | { t: 'run'; a: 'ready'; invitation: string; ready: boolean }
-  | { t: 'run'; a: 'join' }
+  /** Join a run that is going on: `run` names it (several may be); left out, the first with room. */
+  | { t: 'run'; a: 'join'; run?: string }
   | { t: 'run'; a: 'pick'; card: number }
   | { t: 'run'; a: 'reroll' }
   | { t: 'run'; a: 'path'; id: string }

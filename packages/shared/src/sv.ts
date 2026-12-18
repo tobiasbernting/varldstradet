@@ -972,7 +972,9 @@ export const RUN_T = {
   medalText: 'Guld får ni om ni springer ur märkena (högst 1 träff var), inte låter något monster läka sig och är snabba.',
   started: 'Färden börjar! Tio steg till bossen.',
   needPort: 'Gå fram till färdporten först.',
-  already: 'Det pågår redan en färd. Hänga på?',
+  already: 'Du är redan ute på en färd.',
+  /** Another hero is gathering a party (one gathering at a time, at the arch and the root doors). */
+  inviteBusy: '{name} samlar redan ett lag. Gå med, eller vänta tills de har gett sig av.',
   joined: '{name} hänger på!',
   left: '{name} gick hem.',
   full: 'Färden är full. Ett långhus ger plats för en fjärde.',
