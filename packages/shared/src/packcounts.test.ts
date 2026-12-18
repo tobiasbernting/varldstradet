@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, generateRun, type DungeonId, type RunLevel } from './index.ts';
+import { baseKit } from './kits.ts';
 
 const LEVELS: RunLevel[] = [0, 1, 2];
 const SEEDS = 200;
@@ -14,7 +15,8 @@ const SEEDS = 200;
 function counts(boss: DungeonId, level: RunLevel, from = 1, to = SEEDS): string[] {
   const out: string[] = [];
   for (let seed = from; seed <= to; seed++) {
-    const plan = generateRun(seed, { boss, level });
+    // (on the chapter's base kit: no terrain to draw, so the runs are quick, and the counts come from the main stream whatever the kit)
+    const plan = generateRun(seed, { boss, level, kit: baseKit(boss) });
     out.push(plan.stops.map((z) => `${z.kind}:${z.def.rooms.map((r) => (r.packs ?? []).map((p) => p.length).join('.')).join('/')}`).join(' '));
   }
   return out;
@@ -55,10 +57,9 @@ const EXPECTED: Record<string, string> = {
 describe('pack counts per stop (seeds 1-200)', () => {
   // yield to the worker between the heavy tests, so vitest's RPC does not time out (one test per dungeon and level keeps each short)
   beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
-  // (Surts smedja draws its terrain, so its runs take longer to make: its seeds are counted a slice at a time, each test short)
   for (const boss of DUNGEON_IDS) {
     for (const level of LEVELS) {
-      const slice = boss === 'surt' ? 25 : SEEDS;
+      const slice = 50;
       const got: string[] = [];
       for (let from = 1; from <= SEEDS; from += slice) {
         const to = Math.min(SEEDS, from + slice - 1);

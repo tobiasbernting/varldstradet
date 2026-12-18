@@ -1,7 +1,7 @@
-// Surts smedja's three terrain options on the real generator (plans/06-dungeon-layouts.md PR 4). The chapter still runs on its base kit
-// (PR 5 gives it its own), so the options are forced through `RunOptions.kit` and `look`: every stop of 24 runs per option (over 400
-// stops each) must pass the validator (6.3, rules 1-5 and 8; rule 4 walks the built hazards and bridges), and a careful bot must get
-// through a whole forced run with no hero stuck. The attempt stats are printed for tuning.
+// The chapters' terrain options on the real generator (plans/06-dungeon-layouts.md PR 4, PR 5 and Phase B). Surts smedja's three options
+// are forced through `RunOptions.kit` and `look` on 216 runs (all 27 roll combinations, over 400 stops each); the other eight chapters
+// get 27 runs per option. Every stop must pass the validator (6.3, rules 1-5 and 8; rule 4 walks the built hazards and bridges), and a
+// careful bot must get through a whole forced Surt run with no hero stuck. The attempt stats are printed for tuning.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, generateRun, type ChapterKit, type RunLevel } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
@@ -86,7 +86,10 @@ describe("Surts smedja's terrain options on whole runs", () => {
       expect(devTerrain('p', 'surt-gjuteriet')[0]).toMatchObject({ t: 'toast', to: 'p' });
       const surt = generateRun(2, { boss: 'surt', level: 1 });
       expect(surt.stops.some((z) => z?.def.terrain?.blockers.some((b) => b.kind === 'blocker_spire'))).toBe(true);
-      expect(generateRun(2, { boss: 'draug', level: 1 }).stops.every((z) => !z?.def.terrain)).toBe(true);
+      // (another chapter keeps its own roll: Draugkryptan has no spires)
+      const draug = generateRun(2, { boss: 'draug', level: 1 });
+      expect(draug.look.terrain).toBe(rollLook(2, 'draug').terrain);
+      expect(draug.stops.some((z) => z?.def.terrain?.blockers.some((b) => b.kind === 'blocker_spire'))).toBe(false);
       expect(devTerrain('p', 'nope')[0]).toMatchObject({ text: 'Okänd terräng: nope' });
       expect(devTerrain('p', 'story-guard')[0]).toMatchObject({ text: 'Berättelse: Vakten i nästa draug-run' });
       expect(generateRun(2, { boss: 'draug', level: 1 }).look.story).toBe(1);
@@ -100,5 +103,42 @@ describe("Surts smedja's terrain options on whole runs", () => {
       delete runTest.kit;
       delete runTest.look;
     }
+  });
+});
+
+// Phase B: the other eight chapters' own kits. Seeds 1-9 meet all nine story and atmosphere combinations once per terrain option (216
+// runs, in chunks of three seeds); every stop must pass the validator, and every option must show what it is (a hazard, blockers or a
+// patch of ground) somewhere.
+const OTHERS = DUNGEON_IDS.filter((d) => d !== 'surt');
+const SHORT = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+const shown = new Map<string, { stops: number; features: number }>();
+
+describe('the other chapters\' own kits on whole runs', () => {
+  it.each(OTHERS.flatMap((d) => OPTIONS.flatMap((o) => SHORT.map((seeds) => [TERRAIN_OPTIONS[d][o].id, seeds.join(','), d, o, seeds] as const))))(
+    '%s, seeds %s: every stop passes the validator',
+    (id, _label, dungeon, option, seeds) => {
+      const problems: string[] = [];
+      const seen = shown.get(id) ?? { stops: 0, features: 0 };
+      shown.set(id, seen);
+      for (const seed of seeds) {
+        const plan = generateRun(seed, { boss: dungeon, level: (seed % 3) as RunLevel, look: lookOf(seed, option) });
+        expect(plan.look.terrain).toBe(option);
+        for (const p of checkRoomPlans(plan)) problems.push(`${seed} ${p}`);
+        for (const z of plan.stops) {
+          if (!z) continue;
+          seen.stops++;
+          const t = z.def.terrain;
+          if (t && (t.tiles.length || t.blockers.length)) seen.features++;
+          for (const p of checkStop(plan, z.node)) problems.push(`${seed}:${z.node} ${p}`);
+        }
+      }
+      expect(problems).toEqual([]);
+    },
+    15_000,
+  );
+
+  it('every option shows on at least a third of its stops', () => {
+    expect(shown.size).toBe(OTHERS.length * 3);
+    for (const [id, s] of shown) expect(s.features / s.stops, id).toBeGreaterThan(1 / 3);
   });
 });

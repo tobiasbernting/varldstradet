@@ -102,6 +102,14 @@ Surts smedja's own kit (dungeon layouts PR 5: shapes, terrain, landmarks). Same 
 | Lätt, clumsy | 36/36 | 36/36 | 21.7 min | 23.0 min (+6 %) | 17.4–29.8 min | 20.4 min |
 | Medel, careful | 36/36 | 36/36 | 22.0 min | 22.5 min (+2 %) | 14.2–45.2 min | 18.4 min |
 
+Every chapter's own kit (dungeon layouts Phase B: Draugkryptan now draws terrain, pillars, flooded halls or rockfalls). Same harness, setups and seeds 7–12, main before and the PR after, both measured the same day; no stalls and no wipes in either.
+
+| Standard game | Wins before | Wins after | Mean time before | Mean time after | Winning range after | Boss reached, mean after |
+|---|---:|---:|---:|---:|---:|---:|
+| Mycket lätt, kid7 | 36/36 | 36/36 | 21.4 min | 22.4 min (+5 %) | 16.9–28.9 min | 19.1 min |
+| Lätt, clumsy | 36/36 | 36/36 | 20.2 min | 22.0 min (+9 %) | 16.7–24.9 min | 18.6 min |
+| Medel, careful | 36/36 | 36/36 | 15.4 min | 15.9 min (+3 %) | 11.9–25.3 min | 11.5 min |
+
 Matched comparison using the clumsy bot, solo Krigare, duo and trio above. Same six seeds. First two rows use shipped rules. Last two changed only the in-memory simulation.
 
 | Rules | Solo | Duo | Trio | Total wins |

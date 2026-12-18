@@ -660,7 +660,7 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
   const majorIsW = (inp.plan === 'descent') === turn.swap;
   const main = mainRoom(specs, inp.packs);
   const rooms: LayoutRoom[] = specs.map((s, i) => {
-    const shape = pick(rnd, kit.shapes);
+    const shape = pick(rnd, shapesFor(kit, s, inp.kind));
     const shapeSeed = rint(rnd, 1, 0xffff);
     let w: number;
     let h: number;
@@ -824,13 +824,26 @@ export function layoutStop(inp: LayoutInput): StopGeometry {
 }
 
 /** Can the plan hold the stop's rooms at their least sizes on the map? Used to deal plans; cheap (no attempts). */
+/**
+ * The outlines a room may take. A hall (a mid-boss's or boss's) and every room of a boss's stop are never caves, whose ragged walls
+ * make a room grow so much that the bigger plans stop fitting the map; a room of packs is never a gallery, whose pillar rows leave a
+ * story too little joined floor to stand its packs on (a kit with nothing else left gives ovals for caves, rectangles for galleries).
+ */
+function shapesFor(kit: ChapterKit, s: RoomSpec, kind: NodeKind): readonly RoomShape[] {
+  const noCave = s.role === 'hall' || kind === 'boss';
+  const noGallery = !!s.pack;
+  if (!(noCave && kit.shapes.includes('cave')) && !(noGallery && kit.shapes.includes('gallery'))) return kit.shapes;
+  const rest = kit.shapes.filter((x) => !(noCave && x === 'cave') && !(noGallery && x === 'gallery'));
+  return rest.length ? rest : [kit.shapes.includes('cave') && noCave ? 'oval' : 'rect'];
+}
+
 export function planFits(kind: NodeKind, guard: boolean, plan: RoomPlanId, boss: DungeonId, kit: ChapterKit): boolean {
   const specs = roomSpecs(kind, guard);
   // (the biggest the kit's outlines make each room: the shape that needs the most growing)
   const main = mainRoom(specs, specs.map(() => [1]));
   const size = specs.map((s, i) => {
     let best = { w: 0, h: 0 };
-    for (const shape of kit.shapes) {
+    for (const shape of shapesFor(kit, s, kind)) {
       const q = s.role === 'hall' ? hallSize(s.kind === 'boss' ? kit.bossHall : kit.miniHall, shape, boss, s.kind === 'boss' ? 'boss' : 'mini', 0) : roomSize(s.role, shape, 0, i === main ? LANDMARK * LANDMARK + 8 : 0, 1, 1, () => 0);
       if (q.w * q.h > best.w * best.h) best = q;
     }
