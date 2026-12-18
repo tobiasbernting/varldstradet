@@ -1,6 +1,7 @@
 // Runs: the generator, the data, every effect of every runa and node, the run's rules (the vote, sagafrön, the timer,
 // the wipe, joining, the companion, the sagaträd, the farm's objects, saves) and whole runs played by bot parties.
-import { describe, expect, it } from 'vitest';
+import { baseKit } from './kits.ts';
+import { describe, expect, it, vi } from 'vitest';
 import {
   classSpells,
   RUN_LEVEL_MEDEL,
@@ -130,6 +131,10 @@ import {
 } from './index.ts';
 import { makeParty, playRun, step, type Party } from './runplay.ts';
 import { GILLET } from './run.ts';
+import { freshRun } from './test-runcache.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 
 // (these tests pin a hero's exact numbers: nobody eats a dish here; fight3.test.ts has the dishes)
 GILLET.on = false;
@@ -351,7 +356,7 @@ describe('the route generator (generateRoute)', () => {
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {
     for (let seed = 1; seed <= 100; seed++) {
       // (let the test runner report in now and then: a worker that never does gets a timeout from the runner on a busy machine)
-      if (seed % 10 === 0) await new Promise((r) => setImmediate(r));
+      await new Promise((r) => setImmediate(r));
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
       const plan = generateRun(seed, { boss, replay: seed % 3 === 0, clears: 1 + (seed % 3) });
       expect(plan.stops).toHaveLength(plan.route.nodes.length);
@@ -374,7 +379,7 @@ describe('the route generator (generateRoute)', () => {
     const used = new Set<string>();
     for (let seed = 1; seed < 80; seed++) {
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
-      const plan = generateRun(seed, { boss });
+      const plan = generateRun(seed, { boss, kit: baseKit(boss) }); // (the rooms and packs, not the terrain: the base kit)
       const mobs = dungeonMobs(boss);
       const species = new Set([...mobs.small, ...mobs.medium, ...mobs.big]);
       expect([...species].every((m) => (DUNGEONS[boss].rooms.flatMap((r) => r.packs ?? []).flat() as string[]).includes(m))).toBe(true);
@@ -1158,7 +1163,11 @@ describe('the run is one dungeon, chosen at the arch (DESIGN.md section 2.4)', (
       expect(run.plan.route.dungeon).toBe(want);
       const inst = party.world.areas![run.key]!.saga!;
       expect(inst.id).toBe(want);
-      expect(DUNGEONS[want].floor).toBe(party.world.areas![run.key]!.terrain[party.world.areas![run.key]!.saga!.start.y * 64 + party.world.areas![run.key]!.saga!.start.x]);
+      // (the chapter's floor, unless its terrain option laid a patch of ground there: Frostjättens borg's drifts, say)
+      const area = party.world.areas![run.key]!;
+      const { x, y } = area.saga!.start;
+      const patch = run.plan.stops[run.plan.route.nodes[0]!.id]?.def.terrain?.tiles.find((t) => t.x === x && t.y === y)?.terrain;
+      expect(area.terrain[y * 64 + x]).toBe(patch ?? DUNGEONS[want].floor);
     }
   });
 
@@ -2300,14 +2309,15 @@ describe('Lätt and the Sagoandan (DESIGN.md 4.5 and 5.3)', () => {
   it('särdrag: Svår has one, Extrem two, by the seed and reported in the state; the other levels have none; a särdrag changes what it says', () => {
     for (const level of RUN_LEVEL_IDS) {
       for (let seed = 1; seed <= 12; seed++) {
-        const plan = generateRun(seed, { boss: 'draug', level });
+        // (on the base kit: the särdrag come from the seed, and the runs are quick with no terrain to draw)
+        const plan = generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') });
         const aff = plan.modifiers.filter((m) => AFFIX_IDS.includes(m));
         expect(aff.length, `level ${level} seed ${seed}`).toBe(RUN_LEVELS[level].affixes);
         expect(new Set(aff).size).toBe(aff.length);
-        expect(generateRun(seed, { boss: 'draug', level }).modifiers).toEqual(plan.modifiers);
+        expect(freshRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).modifiers).toEqual(plan.modifiers);
       }
     }
-    expect(new Set(Array.from({ length: 30 }, (_, i) => generateRun(i + 1, { boss: 'draug', level: 3 }).modifiers[0])).size).toBeGreaterThan(2);
+    expect(new Set(Array.from({ length: 30 }, (_, i) => generateRun(i + 1, { boss: 'draug', level: 3, kit: baseKit('draug') }).modifiers[0])).size).toBeGreaterThan(2);
     for (const id of AFFIX_IDS) expect([MODIFIER_NAMES[id], MODIFIER_TEXT[id], MODIFIER_ICON[id]].every((x) => !!x), id).toBe(true);
     const stop = (id: string, kind: 'flock' | 'boss'): StopPlan => {
       const plan = generateRun(5, { boss: 'draug', level: 2, modifiers: [id] });

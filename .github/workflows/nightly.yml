@@ -1,0 +1,42 @@
+name: Nightly generator sweep
+
+# The dungeon generator sweeps over all their seeds (FULL_SWEEP=1, see packages/shared/src/test-sweep.ts). Pull requests run a quarter of them.
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { file: src/stopcheck.test.ts, filter: '\b(draug|frost|surt)\b' }
+          - { file: src/stopcheck.test.ts, filter: '\b(hel|dvarg|orm)\b' }
+          - { file: src/stopcheck.test.ts, filter: '\b(alv|fenrir|loke)\b' }
+          - { file: src/stopterrain.test.ts, filter: 'Surts smedja' }
+          - { file: src/stopterrain.test.ts, filter: '^(?!.*Surts smedja)' }
+          - { file: src/stoplayout.test.ts src/packcounts.test.ts, filter: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Sweep
+        env:
+          FULL_SWEEP: '1'
+          FILES: ${{ matrix.file }}
+          FILTER: ${{ matrix.filter }}
+        run: |
+          args=($FILES)
+          if [[ -n "$FILTER" ]]; then args+=(-t "$FILTER"); fi
+          pnpm --filter @varldstradet/shared exec vitest run "${args[@]}"

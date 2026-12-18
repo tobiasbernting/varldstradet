@@ -40,8 +40,6 @@ const LS = 'varldstradet.log';
 
 class MsgLog {
   lines: LogLine[] = [];
-  /** Lines written since the window was last open. */
-  unread = 0;
   private next = 1;
   private listeners = new Set<() => void>();
   private keys = new Set<string>();
@@ -53,7 +51,7 @@ class MsgLog {
     return () => this.listeners.delete(fn);
   }
 
-  add(line: Omit<LogLine, 'id' | 'at'> & { at?: number }, silent = false): LogLine | null {
+  add(line: Omit<LogLine, 'id' | 'at'> & { at?: number }): LogLine | null {
     if (line.key) {
       if (this.keys.has(line.key)) return null;
       this.keys.add(line.key);
@@ -67,15 +65,8 @@ class MsgLog {
       const gone = this.lines.shift()!;
       if (gone.key) this.keys.delete(gone.key);
     }
-    if (!silent) this.unread++;
     this.changed();
     return full;
-  }
-
-  markRead(): void {
-    if (!this.unread) return;
-    this.unread = 0;
-    this.changed();
   }
 
   private changed(): void {
@@ -86,7 +77,7 @@ class MsgLog {
 
   private save(): void {
     try {
-      sessionStorage.setItem(LS, JSON.stringify({ me: this.owner, lines: this.lines, unread: this.unread }));
+      sessionStorage.setItem(LS, JSON.stringify({ me: this.owner, lines: this.lines }));
     } catch {
       /* no storage: the log lives in memory */
     }
@@ -99,21 +90,19 @@ class MsgLog {
     this.owner = me;
     this.lines = [];
     this.keys.clear();
-    this.unread = 0;
     try {
       const raw = sessionStorage.getItem(LS);
-      const saved = raw ? (JSON.parse(raw) as { me?: string; lines?: LogLine[]; unread?: number }) : null;
+      const saved = raw ? (JSON.parse(raw) as { me?: string; lines?: LogLine[] }) : null;
       if (saved && saved.me === me && Array.isArray(saved.lines)) {
         this.lines = saved.lines.filter((l) => l && typeof l.text === 'string').slice(-MAX_LINES);
         this.next = Math.max(0, ...this.lines.map((l) => l.id)) + 1;
         for (const l of this.lines) if (l.key) this.keys.add(l.key);
-        this.unread = Math.min(saved.unread ?? 0, this.lines.length);
       }
     } catch {
       /* ignore */
     }
     // lines written before the welcome (a chat history that came first) join the saved ones
-    for (const l of early) this.add({ kind: l.kind, icon: l.icon, text: l.text, sub: l.sub, who: l.who, key: l.key, at: l.at }, true);
+    for (const l of early) this.add({ kind: l.kind, icon: l.icon, text: l.text, sub: l.sub, who: l.who, key: l.key, at: l.at });
     this.changed();
   }
 }
@@ -459,7 +448,7 @@ bus.on('welcome', () => msglog.bind(client.me));
 bus.on('chat', (c) => {
   // a boss's shout is also sent as a chat line (so the chat can show it again); the log has it as a shout already
   if (!c.from) return;
-  msglog.add({ kind: 'chat', icon: KIND_ICON.chat, text: c.text, who: c.name, at: c.at, key: `${c.from}|${c.at}|${c.text}` }, !!c.old || c.from === client.me);
+  msglog.add({ kind: 'chat', icon: KIND_ICON.chat, text: c.text, who: c.name, at: c.at, key: `${c.from}|${c.at}|${c.text}` });
 });
 
 export const logTexts = LOG_T;

@@ -13,7 +13,9 @@ import type { Change } from './protocol.ts';
 import {
   CLASSES,
   DUNGEON_IDS,
+  GEAR_SLOTS,
   newSagaProgress,
+  STARTER_WEAPON,
   type ClassId,
   type DungeonId,
   type SagaInstance,
@@ -32,6 +34,7 @@ import { CLEARED_STAT, usePower, wakeMob } from './sagasim.ts';
 import { spawnSagaMob } from './sagamap.ts';
 import { hashInts, mulberry32 } from './rng.ts';
 import { runHooks } from './runhooks.ts';
+import { rootDoorNear } from './tinget.ts';
 import { awardPetLooks, giveClearPets, petSeedBonus } from './petsim.ts';
 import { botStep, newMind, type BotMind } from './runbot.ts';
 import {
@@ -95,7 +98,8 @@ import { defaultPath, pathDef, pathsOf } from './paths.ts';
 import { canSharpen, heldEffect, offerFor, partyRuna, runa, runaOfRarity, setEffect, tagCounts, type OfferSource, type RunRarity, type RunTag, type RunaHeld } from './runor.ts';
 import { buildStop, chapterBoss, dungeonMobs, generateRun, placeRunes, routePreview, routeSnap, type RunPlan } from './runmap.ts';
 import { SHOP_LEGENDARY_ROW, SHOP_PRICE, SHOP_POTIONS, SHOP_SLOTS, SILVER, defaultChoice, eventDef, packSilver, pickEvent, seedsFromSilver, AMBUSH, type EventOutcome } from './events.ts';
-import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
+import { acceptSurvivor, newSurvivor, stepSurvivor, survivorSilver, type SurvivorState } from './survivor.ts';
+import { COMPANION_NAME, EVENT_CHOICES, EVENT_NAMES, PATH_NAMES, POWER_NAMES, RUNA_NAMES, RUN_UI, RUN_T, SURVIVOR_TEXT, T, TREE_NAMES, fmt, fmtDuration } from './sv.ts';
 import {
   farmOf,
   getArea,
@@ -111,7 +115,7 @@ import {
   isMount,
   type SimCtx,
 } from './sim.ts';
-import { TILE, type PlayerState, type WorldObject, type WorldState } from './types.ts';
+import { TILE, type Outfit, type PlayerState, type LastRunLook, type WorldObject, type WorldState } from './types.ts';
 
 /** The boss attacks Lätt allows: its first two, whatever a first run's plan has locked (the lock is Vanlig's variety). */
 export const lattMoves = (): number[] => Array.from({ length: LATT.bossMoves }, (_, k) => k);
@@ -160,6 +164,8 @@ export interface RunState {
   forceDish?: string;
   /** Skogen rör sig: the waves so far, when the next comes (run time), and the monsters of the wave now. */
   ambush?: { wave: number; count: number; nextAt: number; mobs: number[] };
+  /** The stop's survivor (survivor.ts), when it has one: free to ignore, one payout, nothing lost for skipping or failing. */
+  survivor?: SurvivorState;
   /** Development-only rescue lesson, kept separate from normal events. */
   frostRescue?: { stage: 1 | 2; ice: number; until: number; saved: boolean };
   /** Development only (the dev message `runnext` with kind `ambush`): the next Händelse is this one. */
@@ -228,11 +234,32 @@ export interface RouteVote {
   sig: string;
 }
 
-const RUNS = new WeakMap<WorldState, RunState>();
+/** The runs going on in a farm (the server's lobby): any number at once, one per party (online phase 2). */
+const RUNS = new WeakMap<WorldState, RunState[]>();
 let counter = 0;
 
-/** The run going on in this world's farm, if any. */
-export const runOf = (world: WorldState): RunState | undefined => RUNS.get(farmOf(world));
+const runsIn = (farm: WorldState): RunState[] => RUNS.get(farm) ?? [];
+/** Every run going on in this world's farm. */
+export const runsOf = (world: WorldState): RunState[] => runsIn(farmOf(world)).filter((r) => r.phase !== 'ended');
+/** The run a player is in: a human of its party or its Hirdmannen. */
+export const runOfPlayer = (world: WorldState, playerId: string): RunState | undefined => {
+  const farm = farmOf(world);
+  return runsIn(farm).find((r) => r.phase !== 'ended' && (r.party.includes(playerId) || r.companions.includes(playerId)));
+};
+/**
+ * A run of this world's farm: the player's (with an id), the one whose stop `world` is (a stop's map), else the first one going on
+ * (the tests and the bots, which run one at a time).
+ */
+export const runOf = (world: WorldState, playerId?: string): RunState | undefined => {
+  const farm = farmOf(world);
+  if (playerId !== undefined) return runOfPlayer(farm, playerId);
+  const runs = runsIn(farm);
+  if (world !== farm) {
+    const here = runs.find((r) => farm.areas?.[r.key] === world);
+    if (here) return here;
+  }
+  return runs[0];
+};
 const stopKey = (id: string, node: number): string => `saga:${id}z${node}`;
 const humans = (farm: WorldState, run: RunState): PlayerState[] => run.party.map((id) => farm.players[id]).filter((p): p is PlayerState => !!p);
 const members = (farm: WorldState, run: RunState): PlayerState[] => [...humans(farm, run), ...run.companions.map((id) => farm.players[id]).filter((p): p is PlayerState => !!p)];
@@ -497,7 +524,10 @@ function snap(farm: WorldState, run: RunState): RunSnap {
     ...(run.plan.stops[run.node]!.kind === 'rest' && (run.phase === 'stop' || run.phase === 'route') ? { restChoice: humans(farm, run).filter((q) => !run.paid.has(restToken(run, q.id))).map((q) => q.id) } : {}),
   };
 }
+/** A run's state, to everyone (the window shows the run one is in, and the others to join). None: no run is going on. */
 const stateChange = (farm: WorldState, run: RunState | undefined): Change => ({ t: 'run', ev: 'state', to: null, run: run ? snap(farm, run) : null });
+/** A run is over: the clients forget it (and only it: other runs go on). */
+const endedChange = (run: RunState): Change => ({ t: 'run', ev: 'state', to: null, run: null, id: run.id });
 
 /** What the Köpman shows: the prices are the same every visit (events.ts). */
 function shopSnap(run: RunState): NonNullable<RunSnap['shop']> {
@@ -518,7 +548,7 @@ function offerSnap(farm: WorldState, run: RunState, pid: string): RunOfferSnap |
   return { weak: o.cards.map((id) => !!runa(id)?.tags.includes(DUNGEON_WEAK[run.plan.boss])), node: run.offerFrom, cards: [...o.cards], ...(o.picked !== undefined ? { picked: o.picked } : {}), source: o.source, left: Math.max(0, Math.round((run.offerUntil ?? run.elapsed) - run.elapsed)), rerolls: rerollsLeft(farm, run, pid), done: Object.entries(run.offers).filter(([, x]) => x.picked !== undefined).map(([id]) => id) };
 }
 /** The offers to send: each hero gets their own; `to: null` with no offer clears them all. */
-const offerChanges = (farm: WorldState, run: RunState): Change[] => (run.phase === 'pick' ? humans(farm, run).map((q) => ({ t: 'run' as const, ev: 'offer' as const, to: q.id, offer: offerSnap(farm, run, q.id) })) : [{ t: 'run', ev: 'offer', to: null, offer: null }]);
+const offerChanges = (farm: WorldState, run: RunState): Change[] => humans(farm, run).map((q) => ({ t: 'run' as const, ev: 'offer' as const, to: q.id, offer: run.phase === 'pick' ? offerSnap(farm, run, q.id) : null }));
 /** Rerolls a hero has left: one a run with the node g3. */
 const rerollsLeft = (farm: WorldState, run: RunState, pid: string): number => (partyTree(farm, run).reroll ?? 0) >= 1 ? Math.max(0, 1 - (run.rerolls[pid] ?? 0)) : 0;
 /** The token of the choice at a Vilosten: Vila or skärp a runa, once for each hero and stop. */
@@ -563,11 +593,12 @@ export const runnableDungeons = (cleared: readonly DungeonId[]): DungeonId[] => 
 const distTo = (p: PlayerState, tx: number, ty: number): number => Math.hypot(p.x - tx, p.y - ty) / TILE;
 
 /** The arch window: opens it for the player. */
-export function openFardport(world: WorldState, p: PlayerState): Change[] {
+export function openFardport(world: WorldState, p: PlayerState, door?: DungeonId): Change[] {
   const farm = farmOf(world);
-  const out: Change[] = [{ t: 'open', to: p.id, ui: 'run' }, treeChange(farm, p)];
-  const run = RUNS.get(farm);
-  out.push(stateChange(farm, run));
+  const out: Change[] = [{ t: 'open', to: p.id, ui: 'run', ...(door ? { from: door } : {}) }, treeChange(farm, p)];
+  // every run going on (the window shows the one the player is in, and the others to join)
+  const runs = runsOf(farm);
+  out.push(...(runs.length ? runs.map((r) => stateChange(farm, r)) : [stateChange(farm, undefined)]));
   return out;
 }
 
@@ -609,7 +640,7 @@ const gilletChange = (farm: WorldState, ctx: SimCtx, to: string | null): Change 
  */
 export function blowHorn(world: WorldState, playerId: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const power = run && p ? run.powers[p.id] : undefined;
   if (!run || !p || p.bot || !run.party.includes(p.id) || run.phase !== 'stop') return [];
@@ -631,9 +662,27 @@ export function heroElement(held: readonly RunaHeld[], party: readonly string[])
   return n[best] >= 2 ? best : undefined;
 }
 
+/**
+ * Keeps how a hero looks going into a run (class, clothes with their looks, visible gear) for the character picker. Called
+ * only once a hero is admitted (bring), so a class preview, a refused start or a reconnect never changes it. Deep copies:
+ * the wardrobe edits the live outfit later.
+ */
+export function rememberRunLook(p: PlayerState): void {
+  const cls = p.saga?.cls;
+  if (p.bot || !cls) return;
+  const gear: NonNullable<LastRunLook['gear']> = {};
+  for (const slot of GEAR_SLOTS) {
+    const id = p.saga?.gear?.[slot];
+    if (id) gear[slot] = id;
+  }
+  const outfit: Outfit = { ...p.outfit, ...(p.outfit.looks ? { looks: { ...p.outfit.looks } } : {}) };
+  p.lastRun = { cls, outfit, ...(Object.keys(gear).length ? { gear } : {}) };
+}
+
 /** Adds up what the tree gives this player (and hands out the start potions). */
 function bring(farm: WorldState, run: RunState, p: PlayerState, out: Change[]): void {
   run.brought.add(p.id);
+  rememberRunLook(p);
   const e = farmEffect(farm, p);
   // Gillet: the dish the hero picked at the arch out of the run's three (none picked, or one that is not served: the first)
   const offer = dishOffer(run.seed);
@@ -660,13 +709,13 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
   const farm = farmOf(world);
   const p = farm.players[playerId];
   if (!p || !p.online) return [];
-  if (RUNS.get(farm)) return [toast(p.id, RUN_T.already)];
-  const arch = fardportOf(farm);
-  if (p.area !== 'farm' || !arch || distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) > RUN_JOIN_RADIUS) return [toast(p.id, RUN_T.needPort)];
+  if (runOfPlayer(farm, p.id)) return [toast(p.id, RUN_T.already)];
+  // at the färdport, or at the root door of the dungeon asked for (Tinget vid Asken): the party is who stands at the same place
+  const door = opts.dungeon && p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === opts.dungeon ? opts.dungeon : undefined;
+  if (!door && !atArch(farm, p)) return [toast(p.id, RUN_T.needPort)];
   if (!p.saga?.cls) return [toast(p.id, T.sagaNeedClass)];
   const max = RUN_PARTY_MAX;
-  const near = Object.values(farm.players)
-    .filter((q) => q.id !== p.id && !q.bot && q.online && q.area === 'farm' && !!q.saga?.cls && distTo(q, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS);
+  const near = Object.values(farm.players).filter((q) => q.id !== p.id && !q.bot && q.online && !!q.saga?.cls && atStart(farm, q, door));
   const party = [p, ...(opts.participants === undefined ? near.slice(0, max - 1) : opts.participants.map((id) => near.find((q) => q.id === id)).filter((q): q is PlayerState => !!q))];
   // a parent may cap the highest level a character plays: the arch refuses to start and says who is capped
   const wanted = opts.level ?? RUN_LEVEL_DEFAULT;
@@ -756,7 +805,7 @@ export function startRun(world: WorldState, playerId: string, opts: StartOptions
     if (!q.bot) (save.last ??= {})[boss] = { ...plan.look };
   }
   if (opts.companion !== false) hireCompanion(farm, run, party, out);
-  RUNS.set(farm, run);
+  RUNS.set(farm, [...runsIn(farm), run]);
   out.push(...enterStop(farm, run, 0, ctx));
   for (const q of party) out.push(toast(q.id, RUN_T.started));
   return out;
@@ -770,8 +819,7 @@ function hireCompanion(farm: WorldState, run: RunState, humansIn: PlayerState[],
   const c = createPlayer(farm, COMPANION_NAME, { skin: '#c68642', hair: '#6b3e1d', hairStyle: 'short' });
   c.bot = true;
   c.online = true;
-  const weapon: Record<ClassId, string> = { vaktare: 'jarnsvard', krigare: 'jarnyxa', helare: 'ekstav', magiker: 'ekstav' };
-  c.saga = { ...newSagaProgress(), cls, heard: true, gear: { weapon: weapon[cls], offhand: 'traskold', amulet: 'stenamulett' } };
+  c.saga = { ...newSagaProgress(), cls, heard: true, gear: { weapon: STARTER_WEAPON[cls], offhand: 'traskold', amulet: 'stenamulett' } };
   c.outfit = { ...c.outfit, hat: CLASSES[cls].outfit.hat, shirt: CLASSES[cls].outfit.shirt };
   addItem(c.inventory, 'healing_potion', 3);
   run.companions.push(c.id);
@@ -853,6 +901,9 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
   run.horn = isFlockLike(z.kind) || z.kind === 'mini' || z.kind === 'boss';
   delete run.ambush;
   delete run.frostRescue;
+  // a stop with a survivor (an aftermath of the story roll): the offer is a toast, nothing starts until someone hits the bonds
+  delete run.survivor;
+  if (inst.survivor !== undefined) run.survivor = newSurvivor(node);
   run.phase = 'stop';
   run.offers = {};
   delete run.offerUntil;
@@ -872,6 +923,7 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
         !isSolidForPlayer(world, x + Math.sign(dx), y) && !isSolidForPlayer(world, x + dx, y)) : 0;
       placeIn(farm, p, key, x + (offset ?? 0), y, 'up', out);
       out.push(banner(p.id, key, z.name, z.intro, 'enter'));
+      if (run.survivor) out.push(toast(p.id, SURVIVOR_TEXT.offer));
     } else {
       p.area = key;
       p.x = inst.start.x * TILE + TILE / 2;
@@ -879,18 +931,22 @@ export function enterStop(farm: WorldState, run: RunState, node: number, ctx: Si
     }
   }
   if (old) delete farm.areas![old];
-  out.push(stateChange(farm, run), { t: 'run', ev: 'offer', to: null, offer: null });
+  out.push(stateChange(farm, run), ...offerChanges(farm, run));
   void ctx;
   return out;
 }
 
-/** Joins a run that is going on: at the last lit rest stone of the stop (the start before any is lit). */
-export function joinRun(world: WorldState, playerId: string, ctx: SimCtx): Change[] {
+/**
+ * Joins a run that is going on: at the last lit rest stone of the stop (the start before any is lit). `runId` names the run (several
+ * may be going on); left out, the first one with room.
+ */
+export function joinRun(world: WorldState, playerId: string, ctx: SimCtx, runId?: string): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
-  const run = RUNS.get(farm);
-  if (!p || !run || run.phase === 'ended') return p ? [toast(p.id, RUN_T.noRun)] : [];
-  if (run.party.includes(p.id)) return [];
+  if (p && runOfPlayer(farm, p.id)) return [];
+  const runs = runsOf(farm);
+  const run = runId !== undefined ? runs.find((r) => r.id === runId) : (runs.find((r) => r.party.length < RUN_PARTY_MAX) ?? runs[0]);
+  if (!p || !run) return p ? [toast(p.id, RUN_T.noRun)] : [];
   if (!p.saga?.cls) return [toast(p.id, T.sagaNeedClass)];
   if (p.area !== 'farm') return [toast(p.id, RUN_T.needPort)];
   if (run.party.length >= RUN_PARTY_MAX) return [toast(p.id, RUN_T.full)];
@@ -937,7 +993,7 @@ function sendHome(farm: WorldState, p: PlayerState, out: Change[]): void {
 export function leaveRun(world: WorldState, playerId: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   if (!p || !run || !run.party.includes(p.id)) return [];
   const out: Change[] = [];
   run.party = run.party.filter((id) => id !== p.id);
@@ -945,7 +1001,7 @@ export function leaveRun(world: WorldState, playerId: string, ctx: SimCtx): Chan
   delete run.offers[p.id];
   delete p.runSpeed;
   sendHome(farm, p, out);
-  out.push(toast(p.id, T.sagaWipeReturn ?? RUN_T.home));
+  out.push(toast(p.id, T.sagaWipeReturn ?? RUN_T.home), { t: 'run', ev: 'offer', to: p.id, offer: null }); // (whatever the run was offering them is gone)
   for (const q of humans(farm, run)) out.push(toast(q.id, fmt(RUN_T.left, { name: p.name })));
   if (!run.party.length) return [...out, ...endRun(farm, run, 'leave', ctx, p.id)];
   refresh(farm, run);
@@ -965,7 +1021,7 @@ export function rejoinRun(world: WorldState, playerId: string): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
   if (!p) return [];
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const out: Change[] = [];
   const area = run && run.party.includes(p.id) && run.phase !== 'ended' ? farm.areas?.[run.key] : undefined;
   if (!run || !area?.saga) {
@@ -991,7 +1047,7 @@ export function rejoinRun(world: WorldState, playerId: string): Change[] {
  */
 function useRunExit(world: WorldState, p: PlayerState, obj: WorldObject, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, p.id);
   if (!run || !run.party.includes(p.id) || p.area !== run.key) return [];
   if (run.phase !== 'route' || !run.vote) return [toast(p.id, RUN_T.exitShut)];
   const c = run.vote.runes.findIndex((r) => r.id === obj.id);
@@ -1048,7 +1104,7 @@ const shopOpen = (run: RunState, p: PlayerState): boolean => !!run.shop && run.p
 export function buyItem(world: WorldState, playerId: string, msg: Record<string, unknown>, ctx: SimCtx): Change[] {
   void ctx;
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   if (!run || !p || !shopOpen(run, p)) return p ? [toast(p.id, RUN_T.shopNone)] : [];
   const st = run.shop!;
@@ -1133,7 +1189,7 @@ function startEvent(farm: WorldState, run: RunState): Change[] {
 /** A hero votes for a choice of the Händelse (they may change it until it is settled). A choice they cannot pay for is refused. */
 export function voteEvent(world: WorldState, playerId: string, choice: number, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const def = run?.event ? eventDef(run.event.id) : undefined;
   if (!run || !p || !def || run.phase !== 'event' || !run.event || !run.party.includes(p.id)) return [];
@@ -1266,7 +1322,7 @@ function startPaths(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
 /** A hero chooses their path (once; after the Mellanboss). */
 export function choosePath(world: WorldState, playerId: string, id: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const path = pathDef(id);
   if (!run || !p || run.phase !== 'path' || !run.party.includes(p.id) || !path || path.cls !== p.saga?.cls || run.paths[p.id]) return [];
@@ -1307,7 +1363,7 @@ function startRoute(farm: WorldState, run: RunState): Change[] {
   run.phase = 'route';
   run.vote = { runes, on: {}, sig: '' };
   for (const q of humans(farm, run)) out.push(banner(q.id, run.key, RUN_T.routeTitle, RUN_T.routeSub, 'reward'));
-  out.push(stateChange(farm, run), { t: 'run', ev: 'offer', to: null, offer: null });
+  out.push(stateChange(farm, run), ...offerChanges(farm, run));
   return out;
 }
 
@@ -1359,7 +1415,7 @@ function tickRoute(farm: WorldState, run: RunState, ctx: SimCtx, late = false): 
 /** A hero taps a card (they may change it until everyone has chosen or the clock ends). */
 export function pickRuna(world: WorldState, playerId: string, card: number, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const o = run && p ? run.offers[p.id] : undefined;
   if (!run || !p || run.phase !== 'pick' || !o || !run.party.includes(p.id)) return [];
@@ -1375,7 +1431,7 @@ export function pickRuna(world: WorldState, playerId: string, card: number, ctx:
 /** Asks for new cards (the node g3, once per run and hero). */
 export function rerollOffer(world: WorldState, playerId: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const o = run && p ? run.offers[p.id] : undefined;
   if (!run || !p || run.phase !== 'pick' || !o || !run.party.includes(p.id)) return [];
@@ -1436,7 +1492,7 @@ export function giveParty(farm: WorldState, run: RunState, rnd: () => number, mi
 /** At a Vilosten: a hero skärps one of their runor (once for each hero and stop). */
 export function sharpenRuna(world: WorldState, playerId: string, id: string, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   if (!run || !p || !run.party.includes(p.id) || (run.phase !== 'stop' && run.phase !== 'route') || run.plan.stops[run.node]!.kind !== 'rest' || p.area !== run.key) return [];
   const h = (run.hold[p.id] ?? []).find((x) => x.id === id);
@@ -1452,7 +1508,7 @@ export function sharpenRuna(world: WorldState, playerId: string, id: string, ctx
 /** At a Vilosten: Vila, a quarter more of their health back (instead of skärpa). */
 export function restMore(world: WorldState, playerId: string): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const p = farm.players[playerId];
   const inst = run ? farm.areas?.[run.key]?.saga : undefined;
   const f = inst?.fighters[playerId];
@@ -1479,8 +1535,15 @@ export function tickRuns(world: WorldState, dtMs: number, ctx: SimCtx): Change[]
       for (const o of [shootOf(farm), fardportOf(farm)]) if (o) out.push({ t: 'object', id: o.id, obj: o });
     }
   }
-  const run = RUNS.get(farm);
-  if (!run || run.phase === 'ended') return out;
+  // every run going on, each on its own (a run that ends leaves the list while the loop goes on)
+  for (const run of [...runsIn(farm)]) if (run.phase !== 'ended') out.push(...tickRun(farm, run, dtMs, ctx));
+  return out;
+}
+
+/** One run's tick: its clock, its companion, its phase. */
+function tickRun(farm: WorldState, run: RunState, dtMs: number, ctx: SimCtx): Change[] {
+  const out: Change[] = [];
+  const live = (): boolean => runsIn(farm).includes(run) && run.phase !== 'ended';
   const people = humans(farm, run);
   if (people.some((p) => p.online)) {
     run.elapsed += dtMs;
@@ -1513,12 +1576,15 @@ export function tickRuns(world: WorldState, dtMs: number, ctx: SimCtx): Change[]
     if (run.pathUntil !== undefined && run.elapsed >= run.pathUntil) out.push(...settlePaths(farm, run, ctx, true));
 
   } else if (run.phase === 'pick') {
+    // (a survivor freed while the runes are being picked is paid at once)
+    const area = run.survivor ? farm.areas?.[run.key] : undefined;
+    if (area?.saga) out.push(...tickSurvivor(farm, run, area, area.saga));
     if (run.offerUntil !== undefined && run.elapsed >= run.offerUntil) out.push(...settleOffers(farm, run, ctx, true));
   } else {
     out.push(...watchStop(farm, run, ctx));
-    if (RUNS.get(farm) === run && run.phase === 'route') out.push(...tickRoute(farm, run, ctx));
+    if (live() && run.phase === 'route') out.push(...tickRoute(farm, run, ctx));
   }
-  if (RUNS.get(farm) === run && (run.statePing += dtMs) >= 10_000) {
+  if (live() && (run.statePing += dtMs) >= 10_000) {
     run.statePing = 0;
     out.push(stateChange(farm, run));
   }
@@ -1558,6 +1624,7 @@ function watchStop(farm: WorldState, run: RunState, ctx: SimCtx): Change[] {
   }
   if (z.kind === 'rest') restHeal(farm, run, inst, out);
   if (run.frostRescue) return [...out, ...tickFrostRescue(farm, run, area, inst, ctx)];
+  if (run.survivor) out.push(...tickSurvivor(farm, run, area, inst));
   // Stjärnmonster that fell: hacksilver and sagafrön
   (inst.starsDown ?? []).forEach((stars, i) => {
     const k = `${run.node}:star:${i}`;
@@ -1720,6 +1787,37 @@ function endFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst:
   return [...out, ...startRoute(farm, run)];
 }
 
+/** The stop's survivor, one tick: the first blow on the bonds accepts, freeing it pays once; a lost target, a wipe or the clock end it for free. */
+function tickSurvivor(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance): Change[] {
+  const out: Change[] = [];
+  let s = run.survivor!;
+  const id = inst.survivor;
+  if (s.stage === 'saved' || s.stage === 'ended' || id === undefined) return out;
+  const mob = inst.mobs[id];
+  if (s.stage === 'waiting') {
+    if (!mob || mob.hp >= mob.max) return out;
+    s = run.survivor = acceptSurvivor(s, id, run.elapsed);
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.start));
+  }
+  const step = stepSurvivor(s, { elapsed: run.elapsed, targetHere: !!mob, freed: inst.rescueBroken === id, wiped: inst.wipeAt !== undefined });
+  run.survivor = step.state;
+  if (step.event === 'pay') {
+    delete inst.rescueBroken;
+    run.purse += survivorSilver(run.level);
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.saved));
+    out.push(stateChange(farm, run));
+  } else if (step.event === 'end') {
+    // (it got away on its own: the bonds are gone, nothing is lost and nothing is paid)
+    if (mob) {
+      delete inst.mobs[id];
+      delete area.animals[id];
+      out.push({ t: 'animal', id, animal: null, area: run.key });
+    }
+    for (const q of humans(farm, run)) out.push(toast(q.id, SURVIVOR_TEXT.fallback));
+  }
+  return out;
+}
+
 function tickFrostRescue(farm: WorldState, run: RunState, area: WorldState, inst: SagaInstance, ctx: SimCtx): Change[] {
   const lesson = run.frostRescue!;
   if (inst.wipeAt !== undefined || (!lesson.saved && run.elapsed >= lesson.until)) return endFrostRescue(farm, run, area, inst);
@@ -1852,8 +1950,8 @@ export function endRun(farm: WorldState, run: RunState, outcome: RunOutcome, ctx
   }
   dismissCompanions(farm, run, out);
   delete farm.areas?.[run.key];
-  RUNS.delete(farm);
-  out.push(stateChange(farm, undefined), { t: 'run', ev: 'offer', to: null, offer: null });
+  RUNS.set(farm, runsIn(farm).filter((r) => r !== run));
+  out.push(endedChange(run), ...humans(farm, run).map((q) => ({ t: 'run' as const, ev: 'offer' as const, to: q.id, offer: null })));
   void ctx;
   return out;
 }
@@ -1886,13 +1984,21 @@ export function plantNode(world: WorldState, playerId: string, nodeId: string): 
   return out;
 }
 
-type Invitation = { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number };
+/** `door`: sent from the dungeon's root door, so it gathers who stands there (else who stands at the färdport). */
+type Invitation = { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number; door?: boolean };
 const invitations = new WeakMap<WorldState, Invitation>();
 let invitationCounter = 0;
 const invitationChange = (invitation: Invitation | null): Change => ({ t: 'run', ev: 'invitation', to: null, invitation: invitation ? { ...invitation, eligible: [...invitation.eligible], ready: [...invitation.ready] } : null });
-function eligibleAtArch(farm: WorldState, p: PlayerState | undefined): boolean {
+const atArch = (farm: WorldState, p: PlayerState): boolean => {
   const arch = fardportOf(farm);
-  return !!p && !!arch && p.online && !p.bot && p.area === 'farm' && !!p.saga?.cls && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
+  return !!arch && p.area === 'farm' && distTo(p, (arch.x + 1.5) * TILE, (arch.y + 1) * TILE) <= RUN_JOIN_RADIUS;
+};
+/** At the färdport, or (with a dungeon) before that dungeon's root door in the town. */
+const atStart = (farm: WorldState, p: PlayerState, door?: DungeonId): boolean =>
+  door ? p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === door : atArch(farm, p);
+/** May this hero answer an invitation (or send one): online, with a class, at the färdport or the invitation's root door. */
+function eligibleAtArch(farm: WorldState, p: PlayerState | undefined, i?: Pick<Invitation, 'dungeon' | 'door'>): boolean {
+  return !!p && p.online && !p.bot && !!p.saga?.cls && atStart(farm, p, i?.door ? i.dungeon : undefined);
 }
 /** Disconnect invalidates a seat immediately, even if a player reconnects before the next tick. */
 export function clearInvitationFor(world: WorldState, playerId: string): Change[] {
@@ -1907,14 +2013,16 @@ export function clearInvitationFor(world: WorldState, playerId: string): Change[
 function pruneInvitation(farm: WorldState, now: number): Change[] {
   const i = invitations.get(farm);
   if (!i) return [];
-  if (now >= i.expires || !eligibleAtArch(farm, farm.players[i.starter]) || RUNS.get(farm)) {
+  if (now >= i.expires || !eligibleAtArch(farm, farm.players[i.starter], i) || runOfPlayer(farm, i.starter)) {
     invitations.delete(farm);
     return [invitationChange(null)];
   }
-  const before = i.eligible.length;
-  i.eligible = i.eligible.filter((id) => eligibleAtArch(farm, farm.players[id]));
+  const before = i.eligible.join();
+  // who has walked away drops out; at a root door, who walks up joins (meeting by place)
+  i.eligible = i.eligible.filter((id) => eligibleAtArch(farm, farm.players[id], i));
+  if (i.door) for (const q of Object.values(farm.players)) if (!i.eligible.includes(q.id) && eligibleAtArch(farm, q, i)) i.eligible.push(q.id);
   i.ready = i.ready.filter((id) => i.eligible.includes(id));
-  return before === i.eligible.length ? [] : [invitationChange(i)];
+  return before === i.eligible.join() ? [] : [invitationChange(i)];
 }
 
 /** Everything the three client messages of a run do (the server calls this). */
@@ -1929,9 +2037,16 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
   switch (msg.a) {
     case 'invite': {
       const level = parseRunLevel(msg.level);
-      if (level === null || msg.level === undefined || typeof msg.dungeon !== 'string' || !(DUNGEON_IDS as readonly string[]).includes(msg.dungeon) || !eligibleAtArch(farm, p) || RUNS.get(farm)) return [];
-      if (!runnableDungeons(p.saga!.cleared).includes(msg.dungeon as DungeonId)) return [];
-      const i: Invitation = { id: `invite${++invitationCounter}`, starter: p.id, dungeon: msg.dungeon as DungeonId, level, eligible: Object.values(farm.players).filter((q) => eligibleAtArch(farm, q)).map((q) => q.id), ready: [], expires: ctx.now + 60000 };
+      if (level === null || msg.level === undefined || typeof msg.dungeon !== 'string' || !(DUNGEON_IDS as readonly string[]).includes(msg.dungeon) || runOfPlayer(farm, p.id)) return [];
+      const dungeon = msg.dungeon as DungeonId;
+      // sent from the dungeon's own root door, it gathers there; else at the färdport
+      const where = { dungeon, door: p.area === 'farm' && rootDoorNear(farm, p.x, p.y) === dungeon };
+      if (!eligibleAtArch(farm, p, where) || !runnableDungeons(p.saga!.cleared).includes(dungeon)) return [];
+      // one gathering at a time: another hero's open invitation is not taken over (runs themselves may be many at once)
+      const open = pruneInvitation(farm, ctx.now);
+      const other = invitations.get(farm);
+      if (other && other.starter !== p.id) return [...open, toast(p.id, fmt(RUN_T.inviteBusy, { name: farm.players[other.starter]?.name ?? '' }))];
+      const i: Invitation = { id: `invite${++invitationCounter}`, starter: p.id, dungeon, level, eligible: Object.values(farm.players).filter((q) => eligibleAtArch(farm, q, where)).map((q) => q.id), ready: [], expires: ctx.now + 60000, ...(where.door ? { door: true } : {}) };
       invitations.set(farm, i);
       return [invitationChange(i)];
     }
@@ -1953,7 +2068,7 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
     }
     case 'start': {
       // A repeated Start from the same touch must not invite a participant to join their own run.
-      if (RUNS.get(farm)?.party.includes(playerId)) return [];
+      if (runOfPlayer(farm, playerId)) return [];
       const level = parseRunLevel(msg.level);
       if (level === null) return [toast(playerId, RUN_T.badLevel)];
       // a dungeon: left out is the chapter's own; anything that is not a dungeon's id is refused (startRun refuses one not yet reached)
@@ -1963,11 +2078,11 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
       if (msg.invitation !== undefined && (!i || i.id !== msg.invitation || i.starter !== playerId || i.level !== level || i.dungeon !== msg.dungeon)) return updates;
       const participants = msg.invitation === undefined ? [] : i!.ready;
       const result = startRun(farm, playerId, { ...(msg.level === undefined ? {} : { level }), participants, ...(msg.dungeon !== undefined ? { dungeon: msg.dungeon as DungeonId } : {}), replay: msg.replay === true, ...(msg.companion === false ? { companion: false } : {}) }, ctx);
-      if (RUNS.get(farm)) { invitations.delete(farm); updates.push(invitationChange(null)); }
+      if (runOfPlayer(farm, playerId) && invitations.get(farm)?.starter === playerId) { invitations.delete(farm); updates.push(invitationChange(null)); }
       return [...updates, ...result];
     }
     case 'join':
-      return joinRun(farm, playerId, ctx);
+      return joinRun(farm, playerId, ctx, typeof msg.run === 'string' ? msg.run : undefined);
     case 'pick':
       return pickRuna(farm, playerId, Math.floor(Number(msg.card)), ctx);
     case 'path':
@@ -1978,7 +2093,7 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
       return sharpenRuna(farm, playerId, String(msg.id ?? ''), ctx);
     case 'buy':
       {
-        const run = RUNS.get(farm);
+        const run = runOfPlayer(farm, playerId);
         if (!run || !shopOpen(run, p)) return [toast(playerId, RUN_T.shopNone)];
         if (msg.runId !== run.id || msg.node !== run.node || msg.purse !== run.purse)
           return [toast(playerId, RUN_UI.shopChanged), stateChange(farm, run)];
@@ -1995,8 +2110,9 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
     case 'dish':
       return setRunPref(farm, playerId, 'dish', typeof msg.id === 'string' ? msg.id : null, ctx);
     default: {
-      const run = RUNS.get(farm);
-      return [stateChange(farm, run), ...(run ? offerChanges(farm, run) : []), gilletChange(farm, ctx, playerId)];
+      const run = runOfPlayer(farm, playerId);
+      const runs = runsOf(farm);
+      return [...(runs.length ? runs.map((r) => stateChange(farm, r)) : [stateChange(farm, undefined)]), ...(run ? offerChanges(farm, run) : []), gilletChange(farm, ctx, playerId)];
     }
   }
 }
@@ -2007,13 +2123,15 @@ export function runMessage(world: WorldState, playerId: string, msg: { t: 'run' 
  */
 export function devClearStop(world: WorldState, playerId: string): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   const area = run ? farm.areas?.[run.key] : undefined;
   if (!run || !area?.saga || !run.party.includes(playerId)) return [];
   const inst = area.saga;
   const out: Change[] = [];
   for (const pk of inst.packs) pk.dead = true;
   for (const m of Object.values(inst.mobs)) {
+    // (the stop's survivor stays: clearing the monsters is how a survivor is tried out)
+    if (m.id === inst.survivor) continue;
     delete inst.mobs[m.id];
     delete area.animals[m.id];
     out.push({ t: 'animal', id: m.id, animal: null, area: run.key });
@@ -2027,7 +2145,7 @@ export function devClearStop(world: WorldState, playerId: string): Change[] {
 /** Development only: jump the run to the first stop of `kind` not yet walked (and give the party's purse `purse` silver), to see its windows quickly. */
 export function devRunNext(world: WorldState, playerId: string, kind: string, purse: number | undefined, ctx: SimCtx): Change[] {
   const farm = farmOf(world);
-  const run = RUNS.get(farm);
+  const run = runOfPlayer(farm, playerId);
   if (!run || !run.party.includes(playerId)) return [];
   if (kind === 'frost-rescue' || kind === 'frost-pilot') {
     if (run.frostLane !== undefined) return [];
@@ -2045,7 +2163,13 @@ export function devRunNext(world: WorldState, playerId: string, kind: string, pu
     run.forceEvent = 'bakhall';
     kind = 'event';
   }
-  let node = run.plan.stops.findIndex((z, i) => z.kind === kind && !run.path.includes(i));
+  // `survivor`: the run's stop with a survivor, when it has one
+  let node = run.plan.stops.findIndex((z, i) => (kind === 'survivor' ? z.def.rooms.some((r) => r.survivor) : z.kind === kind) && !run.path.includes(i));
+  if (kind === 'survivor') {
+    if (node < 0) return [];
+    for (const p of members(farm, run)) if (!run.paths[p.id]) assignPath(run, p, ctx);
+    return enterStop(farm, run, node, ctx);
+  }
   if (purse !== undefined && Number.isFinite(purse)) run.purse = purse;
   // a seed without such a stop: the first unwalked fight stop becomes one (development only)
   if (node < 0 && kind !== 'boss' && kind !== 'mini') {

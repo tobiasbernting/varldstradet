@@ -3,11 +3,10 @@ import { A11Y_T, GARDEN_T, HOLME_T, HOTBAR_SIZE, HOUSE_T, holmeKey, MAX_HEARTS, 
 import { Minimap } from './minimap.ts';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
-import { bus, client, furnish, inOwnHouse, myPlayer, serverNow } from '../state.js';
+import { bus, client, furnish, canFurnish, myPlayer, serverNow } from '../state.js';
 import { clear, h, icon, onTap } from './dom.js';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
-import { attachLogDot } from './log.ts';
 import { currentObjective } from './objective.ts';
 import { myRun } from '../run.ts';
 import { prefs } from '../a11y.ts';
@@ -85,7 +84,7 @@ export class Hud {
     });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) run.addEventListener(ev, () => setRun(false));
     // The top right: two round buttons, in a run as out of one: the map (the little map of where you are; in a run the map of the road)
-    // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu and its unread dot sits on ☰.
+    // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu.
     // ☰ stands in the corner, where it is easiest to hit.
     const mapBtn = this.roundBtn('🧭', () => this.minimap.toggle(), A11Y_T.map, A11Y_T.btnMap);
     mapBtn.classList.add('map-btn');
@@ -95,8 +94,6 @@ export class Hud {
     const menuBtn = (this.menuBtn = h('button', { class: 'round hud-menu-btn', type: 'button', 'aria-label': MENU_T.title, 'aria-haspopup': 'dialog' }, '☰'));
     cards.info(menuBtn, '☰', MENU_T.title, `${MENU_T.btnInfo} ${GARDEN_T.menuKeyInfo}`);
     onTap(menuBtn, () => document.dispatchEvent(new Event('vt:menu')));
-    const syncLogDot = attachLogDot(menuBtn, () => true);
-    bus.on('state', syncLogDot);
     const right = h('div', { class: 'hud-right' }, mapBtn, routeBtn, menuBtn);
     this.minimap = new Minimap();
     document.addEventListener('vt:minimap', () => this.minimap.toggle());
@@ -131,14 +128,14 @@ export class Hud {
 
   /** Möblera on or off (only in your own house). */
   toggleFurnish(): void {
-    if (!inOwnHouse()) return;
+    if (!canFurnish()) return;
     furnish.on = !furnish.on;
     this.toast(furnish.on ? HOUSE_T.furnishOn : HOUSE_T.furnishOff, furnish.on ? 4500 : 2000);
     this.render();
   }
 
   private renderFurnish(): void {
-    if (!inOwnHouse()) furnish.on = false;
+    if (!canFurnish()) furnish.on = false;
     // Möblera is in the menu: while it is on, ☰ carries a little chair, so it is plain where to turn it off
     this.menuBtn.classList.toggle('furnishing', furnish.on);
   }
@@ -176,7 +173,7 @@ export class Hud {
 
   select(i: number): void {
     const me = myPlayer();
-    if (!me || !furnish.on || !inOwnHouse()) return;
+    if (!me || !furnish.on || !canFurnish()) return;
     me.selected = i;
     net.send({ t: 'select', slot: i });
     this.render();

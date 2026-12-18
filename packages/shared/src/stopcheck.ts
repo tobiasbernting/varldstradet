@@ -2,7 +2,8 @@
 // returns what is wrong with it (empty: fine). It walks on the real collision of a player (`isSolidForPlayer`, the one bots and the
 // Hirdmannen use too) and treats the saga gate as shut until a rule opens it. Each message starts with `rule <n>:`.
 //
-// Rule 4 (hazards never cut the only way) comes with the PR that adds hazards (the base kits have none). Rule 6 (pack counts, sizes,
+// Rule 4 (hazards never cut the only way) is rule 1 and 3 walked on the built ground, plus the bridges: every deck is three tiles wide,
+// clear, and lands on walkable floor at both ends. Rule 6 (pack counts, sizes,
 // species, roles and stars equal the tables) is pinned by packcounts.test.ts. Rule 7 (no two stops in a row share a room plan, and a stop
 // differs from the same stop of the run before) is `checkRoomPlans` and `layoutDiffers`, run level checks.
 import { MAP_H, MAP_W, TILE, type WorldState } from './types.ts';
@@ -177,7 +178,19 @@ export function checkStop(plan: RunPlan, node: number): string[] {
     }
   }
 
-  // (rule 4: no hazards yet; rule 6: packcounts.test.ts; rule 7: checkRoomPlans and layoutDiffers below)
+  // 4. hazards never cut the only way: rules 1 and 3 above walk on the built hazards; the bridges are three wide, clear, and land on floor
+  for (const b of inst.bridges ?? []) {
+    if (open(b.x, b.y)) problems.push(`rule 4: the bridge at ${b.x},${b.y} is blocked`);
+    const [ax, ay] = b.axis === 'h' ? [0, 1] : [1, 0];
+    let across = 1;
+    for (const sgn of [1, -1]) for (let k = 1; k < 8 && !open(b.x + ax * k * sgn, b.y + ay * k * sgn); k++) across++;
+    if (across < 3) problems.push(`rule 4: the bridge at ${b.x},${b.y} is ${across} wide`);
+    if (b.end !== 'none') {
+      const [fx, fy] = b.axis === 'h' ? [b.end === 'start' ? -1 : 1, 0] : [0, b.end === 'start' ? -1 : 1];
+      if (open(b.x + fx, b.y + fy)) problems.push(`rule 4: the bridge at ${b.x},${b.y} ends on solid ground`);
+    }
+  }
+  // (rule 6: packcounts.test.ts; rule 7: checkRoomPlans and layoutDiffers below)
 
   // 5. the halls keep at least today's open floor
   const hall = hallOf(plan, node);

@@ -972,7 +972,9 @@ export const RUN_T = {
   medalText: 'Guld får ni om ni springer ur märkena (högst 1 träff var), inte låter något monster läka sig och är snabba.',
   started: 'Färden börjar! Tio steg till bossen.',
   needPort: 'Gå fram till färdporten först.',
-  already: 'Det pågår redan en färd. Hänga på?',
+  already: 'Du är redan ute på en färd.',
+  /** Another hero is gathering a party (one gathering at a time, at the arch and the root doors). */
+  inviteBusy: '{name} samlar redan ett lag. Gå med, eller vänta tills de har gett sig av.',
   joined: '{name} hänger på!',
   left: '{name} gick hem.',
   full: 'Färden är full. Ett långhus ger plats för en fjärde.',
@@ -1408,7 +1410,7 @@ export const HOUSE_T = {
   welcomeGuest: 'Du är på besök hos {name}. Du får titta, men inte flytta något.',
   guestLook: 'Du är gäst här. Du får bara titta!',
   furnish: 'Möblera',
-  furnishOn: 'Tryck på en möbel för att ta upp den. Tryck på golvet för att sätta ner.',
+  furnishOn: 'Tryck på en sak för att ta upp den. Tryck på golvet eller marken för att sätta ner den.',
   furnishOff: 'Klar med möbleringen.',
   pickedUp: 'Du tog upp {item}. Tryck på golvet för att sätta ner den.',
   cantMove: 'Den där kan inte flyttas.',
@@ -1448,6 +1450,19 @@ export const HOLME_T = {
   visit: 'Hälsa på',
   invite: 'Bjud hem',
   goHome: 'Hem',
+  memorialTitle: 'Minnessten: {boss}',
+  memorialIntro: 'Här står namnen på alla som har besegrat {boss}. Tryck på någon för att hälsa på.',
+  memorialNone: 'Ingen har besegrat {boss} än. Bli den första!',
+  hallTitle: 'Sagahallen',
+  hallIntro: 'Byns bästa tider, en för varje värld.',
+  doorSealed: 'Dörren är förseglad. Völvan berättar när den öppnas.',
+  boardTitle: 'Budkavlen',
+  boardIntro: 'Här syns vem som samlar folk. Ställ dig vid en rotdörr och bjud in, så kommer de som går dit.',
+  boardGathering: '{name} samlar folk till {dungeon}',
+  boardReady: '{n} av {max} redo',
+  boardGo: 'Gå dit',
+  boardRunning: 'På färd i {dungeon}',
+  boardNone: 'Ingen samlar folk just nu. Gå till en rotdörr och bjud in!',
   chestTitle: 'Klädkistan',
   hutTitle: 'Hundkojan',
 };
@@ -1784,7 +1799,6 @@ export const LOG_T = {
   title: 'Logg',
   btn: 'Logg',
   btnInfo: 'Allt som stått på skärmen, så du kan läsa det igen. Tangent: L.',
-  newDot: 'Nytt i loggen',
   // plan 5 · topbar
   tileInfo: 'Allt som stått på skärmen, så du kan läsa det igen.',
   empty: 'Inget har hänt än. Det som står på skärmen hamnar här.',
@@ -2076,3 +2090,34 @@ export const ATMOSPHERE_NAMES: Record<DungeonId, readonly [string, string, strin
   fenrir: ['Klart', 'Snöstorm', 'Skymning'],
   loke: ['Stjärnljus', 'Norrsken', 'Tomrummet'],
 };
+
+// ---------------------------------------------------------------------------
+// Berättelsen: the Story roll's three options of each chapter (plans/06-dungeon-layouts.md 6.5, storyspecs.ts) and the survivor
+// ---------------------------------------------------------------------------
+
+/** The name of each chapter's three story options, in the order of the roll: a camp, a guard, an aftermath. Proposals to be reviewed. */
+export const STORY_NAMES: Record<string, readonly [string, string, string]> = {
+  draug: ['Gravplundrarna', 'Vakten', 'Efter striden'],
+  frost: ['Jaktlägret', 'Borgvakten', 'Den frusna fången'],
+  surt: ['Smedjan i arbete', 'Belägringen', 'Efter utbrottet'],
+  hel: ['Likvakan', 'Grindvakterna', 'Den vilsna själen'],
+  dvarg: ['Skiftet', 'Spärrarna', 'Raset'],
+  orm: ['Vraklägret', 'Tempelväktarna', 'Den strandade'],
+  alv: ['Festen', 'Nätvaktarna', 'Den bortrövade'],
+  fenrir: ['Vargflocken', 'Brovakten', 'Den fastfrusna'],
+  loke: ['Lokes lekstuga', 'Spegelvakterna', 'Den fångade'],
+};
+/** What the story props are called when a hero stands next to one (the survivor is a hurt traveller; its sentence is the offer). */
+export const STORY_PROP_NAMES: Record<string, string> = {
+  fire: 'Lägereld',
+  barricade: 'Barrikad',
+  wreck: 'Vrakdelar',
+  survivor: 'Sårad vandrare',
+};
+export const SURVIVOR_TEXT = {
+  name: 'Sårad vandrare',
+  offer: 'Någon ligger skadad bland vraken. Hjälp den, om ni vill.',
+  start: 'Hugg av repen, så blir vandraren fri!',
+  saved: 'Vandraren är fri! Tack, säger den, och ger er hacksilver.',
+  fallback: 'Vandraren kom undan på egen hand. Inget är förlorat.',
+} as const;

@@ -9,7 +9,7 @@
 import { hugin } from './hugin.ts';
 import { cycleTarget, fightMode, inSaga } from '../saga.ts';
 import { setDevice } from '../a11y.ts';
-import { inOwnHouse, myPlayer } from '../state.ts';
+import { canFurnish, myPlayer } from '../state.ts';
 import { petToggle } from './social.ts';
 import type { Hud, HudTarget } from './hud.ts';
 import type { Menus } from './menus.ts';
@@ -100,7 +100,7 @@ export function initGamepad(opts: {
   /** The open window, or the character picker before the game starts. */
   function menuRoot(): HTMLElement | null {
     if (windows.some((w) => w.isOpen())) return [...ui.querySelectorAll<HTMLElement>('.modal')].pop() ?? null;
-    return ui.querySelector<HTMLElement>('.picker');
+    return document.querySelector<HTMLElement>('.picker');
   }
 
   function frame(): void {
@@ -195,7 +195,7 @@ export function initGamepad(opts: {
     if (hit(B.Y)) menus.toggle('inventory');
     // in your own house Select is Möblera, else the book
     if (hit(B.Back)) {
-      if (inOwnHouse()) hud.toggleFurnish();
+      if (canFurnish()) hud.toggleFurnish();
       else document.dispatchEvent(new Event('vt:journal'));
     }
   }

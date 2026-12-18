@@ -6,6 +6,12 @@ import {
   createPlayer,
   generateTown,
   adoptPet,
+  awardTrophy,
+  SAGASTIGEN,
+  syncMemorials,
+  syncSagastigen,
+  pickUpFurniture,
+  yardFits,
   enterHolme,
   enterHouseFromHolme,
   inviteHome,
@@ -205,5 +211,90 @@ describe('visiting', () => {
     stand(a, gate.x, gate.y + 1);
     performAction(holme, a.id, gate.x, gate.y, ctx());
     expect(a.holmeGate).toBeUndefined();
+  });
+});
+
+describe('the saga on show', () => {
+  it('Sagastigen: a won chapter\'s keepsake stands on its plinth when the hero comes home; the rest are dark plates', () => {
+    const { farm, a } = town();
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    const kindAt = (x: number, y: number) => Object.values(holme.objects).find((o) => o.x === x && o.y === y)?.kind;
+    for (const s of SAGASTIGEN) expect(kindAt(s.x, s.y)).toBe('saga_plate');
+    // Völvan has handed in the chapters up to and including Solrunan's
+    a.saga = { ...(a.saga ?? { chapter: 0, heard: false, cleared: [], titles: [], quests: {}, done: [], found: [] }), chapter: 2 };
+    stand(a, 32, HOLME_BIFROST_TOP);
+    settle(farm);
+    const out = enterHolme(farm, a.id);
+    expect(kindAt(SAGASTIGEN[0]!.x, SAGASTIGEN[0]!.y)).toBe('solruna');
+    for (const s of SAGASTIGEN.slice(1)) expect(kindAt(s.x, s.y)).toBe('saga_plate');
+    expect(out.some((c) => c.t === 'object' && c.obj?.kind === 'solruna')).toBe(true);
+    // the same again changes nothing
+    expect(syncSagastigen(holme, a)).toEqual([]);
+  });
+
+  it('Minnesstenarna: a stone (or its trophy) tells who beat its boss; Sagahallen opens the best times', () => {
+    const { farm, a } = town();
+    const stone = Object.values(farm.objects).find((o) => o.kind === 'rune_stone')!;
+    const trophy = Object.values(farm.objects).find((o) => o.x === stone.x + 1 && o.y === stone.y)!;
+    const boss = trophy.kind.slice('trophy_'.length);
+    stand(a, stone.x, stone.y + 1);
+    expect(performAction(farm, a.id, stone.x, stone.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'memorial', from: boss });
+    stand(a, trophy.x, trophy.y + 1);
+    expect(performAction(farm, a.id, trophy.x, trophy.y, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'memorial', from: boss });
+    const hall = Object.values(farm.objects).find((o) => o.kind === 'saga_hall')!;
+    stand(a, hall.x + 3, hall.y + 2);
+    expect(performAction(farm, a.id, hall.x + 3, hall.y + 1, ctx())).toContainEqual({ t: 'open', to: a.id, ui: 'sagaHall' });
+  });
+
+  it('the trophies on Minnesstenarna shine at the best level anyone has won', () => {
+    const { farm, a } = town();
+    const trophy = Object.values(farm.objects).find((o) => o.kind === 'trophy_draugkung')!;
+    expect(trophy.variant ?? 0).toBe(0);
+    const out: Change[] = [];
+    awardTrophy(farm, a, 'draugkung', 3, out);
+    expect(trophy.variant).toBe(3);
+    expect(out.some((c) => c.t === 'object' && c.id === trophy.id)).toBe(true);
+    expect(syncMemorials(farm)).toEqual([]);
+  });
+});
+
+describe('loot in the yard', () => {
+  it('the owner puts a trophy down on the holme\'s ground and picks it up again; not in the void, not by a guest', () => {
+    const { farm, a } = town();
+    const b = createPlayer(farm, 'Bo', look);
+    setOnline(farm, b.id, true);
+    enterHolme(farm, a.id);
+    const holme = getArea(farm, holmeKey(a.id))!;
+    settle(farm);
+    const trophy = { item: 'trophy_draugkung', count: 1, data: '2' };
+    a.inventory[0] = { ...trophy };
+    a.selected = 0;
+    // a free spot on the yard's grass, next to where Astrid stands
+    stand(a, 30, 31);
+    expect(yardFits(holme, 31, 31)).toBe(true);
+    const out = performAction(holme, a.id, 31, 31, ctx());
+    const placed = Object.values(holme.objects).find((o) => o.kind === 'trophy_draugkung')!;
+    expect(placed).toMatchObject({ x: 31, y: 31, by: a.id, variant: 2 });
+    expect(out.some((c) => c.t === 'object' && c.obj?.kind === 'trophy_draugkung')).toBe(true);
+    expect(a.inventory[0]).toBeNull();
+    // the void takes nothing
+    expect(yardFits(holme, 0, 0)).toBe(false);
+    // the fixed things of the holme stay put; the trophy comes back into the bag, still at its level
+    const chest = Object.values(holme.objects).find((o) => o.kind === 'sea_chest')!;
+    stand(a, chest.x, chest.y + 1);
+    expect(pickUpFurniture(holme, a.id, chest.x, chest.y)).toEqual([]);
+    stand(a, 30, 31);
+    pickUpFurniture(holme, a.id, 31, 31);
+    expect(holme.objects[placed.id]).toBeUndefined();
+    expect(a.inventory.find((s) => s?.item === 'trophy_draugkung')).toMatchObject({ data: '2' });
+    // a guest holding a trophy places nothing on someone else's holme
+    enterHolme(farm, b.id, a.id);
+    settle(farm);
+    b.inventory[0] = { ...trophy };
+    b.selected = 0;
+    stand(b, 30, 31);
+    performAction(holme, b.id, 31, 31, ctx());
+    expect(Object.values(holme.objects).some((o) => o.kind === 'trophy_draugkung')).toBe(false);
   });
 });

@@ -5,11 +5,11 @@ import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from
 
 import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
-import { clearInvitationFor, openFardport, openYggdrasil, tickRuns } from './runsim.ts';
+import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
-import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost } from './holme.ts';
-import { generateHolme } from './tinget.ts';
+import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
+import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
 import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
 import { addItem, makeInventory, moveStack, removeItem, sortInventory, takeFromSlot } from './inventory.ts';
@@ -362,6 +362,7 @@ export function performAction(world: WorldState, playerId: string, tx: number, t
 
 /** In your own house: put a placeable piece down on the floor, use the gear stand. (Picking a piece up is the house message, in house.ts.) */
 function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
+  void ctx;
   const held = heldItem(p);
   const obj = objectAt(world, tx, ty);
   if (obj) {
@@ -369,16 +370,28 @@ function homeFloorAct(world: WorldState, p: PlayerState, tx: number, ty: number,
     else if (objectDef(obj.kind).interact === 'lectern') out.push({ t: 'open', to: p.id, ui: 'journal' });
     return out;
   }
+  return placeHeld(world, p, tx, ty, out);
+}
+
+/**
+ * Puts the placeable piece the player holds down at a tile (their own house's floor, or their own holme's yard: `fits` says
+ * which tiles may take it). Nothing happens when they hold none or someone stands there.
+ */
+export function placeHeld(world: WorldState, p: PlayerState, tx: number, ty: number, out: Change[], fits?: (x: number, y: number) => boolean): Change[] {
+  const held = heldItem(p);
   const def = held ? item(held.item) : null;
   if (!held || !def || def.category !== 'placeable' || !def.places) return out;
   if (footprintBlocked(world, tx, ty, def.places)) return out;
+  if (fits) {
+    const d = objectDef(def.places);
+    for (let dy = 0; dy < d.h; dy++) for (let dx = 0; dx < d.w; dx++) if (!fits(tx + dx, ty + dy)) return [toast(p.id, T.cantPlaceHere)];
+  }
   const extra: Partial<WorldObject> = { by: p.id };
   Object.assign(extra, placedExtra(def.places, held.data));
   const placed = addObject(world, def.places, tx, ty, extra);
   if (!placed) return [toast(p.id, T.cantPlaceHere)];
   takeFromSlot(p.inventory, p.selected, 1);
   out.push({ t: 'object', id: placed.id, obj: placed }, fx(tx, ty, 'poof'), playerChange(p));
-  void ctx;
   return out;
 }
 
@@ -401,6 +414,15 @@ function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx
     out.push(npc.id === HEIMDALL_ID ? { t: 'open', to: p.id, ui: 'holmar' } : { t: 'open', to: p.id, ui: npc.id === VOLVA_ID ? 'saga' : 'npc', npc: npc.id });
     return out;
   }
+  // a root door (the town only): the färdport's window for its dungeon, where a party gathers by standing at the door
+  const door = isTinget(world) ? rootDoorTapped(world, tx, ty) : undefined;
+  if (door) {
+    if (p.saga?.cls && !runnableDungeons(p.saga.cleared).includes(door)) return [toast(p.id, HOLME_T.doorSealed)];
+    return openFardport(world, p, door);
+  }
+  // Minnesstenarna, Sagahallen and Budkavlen (the town only)
+  const town = townAct(world, p, tx, ty);
+  if (town) return town;
   const held = heldItem(p);
   const kind = held ? sagaItem(held.item)?.kind : undefined;
   // a pet or mount from the dungeons: out of the bag and by your side

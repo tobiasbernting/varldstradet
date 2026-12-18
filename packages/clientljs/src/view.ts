@@ -63,7 +63,7 @@ import { EMOTE_GLYPH, PAINT_COLORS } from '@art/world.ts';
 import { net } from '@v1/net.ts';
 import { underHud } from '@v1/ui/lane.ts';
 import { SFX } from '@v1/sound.ts';
-import { activeWorld, bus, client, furnish, inOwnHouse, myArea, myPlayer, serverNow } from '@v1/state.ts';
+import { activeWorld, bus, client, furnish, canFurnish, myArea, myPlayer, serverNow } from '@v1/state.ts';
 import { prefs } from '@v1/a11y.ts';
 import { TouchPress, touchFeedback } from '@v1/ui/touch-press.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
@@ -90,7 +90,7 @@ import type { Scene } from './scene.ts';
 import { skyLight, type SkyLight } from './sky.ts';
 import { Ground } from './terrain.ts';
 import { Water } from './water.ts';
-import { drawBridgeRails, drawVoidDepth } from './void.ts';
+import { drawAskenGrowth, drawBridgeRails, drawRootDoors, drawVoidDepth } from './void.ts';
 import { WeatherView } from './weather.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { runAtmosphere, scaledAmbient } from '@v1/atmosphere.ts';
@@ -132,7 +132,7 @@ const FLAT_LOOKING = new Set(['grass_tuft', 'flower', 'wild_flower_mid', 'rock_s
 /** How far right of the middle of its footprint a thing's light sits (pixels): the crashed satellite's beacon. */
 const LAMP_SHIFT: Record<string, number> = { lm_satellit: 17, landmark_base_dvarg: -18, landmark_base_fenrir: 8, landmark_base_loke: -4, landmark_base_surt: -2 };
 /** How far above the middle of its footprint a thing's light sits (pixels): the glowing part is up high. */
-const LAMP_LIFT: Record<string, number> = { hearth: 6, candle_stick: 12, yggdrasil_sapling: 10, rune_stone: 6, giant_glowshroom: 14, crystal: 4, fire_crystal: 4, star_crystal: 4, wisp: 6, wisp_jar: 4, volcano: 34, rocket: 18, crystal_lamp: 8, mushroom_lamp: 8, saga_torch: 22, saga_rest: 6, saga_portal: 6, saga_stone: 12, saga_candles: 4, saga_icecrystal: 6, saga_brazier: 12, solruna: 6, yggdrasil: 14, saga_ghostlight: 10, saga_goldpile: 4, saga_minelamp: 12, saga_pearl: 5, saga_glowshroom: 9, saga_fairylight: 12, saga_rainbowshard: 9, saga_starlamp: 14, lm_jatteek: 6, lm_lykttrad: 12, lm_dvargport: 5, lm_svampring: -6, lm_eldbrunn: 15, lm_vardkase: 32, lm_manporten: 4, lm_satellit: 20, lm_mossaltare: 19, hels_lykta: 8, dvargstaty: 8, ormtand: 8, alvlykta: 8, fenrislanka: 6, bifrostbit: 8, landmark_base_draug: 20, landmark_base_frost: 2, landmark_base_surt: 12, landmark_base_hel: 6, landmark_base_dvarg: 12, landmark_base_orm: 7, landmark_base_alv: -16, landmark_base_fenrir: 20, landmark_base_loke: 10, landmark_surt_forge: 4, landmark_surt_giant: 10 };
+const LAMP_LIFT: Record<string, number> = { hearth: 6, candle_stick: 12, yggdrasil_sapling: 10, rune_stone: 6, giant_glowshroom: 14, crystal: 4, fire_crystal: 4, star_crystal: 4, wisp: 6, wisp_jar: 4, volcano: 34, rocket: 18, crystal_lamp: 8, mushroom_lamp: 8, saga_torch: 22, saga_rest: 6, saga_portal: 6, saga_stone: 12, saga_candles: 4, saga_icecrystal: 6, saga_brazier: 12, solruna: 6, yggdrasil: 14, saga_ghostlight: 10, saga_goldpile: 4, saga_minelamp: 12, saga_pearl: 5, saga_glowshroom: 9, saga_fairylight: 12, saga_rainbowshard: 9, saga_starlamp: 14, lm_jatteek: 6, lm_lykttrad: 12, lm_dvargport: 5, lm_svampring: -6, lm_eldbrunn: 15, lm_vardkase: 32, lm_manporten: 4, lm_satellit: 20, lm_mossaltare: 19, hels_lykta: 8, dvargstaty: 8, ormtand: 8, alvlykta: 8, fenrislanka: 6, bifrostbit: 8, landmark_base_draug: 20, landmark_base_frost: 2, landmark_base_surt: 12, landmark_base_hel: 6, landmark_base_dvarg: 12, landmark_base_orm: 7, landmark_base_alv: -16, landmark_base_fenrir: 20, landmark_base_loke: 10, landmark_surt_forge: 4, landmark_surt_giant: 10, prop_fire: 6, prop_fire_surt: 6 };
 /** Things hung on the wall above their tile: they sort with the wall, behind whoever stands in front of them. */
 const ON_WALL = new Set(['saga_torch']);
 /** The dungeon looks whose torches burn with a real flame (the crypt, the forge, the mines, Fenrir's cold fire). */
@@ -491,7 +491,8 @@ export class View implements HudTarget {
 
   private putObject(o: WorldObject, animate = true, refresh = true): void {
     const old = this.objects.get(o.id);
-    const art = this.art.objects[o.kind] ?? null;
+    // winter: the town's and the holmar's buildings with snow on them (art/tinget.ts `<kind>_snow`)
+    const art = (this.snowGround ? this.art.objects[`${o.kind}_snow`] : undefined) ?? this.art.objects[o.kind] ?? null;
     const def = objectDef(o.kind);
     if (!art) {
       old?.lamp?.destroy();
@@ -893,7 +894,7 @@ export class View implements HudTarget {
       me.facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
     }
     // furnishing your own house: a tap on a piece takes it up (and selects it, so the next tap on the floor puts it down)
-    if (furnish.on && inOwnHouse() && objectAt(this.world, tx, ty)) {
+    if (furnish.on && canFurnish() && objectAt(this.world, tx, ty)) {
       net.send({ t: 'house', a: 'pick', x: tx, y: ty });
       return;
     }
@@ -1114,7 +1115,7 @@ export class View implements HudTarget {
     for (const ov of this.objects.values()) {
       const k = ov.o.kind;
       // (of the dungeons' torches only some are flames: the others hold a crystal, a ghost-light, a pearl, a fairy light…)
-      if (k !== 'torch' && k !== 'cave_torch' && k !== 'stove' && k !== 'saga_brazier' && !(k === 'saga_torch' && FLAME_LOOKS.has((ov.o.variant ?? 0) % SAGA_LOOKS))) continue;
+      if (k !== 'torch' && k !== 'cave_torch' && k !== 'stove' && k !== 'saga_brazier' && k !== 'prop_fire' && k !== 'prop_fire_surt' && !(k === 'saga_torch' && FLAME_LOOKS.has((ov.o.variant ?? 0) % SAGA_LOOKS))) continue;
       const d = Math.hypot(ov.o.x * TILE + TILE / 2 - me.x, ov.o.y * TILE + TILE / 2 - me.y);
       if (d < 96) best = Math.max(best, 1 - d / 96);
     }
@@ -1209,11 +1210,12 @@ export class View implements HudTarget {
   private updateWeather(dt: number): void {
     // a run stop's atmosphere (plans/06 PR 7): the snapshot's look picks it, outside a run (or a dungeon) there is none
     const run = this.saga ? myRun() : null;
+    this.atmo.lite = this.touch;
     this.atmo.applyAtmosphere(run ? runAtmosphere(run) : null);
     const kind = this.atmo.weatherKind ?? this.mapWeather();
     const w = client.weather;
     // a weather the atmosphere asks for has no server timeline: show it from the start
-    this.weather.setKind(this.inside && !this.atmo.weatherKind ? null : kind, this.atmo.weatherKind ? undefined : w?.prev, this.atmo.weatherKind ? 1e9 : serverNow() - (w?.since ?? 0), this.t);
+    this.weather.setKind(this.inside && !this.atmo.weatherKind ? null : kind, this.atmo.weatherKind ? undefined : w?.prev, this.atmo.weatherKind ? 1e9 : serverNow() - (w?.since ?? 0), this.t, !!this.atmo.weatherKind);
     const [vx, vy, vw, vh] = this.viewRect();
     this.weather.update(dt, vx, vy, vw, vh, this.t);
     this.atmo.update(dt, vw, vh);
@@ -1222,7 +1224,7 @@ export class View implements HudTarget {
       this.snowGround = snowy;
       this.ground.snowy = snowy;
       this.ground.rebuild();
-      if (on('seasons')) for (const ov of [...this.objects.values()]) if (SNOWY.has(ov.o.kind)) this.putObject(ov.o, false, false);
+      if (on('seasons')) for (const ov of [...this.objects.values()]) if (SNOWY.has(ov.o.kind) || this.art.objects[`${ov.o.kind}_snow`]) this.putObject(ov.o, false, false);
     }
   }
 
@@ -2109,6 +2111,16 @@ export class View implements HudTarget {
         drawSprite(this.art.glow, f.x, f.y, 7, 7, 0, rgba(0.75, 1, 0.35, blink * 0.8));
         drawSprite(this.art.glow, f.x, f.y, 2, 2, 0, rgba(1, 1, 0.8, blink));
       }
+      setAdditiveBlendMode(false);
+    }
+    // the root doors where heroes gather (the town only)
+    if (outdoors && this.scene) {
+      setAdditiveBlendMode(true);
+      const inv = runClient.invitation;
+      drawRootDoors(this.scene, inv?.door ? inv.dungeon : undefined, night);
+      // Asken grows with everyone's sagaträd (its stage is the shoot's on the square)
+      const shoot = Object.values(this.world.objects).find((o) => o.kind === 'yggdrasil');
+      drawAskenGrowth(this.scene, shoot?.variant ?? 0, night);
       setAdditiveBlendMode(false);
     }
     if (outdoors) this.weather.drawBright(vx, vy);

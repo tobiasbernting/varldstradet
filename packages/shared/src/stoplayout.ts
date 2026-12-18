@@ -16,6 +16,8 @@ import type { NodeKind } from './run.ts';
 import { carve, type Carved } from './sagamap.ts';
 import { edgeTiles, inRoom, roomCentre, roomFloor, type RoomShape, type ShapedRect } from './roomshape.ts';
 import { MIN_HALL_FLOOR, type ChapterKit } from './kits.ts';
+import { placeStory, placeSurvivorProp, type StoryPropKind, type StoryResult, type StoryRoom, type StoryRule } from './storyengine.ts';
+import { storyPropArt, type PropKit } from './storyspecs.ts';
 
 /** One option (0, 1 or 2) of each of the run's three rolls: the hazard's state, the light and weather, and what is going on. */
 export interface RunLook {
@@ -269,7 +271,7 @@ export function hallSize(own: { w: number; h: number }, shape: RoomShape, boss: 
 
 /** A room of an outline other than a rectangle grows until its floor is the floor its rectangle would have had (`extra` more where the landmark stands). */
 function growForFloor(w: number, h: number, shape: RoomShape, seed: number, extra: number): { w: number; h: number } {
-  if (shape === 'rect') return { w, h };
+  if (shape === 'rect' && !extra) return { w, h };
   const target = w * h + extra;
   let nw = w;
   let nh = h;
@@ -279,6 +281,14 @@ function growForFloor(w: number, h: number, shape: RoomShape, seed: number, extr
   }
   return { w: nw, h: nh };
 }
+
+/**
+ * The floor a room gets on top of its size: the landmark's, and room for every pack past the second (a story stands three packs round a
+ * fire, at three doorways or among wreckage only in a room that has the floor for them). The packs' share shrinks with `tight`, as the
+ * room does, so a plan that is tight on the map still fits on a later attempt.
+ */
+const extraFloor = (main: boolean, packs: number, tight: number): number => (main ? LANDMARK * LANDMARK + 8 : 0) + Math.round(Math.max(0, packs - 2) * EXTRA_PACK_FLOOR * (1 - tight));
+const EXTRA_PACK_FLOOR = 30;
 
 /** The base size of a room of `role` as a fraction `tight` towards its least, then grown for its outline. */
 function roomSize(role: Exclude<RoomRole, 'hall'>, shape: RoomShape, seed: number, extra: number, tw: number, th: number, rnd: () => number): { w: number; h: number } {
@@ -323,6 +333,12 @@ export interface LayoutRoom extends Rect {
   landmark?: { kind: string; x: number; y: number };
   /** Rune places of the exit room: nothing stands within two tiles of them. */
   clear?: Pt[];
+  /** The tile of every member of every pack (`members[pack][member]`), from the story engine. Left out: the members stand round `spots` (PACK_SPOTS). */
+  members?: Pt[][];
+  /** The story's props (fire, barricades, wreckage): the object kind (the art key), its top-left tile and which look. None of them blocks. */
+  props?: { kind: string; x: number; y: number; variant: number }[];
+  /** Where the room's survivor kneels (the stop's survivor, in an aftermath room). */
+  survivor?: Pt;
 }
 
 export interface StopGeometry {
@@ -354,7 +370,18 @@ export interface LayoutInput {
   packs: number[][];
   /** The stop's streams: the first attempt draws from `streams.layout`. */
   streams?: StopStreams;
+  /** Start from this attempt of the layout stream (the terrain stage asks for the next one when none of its tries fits the rooms). Default 0. */
+  from?: number;
+  /** What is going on (the Story roll): where the packs stand and what stands round them. Left out: packs at plain spread-out spots (old tests only). */
+  story?: { rule: StoryRule; option: 0 | 1 | 2; kit: PropKit };
+  /** The stop holds the run's survivor (needs the `aftermath` rule): it kneels in the first pack room that has space. */
+  survivor?: boolean;
 }
+
+/** How many story streams a room tries before its layout attempt is given up (each try is `placeStory`'s own 60 attempts). */
+export const STORY_TRIES = 3;
+/** What the story engine did, for tests and tuning: rooms placed, how many tries they took, how many layout attempts it ended. */
+export const storyLog = { rooms: 0, tries: [0, 0, 0, 0] as number[], failedAttempts: 0, byRule: {} as Record<string, { rooms: number; retried: number; failed: number }>, noSurvivor: 0, fails: [] as { sr: StoryRoom; counts: number[]; rule: string }[], reasons: {} as Record<string, number> };
 
 const idx = (x: number, y: number): number => y * MAP_W + x;
 const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < MAP_W && y < MAP_H;
@@ -480,6 +507,48 @@ function checkLayout(inp: LayoutInput, specs: RoomSpec[], placed: Placed, c: Car
   return bad;
 }
 
+/** A pack room as the story engine sees it: the floor it may use (the rim and the solid things left out), its doorways, the way in from the start and the runes. */
+function storyRoomOf(rooms: LayoutRoom[], ri: number, specs: RoomSpec[], links: [number, number][], c: Carved, solid: Uint8Array, endRoom: number, runes: boolean): StoryRoom {
+  const r = rooms[ri]!;
+  const rim = new Set(edgeTiles(r).map((e) => idx(e.x, e.y)));
+  const mouths: Pt[] = [];
+  links.forEach(([a, b], li) => {
+    if (a !== ri && b !== ri) return;
+    // the room tiles that touch this corridor: its doorway is the middle one
+    const touching: Pt[] = [];
+    for (const k of c.corridorTiles[li]!) {
+      const x = k % MAP_W;
+      const y = Math.floor(k / MAP_W);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (inMap(x + dx, y + dy) && c.roomOf[idx(x + dx, y + dy)] === ri) touching.push({ x: x + dx, y: y + dy });
+    }
+    touching.sort((p, q) => p.y - q.y || p.x - q.x);
+    if (touching.length) mouths.push(touching[Math.floor(touching.length / 2)]!);
+  });
+  // (the validator's mouths are every corridor tile that touches the room: nothing within two tiles of any of them)
+  const keepClear: Pt[] = [];
+  links.forEach(([a, b], li) => {
+    if (a !== ri && b !== ri) return;
+    for (const k of c.corridorTiles[li]!) {
+      const x = k % MAP_W;
+      const y = Math.floor(k / MAP_W);
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inMap(x + dx!, y + dy!) && c.roomOf[idx(x + dx!, y + dy!)] === ri)) keepClear.push({ x, y });
+    }
+  });
+  if (ri === 0) keepClear.push(roomCentre(r));
+  if (specs[ri]!.role === 'rest') keepClear.push(roomCentre(r));
+  if (ri === endRoom && runes) for (const k of [1, 2, 3]) keepClear.push(...runeSlots(r, k));
+  return {
+    x: r.x,
+    y: r.y,
+    w: r.w,
+    h: r.h,
+    walk: (x, y) => c.roomOf[idx(x, y)] === ri && !solid[idx(x, y)] && !rim.has(idx(x, y)),
+    mouths,
+    keepClear,
+    ...(r.landmark ? { obstacles: [{ x: r.landmark.x, y: r.landmark.y, w: LANDMARK, h: LANDMARK }] } : {}),
+  };
+}
+
 /** The main room of a stop (the landmark's): the hall, else the rest or glade room, else the last room of packs. */
 function mainRoom(specs: RoomSpec[], packs: number[][]): number {
   const hall = specs.findIndex((s) => s.role === 'hall');
@@ -591,7 +660,7 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
   const majorIsW = (inp.plan === 'descent') === turn.swap;
   const main = mainRoom(specs, inp.packs);
   const rooms: LayoutRoom[] = specs.map((s, i) => {
-    const shape = pick(rnd, kit.shapes);
+    const shape = pick(rnd, shapesFor(kit, s, inp.kind));
     const shapeSeed = rint(rnd, 1, 0xffff);
     let w: number;
     let h: number;
@@ -601,7 +670,7 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
     } else {
       const tw = base > 0 ? (majorIsW ? tight : Math.min(tight, attemptNo / 6)) : tight;
       const th = base > 0 ? (majorIsW ? Math.min(tight, attemptNo / 6) : tight) : tight;
-      ({ w, h } = roomSize(s.role, shape, shapeSeed, i === main ? LANDMARK * LANDMARK + 8 : 0, tw, th, rnd));
+      ({ w, h } = roomSize(s.role, shape, shapeSeed, extraFloor(i === main, inp.packs[i]?.length ?? 0, Math.max(tw, th)), tw, th, rnd));
     }
     return { x: 0, y: 0, w, h, kind: s.kind, ...(s.pack ? { pack: s.pack } : {}), ...(s.noPacks ? { noPacks: true as const } : {}), ...(s.gated ? { gated: true as const } : {}), ...(shape !== 'rect' ? { shape, shapeSeed } : {}) } as LayoutRoom;
   });
@@ -663,12 +732,49 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
   for (let dy = 0; dy < LANDMARK; dy++) for (let dx = 0; dx < LANDMARK; dx++) solid[idx(at.x + dx, at.y + dy)] = 1;
   // the packs
   const spots: Pt[][] = specs.map(() => []);
+  const told: { room: StoryRoom; res: Extract<StoryResult, { ok: true }>; i: number }[] = [];
+  const storySeed = attemptNo === 0 && inp.streams ? Math.floor(inp.streams.story() * 0x100000000) : hashInts(inp.seed, inp.node, STORY_SALT, inp.story?.option ?? 0, attemptNo);
   for (let i = 0; i < n; i++) {
     if (!inp.packs[i]!.length) continue;
-    const s = findSpots(rooms[i]!, i, inp.packs[i]!, carved, mouth, solid, rnd);
-    if (!s) return { bad: `no room for ${inp.packs[i]!.length} packs in room ${i}` };
-    spots[i] = s;
-    rooms[i]!.spots = s;
+    if (!inp.story) {
+      const s = findSpots(rooms[i]!, i, inp.packs[i]!, carved, mouth, solid, rnd);
+      if (!s) return { bad: `no room for ${inp.packs[i]!.length} packs in room ${i}` };
+      spots[i] = s;
+      rooms[i]!.spots = s;
+      continue;
+    }
+    const sr = storyRoomOf(rooms, i, specs, links, carved, solid, endRoom, inp.kind !== 'boss');
+    const log = (storyLog.byRule[inp.story.rule] ??= { rooms: 0, retried: 0, failed: 0 });
+    let res: StoryResult = { ok: false, reason: 'no try', attempts: 0 };
+    let tries = 0;
+    for (; tries < STORY_TRIES; tries++) {
+      res = placeStory(sr, inp.packs[i]!, inp.story.rule, mulberry32(hashInts(storySeed, i, tries)));
+      if (res.ok) break;
+    }
+    storyLog.rooms++;
+    log.rooms++;
+    if (tries > 0) log.retried++;
+    if (!res.ok) {
+      storyLog.failedAttempts++;
+      if (storyLog.fails.length < 40) storyLog.fails.push({ sr, counts: inp.packs[i]!, rule: inp.story.rule });
+      log.failed++;
+      const why = `${inp.story.rule}: ${res.reason.replace(/[0-9]+/g, '#')}`;
+      storyLog.reasons[why] = (storyLog.reasons[why] ?? 0) + 1;
+      return { bad: `no story for the packs of room ${i} (${inp.story.rule}, ${res.reason})` };
+    }
+    storyLog.tries[Math.min(tries, 3)]!++;
+    spots[i] = res.packs.map((p) => ({ x: p.x, y: p.y }));
+    rooms[i]!.spots = spots[i]!;
+    rooms[i]!.members = res.packs.map((p) => p.members.map((m) => ({ x: m.x, y: m.y })));
+    rooms[i]!.props = res.props.map((p) => ({ kind: storyPropArt(inp.story!.kit, p.kind as StoryPropKind).key, x: p.x, y: p.y, variant: p.variant ?? 0 }));
+    told.push({ room: sr, res, i });
+  }
+  // the survivor: in the first room of packs that has a tile of its own, well away from every pack
+  if (inp.survivor && inp.story) {
+    const rs = mulberry32(hashInts(storySeed, 0x5a71));
+    const found = told.map((t) => ({ t, at: placeSurvivorProp(t.room, t.res, rs) })).find((x) => x.at);
+    if (found?.at) rooms[found.t.i]!.survivor = { x: found.at.x, y: found.at.y };
+    else storyLog.noSurvivor++;
   }
   if (inp.kind !== 'boss') rooms[endRoom]!.clear = [1, 2, 3].flatMap((k) => runeSlots(rooms[endRoom]!, k));
   // the gate: the corridor tiles that touch the gated room
@@ -703,7 +809,7 @@ export function layoutStop(inp: LayoutInput): StopGeometry {
   if (layoutFaults.seeds.has(inp.seed)) throw new Error(`no layout for stop ${inp.node} of seed ${inp.seed} (forced by a test)`);
   const specs = roomSpecs(inp.kind, inp.guard);
   const why: string[] = [];
-  for (let a = 0; a < MAX_ATTEMPTS; a++) {
+  for (let a = inp.from ?? 0; a < MAX_ATTEMPTS; a++) {
     const rnd = a === 0 && inp.streams ? inp.streams.layout : mulberry32(hashInts(inp.seed, inp.node, LAYOUT_SALT, a));
     const r = attempt(inp, specs, rnd, a);
     if ('geo' in r) {
@@ -718,13 +824,26 @@ export function layoutStop(inp: LayoutInput): StopGeometry {
 }
 
 /** Can the plan hold the stop's rooms at their least sizes on the map? Used to deal plans; cheap (no attempts). */
+/**
+ * The outlines a room may take. A hall (a mid-boss's or boss's) and every room of a boss's stop are never caves, whose ragged walls
+ * make a room grow so much that the bigger plans stop fitting the map; a room of packs is never a gallery, whose pillar rows leave a
+ * story too little joined floor to stand its packs on (a kit with nothing else left gives ovals for caves, rectangles for galleries).
+ */
+function shapesFor(kit: ChapterKit, s: RoomSpec, kind: NodeKind): readonly RoomShape[] {
+  const noCave = s.role === 'hall' || kind === 'boss';
+  const noGallery = !!s.pack;
+  if (!(noCave && kit.shapes.includes('cave')) && !(noGallery && kit.shapes.includes('gallery'))) return kit.shapes;
+  const rest = kit.shapes.filter((x) => !(noCave && x === 'cave') && !(noGallery && x === 'gallery'));
+  return rest.length ? rest : [kit.shapes.includes('cave') && noCave ? 'oval' : 'rect'];
+}
+
 export function planFits(kind: NodeKind, guard: boolean, plan: RoomPlanId, boss: DungeonId, kit: ChapterKit): boolean {
   const specs = roomSpecs(kind, guard);
   // (the biggest the kit's outlines make each room: the shape that needs the most growing)
   const main = mainRoom(specs, specs.map(() => [1]));
   const size = specs.map((s, i) => {
     let best = { w: 0, h: 0 };
-    for (const shape of kit.shapes) {
+    for (const shape of shapesFor(kit, s, kind)) {
       const q = s.role === 'hall' ? hallSize(s.kind === 'boss' ? kit.bossHall : kit.miniHall, shape, boss, s.kind === 'boss' ? 'boss' : 'mini', 0) : roomSize(s.role, shape, 0, i === main ? LANDMARK * LANDMARK + 8 : 0, 1, 1, () => 0);
       if (q.w * q.h > best.w * best.h) best = q;
     }

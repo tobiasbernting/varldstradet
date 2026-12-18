@@ -139,11 +139,11 @@ function longhouse(f: number): Px {
     lump(p, x0 - 3, 0, 6, 5, wood, 0.2, 610, 0.3);
     lump(p, x0 + dir * 10 - 3, 0, 6, 5, wood, 0.2, 611, 0.3);
   }
-  // door with carved frame, shields, a warm window
+  // door with carved frame, shields, windows (lit at night: clientljs art.ts LIT_KINDS)
   p.rect(40, 52, 16, 20, '#1a120c').rect(38, 50, 20, 2, wood.l).rect(38, 50, 2, 22, wood.l).rect(56, 50, 2, 22, wood.d);
   p.rect(42, 54, 6, 18, wood.b).rect(49, 54, 6, 18, wood.b).px(47, 62, '#ffd23f').px(49, 62, '#ffd23f');
   [[18, '#c43a2a'], [30, '#2a5ac4'], [66, '#e8b830'], [78, '#2a8a4a']].forEach(([x, c]) => p.circle(x as number, 58, 4, c as string).circle(x as number, 58, 1, '#d8d0b8'));
-  p.rect(22, 66, 5, 4, f ? '#ffd890' : '#ffc860').rect(70, 66, 5, 4, f ? '#ffd890' : '#ffc860');
+  for (const x of [22, 70]) p.rect(x, 66, 5, 4, '#a8cce8').px(x, 66, '#cce4f8').px(x + 1, 66, '#cce4f8');
   p.outline(OUTLINE);
   // smoke from the roof hole
   p.px(48, 4, '#9a9aa4').px(49, 2, '#b0b0b8').px(47, 0, '#c8c8d0');
@@ -185,8 +185,8 @@ function sagaHall(f: number): Px {
   // round shields along the wall
   const sc = ['#c43a2a', '#2a5ac4', '#e8b830', '#2a8a4a', '#c43a2a', '#2a5ac4'];
   [16, 28, 38, 74, 84, 96].forEach((x, i) => { p.circle(x, 56, 4, sc[i]!).circle(x, 56, 1, '#d8d0b8').px(x - 2, 54, '#ffffff'); });
-  // windows with a warm glow
-  for (const x of [24, 88]) p.rect(x, 64, 5, 4, f ? '#ffd890' : '#ffc860');
+  // windows (lit at night: clientljs art.ts LIT_KINDS)
+  for (const x of [24, 88]) p.rect(x, 64, 5, 4, '#a8cce8').px(x, 64, '#cce4f8').px(x + 1, 64, '#cce4f8');
   p.outline(OUTLINE);
   // smoke hole glow on the ridge
   halo(p, 56, 10, 8, '#ffb060', f ? 0.18 : 0.12);
@@ -326,13 +326,48 @@ function sagaLectern(f: number): Px {
   return halo(p, 8, 6, 7, '#ffd23f', f ? 0.18 : 0.1);
 }
 
+/**
+ * Winter (snow on the ground, and all of jul): the same picture with snow lying on every surface that faces up, a
+ * blue-grey lip where the light catches it and two pixels of white below. The client picks `<kind>_snow` when it snows.
+ */
+function snowCap(src: Px): Px {
+  const p = new Px(src.w, src.h);
+  p.ctx.drawImage(src.canvas, 0, 0);
+  const img = p.ctx.getImageData(0, 0, p.w, p.h);
+  const d = img.data;
+  const a = (x: number, y: number) => (y < 0 ? 0 : d[(y * p.w + x) * 4 + 3]!);
+  const tops: [number, number][] = [];
+  for (let x = 0; x < p.w; x++) for (let y = 0; y < p.h; y++) if (a(x, y) >= 200 && a(x, y - 1) < 100) tops.push([x, y]);
+  // turf and moss (the green of a roof) lie under snow: white with a blue-grey shade where it was dark
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) {
+      const i = (y * p.w + x) * 4;
+      const [r, g, b] = [d[i]!, d[i + 1]!, d[i + 2]!];
+      if (d[i + 3]! < 200 || g < r + 12 || g < b + 12 || g > r + 80) continue; // (not a painted green shield)
+      const lum = (r + g + b) / 3;
+      p.px(x, y, lum > 70 ? (grain(x, y, 933) > 0.35 ? '#dce8f4' : '#f0f6ff') : '#9ab0c8');
+    }
+  for (const [x, y] of tops) {
+    const cols = ['#9ab0c8', '#f4f8ff', grain(x, y, 931) > 0.2 ? '#dce8f4' : '#f4f8ff'];
+    for (let k = 0; k < 3 && y + k < p.h && a(x, y + k) >= 200; k++) p.px(x, y + k, cols[k]!);
+  }
+  return p;
+}
+const withSnow = (frames: Px[]): Px[] => frames.map(snowCap);
+
 export function drawTinget(set: SetArt): void {
   set('ask_trunk', n(2, askTrunk), 0, 0, true);
-  set('longhouse', n(2, longhouse), -16, -64, true);
-  set('saga_hall', n(2, sagaHall), -16, -64, true);
-  set('party_board', n(2, partyBoard), -16, -32, true);
-  set('yard_gate', n(2, yardGate), -16, -32, true);
-  set('sea_chest', n(2, seaChest), 0, -8, true);
-  set('hound_hut', n(2, houndHut), 0, -16, true);
+  const snowable: [string, Px[], number, number][] = [
+    ['longhouse', n(2, longhouse), -16, -64],
+    ['saga_hall', n(2, sagaHall), -16, -64],
+    ['party_board', n(2, partyBoard), -16, -32],
+    ['yard_gate', n(2, yardGate), -16, -32],
+    ['sea_chest', n(2, seaChest), 0, -8],
+    ['hound_hut', n(2, houndHut), 0, -16],
+  ];
+  for (const [kind, frames, ox, oy] of snowable) {
+    set(kind, frames, ox, oy, true);
+    set(`${kind}_snow`, withSnow(frames), ox, oy, true);
+  }
   set('saga_lectern', n(2, sagaLectern), 0, -16, true);
 }

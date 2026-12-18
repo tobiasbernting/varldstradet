@@ -132,11 +132,35 @@ rectangle, oval, octagon, cross, cave or gallery (`roomshape.ts`; a kit lists th
 A shaped room grows until it has the floor its rectangle would have had, and the halls keep today's floor (`MIN_HALL_FLOOR`) plus
 the landmark and decor. Torches and decor stand on the room's real edges.
 
+**Terrain.** A kit has three terrain options (`terrainspecs.ts`); the base kits have only `plain`, so no chapter shows terrain yet.
+The terrain engine (`terrainengine.ts`, wired in `stopterrain.ts`) puts an option on a laid-out stop from the terrain stream: hazard
+bands (lava, water, chasm) that run through the rooms they fit, with bridges at least three tiles wide wherever they cross a
+corridor or a room, pools, blockers (`blocker_*`, `vent_surt`, Frost's crystals, Hel's gravestones) and walkable patches (crust,
+ice, snow, sand, moss). Nothing blocking stands within two tiles of a mouth, a rune, the spawn or the gate, and every must-reach place
+keeps a three-wide way. A try that breaks a rule is made again from the next draw of the terrain stream (up to six), then from the
+next layout attempt; a band that no room of a stop can take is left out of that stop. Decor and torches keep three tiles from the
+terrain. The validator's rule 4 checks every bridge deck: clear, three wide, and landing on floor at both ends.
+
 **Landmark.** One blocking object of 4 × 4 tiles with its own light stands in the stop's main room (hall, else Vilosten or glade, else
 the last room of packs), never on a corridor mouth; the chapter's landmarks follow one another through the rows of a run.
 
-**Packs.** A pack stands at a spot inside its (shaped) room, at least 4 tiles from the other packs (5 where it fits) and clear of the
-landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
+**Packs and story.** Where the packs of a room stand is the run's Story roll (`storyengine.ts`, names in `STORY_NAMES`), one of
+three rules shared by every chapter: a **camp** (one fire with light, the packs in a tight ring three to four tiles round it), a
+**guard** (the packs hold one of the room's doorways together, with barricades beside them, so the room stays one fight; packs spread
+over every doorway were pulled one at a time and Svår went from about three wins in four to nine in ten) and an **aftermath** (the
+packs scattered among wreckage). Pack centres stay at least 3.5 tiles apart, nothing stands within two tiles of a mouth, the spawn, a
+rune or a rest stone, and a three-wide path joins every doorway. Barricades and wrecks never block. Base kits use the generic
+`prop_*`, Surt its `prop_*_surt`. A pack room gets extra floor for every pack past the second, so a story fits; a room whose story
+fails tries the next story stream (three in all), then the next layout attempt. Monster sight and leash are unchanged: a story only
+changes where a fight starts.
+
+**Survivor.** One pack stop of a run (a Flock, Stark vakt or Skatt on row 1, 2, 6 or 7, from the seed: `pickSurvivorStop`) may hold
+a hurt traveller kneeling among the wreckage when the Story roll is an aftermath (`survivor.ts`). A toast offers it; a hero who chooses it (a tap
+or Tab) swings the everyday attack at its bonds, also once the room is quiet. The first blow starts a 90 second clock, freeing it pays `survivorSilver` once (40 hacksilver, 60 on the gentle levels). Skipping it,
+the clock, a wipe or a lost target end it for free. Frostjättens borg's third story is its own Frost rescue, so that run has no
+survivor. The bots leave it alone.
+
+Each pack stands at its spot inside its (shaped) room, clear of the landmark and the mouths. The counts, sizes, species, roles and stars of the packs are the same as before the generator (the packs
 are rolled first, from their own draws).
 
 **Pacing.** The generated corridors are about 18 % shorter than the old templates', so Mycket lätt and Lätt runs are about 13 % faster (bot means 22.3 to 19.1 and 21.2 to 18.5 minutes); Medel is unchanged (13.7 to 13.6). Evidence in GAMEPLAY-MAP.md.
@@ -236,6 +260,19 @@ The mid-boss and boss each have a chest. A boss's chest gives its full loot (sta
 by chance) once per in-game day per player, and a smaller chest after that (a potion).
 Chest items that are gear do nothing in a fight.
 
+**Chapter kits.** Every chapter has a kit of its own (`KITS`, `kits.ts`): room shapes, three terrain options (`terrainspecs.ts`), two
+landmarks and its own story props (`prop_*_<chapter>`). Surts smedja came first (PR 5): halls, octagons and cross halls; Glödande
+ässjan (lava rivers with iron bridges, lava pools), Den kallnade smedjan (walkable crust, hot vents that glow) or Det rasade gjuteriet
+(narrow chasm cracks, rock spires); Stora ässjan and Smedjejätten. The other eight followed in Phase B, each with a calm option (ground
+patches or pillars), a water or chasm option with bridges, and a crowded one (blockers). Rivers that cross the whole map fit only
+few layouts in Hel, Fenrir and Loke, so their rivers run inside one room of each stop instead, with one crossing.
+Caves grow so much that the bigger plans stop fitting the map, so halls and every room of a boss's stop are never caves; galleries leave
+a story too little joined floor, so rooms of packs are never galleries.
+Every stop of every roll combination passes the validator (`stopterrain.test.ts`: Surt's 27 combinations over 216 runs, 27 runs per
+option for the others); a room's middle must itself stand on the three-wide way (not only a tile beside it), and a piece of decor that
+would narrow that way next to a blocker is left out. A run takes about a tenth to two fifths of a second to make (the terrain is
+drawn then).
+
 ### 2.5 Events (Händelser)
 
 Ten quiet events and one ambush, in `events.ts`; the stop picks one by the seed, never one already met in the run. The party votes
@@ -272,7 +309,9 @@ been reset by a Sagoande comes again when a hero is on their feet. The run snaps
   the starter's last deliberately launched level is saved on that hero. A start message with no level remains Medel.
   The starter may invite heroes within `RUN_JOIN_RADIUS`; each chooses Redo or Stanna här. The invitation expires after 60 seconds,
   and Starta takes only accepted, still eligible heroes, up to four humans. The server checks every participant's parent cap at
-  launch. A solo start needs no invitation. There is one run at a time per server.
+  launch. A solo start needs no invitation. Any number of runs go on at once, one per party (`RUNS` holds a list per lobby;
+  `runOfPlayer` finds a hero's, `tickRuns` ticks each); only the gathering is one at a time: while one hero's invitation is open,
+  another's Bjud in is refused with `RUN_T.inviteBusy`, and a hero already out is refused with `RUN_T.already`.
 - Someone who arrives later can join a running run from the lobby (a free seat, a class, a level under their cap): they are put
   at the last lit rest stone of the stop, and a Hirdmannen steps aside for a real friend. Someone who joins while cards are out
   enters the next stop. Anyone can leave (they are sent home and the run goes on); the run ends when the last human leaves, or
@@ -793,7 +832,7 @@ is there:
 | The Yggdrasil shoot, on the square | Opens the sagaträd (section 6); it grows from every hero's planted nodes |
 | Smed-Stina, at Smedjan (south-east) | Her window sends you to the wardrobe's sets tab |
 | Långelden (south-west) | A long fire with benches, to sit and chat |
-| Sagahallen (east) | The long hall and a stone with a trophy for every boss (their use comes later) |
+| Sagahallen and Minnesstenarna (east) | The town's best times; a stone per boss with everyone who beat it (7.5) |
 | Bifrost (south) and Heimdall | Walking off its end takes you to your holme; Heimdall at its head sends you to someone else's (7.5) |
 
 Your clothes (Klädkistan), your first pet (Hundkojan) and the door to your house are on your holme.
@@ -913,6 +952,33 @@ anyone may come, also while you are away) and Bara inbjudna; an invitation lets 
 Hundkojan and Grinden answer only their owner. The owner hears when a guest arrives. The 🧭 Hem chip takes you home in one tap
 from the town or someone else's holme.
 
+**The saga on show (phase 5).** Sagastigen on every holme has a plinth for each chapter with a keepsake (`SAGASTIGEN` in
+`tinget.ts`): once Völvan has handed that chapter in, its keepsake stands there; until then a dark rune plate. It is brought
+up to date whenever someone comes to the holme (`syncSagastigen`). In the town, each stone of Minnesstenarna (by Sagahallen)
+opens the names of everyone who has beaten its boss, best trophy first; tapping one goes to their holme when its gate is
+open (`memorial`). The trophy beside each stone shows the best level anyone has won it on (`syncMemorials`, at start and with
+every trophy). Sagahallen opens the town's best time in every dungeon and who ran it (`sagaHall`, from `sagaBest`).
+
+**Loot in the yard.** On your own holme, the furnish button works as in your house: a trophy, a piece of decor or the gear
+stand you hold goes down on the holme's ground (`placeHeld` with `yardFits`: not the void, a bridge, water or the longhouse's
+step), and tapping a piece you put there takes it back up. The holme's own things (chest, kennel, Sagastigen) never move, and
+visitors place nothing.
+
+**Asken grows, night and winter.** Asken shows the server's sagaträd stage (the shoot's `treeStage`, from everyone's
+planted nodes): golden leaves drifting over the square, then light orbs about the trunk, blossoms of light on the bark, and
+at the last stage glowing furrows and a crown light (`drawAskenGrowth`, clientljs void.ts; brighter at night). At night the
+root doors glow faintly in their worlds' colours and the longhouse and Sagahallen windows are lit. With snow on the ground
+(all of jul, or after snowfall) the town's and holmar's buildings use `<kind>_snow` art: snow on every upward surface and
+the turf roofs white (`snowCap` in art/tinget.ts).
+
+**Meeting by place (phase 6).** The nine root doors are where parties meet. Tapping a door opens the färdport's window with
+that door's dungeon chosen (a door whose dungeon the hero has not reached is sealed and says so). Standing at a door counts as
+standing at the färdport for that dungeon: an invitation sent there (`door` on the invitation) is offered to whoever walks up to
+the same door, who joins only by pressing Redo (standing there is never joining), and the run takes those at the door who did (`rootDoorNear`, `atStart` in `runsim.ts`). A door glows in its world's
+colour with one light for each hero at it, and a beam rises from the door a party is being called to. Budkavlen on the square
+shows who is gathering where and every run under way; "Gå dit" walks you to that door (`goToDoor`). Several parties can be out
+at once (online phase 2); the färdport window lists each run going on with its own Hänga på.
+
 **Art bible.** Everything new here follows these rules, so the town and the holmar look like one game with the dungeons:
 
 | Rule | What it means |
@@ -987,8 +1053,8 @@ device (`varldstradet.a11y` in local storage) and applied as classes and CSS var
   wardrobe), gamepad (Xbox, PlayStation and Switch layouts; the stick and d-pad move a highlight in menus, A selects, B closes; LT and
   Start put the highlight on the HUD's own buttons). In a fight X, Y, B and RB are spells 1 to 4 and LB the potion. Votes can be made
   with keys 1 to 3 in a Händelse and at the Köpman.
-- **The top of the screen and the menu.** The top right has three round buttons and no more, in the lobby and in a run alike
-  (`ui/hud.ts`): the Logg (it carries the unread dot), the map (out of a run the little map of where you are, in a run the map of the
+- **The top of the screen and the menu.** The top right has two round buttons and no more, in the lobby and in a run alike
+  (`ui/hud.ts`): the map (out of a run the little map of where you are, in a run the map of the
   road; the little map is then in the menu) and ☰ in the corner. ☰ opens the menu (`ui/hudmenu.ts`, a `.modal` like the others): big
   tiles, a picture and one word each, in groups: "Mina saker" (wardrobe, bag, emotes, the journal, and Möblera in your own house),
   "Hjälp och inställningar" (help, Förklara, settings, sound, fullscreen) and in a run "Färden" (the little map), with "Gå hem" apart
@@ -1005,10 +1071,10 @@ device (`varldstradet.a11y` in local storage) and applied as classes and CSS var
   round buttons out of one) and between the frames at the sides. The panels that stay up (boss bar, the vote on the way on, the "bring the window back" button, the note after a boss) dock in the
   same column (`.hud-center`) above the lane, so nothing is drawn over a message and a message never over a panel. Several messages stack
   (what does not fit waits), each stays by its length (never shortened by the calm screen) and waits while a window covers the screen. The
-  same call writes a line (time, kind picture and word, text, who) to the Logg window (`ui/log.ts`; key L, the 📜 button at the top right
-  with an unread dot, the help window, the gamepad through the HUD ring or the help). The last 300 lines are kept in memory and sessionStorage, nothing on the
+  same call writes a line (time, kind picture and word, text, who) to the Logg window (`ui/log.ts`; key L, the 📜 tile in ☰, without
+  an unread indicator, the help window, the gamepad through the HUD ring or the help). The last 300 lines are kept in memory and sessionStorage, nothing on the
   server; chat lines are in it too (filters Alla / Händelser / Chatt). In a run the top of the screen is one row (the run bar with the
-  three round buttons in it), the party's frames hang directly under it at the left, and world labels hide under HUD panels.
+  two round buttons in it), the party's frames hang directly under it at the left, and world labels hide under HUD panels.
 - **The HUD's budget** (`hud.css`, `ui/hudfit.ts`; aim: about a quarter of the screen, a third at most, the middle and the hero free, nothing
   over anything). Sizes come from the shorter side of the window, the text size (`--txt`) and the HUD size (`--hk` 0.85 / 1 / 1.2), never under
   the floors: spell buttons 66 px wide (the word Förklara at 16 px) by 52 px, 12 px apart; round buttons 48 px; "Slå" and "Spring" 72 / 64 px.
@@ -1092,7 +1158,8 @@ Code: `access.ts` (rules and state), `http.ts` (routes, cookies, the WebSocket u
 
 ## 12. Known gaps and open questions
 
-- **One run at a time per server.** A second party waits (`RUN_T.already`). Fine for one family; a household with two groups needs more.
+- **One gathering at a time.** Runs go on side by side, but only one invitation is open at once (`RUN_T.inviteBusy`); parties as
+  objects of their own (online phase 2's next step) lift that.
 - **Four särdrag.** More would need new ground effects in the fight sim (a periodic circle under each player, orbs to pop, a slow that
   stacks, a puddle where monsters fall).
 - **The skill bots are bots.** The `noDodge` bot also does not back away (a mage that backs away leaves most marks without meaning

@@ -628,7 +628,7 @@ function propWreck(v: number): Px {
 }
 
 /** A wounded survivor (16×20 at oy -4): kneeling, one arm bandaged, the other raised to wave; two frames. */
-function propSurvivor(f: number): Px {
+export function propSurvivor(f: number): Px {
   const p = new Px(16, 20);
   const skin = '#f0c8a0';
   const skinD = '#c8946c';

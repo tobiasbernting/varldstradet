@@ -3,7 +3,7 @@
 
 import { addItem } from './inventory.ts';
 import { mulberry32 } from './rng.ts';
-import { CLASSES, XP_LEVELS, newSagaProgress, type ClassId } from './saga.ts';
+import { CLASSES, STARTER_WEAPON, XP_LEVELS, newSagaProgress, type ClassId } from './saga.ts';
 import { DISHES } from './run.ts';
 import { chapterBoss } from './runmap.ts';
 import { newMind, botStep, type BotMind, type BotStyle } from './runbot.ts';
@@ -16,7 +16,7 @@ import { generateWorld } from './tinget.ts';
 import type { Change } from './protocol.ts';
 import { TILE, type PlayerState, type WorldState } from './types.ts';
 
-export const SET: Record<ClassId, string> = { vaktare: 'jarnsvard', krigare: 'jarnyxa', helare: 'ekstav', magiker: 'ekstav' };
+export const SET: Record<ClassId, string> = STARTER_WEAPON;
 
 export interface Party {
   world: WorldState;

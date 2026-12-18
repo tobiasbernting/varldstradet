@@ -15,9 +15,8 @@
 //   vent_surt                 a crust mound with a glowing vent, animated
 //   prop_fire_surt, prop_barricade_surt, prop_wreck_surt (3 looks)  Surts smedja's story props
 //
-// Nothing references these keys yet: `Terrain` (shared) has no 'chasm' or 'bridge_*' members, so the tiles are exposed
-// as `TerrainTiles.dungeon` (see world.ts) and the engine PR adds `case 'chasm': return dungeon.chasm(mask, x, y)` to
-// the index function and `case 'chasm'` to edgeGroup.
+// `Terrain` has 'chasm', 'crust' and 'bridge': world.ts's index draws the first two; a 'bridge' cell's deck comes from the
+// stop's `saga.bridges` (look, axis, what it crosses, side and end), which the client's Ground passes to `dungeon.bridge`.
 // Every hazard and blocker differs from the floor in brightness and outline, not only in hue.
 import { Px, hash2 } from './px.ts';
 import { OUTLINE } from './px.ts';

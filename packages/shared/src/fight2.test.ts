@@ -1,5 +1,5 @@
 // The party rules of the fight: Märke (the skull), Samslag, Kraftklot, Guldringen and the Runmärken (DESIGN.md 5.8).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CLASSES,
   COMBO_CAP,
@@ -44,6 +44,9 @@ import {
 } from './index.ts';
 import { makeParty } from './runplay.ts';
 import { GILLET } from './run.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 
 // (these tests pin a hero's exact numbers: nobody eats a dish here; fight3.test.ts has the dishes)
 GILLET.on = false;

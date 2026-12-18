@@ -7,6 +7,7 @@ import { NEW_SAGA_MOBS } from './mobs.ts';
 import { PETS } from './pets.ts';
 import type { NodeKind } from './run.ts';
 import type { RoomShape } from './roomshape.ts';
+import type { BridgeTile, StopTerrain } from './terrainengine.ts';
 import type { Outfit, PlayerState, Terrain } from './types.ts';
 import type { LookOwn, LookWear } from './looks.ts';
 
@@ -270,6 +271,9 @@ export interface SagaMobDef {
   slows?: boolean;
 }
 
+/** The species of a stop's survivor (a bound, harmless 'ice' mob). */
+export const SURVIVOR_SPECIES = 'bunden_vandrare';
+
 export const SAGA_MOBS: Record<string, SagaMobDef> = {
   skelett: { species: 'skelett', name: 'Skelettkrigare', hp: 170, dmg: 7, atkMs: 1600, reach: 1.4, speed: 2.4, aggro: 4.5 },
   draugbage: { species: 'draugbage', name: 'Draugbågskytt', hp: 130, dmg: 6, atkMs: 2000, reach: 5, speed: 2.2, aggro: 6 },
@@ -282,6 +286,8 @@ export const SAGA_MOBS: Record<string, SagaMobDef> = {
   eldhund: { species: 'eldhund', name: 'Eldhund', hp: 190, dmg: 8, atkMs: 1300, reach: 1.3, speed: 3.4, aggro: 5 },
   // the ice that holds a frozen friend (break it to free them)
   frusen_van: { species: 'frusen_van', name: 'Infrusen vän', hp: 45, dmg: 0, atkMs: 999999, reach: 0, speed: 0, aggro: 0 },
+  // the hurt traveller of a stop's aftermath: bound, hit its bonds to free it (survivor.ts; it never fights)
+  bunden_vandrare: { species: SURVIVOR_SPECIES, name: 'Sårad vandrare', hp: 45, dmg: 0, atkMs: 999999, reach: 0, speed: 0, aggro: 0 },
   isblock: { species: 'isblock', name: 'Isblock', hp: 60, dmg: 0, atkMs: 999999, reach: 0, speed: 0, aggro: 0 },
   // Act II, Lokes list. Helheim: a sheet ghost with a lantern, a two-headed hound, a bone spider that spits webs
   gengangare: { species: 'gengangare', name: 'Gengångare', hp: 190, dmg: 8, atkMs: 1600, reach: 1.4, speed: 2.4, aggro: 4.5 },
@@ -310,7 +316,7 @@ export const SAGA_MOBS: Record<string, SagaMobDef> = {
 };
 
 /** What holds a frozen (or webbed) friend: their fight record's `frozen` is one of these. */
-export const BLOCK_SPECIES: ReadonlySet<string> = new Set(['isblock', 'spindelnat', 'frusen_van']);
+export const BLOCK_SPECIES: ReadonlySet<string> = new Set(['isblock', 'spindelnat', 'frusen_van', SURVIVOR_SPECIES]);
 
 /** A boss's big attacks. Every one is telegraphed on the ground (warn ms) before it lands. */
 export type BossMove = 'cleave' | 'slam' | 'rain' | 'charge' | 'freeze' | 'pools' | 'nova' | 'summon' | 'line' | 'pull' | 'mend' | 'ring';
@@ -762,6 +768,12 @@ export interface SagaRoom {
   landmark?: { kind: string; x: number; y: number };
   /** Tiles nothing may stand within two tiles of (the exit room's rune places). */
   clear?: { x: number; y: number }[];
+  /** The tile of every member of every pack (`members[pack][member]`), from the story engine. Left out: the members stand round `spots`. */
+  members?: { x: number; y: number }[][];
+  /** The story's props (a fire, barricades, wreckage): the object kind, its top-left tile and look. None of them blocks. */
+  props?: { kind: string; x: number; y: number; variant: number }[];
+  /** Where a hurt traveller kneels in this room (the run's survivor): a bound target the party can free. */
+  survivor?: { x: number; y: number };
 }
 
 export interface SagaDungeonDef {
@@ -789,6 +801,8 @@ export interface SagaDungeonDef {
   decor: string[];
   /** The monsters here are Loke's illusions: their animals get variant 1 (drawn ghostly and see-through). */
   illusions?: boolean;
+  /** The ground the terrain engine put on a run's stop (hazard tiles, bridge decks, patches) and the blockers it stands in the rooms. Left out: plain floor. */
+  terrain?: StopTerrain;
 }
 
 export const DUNGEONS: Record<DungeonId, SagaDungeonDef> = {
@@ -1440,6 +1454,8 @@ export const SAGA_ITEMS: SagaItemDef[] = [
   { id: 'traskold', name: 'Träsköld', rarity: 'uncommon', kind: 'offhand', text: 'En rund sköld av trä med en kant av guld.' },
   { id: 'stenamulett', name: 'Stenamulett', rarity: 'uncommon', kind: 'amulet', text: 'En slät sten med en kristall i, på ett läderband.' },
 ];
+/** Each class's starter weapon (from the starter set): every hero has one on from the start, so no one fights empty-handed. */
+export const STARTER_WEAPON: Record<ClassId, string> = { vaktare: 'jarnsvard', krigare: 'jarnyxa', helare: 'ekstav', magiker: 'ekstav' };
 export const sagaItem = (id: string): SagaItemDef | undefined => SAGA_ITEMS.find((i) => i.id === id);
 
 // Weapons, shields and amulets no longer come out of a chest as items: cool gear is a look (looks.ts), earned by completing a dungeon.
@@ -2201,6 +2217,8 @@ export interface SagaInstance {
   checkpoint: number;
   gate: { x: number; y: number }[];
   gateOpen: boolean;
+  /** The deck tiles of the stop's bridges (terrain `bridge`), each with its look, what it crosses and its place in the deck, for the client to draw. Left out: no bridges. */
+  bridges?: BridgeTile[];
   packs: SagaPack[];
   mobs: Record<number, SagaMob>;
   fighters: Record<string, SagaFighter>;
@@ -2220,6 +2238,8 @@ export interface SagaInstance {
   wipeAt?: number;
   /** Last development rescue target broken by a player. */
   rescueBroken?: number;
+  /** The stop's survivor (a mob id): the bound traveller of an aftermath, see survivor.ts and `runsim.ts`. */
+  survivor?: number;
   /** When the last player left (the dungeon starts over after SAGA_RESET_MS). */
   emptySince?: number;
   /** When the first fighter came into this (fresh) instance: the clock of the family's best time. */

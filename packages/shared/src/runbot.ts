@@ -8,7 +8,7 @@
 import { runHooks } from './runhooks.ts';
 import { applyMove, farmOf, isSolidForPlayer, lineOfSight, performAction, type SimCtx } from './sim.ts';
 import { SLOW_MUL, castSpell, drinkPotion, inZone, markMob, setTarget } from './sagasim.ts';
-import { CLASSES, REST_RADIUS, SAGA_BOSSES, SPELLS, type ClassId, type SagaMob } from './saga.ts';
+import { CLASSES, REST_RADIUS, SAGA_BOSSES, SPELLS, SURVIVOR_SPECIES, type ClassId, type SagaMob } from './saga.ts';
 import { PLAYER_SPEED, TILE, type AnimalState, type Facing, type PlayerState, type WorldState } from './types.ts';
 import type { Change } from './protocol.ts';
 
@@ -173,7 +173,8 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
   }
   const slowed = f.slow !== undefined && now < f.slow;
   const cls = f.cls;
-  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home');
+  // (the bots and the Hirdmannen leave a stop's survivor alone: helping is for people)
+  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home' && m.species !== SURVIVOR_SPECIES);
   const where = (m: SagaMob): AnimalState => area.animals[m.id]!;
   const fighting = mobs.filter((m) => m.state === 'fight');
   const friends = Object.entries(inst.fighters)

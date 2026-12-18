@@ -5,9 +5,13 @@
 // sends you to an open holme; or tap a hero, or be invited. Grinden says who may come (Öppen or Bara inbjudna).
 import { HOLME_BIFROST_TOP, HOUSE_EXIT, TOWN_BIFROST_END, holmeKey, homeKey, isHolmeKey, ownerOfHolme } from './homekeys.ts';
 import { objectDef } from './data.ts';
-import { inBounds, objectAt, tileIndex } from './map.ts';
+import { addObject, inBounds, objectAt, removeObject, tileIndex } from './map.ts';
 import { HOLME_T, HOUSE_T, fmt, holmeTitle } from './sv.ts';
-import { farmOf, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { SAGA_CHAPTERS } from './saga.ts';
+import { farmOf, getArea, heldItem, placeHeld, placeIn, playerChange, tileOf, toast } from './sim.ts';
+import { standAct } from './house.ts';
+import { SAGASTIGEN, rootDoorSpot } from './tinget.ts';
+import { isDungeonId } from './saga.ts';
 import type { Change } from './protocol.ts';
 import type { PlayerState, WorldState } from './types.ts';
 
@@ -74,6 +78,8 @@ export function enterHolme(world: WorldState, playerId: string, ownerId = player
   if (!owner) return [];
   if (!mayVisit(farm, p.id, ownerId)) return [toast(p.id, fmt(HOLME_T.gateShut, { name: owner.name }))];
   const out: Change[] = [];
+  const holme = getArea(farm, holmeKey(ownerId));
+  if (holme) syncSagastigen(holme, owner, out);
   if (!placeIn(farm, p, holmeKey(ownerId), HOLME_ARRIVE.x, HOLME_ARRIVE.y, 'down', out)) return [];
   out.push(toast(p.id, ownerId === p.id ? HOLME_T.welcomeOwn : fmt(HOLME_T.welcomeGuest, { holme: holmeTitle(owner.name) })));
   if (ownerId !== p.id && owner.online) out.push(toast(owner.id, fmt(HOLME_T.guestCame, { name: p.name })));
@@ -151,10 +157,17 @@ export function tickHolme(holme: WorldState, out: Change[]): void {
 /** What a hero can use on a holme: the longhouse (in), and on their own Klädkistan (clothes), Hundkojan (the first pet, then pets' gear) and Grinden (who may visit). */
 export function holmeAct(world: WorldState, p: PlayerState, tx: number, ty: number): Change[] {
   const obj = objectAt(world, tx, ty);
-  if (!obj) return [];
-  if (obj.kind === 'longhouse') return enterHouseFromHolme(world, p.id);
-  // a visitor looks and goes in, but the chest, the kennel and the gate are the owner's
   const own = world.area === holmeKey(p.id);
+  // loot in the yard: on your own holme a trophy, decor or the gear stand you hold goes down on the ground
+  if (!obj) return own ? placeHeld(world, p, tx, ty, [], (x, y) => yardFits(world, x, y)) : [];
+  if (obj.kind === 'longhouse') return enterHouseFromHolme(world, p.id);
+  // pieces you placed in the yard work as in the house (the gear stand)
+  if (own && obj.by === p.id && objectDef(obj.kind).interact === 'stand') {
+    const out: Change[] = [];
+    standAct(world, p, obj, heldItem(p), out);
+    return out;
+  }
+  // a visitor looks and goes in, but the chest, the kennel and the gate are the owner's
   if (!own && (obj.kind === 'sea_chest' || obj.kind === 'hound_hut' || obj.kind === 'yard_gate')) {
     const owner = world.area ? farmOf(world).players[ownerOfHolme(world.area)] : undefined;
     return owner ? [toast(p.id, fmt(HOLME_T.notYours, { holme: holmeTitle(owner.name) }))] : [];
@@ -170,7 +183,92 @@ export function holmeAct(world: WorldState, p: PlayerState, tx: number, ty: numb
   return [];
 }
 
+/** May a placed piece stand on this tile of a holme: on its ground (not the void, a bridge or water), and not on the longhouse's step. */
+export function yardFits(world: WorldState, x: number, y: number): boolean {
+  if (!inBounds(world, x, y)) return false;
+  const t = world.terrain[tileIndex(world, x, y)];
+  if (t === 'void' || t === 'bifrost' || t === 'floor_wood' || t === 'water') return false;
+  return !(y >= HOLME_DOOR.y && y <= HOLME_DOOR.y + 1 && x >= HOLME_DOOR.x0 - 1 && x <= HOLME_DOOR.x1 + 1);
+}
+
 export const holmeName = (farm: WorldState, key: string): string => {
   const o = farm.players[ownerOfHolme(key)];
   return o ? holmeTitle(o.name) : HOLME_T.myHolme;
 };
+
+// ---------------------------------------------------------------------------
+// The saga on show (phase 5): Sagastigen on the holme, Minnesstenarna and Sagahallen in the town
+// ---------------------------------------------------------------------------
+
+/** Has this hero won the chapter whose keepsake is `item`? (Völvan has handed that chapter in: they are past it.) */
+export function keepsakeWon(p: PlayerState, item: string): boolean {
+  const i = SAGA_CHAPTERS.findIndex((c) => c.reward.item === item);
+  return i >= 0 && (p.saga?.chapter ?? 0) > i;
+}
+
+/** Sagastigen shows the owner's saga: a won chapter's keepsake stands on its plinth, an open one is a dark rune plate. */
+export function syncSagastigen(holme: WorldState, owner: PlayerState, out: Change[] = []): Change[] {
+  const area = holme.area;
+  for (const { item, x, y } of SAGASTIGEN) {
+    const want = keepsakeWon(owner, item) ? item : 'saga_plate';
+    const here = objectAt(holme, x, y);
+    if (here?.kind === want) continue;
+    if (here && (here.kind === 'saga_plate' || here.kind === item)) {
+      removeObject(holme, here.id);
+      out.push({ t: 'object', id: here.id, obj: null, ...(area ? { area } : {}) });
+    } else if (here) continue; // (something else stands there: leave it)
+    const o = addObject(holme, want, x, y, want === 'saga_plate' ? { variant: 0 } : {});
+    if (o) out.push({ t: 'object', id: o.id, obj: o, ...(area ? { area } : {}) });
+  }
+  return out;
+}
+
+/** Which boss a stone of Minnesstenarna is for: the trophy that stands beside it (east), or the trophy itself. */
+export function memorialBoss(world: WorldState, tx: number, ty: number): string | null {
+  const o = objectAt(world, tx, ty);
+  if (!o) return null;
+  const trophy = o.kind.startsWith('trophy_') ? o : o.kind === 'rune_stone' ? objectAt(world, o.x + 1, o.y) : null;
+  return trophy?.kind.startsWith('trophy_') ? trophy.kind.slice('trophy_'.length) : null;
+}
+
+/** The town's own places: a stone of Minnesstenarna (who beat its boss) and Sagahallen (the best times). Null: not one of them. */
+export function townAct(world: WorldState, p: PlayerState, tx: number, ty: number): Change[] | null {
+  if (!isTinget(world)) return null;
+  const o = objectAt(world, tx, ty);
+  if (!o) return null;
+  if (o.kind === 'saga_hall') return [{ t: 'open', to: p.id, ui: 'sagaHall' }];
+  if (o.kind === 'party_board') return [{ t: 'open', to: p.id, ui: 'budkavle' }];
+  const boss = memorialBoss(world, tx, ty);
+  return boss ? [{ t: 'open', to: p.id, ui: 'memorial', from: boss }] : null;
+}
+
+/** Minnesstenarna's trophies shine at the best level anyone on the server has beaten their boss on (wood until then). */
+export function syncMemorials(farm: WorldState, out: Change[] = []): Change[] {
+  if (!isTinget(farm)) return out;
+  const best: Record<string, number> = {};
+  for (const p of Object.values(farm.players)) for (const [boss, lv] of Object.entries(p.trophies ?? {})) if (!p.bot) best[boss] = Math.max(best[boss] ?? 0, lv);
+  for (const o of Object.values(farm.objects)) {
+    if (!o.kind.startsWith('trophy_')) continue;
+    const lv = best[o.kind.slice('trophy_'.length)] ?? 0;
+    if ((o.variant ?? 0) === lv) continue;
+    o.variant = lv;
+    out.push({ t: 'object', id: o.id, obj: o });
+  }
+  return out;
+}
+
+/** Budkavlen's "Gå dit": over to a root door in the town, onto its step (to join the party gathering there). */
+export function goToDoor(world: WorldState, playerId: string, dungeon: unknown): Change[] {
+  const farm = farmOf(world);
+  const p = farm.players[playerId];
+  if (!p || !isDungeonId(dungeon) || !isTinget(farm)) return [];
+  if (p.area !== 'farm' && !isHolmeKey(p.area)) return [];
+  const s = rootDoorSpot(farm, dungeon);
+  if (!s) return [];
+  // onto the step, or the row below it when someone already stands there (both are at the door)
+  const tx = Math.floor(s.x);
+  const taken = Object.values(farm.players).some((q) => q.id !== p.id && q.area === 'farm' && tileOf(q.x) === tx && tileOf(q.y) === Math.floor(s.y));
+  const out: Change[] = [];
+  placeIn(farm, p, 'farm', tx, Math.floor(s.y) + (taken ? 1 : 0), 'up', out);
+  return out;
+}

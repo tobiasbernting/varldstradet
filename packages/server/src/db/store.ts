@@ -5,7 +5,7 @@ import { inArray, sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, hideNpcs, relayLobby, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
+import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, hideNpcs, relayLobby, syncMemorials, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
 import * as s from './schema.ts';
 import { PgAccessStore } from './accessStore.ts';
 
@@ -125,6 +125,8 @@ export class PgStore implements Store {
     // a lobby saved before Tinget vid Asken: laid again as the town, once (its old objects leave the database below)
     if (relayLobby(world)) console.log('laid the lobby again as Tinget vid Asken');
     else rebuildOccupancy(world);
+    // Minnesstenarna show the best trophy anyone has (object changes are saved by the flush below when any changed)
+    const memorials = syncMemorials(world).length > 0;
     world.areas = {};
     for (const row of await this.db.select().from(s.areas)) {
       // dungeons start over
@@ -145,7 +147,7 @@ export class PgStore implements Store {
     }
     // Objects removed by the repairs above must also leave the database
     for (const id of loadedObjectIds) if (!world.objects[id]) this.gone.objects.add(id);
-    if (Object.keys(world.objects).length !== before || this.gone.objects.size > 0 || before === 0) {
+    if (memorials || Object.keys(world.objects).length !== before || this.gone.objects.size > 0 || before === 0) {
       this.markAllDirty(world);
       await this.flush(world);
     }

@@ -210,6 +210,21 @@ body.touch .menu-tile .kb {
     padding-top: 6px;
   }
 }
+/* At 640 × 360 a fifth tile otherwise starts a second row in two groups.
+   Stack the icon over its label on touch, where there are no key badges. */
+@media (max-width: 780px) and (max-height: 420px) {
+  body.touch .menu-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(calc(112px * var(--txt)), 1fr));
+  }
+  body.touch .menu-tiles .menu-tile {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 62px;
+  }
+  body.touch .menu-tile .lb { text-align: center; }
+  body.touch .menu-tile[aria-pressed='true']::after { display: block; }
+}
 /* strong contrast: the tiles are white on blue like every button of a window (a11y.css); the tick follows */
 .a11y-contrast .menu-tile[aria-pressed='true']::after {
   color: #fff;
@@ -243,17 +258,4 @@ body.explain-on .hud-menu-btn::after {
 body.explain-on .hud-menu-btn {
   background: #fff3c0;
   border-color: #d9a52a;
-}
-
-/* the Logg's tile: a dot at the corner when something new was written (the word "Nytt i loggen" is in its label too) */
-.menu-tile .dot {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #e8312a;
-  border: 3px solid #fff;
-  box-sizing: border-box;
 }

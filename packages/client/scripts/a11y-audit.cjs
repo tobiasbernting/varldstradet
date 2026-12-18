@@ -136,7 +136,14 @@ async function scenarios(browser, v, res) {
   const menu = async (label) => {
     await page.evaluate(() => document.dispatchEvent(new Event('vt:menu')));
     await page.waitForTimeout(400);
-    if (await page.$('.menu-panel')) await tag(page, label); else console.log('no menu window');
+    if (await page.$('.menu-panel')) {
+      // The log stays available without changing the menu's name or adding an unread badge.
+      const log = page.locator('.menu-panel [data-key="log"]');
+      if (!(await log.isVisible()) || await page.locator('.hud-menu-btn.unread, .hud-menu-btn .dot, .menu-panel [data-key="log"] .dot').count()) {
+        throw new Error('Expected a visible Logg tile and no unread indicators');
+      }
+      await tag(page, label);
+    } else console.log('no menu window');
     await shut();
   };
   await menu('menu');

@@ -42,6 +42,8 @@ export function edgeGroup(t: Terrain): ((n: Terrain | undefined) => boolean) | n
       return (n) => n !== 'space';
     case 'void':
       return (n) => n === 'void' || n === undefined;
+    case 'chasm': // (the same rule as dungeonterrain.ts's chasmEdgeGroup)
+      return (n) => n === 'chasm' || n === undefined;
     default:
       return null;
   }

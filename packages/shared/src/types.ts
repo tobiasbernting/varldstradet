@@ -1,6 +1,6 @@
 // Core shared types. Identifiers are English; all player-facing text lives in sv.ts.
 
-import type { DungeonId, SagaBest, SagaInstance, SagaProgress } from './saga.ts';
+import type { ClassId, DungeonId, GearSlot, SagaBest, SagaInstance, SagaProgress } from './saga.ts';
 import type { RunSave } from './run.ts';
 import type { PetsSave, PetWear } from './pets.ts';
 
@@ -73,10 +73,14 @@ export type Terrain =
   // Sagan om Världsträdet II (2026-10-31)
   | 'bifrost' // the rainbow bridge: pale glass tiles with faint rainbow bands
   // The town and the homes (DESIGN.md 7.5)
-  | 'void'; // Ginnungagap, the void the islets float in
+  | 'void' // Ginnungagap, the void the islets float in
+  // Terrain engine (plans/06-dungeon-layouts.md PR 4)
+  | 'chasm' // a crack in the floor nobody walks on; only bridges cross it
+  | 'bridge' // the deck of a bridge over lava, water or a chasm (walkable); which look it has is in the stop's `bridges` (SagaInstance)
+  | 'crust'; // Surts smedja: cooled crust over the floor (walkable)
 
 /** Ground nobody walks on or builds on: water and the like, cliffs, and the sky around the moon. */
-export const WALL_TERRAIN: ReadonlySet<Terrain> = new Set<Terrain>(['water', 'bog', 'lava', 'choco', 'rock', 'sandstone', 'basalt', 'space', 'void']);
+export const WALL_TERRAIN: ReadonlySet<Terrain> = new Set<Terrain>(['water', 'bog', 'lava', 'choco', 'rock', 'sandstone', 'basalt', 'space', 'void', 'chasm']);
 /** Cliffs (and the rock around a cave). */
 export const isCliff = (t: Terrain | undefined): boolean => t === 'rock' || t === 'sandstone' || t === 'basalt';
 
@@ -216,6 +220,16 @@ export interface Outfit {
   looks?: Partial<Record<'hat' | 'shoulders' | 'shirt' | 'cloak' | 'weapon' | 'offhand' | 'amulet', string>>;
 }
 
+/**
+ * How a hero looked when they last went into a run: the class, the clothes and looks they wore, and their visible gear.
+ * Shown on the character picker ("Vem är du?"). A copy: a later wardrobe change in town does not rewrite it.
+ */
+export interface LastRunLook {
+  cls: ClassId;
+  outfit: Outfit;
+  gear?: Partial<Record<GearSlot, string>>;
+}
+
 export interface PlayerState {
   id: string;
   name: string;
@@ -269,6 +283,8 @@ export interface PlayerState {
   saga?: SagaProgress;
   /** Runs: sagafrön, the bought nodes of the sagaträd and run statistics. Optional: old saves load as they were. */
   run?: RunSave;
+  /** How the hero looked going into their last run (set when they are brought in: see runsim's bring). Old saves have none. */
+  lastRun?: LastRunLook;
   /** When this character was last in the game (server clock, ms): set on connect and disconnect, shown on the parent page. */
   lastPlayed?: number;
   /** Boss trophies won: the highest difficulty level (0..4) each dungeon boss was beaten on. */

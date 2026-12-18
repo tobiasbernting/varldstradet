@@ -6,6 +6,7 @@ import type {
   Outfit,
   PlayerState,
   Quest,
+  LastRunLook,
   Season,
   Terrain,
   WeatherState,
@@ -40,7 +41,7 @@ export type Change =
   | { t: 'player'; id: string; player: PlayerState | null }
   | { t: 'day'; day: number }
   | { t: 'toast'; to: string | null; text: string }
-  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal' | 'holmar' | 'holmeInvite'; id?: number; npc?: string; from?: string }
+  | { t: 'open'; to: string; ui: 'looks' | 'nameAnimal' | 'npc' | 'saga' | 'sagaClass' | 'run' | 'seed' | 'houses' | 'kennel' | 'petGear' | 'clothes' | 'journal' | 'holmar' | 'holmeInvite' | 'memorial' | 'sagaHall' | 'budkavle'; id?: number; npc?: string; from?: string }
   | { t: 'quests'; quests: Quest[] }
   | { t: 'fx'; x: number; y: number; kind: 'heart' | 'sparkle' | 'water' | 'chop' | 'poof' | 'coin' | 'hit' | 'arrow' | 'rocket' | 'boom' | 'splash' | 'lasso' | 'honk'; area?: string; from?: { x: number; y: number } }
   /** 2D game: someone said something. `old` marks history sent to a player who just came online. */
@@ -73,8 +74,9 @@ export type Change =
    * Runs (DESIGN.md section 2): the run as it is now (`run` null: none), the three cards being voted on (`offer` null: the vote is
    * over), and how a run ended for one player. `to` null is everyone.
    */
-  | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number } | null }
-  | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null }
+  | { t: 'run'; ev: 'invitation'; to: string | null; invitation: { id: string; starter: string; dungeon: DungeonId; level: RunLevel; eligible: string[]; ready: string[]; expires: number; /** Sent from the dungeon's root door: who walks up joins. */ door?: boolean } | null }
+  /** A run's state (several runs may be going on: each has its id); `run: null` with `id`: that run is over, without: none is going on. */
+  | { t: 'run'; ev: 'state'; to: string | null; run: RunSnap | null; id?: string }
   | { t: 'run'; ev: 'offer'; to: string | null; offer: RunOfferSnap | null }
   /** Gillet: the three dishes the arch offers for the next run (ids of `DISHES`); sent with the answer to `run state` and when a hero chooses. */
   | { t: 'run'; ev: 'gillet'; to: string | null; dishes: string[] }
@@ -139,6 +141,8 @@ export type ClientMsg =
   | { t: 'holme'; a: 'visit'; of?: string }
   | { t: 'holme'; a: 'invite'; to: string }
   | { t: 'holme'; a: 'gate' }
+  /** Budkavlen: walk over to a root door in the town (to answer the party gathering there). */
+  | { t: 'holme'; a: 'door'; dungeon: string }
   /** Röstprat: pick up (want voice) or hang up; make this device the room's speaker; move to a room of your own,
    * back to the automatic room, or into another player's room; a WebRTC signal to another speaker; speaking or not. */
   | { t: 'voice'; a: 'join' }
@@ -159,7 +163,8 @@ export type ClientMsg =
   | { t: 'run'; a: 'invite'; level: RunLevel; dungeon: DungeonId }
   | { t: 'run'; a: 'cancelInvite'; invitation: string }
   | { t: 'run'; a: 'ready'; invitation: string; ready: boolean }
-  | { t: 'run'; a: 'join' }
+  /** Join a run that is going on: `run` names it (several may be); left out, the first with room. */
+  | { t: 'run'; a: 'join'; run?: string }
   | { t: 'run'; a: 'pick'; card: number }
   | { t: 'run'; a: 'reroll' }
   | { t: 'run'; a: 'path'; id: string }
@@ -189,6 +194,8 @@ export type ClientMsg =
   | { t: 'dev'; a: 'looks'; set?: string; tier?: number; ways?: boolean; cls?: string }
   /** Development only (same switch): every dungeon before the last counts as cleared, so a check can use a later chapter's arch. */
   | { t: 'dev'; a: 'unlock' }
+  /** Development only (same switch): the next runs of a chapter use terrain option `id` (`surt-assjan`, `surt-kallnade`, `surt-gjuteriet`, ...; `off`: the kits' own), and every chapter but the last opens, as `unlock`. */
+  | { t: 'dev'; a: 'terrain'; id: string }
   /** Development only (same switch): record this time (ms) as the family's best through dungeon `id`, by me alone, for a check of the journal. */
   | { t: 'dev'; a: 'sagaBest'; id: string; ms: number }
   /** Development only (same switch): become hero level `n` (1..20), as if the experience had been won. */
@@ -246,4 +253,6 @@ export interface PlayerSummary {
   name: string;
   appearance: Appearance;
   outfit: Outfit;
+  /** How they looked going into their last run (class, clothes, gear): the picker draws this. None before a first run. */
+  preview?: LastRunLook;
 }
