@@ -298,7 +298,7 @@ const DOOR_GLOW: [number, number, number][] = ['#9cff8a', '#8ad8ff', '#ff8a3a', 
  * Meeting by place (DESIGN.md 7.5): a root door glows brighter for every hero gathered at it, with one light over the door
  * for each, and a beam of light rises from the door that a party is being called to. Additive, over the lit scene.
  */
-export function drawRootDoors(sc: Scene, called: DungeonId | undefined): void {
+export function drawRootDoors(sc: Scene, called: DungeonId | undefined, night = 0): void {
   const w = sc.world;
   if (!hasVoid.get(w.terrain)) return;
   const count: Partial<Record<DungeonId, number>> = {};
@@ -312,7 +312,8 @@ export function drawRootDoors(sc: Scene, called: DungeonId | undefined): void {
   DUNGEON_IDS.forEach((id, i) => {
     const n = count[id] ?? 0;
     const beam = called === id;
-    if (!n && !beam) return;
+    // at night every door glows softly with its world's light
+    if (!n && !beam && night < 0.05) return;
     const s = rootDoorSpot(w, id);
     if (!s) return;
     const x = s.x * TILE;
@@ -320,9 +321,10 @@ export function drawRootDoors(sc: Scene, called: DungeonId | undefined): void {
     if (x < sc.vx - 64 || x > sc.vx + sc.vw + 64 || doorY < sc.vy - 96 || doorY > sc.vy + sc.vh + 64) return;
     const [r, g, b] = DOOR_GLOW[i]!;
     const pulse = 0.8 + 0.2 * Math.sin(t * 2.4 + i);
-    // the doorway fills with its world's light
-    drawSprite(glow, x, doorY, 34, 44, 0, rgba(r, g, b, Math.min(0.9, 0.35 + 0.15 * n) * pulse), 1);
-    drawSprite(glow, x, s.y * TILE - 2, 40, 18, 0, rgba(r, g, b, 0.35 * pulse), 1);
+    // the doorway fills with its world's light (faint at night when nobody is there)
+    const strength = n || beam ? Math.min(0.9, 0.35 + 0.15 * n) : 0.22 * night;
+    drawSprite(glow, x, doorY, 34, 44, 0, rgba(r, g, b, strength * pulse), 1);
+    drawSprite(glow, x, s.y * TILE - 2, 40, 18, 0, rgba(r, g, b, (n || beam ? 0.35 : 0.2 * night) * pulse), 1);
     // one light over the door for each hero gathered there
     for (let k = 0; k < n; k++) {
       const px = x + (k - (n - 1) / 2) * 6;
@@ -337,4 +339,75 @@ export function drawRootDoors(sc: Scene, called: DungeonId | undefined): void {
       drawSprite(glow, x, doorY - 50, 8, 120, 0, rgba(1, 1, 1, 0.35 * up), 1);
     }
   });
+}
+
+/** Golden leaves, light orbs and blossoms on Asken: what each stage of the sagaträd (`treeStage`) adds. */
+const ASKEN_ORBS = 18;
+/** A whole-number hash for Asken's sparkles (cellHash is 0..1). */
+const ih = (i: number, j: number, salt: number): number => Math.floor(cellHash(i, j, salt) * 0x7fffffff);
+/**
+ * Asken grows with the whole server (DESIGN.md 7.5): as everyone plants sagafrön its stage rises, and the trunk shows it.
+ * Stage 1: golden leaves drift down over the square. 2: light orbs float about the trunk. 3: blossoms of light open on the
+ * bark. 4: the runes of the trunk glow and a crown light falls from above. Additive, over the lit scene; brighter at night.
+ */
+export function drawAskenGrowth(sc: Scene, stage: number, night: number): void {
+  const w = sc.world;
+  if (!hasVoid.get(w.terrain) || stage <= 0) return;
+  const trunk = Object.values(w.objects).find((o) => o.kind === 'ask_trunk');
+  if (!trunk) return;
+  const x0 = trunk.x * TILE;
+  const y0 = trunk.y * TILE;
+  const cx = x0 + 176;
+  if (cx + 260 < sc.vx || cx - 260 > sc.vx + sc.vw || y0 > sc.vy + sc.vh || y0 + 420 < sc.vy) return;
+  const glow = sc.art.glow;
+  const white = sc.art.white;
+  const t = sc.t;
+  const bright = 0.6 + 0.4 * night;
+  // 1: golden leaves falling from the crown, over the trunk and out onto the square
+  const leaves = 10 + stage * 6;
+  for (let i = 0; i < leaves; i++) {
+    const h = ih(i, 7, 811);
+    const fall = 14 + (h % 9);
+    const k = ((t * fall + (h % 400)) % 400) / 400;
+    const lx = cx + (((h >> 4) % 360) - 180) * (0.6 + k * 0.5) + Math.sin(t * 1.3 + i) * 10;
+    const ly = y0 - 20 + k * 420;
+    const a = Math.min(1, k * 6, (1 - k) * 4) * 0.9;
+    drawSprite(white, lx, ly, 3, 2, Math.sin(t * 2 + i), rgba(1, 0.85, 0.3, a));
+    drawSprite(glow, lx, ly, 10, 10, 0, rgba(1, 0.8, 0.3, a * 0.5 * bright), 1);
+  }
+  // 2: light orbs drifting slowly about the trunk
+  if (stage >= 2) {
+    const orbs = Math.min(ASKEN_ORBS, 6 + (stage - 2) * 6);
+    for (let i = 0; i < orbs; i++) {
+      const h = ih(i, 3, 977);
+      const ox = cx + (((h >> 3) % 300) - 150) + Math.sin(t * 0.4 + i * 1.7) * 14;
+      const oy = y0 + 40 + ((h >> 9) % 170) + Math.cos(t * 0.5 + i) * 10;
+      const tw = 0.65 + 0.35 * Math.sin(t * 1.6 + i * 2.1);
+      drawSprite(glow, ox, oy, 26, 26, 0, rgba(0.75, 1, 0.8, 0.55 * tw * bright), 1);
+      drawSprite(glow, ox, oy, 7, 7, 0, rgba(1, 1, 0.9, tw), 1);
+    }
+  }
+  // 3: blossoms of light open on the bark
+  if (stage >= 3) {
+    for (let i = 0; i < 14; i++) {
+      const h = ih(i, 11, 433);
+      const bx = cx + (((h >> 2) % 200) - 100);
+      const by = y0 + 30 + ((h >> 8) % 150);
+      const open = 0.5 + 0.5 * Math.sin(t * 0.7 + i * 0.9);
+      const [r, g, b] = i % 3 === 0 ? [1, 0.75, 0.9] : i % 3 === 1 ? [1, 0.95, 0.75] : [0.85, 0.8, 1];
+      drawSprite(glow, bx, by, 16 + 8 * open, 16 + 8 * open, 0, rgba(r, g, b, 0.7 * bright), 1);
+      drawSprite(white, bx - 1, by, 1, 3, 0, rgba(1, 1, 1, 0.8 + 0.2 * open));
+      drawSprite(white, bx, by - 1, 3, 1, 0, rgba(1, 1, 1, 0.8 + 0.2 * open));
+    }
+  }
+  // 4: the Världsträd: a crown light falling from above and the trunk's furrows aglow
+  if (stage >= 4) {
+    const pulse = 0.7 + 0.3 * Math.sin(t * 0.8);
+    drawSprite(glow, cx, y0 + 40, 300, 220, 0, rgba(1, 0.9, 0.55, 0.16 * pulse * bright), 1);
+    for (let i = 0; i < 7; i++) {
+      const fx = cx + (i - 3) * 26 + Math.sin(i * 1.3) * 6;
+      const run = ((t * 30 + i * 37) % 200) / 200;
+      drawSprite(glow, fx, y0 + 20 + run * 190, 6, 24, 0, rgba(1, 0.85, 0.4, 0.5 * Math.sin(run * Math.PI) * bright), 1);
+    }
+  }
 }
