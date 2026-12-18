@@ -151,6 +151,17 @@ export class Cast {
       }
       this.sheetsOfId.set(id, mine);
     }
+    // the bridge paintings (index `crossings`), cut like a prop about three tiles tall: `crossing:<look>`
+    for (const [key, f] of Object.entries((castIndex as { crossings?: Record<string, CastFrame & { sheet: string }> }).crossings ?? {})) {
+      let list = this.bySheet.get(f.sheet);
+      if (!list) this.bySheet.set(f.sheet, (list = []));
+      list.push({ key: `crossing:${key}:down:0`, f, s: (PX * 3 * TILE) / f.h });
+      this.sheetsOfId.set(`crossing:${key}`, new Set([f.sheet]));
+    }
+  }
+  /** A bridge painting (plank, stone, iron, ice, rope), once its sheet is cut. */
+  crossing(key: string): Sprite | undefined {
+    return this.sprites.get(`crossing:${key}:down:0`);
   }
 
   /** Decode one sheet and cut it into pivot-centred frames (a frame's bottom centre is its ground contact), into `pictures`. */

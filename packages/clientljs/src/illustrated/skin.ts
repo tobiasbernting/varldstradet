@@ -28,6 +28,8 @@ import { resolveCrypt } from '../../../art-illustrated/resolve.ts';
 
 type Name = keyof typeof frames;
 type Spec = [Name, number];
+/** Which bridge painting (index `crossings`) each deck look of the terrain engine uses. */
+const CROSSING: Record<string, string> = { wood: 'plank', stone: 'stone', iron: 'iron', bone: 'rope', rainbow: 'ice' };
 const props: Record<string, Spec> = {
   ask_trunk: ['ash', 296],
   fardport: ['portal', 58],
@@ -238,6 +240,8 @@ export class IllustratedSkin {
     want.add('saga_wall');
     for (const o of Object.values(world.objects)) want.add(o.kind);
     this.want = [...want].filter((id) => this.cast.has(id));
+    // a stop with bridges wants their paintings
+    for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
     this.wantMissing = !this.cast.ready(this.want);
     this.tiles.clear();
@@ -345,6 +349,7 @@ export class IllustratedSkin {
     const width = mapW(world);
     const pick = (id: string, list: number[] | undefined, x: number, y: number, salt: number) =>
       list?.length ? this.cast.still(id, list[hashInts(x, y, salt) % list.length]!) : undefined;
+    const bridges = new Map((world.saga?.bridges ?? []).map((b) => [b.y * width + b.x, b]));
     const walk = (i: number) => {
       const t = world.terrain[i];
       return t !== undefined && t !== 'void' && t !== 'chasm' && t !== 'water' && t !== 'lava';
@@ -358,12 +363,60 @@ export class IllustratedSkin {
       else if (t === 'void' || t === 'chasm') s = pick('saga_wall', kit.tiles.void, x, y, 93);
       else if (t === 'water' || t === 'bog') s = pick('saga_wall', kit.tiles.water, x, y, 94);
       else if (t === 'lava') s = pick('saga_wall', kit.tiles.lava, x, y, 95);
+      else if (t === 'bridge') {
+        // under a bridge: the hazard it crosses (the deck is a painting laid over it, below)
+        const over = bridges.get(i)?.over;
+        s = pick('saga_wall', over === 'lava' ? kit.tiles.lava : over === 'water' ? kit.tiles.water : kit.tiles.void, x, y, 98);
+      }
       else if (this.cast.kindOf(t) === 'tile') {
         const n = this.cast.count(t);
         if (n) s = this.cast.still(t, hashInts(x, y, 96) % n);
       }
       if (s) this.tiles.set(i, s);
     });
+    // where the floor meets a hazard: the kit's edge painting (floor above, the hazard's shore below), laid across the border,
+    // turned to face the hazard (the hazard cell keeps its own tile; this only softens the line between them)
+    const height = mapH(world);
+    const edgeOf = (t: string | undefined) => (t === 'void' || t === 'chasm' ? 'chasmEdge' : t === 'water' || t === 'bog' ? 'riverEdge' : t === 'lava' ? 'lavaEdge' : t === 'ice' ? 'iceEdge' : undefined);
+    world.terrain.forEach((t, i) => {
+      if (t !== kit.floor) return;
+      const x = i % width,
+        y = Math.floor(i / width);
+      for (const [dx, dy, angle] of [[0, 1, 0], [1, 0, -Math.PI / 2], [0, -1, Math.PI], [-1, 0, Math.PI / 2]] as const) {
+        const nx = x + dx,
+          ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height || bridges.has(ny * width + nx)) continue;
+        const role = edgeOf(world.terrain[ny * width + nx]);
+        const e = role && pick(kit.floor, kit.tiles[role], x, y, 99);
+        if (!e) continue;
+        const sz = resized(e, TILE, TILE);
+        this.decorations.push({ s: sz, x: (x + 0.5 + dx / 2) * TILE, y: (y + 0.5 + dy / 2) * TILE + TILE / 2, ...(angle ? { angle } : {}) });
+      }
+    });
+    // each bridge: its painting stretched over the deck, along the way across
+    const seen = new Set<number>();
+    for (const [i0, b0] of bridges) {
+      if (seen.has(i0)) continue;
+      const deck: number[] = [];
+      for (const stack = [i0]; stack.length; ) {
+        const i = stack.pop()!;
+        if (seen.has(i) || !bridges.has(i)) continue;
+        seen.add(i);
+        deck.push(i);
+        stack.push(i - 1, i + 1, i - width, i + width);
+      }
+      const art = this.cast.crossing(CROSSING[b0.look] ?? 'plank');
+      if (!art) continue;
+      const xs = deck.map((i) => i % width),
+        ys = deck.map((i) => Math.floor(i / width));
+      const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
+      const along = (b0.axis === 'h' ? x1 - x0 : y1 - y0) * TILE + 6;
+      const across = (b0.axis === 'h' ? y1 - y0 : x1 - x0) * TILE * 1.3;
+      const sz = resized(art, across, along);
+      const cx = ((x0 + x1) / 2) * TILE,
+        cy = ((y0 + y1) / 2) * TILE;
+      this.decorations.push({ s: sz, x: cx, y: cy + sz.h / 2, ...(b0.axis === 'v' ? { angle: Math.PI / 2 } : {}) });
+    }
     // a wall with open floor in front of it shows its face; the rest of the wall shows its top
     for (const o of Object.values(world.objects)) {
       if (o.kind !== 'saga_wall') continue;
