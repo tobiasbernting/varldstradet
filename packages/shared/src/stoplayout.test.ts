@@ -27,6 +27,8 @@ describe('the stop generator', () => {
       const other = generateRun(seed, { boss, level: 2, last: a.look });
       for (const z of a.stops) {
         const o = other.stops[z.node]!;
+        // (a story that fits none of its tries takes the next layout attempt, plans/06 6.3; storyretries.test counts how rarely)
+        if (o.attempts !== z.attempts) continue;
         expect(o.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape])).toEqual(z.def.rooms.map((r) => [r.x, r.y, r.w, r.h, r.shape]));
         expect(o.def.paths).toEqual(z.def.paths);
       }

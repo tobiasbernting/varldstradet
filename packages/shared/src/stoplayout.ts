@@ -271,7 +271,7 @@ export function hallSize(own: { w: number; h: number }, shape: RoomShape, boss: 
 
 /** A room of an outline other than a rectangle grows until its floor is the floor its rectangle would have had (`extra` more where the landmark stands). */
 function growForFloor(w: number, h: number, shape: RoomShape, seed: number, extra: number): { w: number; h: number } {
-  if (shape === 'rect') return { w, h };
+  if (shape === 'rect' && !extra) return { w, h };
   const target = w * h + extra;
   let nw = w;
   let nh = h;
@@ -281,6 +281,14 @@ function growForFloor(w: number, h: number, shape: RoomShape, seed: number, extr
   }
   return { w: nw, h: nh };
 }
+
+/**
+ * The floor a room gets on top of its size: the landmark's, and room for every pack past the second (a story stands three packs round a
+ * fire, at three doorways or among wreckage only in a room that has the floor for them). The packs' share shrinks with `tight`, as the
+ * room does, so a plan that is tight on the map still fits on a later attempt.
+ */
+const extraFloor = (main: boolean, packs: number, tight: number): number => (main ? LANDMARK * LANDMARK + 8 : 0) + Math.round(Math.max(0, packs - 2) * EXTRA_PACK_FLOOR * (1 - tight));
+const EXTRA_PACK_FLOOR = 30;
 
 /** The base size of a room of `role` as a fraction `tight` towards its least, then grown for its outline. */
 function roomSize(role: Exclude<RoomRole, 'hall'>, shape: RoomShape, seed: number, extra: number, tw: number, th: number, rnd: () => number): { w: number; h: number } {
@@ -516,7 +524,16 @@ function storyRoomOf(rooms: LayoutRoom[], ri: number, specs: RoomSpec[], links: 
     touching.sort((p, q) => p.y - q.y || p.x - q.x);
     if (touching.length) mouths.push(touching[Math.floor(touching.length / 2)]!);
   });
+  // (the validator's mouths are every corridor tile that touches the room: nothing within two tiles of any of them)
   const keepClear: Pt[] = [];
+  links.forEach(([a, b], li) => {
+    if (a !== ri && b !== ri) return;
+    for (const k of c.corridorTiles[li]!) {
+      const x = k % MAP_W;
+      const y = Math.floor(k / MAP_W);
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inMap(x + dx!, y + dy!) && c.roomOf[idx(x + dx!, y + dy!)] === ri)) keepClear.push({ x, y });
+    }
+  });
   if (ri === 0) keepClear.push(roomCentre(r));
   if (specs[ri]!.role === 'rest') keepClear.push(roomCentre(r));
   if (ri === endRoom && runes) for (const k of [1, 2, 3]) keepClear.push(...runeSlots(r, k));
@@ -653,7 +670,7 @@ function attempt(inp: LayoutInput, specs: RoomSpec[], rnd: () => number, attempt
     } else {
       const tw = base > 0 ? (majorIsW ? tight : Math.min(tight, attemptNo / 6)) : tight;
       const th = base > 0 ? (majorIsW ? Math.min(tight, attemptNo / 6) : tight) : tight;
-      ({ w, h } = roomSize(s.role, shape, shapeSeed, i === main ? LANDMARK * LANDMARK + 8 : 0, tw, th, rnd));
+      ({ w, h } = roomSize(s.role, shape, shapeSeed, extraFloor(i === main, inp.packs[i]?.length ?? 0, Math.max(tw, th)), tw, th, rnd));
     }
     return { x: 0, y: 0, w, h, kind: s.kind, ...(s.pack ? { pack: s.pack } : {}), ...(s.noPacks ? { noPacks: true as const } : {}), ...(s.gated ? { gated: true as const } : {}), ...(shape !== 'rect' ? { shape, shapeSeed } : {}) } as LayoutRoom;
   });
