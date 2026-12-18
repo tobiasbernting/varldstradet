@@ -9,6 +9,9 @@ import { farmOf } from './sim.ts';
 import { STORY_NAMES } from './sv.ts';
 import { storyPropArt, storySpecs } from './storyspecs.ts';
 
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
+
 vi.setConfig({ testTimeout: 15_000 });
 beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
 

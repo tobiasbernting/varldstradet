@@ -1,7 +1,11 @@
 // The fight rules (DESIGN.md sections 4.1 and 5): the auto-attack, pips and the spender with each class's bonus and combo, the
 // shared pause and the reactions outside it, marks as a fraction of max health, the special pack monsters (Besvärjare, Skytt,
 // Sköldbärare), the Öppning, the Hirdmannen's healing pace, the masher bot, and what the snapshot tells the clients.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { freshRun } from './test-runcache.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 import {
   AUTO_MS,
   CLASSES,
@@ -809,7 +813,7 @@ describe('special pack monsters', () => {
       for (const level of [0, 1, 2, 3, 4] as RunLevel[]) {
         const plan = generateRun(seed, { boss: 'draug', level });
         // the same seed: the same roles
-        expect(JSON.stringify(generateRun(seed, { boss: 'draug', level }).stops.map((s) => s.def.rooms.map((r) => r.roles)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.roles))));
+        expect(JSON.stringify(freshRun(seed, { boss: 'draug', level }).stops.map((s) => s.def.rooms.map((r) => r.roles)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.roles))));
         for (const stop of plan.stops) {
           const packs = stop.def.rooms.flatMap((r) => (r.packs ?? []).map((members, i) => ({ members, roles: (r.roles?.[i] ?? []).filter((x): x is MobRole => !!x), row: r.roles?.[i] })));
           for (const pk of packs) {

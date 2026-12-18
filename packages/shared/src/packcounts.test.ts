@@ -1,4 +1,5 @@
-// Pins the number of packs (and of monsters in each) of every stop of seeds 1-200 in all nine run dungeons, at run levels 0, 1 and 2
+// Pins the number of packs (and of monsters in each) of every stop of seeds 1-200 in all nine run dungeons, at run levels 0, 1 and 2 (level 1
+// alone on a pull request)
 // (plans/06-dungeon-layouts.md, PR 2). `planStop`'s main stream draws the pack counts, so when PR 3 takes the template pick out of it,
 // the throwaway draw (`drawLegacyTemplate`, runmap.ts) must stay or every existing seed's packs shift and this test fails.
 // The hashes were captured BEFORE the streams and look fields were added. To print fresh ones:
@@ -7,8 +8,10 @@ import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, generateRun, type DungeonId, type RunLevel } from './index.ts';
 import { baseKit } from './kits.ts';
+import { FULL_SWEEP } from './test-sweep.ts';
 
-const LEVELS: RunLevel[] = [0, 1, 2];
+// all three levels nightly, level 1 alone on a pull request (see test-sweep.ts)
+const LEVELS: RunLevel[] = FULL_SWEEP ? [0, 1, 2] : [1];
 const SEEDS = 200;
 
 /** Per stop: the packs of each room as the number of monsters in each pack. */

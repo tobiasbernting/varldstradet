@@ -1,7 +1,7 @@
 // Six rules from Valheim (DESIGN.md 5.9): Stjärnmonster, Bosskrafter and the horn, Gillet, Svagheter, Perfekt block and Nära ögat,
 // and the Händelse Skogen rör sig.
 import { baseKit } from './kits.ts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   AMBUSH,
   AMBUSH_EVENT,
@@ -57,6 +57,10 @@ import {
 } from './index.ts';
 import { makeParty, step } from './runplay.ts';
 import { botStep, newMind, enterStop } from './index.ts';
+import { freshRun } from './test-runcache.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 
 const NEVER = Number.MAX_SAFE_INTEGER;
 
@@ -127,7 +131,7 @@ describe('F1 Stjärnmonster', () => {
       for (let seed = 1; seed <= 30; seed++) {
         // (on the base kit, quick with no terrain to draw: the stars come from the run's own streams)
         const plan = generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') });
-        expect(JSON.stringify(generateRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).stops.map((s) => s.def.rooms.map((r) => r.stars)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.stars))));
+        expect(JSON.stringify(freshRun(seed, { boss: 'draug', level, kit: baseKit('draug') }).stops.map((s) => s.def.rooms.map((r) => r.stars)))).toBe(JSON.stringify(plan.stops.map((s) => s.def.rooms.map((r) => r.stars))));
         for (const stop of plan.stops)
           for (const r of stop.def.rooms)
             (r.packs ?? []).forEach((members, pi) => {

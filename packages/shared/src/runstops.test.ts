@@ -1,7 +1,7 @@
 // Hacksilver, the Köpman, the Händelser, the Skatt and the Stark vakt (DESIGN.md 2.5 and 3.4): the purse, each kind of stop, every event's outcomes,
 // the prices, who may spend and the leftover that turns into sagafrön.
 import { baseKit } from './kits.ts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   EVENTS,
   EVENT_CHOICES,
@@ -42,6 +42,9 @@ import {
 } from './index.ts';
 import { makeParty, step, type Party } from './runplay.ts';
 import { GILLET } from './run.ts';
+
+// not a generator test: share one run plan per seed and options (test-runcache.ts)
+vi.mock('./runmap.ts', async (orig) => (await import('./test-runcache.ts')).withRunCache(await orig()));
 
 // (these tests pin a hero's exact numbers: nobody eats a dish here; fight3.test.ts has the dishes)
 GILLET.on = false;
