@@ -1,7 +1,7 @@
 // The painted cast in the live game: Astra's sheets and index (illustrated/cast/sheets) turned into atlas sprites, and the
 // game's clocks (walk, swing, hurt, fall) turned into the painting to show. Gameplay never reads this file; when an actor,
 // view or clip is missing the caller falls back to the older art.
-import { OBJECTS, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
+import { OBJECTS, sagaItem, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
 import { ANIMAL_SIZE } from '@art/animals.ts';
 import castIndex from '../../../../illustrated/cast/sheets/index.json' with { type: 'json' };
 import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
@@ -19,9 +19,41 @@ const HERO_H = 29;
 const NPC_H = 28;
 /** Tall props (the Ask trunk) are cut at most this tall in world units, to keep their atlas size sane. */
 const MAX_PROP_H = 240;
-/** Game height of an equipped hat and of a weapon in the hand. */
+/** Game height of an equipped hat. */
 const HAT_H = 11;
-const WEAPON_H = 17;
+/**
+ * How a weapon painting is held: its game length, the height of its grip (0 top, 1 bottom) and whether the painting points
+ * down (it is turned blade up, like the rest). The index's paintings have their pivot at the bottom edge, not at the grip,
+ * so the grip is found here: the middle of the first painted run of pixels at that height. An index entry with its own
+ * `grip: [x, y]` (crop pixels) wins.
+ */
+const HOLD: Record<string, { len: number; at: number }> = { sword: { len: 12, at: 0.86 }, axe: { len: 12, at: 0.86 }, hammer: { len: 17, at: 0.86 }, bow: { len: 14, at: 0.5 } };
+const HOLD_ITEM: Record<string, { len?: number; at?: number; down?: boolean }> = {
+  jarnsvard: { down: true, at: 0.84 },
+  gungner: { len: 18, at: 0.8 },
+  korallspjut: { len: 18 },
+  fafnerstand: { at: 0.8 },
+  fenristand: { len: 8, at: 0.45 },
+  garmklo: { len: 8, at: 0.45 },
+  heimdallshorn: { len: 8, at: 0.6 },
+  mjolner: { len: 11 },
+  gruvhacka: { len: 11 },
+};
+function holdOf(id: string) {
+  const base = HOLD[sagaItem(id)?.tool ?? ''] ?? HOLD.sword!;
+  return { len: base.len, at: base.at, down: false, ...HOLD_ITEM[id] };
+}
+/** The grip's x in a painted row: the middle of the first run of opaque pixels (a bow's grip, not its string). */
+function gripX(ctx: CanvasRenderingContext2D, w: number, y: number): number | undefined {
+  const row = ctx.getImageData(0, Math.round(y), w, 1).data;
+  let start = -1;
+  for (let x = 0; x < w; x++) {
+    const solid = row[x * 4 + 3]! > 128;
+    if (solid && start < 0) start = x;
+    if (!solid && start >= 0) return (start + x) / 2;
+  }
+  return start >= 0 ? (start + w) / 2 : undefined;
+}
 /** A root door's painted arch, in world units across. */
 const DOOR_W = 34;
 /** How long a fallen creature lies before it is gone (after its fall clip), in ms. */
@@ -120,15 +152,31 @@ export class Cast {
         await img.decode();
         images.set(f.sheet, img);
       }
-      const h = f.socket === 'head' ? HAT_H : WEAPON_H;
-      const s = (PX * h) / f.h;
+      const hand = f.socket !== 'head';
+      const hold = hand ? holdOf(id) : undefined;
+      const s = (PX * (hold ? hold.len : HAT_H)) / f.h;
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(f.w * s));
       c.height = Math.max(1, Math.round(f.h * s));
-      const ctx = c.getContext('2d')!;
+      const ctx = c.getContext('2d', { willReadFrequently: true })!;
       ctx.imageSmoothingQuality = 'high';
+      if (hold?.down) {
+        ctx.translate(0, c.height);
+        ctx.scale(1, -1);
+      }
       ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
-      this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: ((f.px - f.w / 2) * s) / PX, ay: ((f.py - f.h / 2) * s) / PX });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      // where it is held, in canvas pixels: a hat by its bottom middle (the pivot), a weapon by its grip
+      // (a hat sits a fifth of its height down over the head socket, the crown, so its brim meets the hair)
+      let gx = f.px * s;
+      let gy = f.py * s - (hand ? 0 : 0.2 * c.height);
+      const grip = (f as { grip?: [number, number] }).grip;
+      if (grip) [gx, gy] = [grip[0] * s, (hold?.down ? f.h - grip[1] : grip[1]) * s];
+      else if (hold) {
+        gy = hold.at * c.height;
+        gx = gripX(ctx, c.width, gy) ?? c.width / 2;
+      }
+      this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: (gx - c.width / 2) / PX, ay: (gy - c.height / 2) / PX });
     }
     const town = (castIndex as { town?: { doors?: Record<string, CastFrame & { sheet: string }>; growth?: (CastFrame & { sheet: string })[] } }).town ?? {};
     const cut = async (key: string, f: CastFrame & { sheet: string }, size: number) => {
