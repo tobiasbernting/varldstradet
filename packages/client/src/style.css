@@ -1288,3 +1288,21 @@ body.touch .round.pet-btn i {
   gap: 12px;
   margin-top: 12px;
 }
+
+/* Sagahallen (ui/menus.ts): one row per dungeon, its best time and who ran it */
+.hall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hall-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.hall-row.none span {
+  opacity: 0.5;
+}

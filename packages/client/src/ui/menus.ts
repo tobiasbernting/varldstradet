@@ -8,6 +8,9 @@ import {
   HELP,
   HOUSE_T,
   HOLME_T,
+  DUNGEONS,
+  DUNGEON_IDS,
+  TROPHY_LEVEL_NAMES,
   holmeKey,
   holmeTitle,
   houseTitle,
@@ -71,7 +74,10 @@ import {
   sagaQuestRows,
 } from './saga.ts';
 
-export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero';
+/** A boss's name, from its trophy's ("Trofé: Draugkungen"). */
+const bossName = (boss: string | null): string => (boss ? itemName(`trophy_${boss}`).replace(/^Trofé: /, '') : '');
+
+export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero' | 'memorial' | 'sagaHall';
 
 const SEARCH_KINDS: readonly MenuKind[] = ['inventory'];
 
@@ -96,6 +102,8 @@ export class Menus {
   private npcId: string | null = null;
   /** The hero a holme window is about: who invited you, or whom you tapped. */
   private heroId: string | null = null;
+  /** The boss a stone of Minnesstenarna is for. */
+  private bossId: string | null = null;
   private picked: SlotRef | null = null;
   private wardrobeTab: ClothingSlot = 'hat';
   /** Villager conversation in progress (null: the greeting and quests). */
@@ -130,6 +138,12 @@ export class Menus {
         this.open('npc');
       } else if (c.ui === 'houses') this.open('houses');
       else if (c.ui === 'holmar') this.open('holmar');
+      else if (c.ui === 'sagaHall') this.open('sagaHall');
+      else if (c.ui === 'memorial' && c.from) {
+        this.open('memorial');
+        this.bossId = c.from;
+        this.rerender();
+      }
       else if (c.ui === 'holmeInvite' && c.from) {
         this.open('holmeInvite');
         this.heroId = c.from;
@@ -219,6 +233,8 @@ export class Menus {
       holmar: `🌈 ${HOLME_T.pickTitle}`,
       holmeInvite: '🏝️',
       hero: `🏝️ ${holmeTitle(client.world?.players[this.heroId ?? '']?.name ?? '')}`,
+      memorial: `🪨 ${fmt(HOLME_T.memorialTitle, { boss: bossName(this.bossId) })}`,
+      sagaHall: `🏛️ ${HOLME_T.hallTitle}`,
       npc: this.npcId ? (NPCS[this.npcId]?.name ?? '') : '',
     }[this.kind];
     const closeBtn = h('button', { class: 'close' }, '✕');
@@ -242,6 +258,12 @@ export class Menus {
       case 'holmeInvite':
       case 'hero':
         this.renderHeroHolme(body);
+        break;
+      case 'memorial':
+        this.renderMemorial(body);
+        break;
+      case 'sagaHall':
+        this.renderSagaHall(body);
         break;
       case 'wardrobe':
         this.renderWardrobe(panel, body);
@@ -425,6 +447,49 @@ export class Menus {
     const actions = h('div', { class: 'actions' }, button(HOLME_T.invite, true, () => net.send({ t: 'holme', a: 'invite', to: p.id })));
     if (!there) actions.append(button(`${HOLME_T.visit}: ${holmeTitle(p.name)}`, false, visit));
     body.append(face, actions);
+  }
+
+  // ---- Minnesstenarna and Sagahallen (the town) ----
+
+  /** A boss's stone: everyone who has beaten it, best trophy first; a tap visits their holme (when its gate is open). */
+  private renderMemorial(body: HTMLElement): void {
+    const me = myPlayer()!;
+    const boss = this.bossId ?? '';
+    const name = bossName(boss);
+    const beat = Object.values(client.world?.players ?? {})
+      .filter((p) => !p.bot && p.trophies?.[boss] !== undefined)
+      .sort((a, b) => (b.trophies![boss] ?? 0) - (a.trophies![boss] ?? 0) || a.name.localeCompare(b.name, 'sv'));
+    if (!beat.length) {
+      body.append(h('p', { class: 'intro' }, fmt(HOLME_T.memorialNone, { boss: name })));
+      return;
+    }
+    body.append(h('p', { class: 'intro' }, fmt(HOLME_T.memorialIntro, { boss: name })));
+    const cards = h('div', { class: 'cards' });
+    for (const p of beat) {
+      const lv = TROPHY_LEVEL_NAMES[p.trophies![boss] ?? 0] ?? '';
+      const c = h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name), h('div', { class: 'sub' }, `🏆 ${lv}`));
+      if (p.id !== me.id && p.holmeGate !== 'invite')
+        onTap(c, () => {
+          net.send({ t: 'holme', a: 'visit', of: p.id });
+          this.close();
+        });
+      cards.append(c);
+    }
+    body.append(cards);
+  }
+
+  /** Sagahallen: the town's best time in every dungeon, and who ran it. */
+  private renderSagaHall(body: HTMLElement): void {
+    body.append(h('p', { class: 'intro' }, HOLME_T.hallIntro));
+    const list = h('div', { class: 'hall' });
+    const time = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
+    for (const id of DUNGEON_IDS) {
+      const best = client.world?.sagaBest?.[id];
+      list.append(
+        h('div', { class: `hall-row${best ? '' : ' none'}` }, h('b', null, DUNGEONS[id].name), h('span', null, best ? `⏱️ ${time(best.ms)} · ${best.names.join(', ')}` : '—')),
+      );
+    }
+    body.append(list);
   }
 
   // ---- the kennel: one free first pet ----

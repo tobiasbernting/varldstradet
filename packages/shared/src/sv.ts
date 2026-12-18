@@ -1448,6 +1448,11 @@ export const HOLME_T = {
   visit: 'Hälsa på',
   invite: 'Bjud hem',
   goHome: 'Hem',
+  memorialTitle: 'Minnessten: {boss}',
+  memorialIntro: 'Här står namnen på alla som har besegrat {boss}. Tryck på någon för att hälsa på.',
+  memorialNone: 'Ingen har besegrat {boss} än. Bli den första!',
+  hallTitle: 'Sagahallen',
+  hallIntro: 'Byns bästa tider, en för varje värld.',
   chestTitle: 'Klädkistan',
   hutTitle: 'Hundkojan',
 };
