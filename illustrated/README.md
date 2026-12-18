@@ -13,6 +13,8 @@ pnpm illustrated
 
 Open [the game](http://127.0.0.1:5180/) and create or select a character. The local launcher runs the regular game server with an in-memory world and the LittleJS client. Both listen only on loopback. A reload lets you pick the same character. Stopping the launcher clears the world. The launcher does not use Postgres or your saved characters.
 
+To run with Postgres and your saved characters instead, run `pnpm local`. It starts the database, creates `.env` from `.env.example` the first time, and runs the server and the client together. Open [the illustrated game](http://localhost:5173/?art=illustrated) or [pixel art](http://localhost:5173/?art=pixel).
+
 To compare the pictures, open [pixel mode](http://127.0.0.1:5180/?art=pixel) in the same browser and choose the same character. Close the other tab first. The [creator](screenshots/client-creator.jpg) shows both the shared illustrated starting hero and the saved portrait. Skin, hair and shirt choices customize the portrait. The world sprite changes with the class. The regular client also accepts `?art=illustrated`. Both modes use the server's actual world, route and combat state.
 
 ![Tinget with the original HUD](screenshots/client-town.jpg)
