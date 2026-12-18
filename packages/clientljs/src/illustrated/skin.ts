@@ -1,4 +1,4 @@
-import { mageFrame, type MageMotion } from './mage.ts';
+import { Cast, release, type Motion } from './cast.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
@@ -73,10 +73,13 @@ export class IllustratedSkin {
   readonly tiles = new Map<number, Sprite>();
   private pictures = new Map<string, Picture>();
   private birds = new Map<string, HTMLCanvasElement>();
+  /** Astra's painted cast: heroes, the starter, town people and creatures. */
+  private cast = new Cast();
   bird(pose: string) {
     return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
   }
   async preload() {
+    await this.cast.preload();
     const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme', 'sky']);
     await Promise.all(
       [...sheets].map(async (sheet) => {
@@ -108,7 +111,7 @@ export class IllustratedSkin {
       }),
     );
 
-    const hero = this.pictures.get('hird')!;
+    const hero = this.cast.portrait('hird') ?? this.pictures.get('hird')!;
     this.startingHero.width = hero.sw;
     this.startingHero.height = hero.sh;
     this.startingHero.getContext('2d')!.drawImage(hero.src, hero.sx, hero.sy, hero.sw, hero.sh, 0, 0, hero.sw, hero.sh);
@@ -148,6 +151,11 @@ export class IllustratedSkin {
     let i = 0;
     for (const key of this.pictures.keys()) this.sprites.set(key, packed[i++]!);
     this.pictures.clear();
+    const cast = this.cast.pictureList();
+    const castPacked = atlas.addMany([...cast.values()]);
+    let j = 0;
+    for (const key of cast.keys()) this.cast.adopt(key, castPacked[j++]!);
+    cast.clear();
     atlas.flush();
   }
   load(world: WorldState, area: string) {
@@ -265,12 +273,32 @@ export class IllustratedSkin {
     return { sprite, ox: (def.w * TILE - sprite.w) / 2, oy: def.h * TILE - sprite.h };
   }
   npc(id: string) {
+    if (this.cast.has(id)) {
+      const still = this.cast.npc(id, 'down', false, 0, 0, true);
+      if (still) return Array<Sprite>(9).fill(still);
+    }
     const key = people[id];
     return key ? this.frames(key, 28) : undefined;
   }
+  /** A town person's painting for this moment, when the cast has them. */
+  npcFrame(id: string, facing: PlayerState['facing'], moving: boolean, walk: number, t: number, calm: boolean) {
+    return this.cast.has(id) ? this.cast.npc(id, facing, moving, walk, t, calm) : undefined;
+  }
   animal(species: string) {
+    if (this.cast.has(species)) {
+      const still = this.cast.creature(species, false, 0, 0, true);
+      if (still) return Array<Sprite>(9).fill(still);
+    }
     const spec = animals[species];
     return spec ? this.frames(...spec) : undefined;
+  }
+  /** A creature's painting for this moment, when the cast has it. */
+  creatureFrame(species: string, moving: boolean, walk: number, t: number, calm: boolean) {
+    return this.cast.has(species) ? this.cast.creature(species, moving, walk, t, calm) : undefined;
+  }
+  /** A hero drawn whole from the cast on foot: their weapon and shield are in the painting. */
+  painted(p: PlayerState) {
+    return p.riding === undefined && this.cast.has(p.saga?.cls ?? 'hird');
   }
   private frames(name: Name, h: number, step?: Name) {
     const frames = Array<Sprite>(9).fill(resized(this.sprites.get(name)!, h));
@@ -281,16 +309,17 @@ export class IllustratedSkin {
     return resized(this.sprites.get('cursor')!, TILE);
   }
   frost() {
-    return { spear: this.sprites.get('iceSpear')!, rune: this.sprites.get('iceRune')!, burst: this.sprites.get('iceBurst')! };
+    return { spear: this.sprites.get('iceSpear')!, rune: this.sprites.get('iceRune')!, burst: this.sprites.get('iceBurst')!, release };
   }
-  hero(p: PlayerState, a: MageMotion, t: number, calm: boolean, down = false) {
+  hero(p: PlayerState, a: Motion, t: number, calm: boolean, down = false) {
     const { walk, swing } = a;
     const cls = p.saga?.cls;
     if (p.riding !== undefined) return;
-    // Keep the on-foot mage in the painted robe even with wardrobe cosmetics.
-    if (cls === 'magiker') {
-      const pose = mageFrame(p.facing, p.moving, a, t, calm);
-      return resized(this.sprites.get(pose.key)!, pose.height);
+    // On foot the painted cast takes priority over wardrobe cosmetics (mounts keep the original rider art).
+    const id = cls ?? 'hird';
+    if (this.cast.has(id)) {
+      const s = this.cast.hero(id, p, a, t, calm);
+      if (s) return s;
     }
     if (Object.values(p.outfit.looks ?? {}).some(Boolean)) return;
     const hat = p.outfit.hat;

@@ -728,7 +728,7 @@ export class View implements HudTarget {
         if (typeof c.by !== 'string' || c.area !== this.area || c.spell.startsWith('cast_') || c.spell.startsWith('land_') || c.spell === 'potion') break;
         const a = this.players.get(c.by);
         if (a) {
-          if (this.skin && world.players[c.by]?.saga?.cls === 'magiker') {
+          if (this.skin?.painted(world.players[c.by]!)) {
             a.aim = castFacing((c.tx ?? c.x) - c.x, (c.ty ?? c.y) - c.y);
           }
           a.swing = 0.26;
@@ -978,7 +978,7 @@ export class View implements HudTarget {
       }
       // (a hit-stop holds the picture for a blink: the swing, the step and the squash wait; where the hero stands never does)
       if (!this.sagaFx.held(id)) this.animateActor(actor, p.facing, p.moving, dt, id === me.id && (running || boost > 1) && p.riding === undefined);
-      if (this.skin && p.saga?.cls === 'magiker') {
+      if (this.skin?.painted(p)) {
         if (this.sagaFx.pose(id) === 'down') {
           actor.fallAt ??= this.t;
           actor.swing = 0;
@@ -1548,7 +1548,7 @@ export class View implements HudTarget {
         const hop = this.hopOf(a);
         const k = 1 - hop / 8;
         drawSprite(small, a.x, a.y + 2, (size.w / 12) * small.w * k, small.h * k, 0, alpha(0.5 * k));
-        const s = a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+        const s = this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm) ?? a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
         if (s) this.castShadow(s, a.x, a.y + 4 - hop, s.w, s.h, 0.75, s.h * 0.3, a.flip < 0 ? -1 : 1);
       }
     }
@@ -1618,13 +1618,14 @@ export class View implements HudTarget {
     for (const [id, a] of this.npcs) {
       if (!inView(a.x - 20, a.y - 40, 40, 50)) continue;
       const snap = client.snaps.npcs.get(id);
-      this.queueCharacterAt(a, snap?.facing ?? 'down', snap?.moving ?? false, 0, false);
+      const painted = this.skin?.npcFrame(id, snap?.facing ?? 'down', snap?.moving ?? false, a.walk, t, prefs().calm);
+      this.queueCharacterAt(a, snap?.facing ?? 'down', snap?.moving ?? false, 0, false, painted);
     }
     for (const [id, a] of this.animals) {
       const an = world.animals[id];
       if (!an || !inView(a.x - 30, a.y - 64, 60, 74)) continue;
       const rider = isMount(an) ? Object.values(world.players).some((p) => p.riding === id) : false;
-      const s = a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
+      const s = (!an.wear && this.skin?.creatureFrame(an.species, a.wasMoving, a.walk, t, prefs().calm)) || a.frames[a.wasMoving ? Math.floor(a.walk * 5) % 2 : 0];
       if (!s) continue;
       const hop = rider ? 0 : this.hopOf(a);
       // Stjärnmonster: one star is 15 % bigger, two stars 30 %
@@ -1766,7 +1767,7 @@ export class View implements HudTarget {
       // fallen in a dungeon: lying on the ground, grey, until a healer (or the rest stone) gets them up
       const fallen = this.skin?.hero(p, a, this.t, prefs().calm, true);
       if (fallen) {
-        const kneeling = p.saga?.cls === 'magiker';
+        const kneeling = !!this.skin?.painted(p);
         this.queue.push(a.y + 2, fallen, a.x, a.y + 4 - (kneeling ? fallen.h : fallen.w) / 2, fallen.w * (kneeling && p.facing === 'left' ? -1 : 1), fallen.h, kneeling ? 0 : Math.PI / 2, rgba(0.62, 0.62, 0.72, 1));
         return;
       }
@@ -2020,8 +2021,8 @@ export class View implements HudTarget {
     const bob = p.moving ? Math.round(Math.sin(this.t * 11)) : 0;
     // Wardrobe offhands are already part of the character sprite.
     const offhand = p.saga?.gear?.offhand;
-    const drawnShield = illustrated && offhand ? this.skin?.shield(offhand) : undefined;
-    const mage = illustrated && p.saga?.cls === 'magiker';
+    const mage = illustrated && !!this.skin?.painted(p);
+    const drawnShield = illustrated && offhand && !mage ? this.skin?.shield(offhand) : undefined;
     const shield = offhand && !p.outfit.looks?.offhand ? (drawnShield ?? (mage ? undefined : this.art.icons[offhand])) : undefined;
     if (shield && !(drawnShield && p.saga?.cls === 'vaktare' && f !== 'up')) {
       const behind = f === 'up' || f === 'left';
@@ -2033,9 +2034,9 @@ export class View implements HudTarget {
     const weapon = lookCode ? null : this.weaponOf(p);
     const item = weapon ?? shownHeld(p);
     const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
-    if (illustrated && weapon && this.skin?.weapon(this.queue, weapon, p, a.x, a.y + 4 + bob, a.y + 4, swing)) return;
-    // Never mix an inventory thumbnail or pixel wardrobe layer into the mage animation.
+    // A painted hero holds their weapon in the painting: never mix in a thumbnail, a pixel layer or a second weapon.
     if (mage) return;
+    if (illustrated && weapon && this.skin?.weapon(this.queue, weapon, p, a.x, a.y + 4 + bob, a.y + 4, swing)) return;
     const icon = lookCode ? lookSprite(lookCode) : item ? this.art.icons[item] : undefined;
     if (!icon) return;
     const looks = !!lookCode;
