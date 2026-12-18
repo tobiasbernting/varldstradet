@@ -1,10 +1,10 @@
 // The painted cast in the live game: Astra's sheets and index (illustrated/cast/sheets) turned into atlas sprites, and the
 // game's clocks (walk, swing, hurt, fall) turned into the painting to show. Gameplay never reads this file; when an actor,
 // view or clip is missing the caller falls back to the older art.
-import type { Facing, PlayerState } from '@varldstradet/shared';
+import { OBJECTS, TILE, type Facing, type PlayerState } from '@varldstradet/shared';
 import { ANIMAL_SIZE } from '@art/animals.ts';
 import castIndex from '../../../../illustrated/cast/sheets/index.json' with { type: 'json' };
-import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
+import { clipMs, HERO_ACTION_S, heroRelease, pick, stepAt, type CastActor, type CastFrame, type CastIndex, type CastView } from '../../../art-illustrated/cast.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
 import type { Picture, Sprite } from '../atlas.ts';
 
@@ -17,9 +17,13 @@ const PX = 4;
 /** Game height (world units) of a hero and a town person; creatures keep their sizes from the PoC or the pixel art. */
 const HERO_H = 29;
 const NPC_H = 28;
+/** Tall props (the Ask trunk) are cut at most this tall in world units, to keep their atlas size sane. */
+const MAX_PROP_H = 240;
 /** Game height of an equipped hat and of a weapon in the hand. */
 const HAT_H = 11;
 const WEAPON_H = 17;
+/** A root door's painted arch, in world units across. */
+const DOOR_W = 34;
 
 /** Seconds from the start of a hero's action to the release, from the paintings' timing (Magiker: 0.11). */
 export const release = heroRelease(index);
@@ -27,6 +31,14 @@ export const release = heroRelease(index);
 function standingHeight(id: string, kind: string): number {
   if (kind === 'hero') return HERO_H;
   if (kind === 'npc') return NPC_H;
+  // a ground tile is one cell; a prop is as wide as its footprint, as tall as its painting says
+  if (kind === 'tile') return TILE;
+  if (kind === 'prop') {
+    const a = index.cast[id] as CastActor & { footprint?: [number, number] };
+    const f = a.views.down?.frames[0];
+    const across = (OBJECTS[id]?.w ?? a.footprint?.[0] ?? 1) * TILE;
+    return f ? Math.min(MAX_PROP_H, (across * f.h) / f.w) : TILE;
+  }
   const known = animals[id]?.[1];
   if (known) return known;
   const size = ANIMAL_SIZE[id];
@@ -52,6 +64,8 @@ export class Cast {
   /** Equipped weapons and hats: the sprite and where its grip sits from the sprite's centre (world units). */
   private gearArt = new Map<string, { s: Sprite; ax: number; ay: number }>();
   private gearPictures = new Map<string, { pic: Picture; ax: number; ay: number }>();
+  private townPictures = new Map<string, Picture>();
+  private townSprites = new Map<string, Sprite>();
 
   has(id: string): boolean {
     return !!index.cast[id];
@@ -114,6 +128,28 @@ export class Cast {
       ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
       this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: ((f.px - f.w / 2) * s) / PX, ay: ((f.py - f.h / 2) * s) / PX });
     }
+    const town = (castIndex as { town?: { doors?: Record<string, CastFrame & { sheet: string }>; growth?: (CastFrame & { sheet: string })[] } }).town ?? {};
+    const cut = async (key: string, f: CastFrame & { sheet: string }, size: number) => {
+      let img = images.get(f.sheet);
+      if (!img) {
+        const url = urlOf(f.sheet);
+        if (!url) return;
+        img = new Image();
+        img.src = url;
+        await img.decode();
+        images.set(f.sheet, img);
+      }
+      const k = (PX * size) / Math.max(f.w, f.h);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(f.w * k));
+      c.height = Math.max(1, Math.round(f.h * k));
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
+      this.townPictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
+    };
+    for (const [id, f] of Object.entries(town.doors ?? {})) await cut(`door:${id}`, f, DOOR_W);
+    for (const [i, f] of (town.growth ?? []).entries()) await cut(`growth:${i}`, f, 12);
   }
 
   /** HUD pictures (spells, potion, runes) from the index's `icons`, as small image URLs keyed by spell or `runa_<id>`. */
@@ -146,15 +182,41 @@ export class Cast {
   /** After the atlas packs `pictures()`: keep the sprites, sized in world units. */
   pictureList(): Map<string, Picture> {
     for (const [id, g] of this.gearPictures) this.pictures.set(`gear:${id}`, g.pic);
+    for (const [key, pic] of this.townPictures) this.pictures.set(`town:${key}`, pic);
     return this.pictures;
   }
   adopt(key: string, s: Sprite): void {
     const sized = { ...s, w: s.w / PX, h: s.h / PX };
-    if (key.startsWith('gear:')) {
+    if (key.startsWith('town:')) this.townSprites.set(key.slice(5), sized);
+    else if (key.startsWith('gear:')) {
       const id = key.slice(5);
       const g = this.gearPictures.get(id)!;
       this.gearArt.set(id, { s: sized, ax: g.ax, ay: g.ay });
     } else this.sprites.set(key, sized);
+  }
+
+  /** What kind of art the index has for an id (hero, npc, creature, wild, combat, prop, tile …). */
+  kindOf(id: string): string | undefined {
+    return index.cast[id]?.kind;
+  }
+  /** How many paintings an id's front view has. */
+  count(id: string): number {
+    return index.cast[id]?.views.down?.frames.length ?? 0;
+  }
+  /** One painting of a prop or tile, by its index in the front view. */
+  still(id: string, i: number): Sprite | undefined {
+    return this.sprites.get(`${id}:down:${i}`);
+  }
+  /** A chapter's art: which tile paintings stand for its floor, boss floor, void, water and lava, wall face and cap. */
+  kit(id: string): { floor: string; bossFloor: string; tiles: Record<string, number[]> } | undefined {
+    return (castIndex as { kits?: Record<string, { floor: string; bossFloor: string; tiles: Record<string, number[]> }> }).kits?.[id];
+  }
+  /** Painted things for the town: the root doors (by dungeon) and Asken's growth (leaf, orb, blossom, rune). */
+  townPicture(kind: 'door' | 'growth', key: string | number): Picture | undefined {
+    return this.townPictures.get(`${kind}:${key}`);
+  }
+  townSprite(kind: 'door' | 'growth', key: string | number): Sprite | undefined {
+    return this.townSprites.get(`${kind}:${key}`);
   }
 
   hasGear(id: string): boolean {

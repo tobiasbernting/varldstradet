@@ -3,6 +3,8 @@ import { animals } from '../../../art-illustrated/creatures.ts';
 // Pictures for the normal LittleJS view. Server coordinates, input and HUD never depend on the skin.
 import {
   CLASSES,
+  DUNGEON_IDS,
+  rootDoorSpot,
   STARTER_WEAPON,
   hashInts,
   isHolmeKey,
@@ -184,6 +186,8 @@ export class IllustratedSkin {
           if (id !== undefined) this.objects.set(id, resized(s, p.h / 3, p.w / 3));
         } else this.decorations.push({ s: resized(s, p.h / 3, p.w / 3), x: p.x * TILE, y: p.y * TILE });
       }
+    } else if (world.saga?.id && this.cast.kit(world.saga.id)) {
+      this.loadKit(world, this.cast.kit(world.saga.id)!);
     } else if (area === 'farm' || isHolmeKey(area)) {
       const height = mapH(world);
       const sky = this.sprites.get('sky')!;
@@ -261,6 +265,61 @@ export class IllustratedSkin {
       });
     }
   }
+  /** A chapter's painted ground and walls (the crypt has its own resolver above). Anything unpainted stays pixel art. */
+  private loadKit(world: WorldState, kit: { floor: string; bossFloor: string; tiles: Record<string, number[]> }) {
+    const width = mapW(world);
+    const pick = (id: string, list: number[] | undefined, x: number, y: number, salt: number) =>
+      list?.length ? this.cast.still(id, list[hashInts(x, y, salt) % list.length]!) : undefined;
+    const walk = (i: number) => {
+      const t = world.terrain[i];
+      return t !== undefined && t !== 'void' && t !== 'chasm' && t !== 'water' && t !== 'lava';
+    };
+    world.terrain.forEach((t, i) => {
+      const x = i % width,
+        y = Math.floor(i / width);
+      let s: Sprite | undefined;
+      if (t === kit.floor) s = pick(kit.floor, kit.tiles.floor, x, y, 91);
+      else if (t === kit.bossFloor) s = pick(kit.bossFloor, kit.tiles.bossFloor, x, y, 92);
+      else if (t === 'void' || t === 'chasm') s = pick('saga_wall', kit.tiles.void, x, y, 93);
+      else if (t === 'water' || t === 'bog') s = pick('saga_wall', kit.tiles.water, x, y, 94);
+      else if (t === 'lava') s = pick('saga_wall', kit.tiles.lava, x, y, 95);
+      else if (this.cast.kindOf(t) === 'tile') {
+        const n = this.cast.count(t);
+        if (n) s = this.cast.still(t, hashInts(x, y, 96) % n);
+      }
+      if (s) this.tiles.set(i, s);
+    });
+    // a wall with open floor in front of it shows its face; the rest of the wall shows its top
+    for (const o of Object.values(world.objects)) {
+      if (o.kind !== 'saga_wall') continue;
+      const front = o.y + 1 < mapH(world) && walk((o.y + 1) * width + o.x) && !Object.values(world.objects).some((w) => w.kind === 'saga_wall' && w.x === o.x && w.y === o.y + 1);
+      const s = pick('saga_wall', front ? kit.tiles.face : kit.tiles.cap, o.x, o.y, 97);
+      if (s) this.objects.set(o.id, resized(s, (TILE * 1.1 * s.h) / s.w, TILE * 1.1));
+    }
+  }
+  /** Painted town things over the lit scene: the nine root doors on Asken's trunk and its growth, stage by stage. */
+  queueTown(q: DrawQueue, world: WorldState, t: number, calm: boolean) {
+    const trunk = Object.values(world.objects).find((o) => o.kind === 'ask_trunk');
+    if (!trunk) return;
+    const depth = (trunk.y + 15) * TILE + 0.5;
+    for (const id of DUNGEON_IDS) {
+      const spot = rootDoorSpot(world, id);
+      const s = this.cast.townSprite('door', id);
+      if (spot && s) q.push(depth, s, spot.x * TILE, (spot.y - 2.2) * TILE - 4, s.w, s.h);
+    }
+    const stage = Object.values(world.objects).find((o) => o.kind === 'yggdrasil')?.variant ?? 0;
+    const cx = trunk.x * TILE + 176, y0 = trunk.y * TILE;
+    for (let kind = 0; kind < Math.min(stage, 4); kind++) {
+      const s = this.cast.townSprite('growth', kind);
+      if (!s) continue;
+      for (let i = 0; i < 6; i++) {
+        const h = hashInts(i, kind, 515);
+        const x = cx + ((h % 300) - 150);
+        const y = y0 + 40 + ((h >> 9) % 160) + (calm ? 0 : Math.sin(t * 0.8 + i + kind) * 2);
+        q.push(depth + 0.1, s, x, y, s.w, s.h, calm ? 0 : Math.sin(t * 0.5 + i) * 0.15);
+      }
+    }
+  }
   decorate(visible: (x: number, y: number, w: number, h: number) => boolean) {
     for (const { s, x, y, angle } of this.decorations) {
       const w = angle ? s.h : s.w, h = angle ? s.w : s.h;
@@ -268,8 +327,17 @@ export class IllustratedSkin {
       if (visible(x - w / 2, cy - h / 2, w, h)) drawSprite(s, x, cy, s.w, s.h, angle);
     }
   }
-  object(o: WorldObject, area: string) {
+  object(o: WorldObject, area: string, winter = false) {
     let sprite = this.objects.get(o.id);
+    // a painted prop from the cast (its second painting, when there is one, is the winter look)
+    if (!sprite && this.cast.kindOf(o.kind) === 'prop') {
+      const n = this.cast.count(o.kind);
+      const still = this.cast.still(o.kind, winter && n >= 2 ? 1 : 0);
+      if (still) {
+        const across = objectDef(o.kind).w * TILE;
+        sprite = resized(still, (across * still.h) / still.w, across);
+      }
+    }
     const spec = props[o.kind];
     if (!sprite && spec && (area === 'farm' || isHolmeKey(area))) sprite = resized(this.sprites.get(spec[0])!, spec[1]);
     if (!sprite) return;
