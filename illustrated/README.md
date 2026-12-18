@@ -1,5 +1,7 @@
 # Illustrated Världsträdet in the original game client
 
+[Art plan and integration decisions for Claude](ART_PLAN.md)
+
 Use Node 24 and pnpm from the repository root.
 
 ```sh
