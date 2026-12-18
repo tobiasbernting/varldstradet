@@ -5,7 +5,7 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "art:crypt": "node packages/art-pipeline/crypt.mjs",
-    "illustrated": "pnpm --filter @varldstradet/clientljs exec vite --host 127.0.0.1 --port 5180 --strictPort",
+    "illustrated": "cd packages/server && node --import tsx ../clientljs/illustrated.mjs",
     "dev": "pnpm -r --parallel --stream run dev",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",

@@ -69,7 +69,20 @@ function computeZoom(): number {
 }
 const labels = h('div', { id: 'labels' });
 ui.append(labels);
-const view = new View(labels, gameEl);
+const mode = new URLSearchParams(location.search).get('art') ?? import.meta.env.MODE;
+async function loadSkin() {
+  if (mode !== 'illustrated') return;
+  try {
+    const { IllustratedSkin } = await import('./illustrated/skin.ts');
+    const skin = new IllustratedSkin();
+    await skin.preload();
+    return skin;
+  } catch (error) {
+    console.warn('Using default sprites because illustrated assets could not load', error);
+  }
+}
+const skin = await loadSkin();
+const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
 function applyZoom(): void {
   const zoom = computeZoom();
@@ -184,8 +197,8 @@ let startedAt = 0;
 let speedChecked = false;
 setShowSplashScreen(false);
 setSoundEnable(false); // the game's own synthesised sounds play through sound.ts
-setTilesPixelated(true);
-setCanvasPixelated(true);
+setTilesPixelated(!skin);
+setCanvasPixelated(!skin);
 setCanvasClearColor(rgb(0.165, 0.239, 0.122));
 // the HUD and menus are HTML: leave their clicks, wheel scrolling and touches alone, the view reads its own taps
 setInputPreventDefault(false);

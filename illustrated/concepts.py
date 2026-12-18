@@ -8,7 +8,7 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     page = browser.new_page(viewport={"width": 1600, "height": 1000})
-    page.goto("http://127.0.0.1:5180/illustrated.html")
+    page.goto("http://127.0.0.1:5180/art-study.html")
     page.wait_for_selector("#bar button")
     page.evaluate("""async () => {
       const {Painter} = await import('/src/illustrated/paint.ts')

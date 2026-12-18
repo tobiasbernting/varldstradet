@@ -1,3 +1,4 @@
+import type { IllustratedSkin } from './illustrated/skin.ts';
 // The world view: the 2D game's scene (GameScene) redrawn with LittleJS. Same rules, prediction and interpolation,
 // but drawn at screen resolution so things can lean, squash and turn smoothly, and lit by LittleJS's light system:
 // the sun's shadows turn through the day, and at night lamps, torches, windows and everyone's lantern push back the
@@ -301,6 +302,7 @@ export class View implements HudTarget {
   constructor(
     private labels: HTMLElement,
     gameEl: HTMLElement,
+    private skin?: IllustratedSkin,
   ) {
     bus.on('change', (c) => this.onChange(c));
     bus.on('fx', (c) => {
@@ -347,6 +349,7 @@ export class View implements HudTarget {
   /** Called once the engine is up. */
   init(): void {
     this.art = loadSprites();
+    this.skin?.init();
     this.extras = loadExtras();
     new LightPainter(() => this.paintLight());
     this.fx = new Effects(this.art);
@@ -392,7 +395,8 @@ export class View implements HudTarget {
     // the real calendar's seasons turn the trees only where there are seasons
     this.year = TIMELESS.has(world.biome ?? '') ? 'summer' : yearSeason(client.season);
     if (on('indoors')) this.fade = 1;
-    this.ground = new Ground(world, this.area === 'dungeon' ? 'dungeon' : this.cave ? 'cave' : 'out', this.art.terrain);
+    this.skin?.load(world, this.area);
+    this.ground = new Ground(world, this.area === 'dungeon' ? 'dungeon' : this.cave ? 'cave' : 'out', this.art.terrain, this.skin?.tiles);
     this.ground.snowy = this.snowGround;
     this.ground.rebuild();
     for (const o of Object.values(world.objects)) this.putObject(o, false);
@@ -403,7 +407,7 @@ export class View implements HudTarget {
       const snap = client.snaps.npcs.get(npc.id);
       const x = snap?.x ?? npc.x * TILE + TILE / 2;
       const y = snap?.y ?? npc.y * TILE + TILE / 2;
-      const frames = characterSprites(npc.appearance, npc.outfit);
+      const frames = this.skin?.npc(npc.id) ?? characterSprites(npc.appearance, npc.outfit);
       this.npcs.set(npc.id, this.newActor('npc', frames, npc.id, x, y, this.makeLabel(npc.name, 'npc')));
     }
     this.roofsDirty = true;
@@ -510,9 +514,10 @@ export class View implements HudTarget {
     // trees through the year: autumn colours, snow on the branches, blossom
     const look = treeLook(o.kind, o.x, o.y, this.year, this.snowGround, this.extras);
     const frames = look?.frames ?? art.frames;
-    const sprite = frames[variant] ?? frames[0]!;
-    const x = o.x * TILE + art.ox;
-    const y = o.y * TILE + art.oy;
+    const illustration = this.skin?.object(o, this.area);
+    const sprite = illustration?.sprite ?? frames[variant] ?? frames[0]!;
+    const x = o.x * TILE + (illustration?.ox ?? art.ox);
+    const y = o.y * TILE + (illustration?.oy ?? art.oy);
     const tall = sprite.h >= 14 && !def.flat && !FLAT_LOOKING.has(o.kind);
     // a lamp, a torch, a lit house: keep its light when only its picture changes
     let lamp = old?.lamp;
@@ -529,7 +534,7 @@ export class View implements HudTarget {
     const chimney = on('smoke') ? (o.kind === 'house' ? { x: x + 62, y: y + 2 } : o.kind === 'house_small' ? { x: x + 34.5, y: y + 4 } : undefined) : undefined;
     const view: ObjView = {
       o,
-      art,
+      art: illustration ? null : art,
       sprite,
       frame: variant,
       x,
@@ -643,7 +648,7 @@ export class View implements HudTarget {
 
   private putAnimal(a: AnimalState): void {
     const variant = (a.variant ?? 0) % (ANIMAL_VARIANTS[a.species] ?? 1);
-    const frames = animalSprites(a.species, false, client.season === 'jul', variant, a.wear);
+    const frames = (!a.wear && this.skin?.animal(a.species)) || animalSprites(a.species, false, client.season === 'jul', variant, a.wear);
     const key = `${a.species}-false-${client.season === 'jul'}-${variant}${a.wear ? `-${JSON.stringify(a.wear)}` : ''}`;
     let actor = this.animals.get(a.id);
     if (!actor) {
@@ -1473,6 +1478,8 @@ export class View implements HudTarget {
       }
     }
 
+    this.skin?.decorate();
+
     // flat things lie on the ground under everything
     for (const ov of this.objects.values()) if (ov.flat && inView(ov.x, ov.y, ov.sprite.w, ov.sprite.h)) drawSprite(this.stepped(ov) ?? ov.sprite, ov.x + ov.sprite.w / 2, ov.y + ov.sprite.h / 2);
 
@@ -1733,7 +1740,9 @@ export class View implements HudTarget {
     const ride = this.rideInfo(p);
     const lift = ride.lift;
     this.queueGhosts(a, p, lift);
-    this.queueCharacterAt(a, p.facing, p.moving, lift, ride.cropLegs);
+    // Keep the original avatar when equipped looks or a mount need its exact clothing and leg masks.
+    const picture = this.skin?.hero(p, a.walk);
+    this.queueCharacterAt(a, p.facing, p.moving, lift, ride.cropLegs, picture);
     this.queueHeld(a, p, lift);
   }
 
@@ -1748,8 +1757,8 @@ export class View implements HudTarget {
   }
 
   /** A person: walk frames, the body rising as the legs pass, squash on actions, a quick squeeze when turning. */
-  private queueCharacterAt(a: Actor, facing: Facing, moving: boolean, lift: number, cropLegs: boolean): void {
-    const s = this.characterFrame(a, facing, moving);
+  private queueCharacterAt(a: Actor, facing: Facing, moving: boolean, lift: number, cropLegs: boolean, picture?: Sprite): void {
+    const s = picture ?? this.characterFrame(a, facing, moving);
     if (!s) return;
     const passing = moving && Math.floor(a.walk * 7) % 2 === 1;
     const bob = passing ? -1 : 0;

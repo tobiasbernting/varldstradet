@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1366, "height": 768})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto("http://127.0.0.1:5180/illustrated.html?seed=3&art=illustrated")
+    page.goto("http://127.0.0.1:5180/art-study.html?seed=3&art=illustrated")
     page.wait_for_selector('#bar button')
     def shot(name):
         page.wait_for_timeout(200)
