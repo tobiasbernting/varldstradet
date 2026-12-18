@@ -85,7 +85,10 @@ async function loadSkin() {
   }
 }
 const skin = await loadSkin();
-if (skin) spellPictures.set('isspjut', '/saga/isspjut.webp');
+if (skin) {
+  for (const [id, url] of skin.icons) spellPictures.set(id, url);
+  spellPictures.set('isspjut', '/saga/isspjut.webp');
+}
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
 function applyZoom(): void {

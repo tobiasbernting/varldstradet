@@ -520,8 +520,8 @@ export class RunUi {
     clear(this.runorStrip);
     const mine = run.hold[client.me] ?? [];
     this.runorStrip.hidden = !mine.length && !run.runor.length;
-    for (const hd of mine) this.runorStrip.append(h('span', { class: `r rar-${runa(hd.id)?.rarity ?? 'vanlig'}`, title: runaName(hd.id) }, runa(hd.id)?.icon ?? '🔹'));
-    for (const id of run.runor) this.runorStrip.append(h('span', { class: 'r party', title: `${RUN_UI.cardsAll}: ${runaName(id)}` }, runa(id)?.icon ?? '🔹'));
+    for (const hd of mine) this.runorStrip.append(h('span', { class: `r rar-${runa(hd.id)?.rarity ?? 'vanlig'}`, title: runaName(hd.id) }, spellPicture(`runa_${hd.id}`) ?? runa(hd.id)?.icon ?? '🔹'));
+    for (const id of run.runor) this.runorStrip.append(h('span', { class: 'r party', title: `${RUN_UI.cardsAll}: ${runaName(id)}` }, spellPicture(`runa_${id}`) ?? runa(id)?.icon ?? '🔹'));
     // on a short screen the strip is one chip with the count (hud.css); a tap opens the list
     const n = mine.length + run.runor.length;
     this.runorStrip.append(h('span', { class: 'cnt', 'aria-hidden': 'true' }, `🎴 ${n}`));

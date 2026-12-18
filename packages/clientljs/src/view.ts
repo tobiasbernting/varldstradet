@@ -2034,8 +2034,12 @@ export class View implements HudTarget {
     const weapon = lookCode ? null : this.weaponOf(p);
     const item = weapon ?? shownHeld(p);
     const swing = a.swing > 0 ? Math.sin((1 - a.swing / 0.26) * Math.PI) : 0;
-    // A painted hero holds their weapon in the painting: never mix in a thumbnail, a pixel layer or a second weapon.
-    if (mage) return;
+    // A painted hero holds their weapon in the painting: other gear goes on its hand and head sockets, never a thumbnail or pixel layer.
+    if (mage) {
+      const passing = p.moving && Math.floor(a.walk * 7) % 2 === 1;
+      this.skin?.gear(this.queue, p, a, a.x, a.y + 4 - lift + (passing ? -1 : 0), a.y + 4 + (lift > 0 ? 2 : 0), a.flip < 0 ? -1 : 1);
+      return;
+    }
     if (illustrated && weapon && this.skin?.weapon(this.queue, weapon, p, a.x, a.y + 4 + bob, a.y + 4, swing)) return;
     const icon = lookCode ? lookSprite(lookCode) : item ? this.art.icons[item] : undefined;
     if (!icon) return;
