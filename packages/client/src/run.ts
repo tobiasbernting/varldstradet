@@ -32,8 +32,10 @@ export interface TreeInfo {
 }
 
 export const runClient = {
-  /** The run on the farm (any family member sees it, to be able to hang on) and when it arrived. */
+  /** The run I am in, else one going on that I could join (`others`), and when it arrived. */
   run: null as RunSnap | null,
+  /** Every run going on, by id (several parties may be in runs at once). */
+  runs: {} as Record<string, RunSnap>,
   runAt: 0,
   offer: null as RunOfferSnap | null,
   offerAt: 0,
@@ -43,6 +45,8 @@ export const runClient = {
   dishes: [] as string[],
   /** The last run I was in, as the summary needs its chapter. */
   last: null as RunSnap | null,
+  /** The open invitation on the server (one at a time), as Budkavlen shows it. */
+  invitation: null as Extract<Change, { t: 'run'; ev: 'invitation' }>['invitation'],
 };
 
 /** The run I am in (null: none, or I only see it from the farm). */
@@ -80,13 +84,26 @@ bus.on('change', (c: Change) => {
   if (c.t === 'run') {
     if (c.ev === 'state') {
       // Runmärken: a stop's medal that was not there before (shown big for a moment: ui/run.ts)
+      const mine = (r: RunSnap | null | undefined): boolean => !!r && r.phase !== 'ended' && r.party.some((p) => p.id === client.me);
       const before = runClient.run?.medals ?? {};
-      if (c.run && runClient.run && c.run.party.some((p) => p.id === client.me))
+      if (c.run && runClient.run?.id === c.run.id && mine(c.run))
         for (const [node, m] of Object.entries(c.run.medals ?? {})) if (before[Number(node)] === undefined) bus.emit('medal', m);
-      runClient.run = c.run;
+      // the runs going on: this one updated, or gone (an id: that run is over; none: no run at all)
+      if (c.run && c.run.phase !== 'ended') runClient.runs[c.run.id] = c.run;
+      else if (c.run) delete runClient.runs[c.run.id];
+      else if (c.id !== undefined) delete runClient.runs[c.id];
+      else runClient.runs = {};
+      // the run shown: mine, else the one just heard of (to hang on), else any other going on
+      const all = Object.values(runClient.runs);
+      const shown = all.find(mine) ?? (c.run && c.run.phase !== 'ended' ? c.run : undefined) ?? all[0] ?? null;
+      const wasMine = mine(runClient.run);
+      runClient.run = shown;
       runClient.runAt = performance.now();
-      if (!c.run) runClient.offer = null;
-      if (myRun()) runClient.last = c.run;
+      if (wasMine && !mine(shown)) runClient.offer = null;
+      if (myRun()) runClient.last = shown;
+    } else if (c.ev === 'invitation') {
+      runClient.invitation = c.invitation;
+      bus.emit('me', undefined);
     } else if (c.ev === 'gillet') {
       if (c.to === null || c.to === client.me) runClient.dishes = c.dishes;
     } else if (c.ev === 'offer') {

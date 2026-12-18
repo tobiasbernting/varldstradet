@@ -5,7 +5,38 @@ import { SPAWN, addObject, emptyWorld, ensureNpcSpots, inBounds, mapH, mapW, obj
 import { mulberry32, randInt } from './rng.ts';
 import { TILE } from './types.ts';
 import { HOLME_BIFROST_TOP, TOWN_BIFROST_END, holmeKey } from './homekeys.ts';
+import { DUNGEON_IDS } from './saga.ts';
+import type { DungeonId } from './saga.ts';
 import type { Terrain, WorldState } from './types.ts';
+
+/**
+ * The nine root doors at the foot of the trunk (art/tinget.ts askTrunk), one per dungeon in DUNGEON_IDS order. Door i's
+ * middle is `ROOT_DOOR_DX(i)` tiles right of the trunk's corner; heroes gather on the row just below the trunk.
+ */
+const ROOT_DOOR_DX = (i: number): number => (42 + 36 * i) / 16;
+/** How near (tiles) a hero must stand to a door's step to count as gathered there. */
+export const ROOT_DOOR_REACH = 1.1;
+const trunkOf = (world: WorldState) => Object.values(world.objects).find((o) => o.kind === 'ask_trunk');
+/** The step before a dungeon's root door, in tiles (its middle), if the map has the trunk. */
+export function rootDoorSpot(world: WorldState, dungeon: DungeonId): { x: number; y: number } | undefined {
+  const t = trunkOf(world);
+  const i = DUNGEON_IDS.indexOf(dungeon);
+  return t && i >= 0 ? { x: t.x + ROOT_DOOR_DX(i), y: t.y + 15.5 } : undefined;
+}
+/** The dungeon whose root door the point (pixels) stands before, if any. */
+export function rootDoorNear(world: WorldState, px: number, py: number): DungeonId | undefined {
+  for (const id of DUNGEON_IDS) {
+    const s = rootDoorSpot(world, id);
+    if (s && Math.hypot(px / TILE - s.x, py / TILE - s.y) <= ROOT_DOOR_REACH) return id;
+  }
+  return undefined;
+}
+/** The door a tap on the trunk's foot means (tile coordinates), if any. */
+export function rootDoorTapped(world: WorldState, tx: number, ty: number): DungeonId | undefined {
+  const t = trunkOf(world);
+  if (!t || ty < t.y + 11 || ty > t.y + 15) return undefined;
+  return DUNGEON_IDS.find((_, i) => Math.abs(tx + 0.5 - (t.x + ROOT_DOOR_DX(i))) <= 1.1);
+}
 
 /** Hides the villagers (a holme has none). */
 export function hideNpcs(): void {
@@ -127,7 +158,7 @@ export function generateTown(seed = 7): WorldState {
     const x = 53 + (i % 3) * 3;
     const y = 21 + Math.floor(i / 3) * 2;
     add('rune_stone', x, y);
-    add('trophy_' + b, x + 1, y, 4);
+    add('trophy_' + b, x + 1, y, 0); // (syncMemorials: the best level anyone has won it on)
   });
   // Smedjan: an open forge
   add('saga_anvil', 48, 40);
@@ -148,6 +179,13 @@ export function generateTown(seed = 7): WorldState {
   K.dress();
   return world;
 }
+
+/** Sagastigen on a holme: the keepsake of each chapter that has one, and the plinth it stands on (two rows east of the yard). */
+export const SAGASTIGEN: readonly { item: string; x: number; y: number }[] = ['solruna', 'hels_lykta', 'dvargstaty', 'ormtand', 'alvlykta', 'fenrislanka', 'bifrostbit'].map((item, i) => ({
+  item,
+  x: 35 + (i % 4) * 2,
+  y: 38 + Math.floor(i / 4) * 3,
+}));
 
 /** Builds the lobby: Tinget vid Asken, where everyone meets between runs. Deterministic for a given seed. */
 export function generateWorld(seed = 7): WorldState {
@@ -222,12 +260,10 @@ export function generateHolme(seed = 11, ownerId?: string): WorldState {
   // the cutting of Asken on a little stone floor
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]] as const) set(26 + dx, 41 + dy, 'path_stone');
   add('yggdrasil', 26, 41, 2);
-  // Sagastigen: a plinth per chapter, its keepsake once won (four in the preview), a dark rune plate until then
-  ['solruna', 'hels_lykta', 'dvargstaty', 'ormtand', 'alvlykta', 'fenrislanka', 'bifrostbit'].forEach((k, i) => {
-    const x = 35 + (i % 4) * 2;
-    const y = 38 + Math.floor(i / 4) * 3;
+  // Sagastigen: a plinth per chapter, its keepsake once won (four in the preview), a dark rune plate until then (holme.ts)
+  SAGASTIGEN.forEach(({ item, x, y }, i) => {
     set(x, y, 'path_stone');
-    if (sample && i < 4) add(k, x, y);
+    if (sample && i < 4) add(item, x, y);
     else add('saga_plate', x, y, 0);
   });
   // (as the lobby: the färdport is the town's; this one only stops the run code from placing one here)

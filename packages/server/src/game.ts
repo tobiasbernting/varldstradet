@@ -19,6 +19,7 @@ import {
   enterHolme,
   inviteHome,
   toggleGate,
+  goToDoor,
   pickUpFurniture,
   setStandLook,
   equipLook,
@@ -27,6 +28,7 @@ import {
   devSagaBest,
   devHeroLevel,
   devUnlockChapters,
+  devTerrain,
   equipGear,
   shownHeld,
   drinkPotion,
@@ -34,7 +36,7 @@ import {
   isRunKey,
   rejoinRun,
   leaveRun,
-  runOf,
+  runsOf,
   rejoinSaga,
   runMessage,
   devClearStop,
@@ -304,7 +306,7 @@ export class Game {
   playerSummaries(): PlayerSummary[] {
     return Object.values(this.world.players)
       .filter((p) => !p.bot)
-      .map((p) => ({ id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit }));
+      .map((p) => ({ id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit, ...(p.lastRun ? { preview: p.lastRun } : {}) }));
   }
 
   /** How many characters the server holds. */
@@ -363,11 +365,9 @@ export class Game {
     return true;
   }
 
-  /** The runs going on (one at a time, for now): which dungeon, which level, who is in it. */
+  /** The runs going on (any number, one per party): which dungeon, which level, who is in it. */
   runStatus(): { boss: string; level: number; phase: string; party: string[] }[] {
-    const run = runOf(this.world);
-    if (!run || run.phase === 'ended') return [];
-    return [{ boss: run.plan.boss, level: run.level, phase: run.phase, party: run.party.map((id) => this.world.players[id]?.name ?? '?') }];
+    return runsOf(this.world).map((run) => ({ boss: run.plan.boss, level: run.level, phase: run.phase, party: run.party.map((id) => this.world.players[id]?.name ?? '?') }));
   }
 
   onlinePlayers(): string[] {
@@ -542,6 +542,7 @@ export class Game {
           if (changes.length) this.store.noteArea?.(holmeKey(of));
         } else if (msg.a === 'invite' && typeof msg.to === 'string') changes = inviteHome(this.world, pid, msg.to);
         else if (msg.a === 'gate') changes = toggleGate(this.world, pid);
+        else if (msg.a === 'door') changes = goToDoor(this.world, pid, msg.dungeon);
         break;
       case 'look':
         // Garderoben: a look on or off (free, instant), or one on a gear stand of the player's house
@@ -571,6 +572,8 @@ export class Game {
         else if (msg.a === 'petgear') changes = devPetGear(this.world, pid, Number(msg.tier ?? 5), typeof msg.set === 'string' ? msg.set : undefined);
         else if (msg.a === 'looks') changes = devGrantLooks(me, typeof msg.set === 'string' ? msg.set : undefined, Number(msg.tier ?? 5), msg.ways !== false, true, typeof msg.cls === 'string' ? msg.cls : undefined);
         else if (msg.a === 'level') changes = devHeroLevel(this.world, pid, Number(msg.n));
+        // (forcing a chapter's terrain also opens every chapter, so its run can be started at once)
+        else if (msg.a === 'terrain') changes = [...devUnlockChapters(this.world, pid), ...devTerrain(pid, String(msg.id ?? ''))];
         else if (msg.a === 'sagaBest') changes = devSagaBest(this.world, pid, String(msg.id ?? ''), Number(msg.ms));
         break;
       case 'voice':

@@ -8,7 +8,7 @@
 import { runHooks } from './runhooks.ts';
 import { applyMove, farmOf, isSolidForPlayer, lineOfSight, performAction, type SimCtx } from './sim.ts';
 import { SLOW_MUL, castSpell, drinkPotion, inZone, markMob, setTarget } from './sagasim.ts';
-import { CLASSES, REST_RADIUS, SAGA_BOSSES, SPELLS, type ClassId, type SagaMob } from './saga.ts';
+import { CLASSES, REST_RADIUS, SAGA_BOSSES, SPELLS, SURVIVOR_SPECIES, type ClassId, type SagaMob } from './saga.ts';
 import { PLAYER_SPEED, TILE, type AnimalState, type Facing, type PlayerState, type WorldState } from './types.ts';
 import type { Change } from './protocol.ts';
 
@@ -173,7 +173,8 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
   }
   const slowed = f.slow !== undefined && now < f.slow;
   const cls = f.cls;
-  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home');
+  // (the bots and the Hirdmannen leave a stop's survivor alone: helping is for people)
+  const mobs = Object.values(inst.mobs).filter((m) => area.animals[m.id] && m.state !== 'home' && m.species !== SURVIVOR_SPECIES);
   const where = (m: SagaMob): AnimalState => area.animals[m.id]!;
   const fighting = mobs.filter((m) => m.state === 'fight');
   const friends = Object.entries(inst.fighters)
@@ -449,16 +450,6 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
     p.moving = false;
     return out;
   }
-  // Between fights Hirdmannen follows a living player instead of pulling the next pack.
-  // Active fights, revives and healing above still take priority.
-  if (p.bot) {
-    const leader = friends.filter(({ q, ff }) => q.online && !q.bot && ff.down === undefined)
-      .sort((a, b) => dist(a.q, p) - dist(b.q, p))[0]?.q;
-    if (leader && dist(leader, p) > 2) {
-      walkTo(area, p, mind, { x: tileOf(leader.x), y: tileOf(leader.y) }, dtMs, now, slowed, 1.5);
-    } else p.moving = false;
-    return out;
-  }
   // the next monsters on the way: the packs that must fall, the guard, then the boss
   const required = new Set(inst.packs.flatMap((pk, i) => (inst.run?.required.includes(i) ? pk.members : [])));
   const todo = mobs.filter((m) => (m.kind === 'mob' && required.has(m.id)) || m.kind === 'mini' || (m.kind === 'boss' && inst.gateOpen));
@@ -492,7 +483,7 @@ export function botStep(world: WorldState, pid: string, mind: BotMind, ctx: SimC
       return out;
     }
     const exits = inst.run.exits ?? [];
-    if (!exits.length) {
+    if (p.bot || !exits.length) {
       // (the cards are being voted on, or the runes are not out yet: wait in the exit room)
       if (dist({ x: inst.exit.x * TILE + TILE / 2, y: inst.exit.y * TILE + TILE / 2 }, p) > 3) walkTo(area, p, mind, inst.exit, dtMs, now, slowed, 2.5);
       else p.moving = false;

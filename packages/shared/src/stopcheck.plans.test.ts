@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, KITS, NODE_KINDS, ROOM_PLANS, ROOM_SHAPES, generateRun, planStop, plansOf, stopStreams, type NodeKind, type RoomPlanId, type RoomShape, type RunPlan } from './index.ts';
 import { checkRoomPlans, checkStop } from './stopcheck.ts';
 import { planFits } from './stoplayout.ts';
+import { baseKit } from './kits.ts';
 
 beforeEach(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
@@ -16,10 +17,12 @@ function withPlan(plan: RunPlan, node: number, p: RoomPlanId): RunPlan {
 }
 
 describe('every room plan of every kind of stop', () => {
-  it.each(DUNGEON_IDS)('%s: each plan that fits a kind of stop passes the validator on three seeds', (boss) => {
+  it.each(DUNGEON_IDS)('%s: each plan that fits a kind of stop passes the validator on three seeds', async (boss) => {
     const problems: string[] = [];
     const seen = new Set<string>();
     for (let seed = 1; seed <= 12; seed++) {
+      // (let the test runner report in between seeds: every chapter draws terrain now, and a worker that never does times out)
+      await new Promise((r) => setImmediate(r));
       const plan = generateRun(seed, { boss, level: 2, replay: true, modifiers: ['vakten'] });
       for (const n of plan.route.nodes) {
         // one stop of each kind per seed, every plan that fits it
@@ -48,14 +51,18 @@ describe('every room plan of every kind of stop', () => {
 
 describe('every room outline, forced on every room', () => {
   const FORCED = ROOM_SHAPES.filter((s) => s !== 'rect');
-  it.each(DUNGEON_IDS)('%s: oval, octagon, cross, cave and gallery rooms pass the validator on every stop of three runs, the guard room included', (boss) => {
+  it.each(DUNGEON_IDS)('%s: oval, octagon, cross, cave and gallery rooms pass the validator on every stop of three runs, the guard room included', async (boss) => {
     const problems: string[] = [];
     for (const shape of FORCED as RoomShape[]) {
-      const kit = { ...KITS[boss], shapes: [shape] };
+      await new Promise((r) => setImmediate(r));
+      // (on the chapter's base kit, with no terrain: the outlines are what is tested here, and `stopterrain.test.ts` tests the terrain)
+      const kit = { ...baseKit(boss), shapes: [shape] };
       for (let seed = 1; seed <= 3; seed++) {
         const plan = generateRun(seed, { boss, level: seed === 2 ? 0 : 2, kit, ...(seed === 3 ? { replay: true, modifiers: ['vakten'] } : {}) });
         for (const z of plan.stops) {
-          expect(z.def.rooms.every((r) => r.shape === shape), `${boss} ${shape} stop ${z.node}`).toBe(true);
+          // (a hall and a boss's stop are never caves, they take ovals; a room of packs is never a gallery, it takes a rectangle)
+          const alt = shape === 'cave' ? 'oval' : shape === 'gallery' ? 'rect' : shape;
+          expect(z.def.rooms.every((r) => (r.shape ?? 'rect') === shape || (r.shape ?? 'rect') === alt), `${boss} ${shape} stop ${z.node}`).toBe(true);
           for (const p of checkStop(plan, z.node)) problems.push(`${boss}:${shape}:${seed}:${z.node} ${p}`);
         }
         for (const p of checkRoomPlans(plan)) problems.push(`${boss}:${shape}:${seed} ${p}`);

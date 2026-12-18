@@ -41,7 +41,7 @@ export interface TerrainTiles {
   count: number;
   /** Which neighbours count as the same ground for a tile's edges (null: it has none). */
   edgeGroup: (t: Terrain) => ((n: Terrain | undefined) => boolean) | null;
-  /** The dungeon terrain engine's grounds (chasm, bridges, crust, vents); nothing uses them until `Terrain` has their keys. */
+  /** The dungeon terrain engine's grounds: chasm and crust come through `index`; a bridge deck needs its look, so the client asks `dungeon.bridge`. */
   dungeon: DungeonTerrain;
 }
 
@@ -306,6 +306,12 @@ export function drawTerrainTiles(): TerrainTiles {
       const wider = biome.index(t, x, y, snowy, mask, frame);
       if (wider !== null) return wider;
       switch (t) {
+        case 'chasm':
+          return dungeon.chasm(mask, x, y);
+        case 'crust':
+          return dungeon.crust(x, y);
+        case 'bridge': // a deck of unknown look (the client draws each deck from the stop's bridges)
+          return dungeon.bridge('stone', 'h', 'chasm', 'mid', 'none', x, y, frame);
         case 'grass':
           return snowy ? snow[h % 2]! : grass[h % grass.length]!;
         case 'soil':

@@ -1,4 +1,5 @@
-// Pins the number of packs (and of monsters in each) of every stop of seeds 1-200 in all nine run dungeons, at run levels 0, 1 and 2
+// Pins the number of packs (and of monsters in each) of every stop of seeds 1-200 in all nine run dungeons, at run levels 0, 1 and 2 (level 1
+// alone on a pull request)
 // (plans/06-dungeon-layouts.md, PR 2). `planStop`'s main stream draws the pack counts, so when PR 3 takes the template pick out of it,
 // the throwaway draw (`drawLegacyTemplate`, runmap.ts) must stay or every existing seed's packs shift and this test fails.
 // The hashes were captured BEFORE the streams and look fields were added. To print fresh ones:
@@ -6,15 +7,19 @@
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DUNGEON_IDS, generateRun, type DungeonId, type RunLevel } from './index.ts';
+import { baseKit } from './kits.ts';
+import { FULL_SWEEP } from './test-sweep.ts';
 
-const LEVELS: RunLevel[] = [0, 1, 2];
+// all three levels nightly, level 1 alone on a pull request (see test-sweep.ts)
+const LEVELS: RunLevel[] = FULL_SWEEP ? [0, 1, 2] : [1];
 const SEEDS = 200;
 
 /** Per stop: the packs of each room as the number of monsters in each pack. */
-function counts(boss: DungeonId, level: RunLevel): string[] {
+function counts(boss: DungeonId, level: RunLevel, from = 1, to = SEEDS): string[] {
   const out: string[] = [];
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    const plan = generateRun(seed, { boss, level });
+  for (let seed = from; seed <= to; seed++) {
+    // (on the chapter's base kit: no terrain to draw, so the runs are quick, and the counts come from the main stream whatever the kit)
+    const plan = generateRun(seed, { boss, level, kit: baseKit(boss) });
     out.push(plan.stops.map((z) => `${z.kind}:${z.def.rooms.map((r) => (r.packs ?? []).map((p) => p.length).join('.')).join('/')}`).join(' '));
   }
   return out;
@@ -57,11 +62,18 @@ describe('pack counts per stop (seeds 1-200)', () => {
   beforeEach(() => new Promise<void>((r) => setTimeout(r, 0)));
   for (const boss of DUNGEON_IDS) {
     for (const level of LEVELS) {
-      it(`${boss} level ${level}`, () => {
-        const h = hash(counts(boss, level));
-        if (process.env.SNAPSHOT_PRINT) console.log(`  '${boss}:${level}': '${h}',`);
-        else expect(h).toBe(EXPECTED[`${boss}:${level}`]);
-      });
+      const slice = 50;
+      const got: string[] = [];
+      for (let from = 1; from <= SEEDS; from += slice) {
+        const to = Math.min(SEEDS, from + slice - 1);
+        it(`${boss} level ${level}${slice < SEEDS ? ` (seeds ${from}-${to})` : ''}`, () => {
+          got.push(...counts(boss, level, from, to));
+          if (to < SEEDS) return;
+          const h = hash(got);
+          if (process.env.SNAPSHOT_PRINT) console.log(`  '${boss}:${level}': '${h}',`);
+          else expect(h).toBe(EXPECTED[`${boss}:${level}`]);
+        });
+      }
     }
   }
 });

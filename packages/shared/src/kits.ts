@@ -52,8 +52,29 @@ export function baseKit(id: DungeonId): ChapterKit {
   };
 }
 
-/** The kit of every run chapter. Each chapter's own kit replaces its base kit in its own PR. */
-export const KITS: Record<DungeonId, ChapterKit> = Object.fromEntries(DUNGEON_IDS.map((id) => [id, baseKit(id)])) as Record<DungeonId, ChapterKit>;
+/** A chapter's own kit (plan 6.5): its room outlines, its three terrain options (the ids in `terrainspecs.ts`) and its two landmarks. */
+const own = (id: DungeonId, shapes: RoomShape[], terrain: [string, string, string], landmarks: [string, string]): ChapterKit => ({ ...baseKit(id), shapes, terrain, landmarks });
+
+/**
+ * Surts smedja's own kit (plan 6.5, PR 5): halls, octagons and cross halls; its three terrain options (Glödande ässjan, Den kallnade
+ * smedjan, Det rasade gjuteriet, `terrainspecs.ts`); Stora ässjan and Smedjejätten as landmarks. Its story props are the `prop_*_surt`
+ * ones (`storyspecs.ts`).
+ */
+// (the terrain ids are written out: kits.ts stays free of the terrain modules; a test checks they are TERRAIN_OPTIONS' own)
+export const SURT_KIT: ChapterKit = own('surt', ['rect', 'octagon', 'cross'], ['surt-assjan', 'surt-kallnade', 'surt-gjuteriet'], ['landmark_surt_forge', 'landmark_surt_giant']);
+
+/** The kit of every run chapter: each its own (plan 6.5; Surts smedja first in PR 5, the other eight in Phase B). */
+export const KITS: Record<DungeonId, ChapterKit> = {
+  draug: own('draug', ['rect', 'cross', 'octagon'], ['draug-sovande', 'draug-oversvamma', 'draug-rasade'], ['landmark_draug_throne', 'landmark_draug_guardian']),
+  frost: own('frost', ['oval', 'cave', 'octagon'], ['frost-snodrivor', 'frost-blankisen', 'frost-isgrottorna'], ['landmark_frost_giant', 'landmark_frost_heart']),
+  surt: SURT_KIT,
+  hel: own('hel', ['oval', 'cave', 'rect'], ['hel-gjoll', 'hel-klyftstigen', 'hel-bengarden'], ['landmark_hel_stones', 'landmark_hel_tree']),
+  dvarg: own('dvarg', ['rect', 'gallery'], ['dvarg-guldadern', 'dvarg-oversvamma', 'dvarg-rasgruvan'], ['landmark_dvarg_king', 'landmark_dvarg_vein']),
+  orm: own('orm', ['octagon', 'oval', 'rect'], ['orm-hogvatten', 'orm-lagvatten', 'orm-korallen'], ['landmark_orm_skull', 'landmark_orm_shrine']),
+  alv: own('alv', ['cave', 'oval', 'rect'], ['alv-fullmanen', 'alv-spindelnatet', 'alv-rotvirket'], ['landmark_alv_mother', 'landmark_alv_ring']),
+  fenrir: own('fenrir', ['rect', 'cave', 'octagon'], ['fenrir-storm', 'fenrir-frusna', 'fenrir-rasbranter'], ['landmark_fenrir_wolf', 'landmark_fenrir_anchor']),
+  loke: own('loke', ['octagon', 'rect', 'oval'], ['loke-regnbagen', 'loke-spegelsalen', 'loke-stjarnfallet'], ['landmark_loke_pillars', 'landmark_loke_prism']),
+};
 
 /**
  * Rule 5: the least open floor (walkable tiles inside the rectangle) of a Mellanboss's hall and of the boss's hall, per dungeon, as the

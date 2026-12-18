@@ -73,7 +73,7 @@ three round buttons bottom left.
 - [ ] Top left: one chip, *Flock · Steg 1 av 10*. Tap or hover opens the route. The ten-step strip goes away in combat.
 - [ ] Timer, stars, silver and seeds leave the combat screen. Silver shows at the shop and on events; the rest in run
       details.
-- [ ] Top right: map and menu. Logg moves into the menu with its unread dot moved to the menu button.
+- [ ] Top right: map and menu. Logg moves into the menu without an unread indicator.
 - [ ] Messages: at most one lane banner and one Hugin card, by the priority in `lane-priority.ts`. Short lines
       ("Hirdmannen följer med") become a two-second toast, not a stacked card.
 - [ ] Own health once, in the party list or above the bar, not both.

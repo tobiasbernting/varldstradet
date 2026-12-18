@@ -61,6 +61,8 @@ export class WeatherView {
   private rainbowUntil = 0;
   /** Christmas: a few flakes on the farm whatever the weather. */
   julSnow = false;
+  /** The weather is shown without its sound (see `setKind`). */
+  private silent = false;
 
   constructor(private art: Sprites) {}
 
@@ -71,11 +73,16 @@ export class WeatherView {
     this.flash = 0;
   }
 
-  /** `kind` is the weather where the player is; `prev` and `ageMs` (how long it has lasted) drive the rainbow. */
-  setKind(kind: WeatherKind | null, prev: WeatherKind | undefined, ageMs: number, now: number): void {
+  /**
+   * `kind` is the weather where the player is; `prev` and `ageMs` (how long it has lasted) drive the rainbow. `silent`: shown but not
+   * heard (a dungeon stop's atmosphere: Snöyra or Storm under the roots, where the sky's rain and wind would not reach).
+   */
+  setKind(kind: WeatherKind | null, prev: WeatherKind | undefined, ageMs: number, now: number, silent = false): void {
+    if (kind === this.kind && silent === this.silent) return;
+    this.silent = silent;
+    setAmbience(silent ? null : kind);
     if (kind === this.kind) return;
     this.kind = kind;
-    setAmbience(kind);
     this.nextBolt = 2 + Math.random() * 4;
     if (kind === 'sun' && (prev === 'rain' || prev === 'storm') && ageMs < 30_000) this.rainbowUntil = now + 45;
   }

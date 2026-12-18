@@ -1,5 +1,5 @@
-// "Logg": a window with everything the game wrote on the screen for a moment (ui/lane.ts keeps the lines). Opened from the 📜 button
-// at the top right (out of a run; in a run it is a tile in the ☰ menu and ☰ carries its unread dot), the key L, the help window and the gamepad (the HUD ring, or the help). It does not pause the game. The newest line is at
+// "Logg": a window with everything the game wrote on the screen for a moment (ui/lane.ts keeps the lines). Opened from the ☰ menu,
+// the key L, help or the gamepad. It does not pause the game. The newest line is at
 // the bottom and the view stays there unless the player scrolled up; a button goes back to the newest. Filters: Alla, Händelser, Chatt.
 // A window like the others: a dialog, Escape and the gamepad's B close it, the focus comes back to what opened it.
 import { A11Y_T, LOG_T } from '@varldstradet/shared';
@@ -19,24 +19,6 @@ const clock = (at: number): string => {
   const d = new Date(at);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
-
-/**
- * The Logg is a tile in the ☰ menu; its unread dot sits on the ☰ button. `inRun` says whether the dot shows now (the HUD says always).
- */
-export function attachLogDot(menuBtn: HTMLElement, inRun: () => boolean): () => void {
-  const dot = h('i', { class: 'dot', 'aria-hidden': 'true', hidden: true });
-  menuBtn.append(dot);
-  const base = menuBtn.getAttribute('aria-label') ?? '';
-  const sync = (): void => {
-    const has = msglog.unread > 0 && inRun();
-    dot.hidden = !has;
-    menuBtn.classList.toggle('unread', has);
-    menuBtn.setAttribute('aria-label', has ? `${base}. ${LOG_T.newDot}` : base);
-  };
-  msglog.on(sync);
-  sync();
-  return sync;
-}
 
 export class LogUi {
   onChange: (open: boolean) => void = () => {};
@@ -58,7 +40,6 @@ export class LogUi {
     document.addEventListener('vt:voices', () => this.modal && this.renderList());
     msglog.on(() => {
       if (!this.modal) return;
-      msglog.markRead();
       this.renderList();
     });
     window.addEventListener(
@@ -104,7 +85,6 @@ export class LogUi {
     this.ui.append(this.modal);
     this.pinned = true;
     this.build();
-    msglog.markRead();
     this.onChange(true);
   }
 

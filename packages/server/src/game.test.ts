@@ -20,6 +20,18 @@ const fakeLink = (): Link & { msgs: ServerMsg[]; closed: boolean; closeCode?: nu
 };
 
 describe('Game', () => {
+  it('lists a hero with how they looked going into their last run (display data only)', async () => {
+    const game = new Game(new MemoryStore(), { autoStart: false });
+    await game.start();
+    const a = game.createPlayer('Astrid', { skin: '#f1c9a5', hair: '#5a3a1e', hairStyle: 'short' })!;
+    expect(game.playerSummaries()[0]!.preview).toBeUndefined();
+    const p = game.world.players[a.id]!;
+    p.lastRun = { cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } };
+    const s = game.playerSummaries()[0]!;
+    expect(s.preview).toEqual({ cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } });
+    expect(Object.keys(s).sort()).toEqual(['appearance', 'id', 'name', 'outfit', 'preview']);
+  });
+
   it('creates players, welcomes them, runs actions and broadcasts', async () => {
     const game = new Game(new MemoryStore(), { autoStart: false, seasonOverride: 'jul' });
     await game.start();
@@ -228,6 +240,18 @@ describe('the dev switch for later chapters', () => {
     on.h({ t: 'dev', a: 'unlock' });
     on.h({ t: 'dev', a: 'unlock' });
     expect(on.g.world.players[on.p.id]!.saga!.cleared).toEqual(DUNGEON_IDS.slice(0, -1));
+  });
+
+  it('`dev terrain` opens the chapters and answers with a toast', async () => {
+    const on = await mk(true);
+    on.h({ t: 'saga', a: 'class', cls: 'krigare' });
+    try {
+      on.h({ t: 'dev', a: 'terrain', id: 'surt-assjan' });
+      expect(on.g.world.players[on.p.id]!.saga!.cleared).toEqual(DUNGEON_IDS.slice(0, -1));
+      expect(JSON.stringify(on.link.msgs)).toContain('Glödande ässjan');
+    } finally {
+      on.h({ t: 'dev', a: 'terrain', id: 'off' });
+    }
   });
 });
 

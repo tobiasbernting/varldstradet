@@ -51,6 +51,8 @@ import { Chat, SocialButtons, petCommand, petToggle, weatherChip } from '@v1/ui/
 import { VoiceUi } from '@v1/ui/voice.ts';
 import '@v1/a11y.css';
 import '@v1/hud.css';
+import '@v1/ui/windows.css';
+import '@v1/ui/picker.css';
 import { initHudFit } from '@v1/ui/hudfit.ts';
 import { forceQuality, on } from './features.ts';
 import { initLighting } from './lighting.ts';
@@ -296,6 +298,7 @@ void picker.show();
 
 (window as unknown as { varldstradet: unknown }).varldstradet = {
   client,
+  picker,
   bus,
   net,
   view: () => view,

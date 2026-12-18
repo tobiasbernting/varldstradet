@@ -600,31 +600,7 @@ input[type='text'] {
   image-rendering: pixelated;
 }
 
-/* ---- picker ---- */
-.picker {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#3f7a24, #2c5f18);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
-  gap: calc(3 * var(--u));
-  overflow-y: auto;
-  padding: calc(4 * var(--u)) 0 max(12px, calc(3 * var(--u)));
-}
-/* the Inställningar button follows the cards, so many characters never slide under it */
-.picker .settings-open {
-  position: static;
-  flex: none;
-  margin-top: max(8px, calc(2 * var(--u)));
-}
-.picker h1 {
-  margin: 0;
-  color: #fff;
-  font-size: max(var(--fs), calc(12 * var(--u) * var(--txt)));
-  text-shadow: 0 var(--u) 0 var(--ink);
-}
+/* ---- picker: ui/picker.css ---- */
 .cards {
   display: flex;
   gap: max(8px, calc(2 * var(--u)));
@@ -1294,3 +1270,30 @@ body.touch .round.pet-btn i {
   pointer-events: none;
 }
 .touch-press.held { background: rgba(255, 215, 90, 0.65); }
+
+/* Bifrost visitor and invitation actions sit below the hero portrait. */
+.panel .cards + .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Sagahallen (ui/menus.ts): one row per dungeon, its best time and who ran it */
+.hall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hall-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.hall-row.none span {
+  opacity: 0.5;
+}

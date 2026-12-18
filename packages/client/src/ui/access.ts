@@ -27,7 +27,7 @@ export function announce(text: string, urgent = false): void {
 const emojiOnly = (s: string): boolean => /^[\p{Extended_Pictographic}\p{Emoji_Presentation}\s️‍\d]+$/u.test(s);
 
 /** Elements that are clicked with a finger or a mouse but are not buttons: made reachable and usable from the keyboard. */
-const PSEUDO = '.round, .chip.level, .slot, .saga-member, .saga-pet, .swatch, .picker .card, .tnode';
+const PSEUDO = '.round, .chip.level, .slot, .saga-member, .saga-pet, .swatch, .tnode';
 
 function makeButton(el: HTMLElement): void {
   if (el.matches('button, a[href], input, select, textarea') || el.dataset.a11y) return;
@@ -90,7 +90,8 @@ function focusables(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
 }
 
-function scan(root: ParentNode): void {
+/** Gives a subtree outside #ui (the character picker) the same treatment. */
+export function scan(root: ParentNode): void {
   if (root instanceof HTMLElement) {
     if (root.hasAttribute('title')) titleToCard(root);
     if (root.matches(PSEUDO)) makeButton(root);

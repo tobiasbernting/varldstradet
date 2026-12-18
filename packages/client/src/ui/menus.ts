@@ -1,3 +1,4 @@
+import { runClient } from '../run.ts';
 import { replayTips } from './hugin.ts';
 import { HUGIN_T } from '@varldstradet/shared';
 // All in-game menus as HTML overlays: ryggsäck, kista, gårdsbutik, sälj, snickra, garderob, emotes, namn.
@@ -8,6 +9,10 @@ import {
   HELP,
   HOUSE_T,
   HOLME_T,
+  DUNGEONS,
+  DUNGEON_IDS,
+  TROPHY_LEVEL_NAMES,
+  RUN_PARTY_MAX,
   holmeKey,
   holmeTitle,
   houseTitle,
@@ -71,7 +76,10 @@ import {
   sagaQuestRows,
 } from './saga.ts';
 
-export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero';
+/** A boss's name, from its trophy's ("Trofé: Draugkungen"). */
+const bossName = (boss: string | null): string => (boss ? itemName(`trophy_${boss}`).replace(/^Trofé: /, '') : '');
+
+export type MenuKind = 'inventory' | 'wardrobe' | 'emotes' | 'nameAnimal' | 'help' | 'npc' | 'kennel' | 'houses' | 'holmar' | 'holmeInvite' | 'hero' | 'memorial' | 'sagaHall' | 'budkavle';
 
 const SEARCH_KINDS: readonly MenuKind[] = ['inventory'];
 
@@ -96,6 +104,8 @@ export class Menus {
   private npcId: string | null = null;
   /** The hero a holme window is about: who invited you, or whom you tapped. */
   private heroId: string | null = null;
+  /** The boss a stone of Minnesstenarna is for. */
+  private bossId: string | null = null;
   private picked: SlotRef | null = null;
   private wardrobeTab: ClothingSlot = 'hat';
   /** Villager conversation in progress (null: the greeting and quests). */
@@ -130,6 +140,13 @@ export class Menus {
         this.open('npc');
       } else if (c.ui === 'houses') this.open('houses');
       else if (c.ui === 'holmar') this.open('holmar');
+      else if (c.ui === 'sagaHall') this.open('sagaHall');
+      else if (c.ui === 'budkavle') this.open('budkavle');
+      else if (c.ui === 'memorial' && c.from) {
+        this.open('memorial');
+        this.bossId = c.from;
+        this.rerender();
+      }
       else if (c.ui === 'holmeInvite' && c.from) {
         this.open('holmeInvite');
         this.heroId = c.from;
@@ -219,6 +236,9 @@ export class Menus {
       holmar: `🌈 ${HOLME_T.pickTitle}`,
       holmeInvite: '🏝️',
       hero: `🏝️ ${holmeTitle(client.world?.players[this.heroId ?? '']?.name ?? '')}`,
+      memorial: `🪨 ${fmt(HOLME_T.memorialTitle, { boss: bossName(this.bossId) })}`,
+      sagaHall: `🏛️ ${HOLME_T.hallTitle}`,
+      budkavle: `🪄 ${HOLME_T.boardTitle}`,
       npc: this.npcId ? (NPCS[this.npcId]?.name ?? '') : '',
     }[this.kind];
     const closeBtn = h('button', { class: 'close' }, '✕');
@@ -242,6 +262,15 @@ export class Menus {
       case 'holmeInvite':
       case 'hero':
         this.renderHeroHolme(body);
+        break;
+      case 'memorial':
+        this.renderMemorial(body);
+        break;
+      case 'sagaHall':
+        this.renderSagaHall(body);
+        break;
+      case 'budkavle':
+        this.renderBudkavle(body);
         break;
       case 'wardrobe':
         this.renderWardrobe(panel, body);
@@ -409,7 +438,7 @@ export class Menus {
     if (!p) return;
     const face = h('div', { class: 'cards' }, h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name)));
     const button = (label: string, alt: boolean, go: () => void) => {
-      const b = h('button', { type: 'button', class: alt ? 'alt' : '' }, label);
+      const b = h('button', { type: 'button', class: alt ? 'alt' : 'gold' }, label);
       onTap(b, () => {
         go();
         this.close();
@@ -425,6 +454,79 @@ export class Menus {
     const actions = h('div', { class: 'actions' }, button(HOLME_T.invite, true, () => net.send({ t: 'holme', a: 'invite', to: p.id })));
     if (!there) actions.append(button(`${HOLME_T.visit}: ${holmeTitle(p.name)}`, false, visit));
     body.append(face, actions);
+  }
+
+  // ---- Minnesstenarna and Sagahallen (the town) ----
+
+  /** A boss's stone: everyone who has beaten it, best trophy first; a tap visits their holme (when its gate is open). */
+  private renderMemorial(body: HTMLElement): void {
+    const me = myPlayer()!;
+    const boss = this.bossId ?? '';
+    const name = bossName(boss);
+    const beat = Object.values(client.world?.players ?? {})
+      .filter((p) => !p.bot && p.trophies?.[boss] !== undefined)
+      .sort((a, b) => (b.trophies![boss] ?? 0) - (a.trophies![boss] ?? 0) || a.name.localeCompare(b.name, 'sv'));
+    if (!beat.length) {
+      body.append(h('p', { class: 'intro' }, fmt(HOLME_T.memorialNone, { boss: name })));
+      return;
+    }
+    body.append(h('p', { class: 'intro' }, fmt(HOLME_T.memorialIntro, { boss: name })));
+    const cards = h('div', { class: 'cards' });
+    for (const p of beat) {
+      const lv = TROPHY_LEVEL_NAMES[p.trophies![boss] ?? 0] ?? '';
+      const c = h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name), h('div', { class: 'sub' }, `🏆 ${lv}`));
+      if (p.id !== me.id && p.holmeGate !== 'invite')
+        onTap(c, () => {
+          net.send({ t: 'holme', a: 'visit', of: p.id });
+          this.close();
+        });
+      cards.append(c);
+    }
+    body.append(cards);
+  }
+
+  /** Budkavlen: who is gathering a party at which root door (tap Gå dit to walk there), and the run under way. */
+  private renderBudkavle(body: HTMLElement): void {
+    const world = client.world;
+    const inv = runClient.invitation;
+    body.append(h('p', { class: 'intro' }, HOLME_T.boardIntro));
+    const cards = h('div', { class: 'cards' });
+    const starter = inv ? world?.players[inv.starter] : undefined;
+    if (inv && starter) {
+      const sub = fmt(HOLME_T.boardReady, { n: inv.ready.length + 1, max: RUN_PARTY_MAX });
+      const c = h('div', { class: 'card' }, h('img', { class: 'portrait', src: portraitUrl(starter.appearance, starter.outfit, 4) }), h('div', { class: 'nm' }, fmt(HOLME_T.boardGathering, { name: starter.name, dungeon: DUNGEONS[inv.dungeon].name })), h('div', { class: 'sub' }, `${T.runLevelName[inv.level] ?? ''} · ${sub}`));
+      if (inv.door && inv.starter !== client.me) {
+        const go = h('button', { type: 'button', class: 'gold' }, `🚪 ${HOLME_T.boardGo}`);
+        onTap(go, () => {
+          net.send({ t: 'holme', a: 'door', dungeon: inv.dungeon });
+          this.close();
+        });
+        c.append(go);
+      }
+      cards.append(c);
+    }
+    // every run under way (several parties may be out at once)
+    for (const r of Object.values(runClient.runs)) {
+      if (r.phase === 'ended') continue;
+      const names = r.party.filter((p) => !p.bot).map((p) => p.name).join(', ');
+      cards.append(h('div', { class: 'card' }, h('div', { class: 'nm' }, fmt(HOLME_T.boardRunning, { dungeon: DUNGEONS[r.boss].name })), h('div', { class: 'sub' }, names)));
+    }
+    if (!cards.childElementCount) body.append(h('p', { class: 'hint' }, HOLME_T.boardNone));
+    else body.append(cards);
+  }
+
+  /** Sagahallen: the town's best time in every dungeon, and who ran it. */
+  private renderSagaHall(body: HTMLElement): void {
+    body.append(h('p', { class: 'intro' }, HOLME_T.hallIntro));
+    const list = h('div', { class: 'hall' });
+    const time = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
+    for (const id of DUNGEON_IDS) {
+      const best = client.world?.sagaBest?.[id];
+      list.append(
+        h('div', { class: `hall-row${best ? '' : ' none'}` }, h('b', null, DUNGEONS[id].name), h('span', null, best ? `⏱️ ${time(best.ms)} · ${best.names.join(', ')}` : '—')),
+      );
+    }
+    body.append(list);
   }
 
   // ---- the kennel: one free first pet ----
@@ -525,7 +627,7 @@ export class Menus {
     if (this.picked && picked) {
       const slot = this.picked.slot;
       const s = picked;
-      const useBtn = h('button', null, fmt(T.hold, { item: itemName(s.item) }));
+      const useBtn = h('button', { class: 'gold' }, fmt(T.hold, { item: itemName(s.item) }));
       onTap(useBtn, () => {
         me.selected = slot;
         net.send({ t: 'select', slot });
@@ -612,7 +714,7 @@ export class Menus {
     }
     const greeting = npc.greeting[(client.day + npc.name.length) % npc.greeting.length]!;
     body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) }), h('div', { class: 'bubble-text' }, greeting)));
-    const chat = h('button', null, '💬 Prata!');
+    const chat = h('button', { class: 'gold' }, '💬 Prata!');
     onTap(chat, () => this.say(npc.id, 'start', ''));
     const sets = npc.id === 'stina' ? h('button', { class: 'alt' }, `👕 ${LOOK_T.title}`) : null;
     if (sets)
@@ -733,7 +835,7 @@ export class Menus {
       return;
     }
     const input = h('input', { type: 'text', maxlength: '14', value: a.name, autocomplete: 'off' });
-    const ok = h('button', null, T.ok);
+    const ok = h('button', { class: 'gold' }, T.ok);
     const submit = () => {
       const name = input.value.trim();
       if (name && this.animalId !== null) net.send({ t: 'nameAnimal', id: this.animalId, name });

@@ -2,14 +2,15 @@
 // between them, walls, torches, things along the walls, the gate after the mid-boss, the rest stones and
 // every monster where it waits. Like Spelhallen it is its own map (`saga:<id>`), built fresh whenever the
 // dungeon starts over, so nothing of it is saved. Every dungeon is drawn for a 64×64 map (STANDARD_MAP).
-import { addObject, emptyWorld, inBounds, tileIndex } from './map.ts';
+import { addObject, emptyWorld, inBounds, removeObject, tileIndex } from './map.ts';
+import { objectDef } from './data.ts';
 import { mulberry32, randInt } from './rng.ts';
 import { addSpecies, spawnSkin } from './mobpacks.ts';
 import { mobSkins, mobVariant } from './mobs.ts';
-import { DUNGEONS, SAGA_BOSSES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
+import { DUNGEONS, SAGA_BOSSES, SURVIVOR_SPECIES, SAGA_MOBS, sagaKey, type DungeonId, type SagaDungeonDef, type SagaInstance, type MobRole, type SagaMob, type SagaRoom } from './saga.ts';
 import { mobRoleName } from './sv.ts';
 import { edgeTiles, inRoom } from './roomshape.ts';
-import { MAP_H, MAP_W, STANDARD_MAP, TILE, type AnimalState, type Terrain, type WorldState } from './types.ts';
+import { MAP_H, MAP_W, STANDARD_MAP, TILE, WALL_TERRAIN, type AnimalState, type Terrain, type WorldState } from './types.ts';
 
 /** What is outside the rooms: rock nobody walks on (the sea around the temple, the starry sky under Bifrost). */
 export const SOLID: Record<DungeonId, Terrain> = { draug: 'rock', frost: 'rock', surt: 'basalt', hel: 'rock', dvarg: 'rock', orm: 'water', alv: 'rock', fenrir: 'rock', loke: 'space' };
@@ -270,10 +271,16 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
   const isFloor = (x: number, y: number): boolean => inBounds(STANDARD_MAP, x, y) && floor[tileIndex(STANDARD_MAP, x, y)]! > 0;
   for (let k = 0; k < floor.length; k++) if (floor[k]) T[k] = roomOf[k]! >= 0 && def.rooms[roomOf[k]!]!.kind === 'boss' ? def.bossFloor : def.floor;
 
+  // The terrain engine's ground (a run's stop): hazards, the deck of every bridge, patches, and the blockers standing in the rooms.
+  const terr = def.terrain;
+  if (terr) for (const t of terr.tiles) T[tileIndex(STANDARD_MAP, t.x, t.y)] = t.terrain;
+  // (a river in the rock beside a bridge stays open: no wall stands on it)
+  const river = new Set(terr ? terr.tiles.filter((t) => WALL_TERRAIN.has(t.terrain)).map((t) => tileIndex(STANDARD_MAP, t.x, t.y)) : []);
+
   // Walls: every rock tile that touches the floor.
   for (let y = 0; y < MAP_H; y++)
     for (let x = 0; x < MAP_W; x++) {
-      if (isFloor(x, y)) continue;
+      if (isFloor(x, y) || river.has(tileIndex(STANDARD_MAP, x, y))) continue;
       let touch = false;
       for (let dy = -1; dy <= 1 && !touch; dy++) for (let dx = -1; dx <= 1; dx++) if (isFloor(x + dx, y + dy)) touch = true;
       if (!touch) continue;
@@ -306,6 +313,9 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
     mobHeals: 0,
   };
   world.saga = inst;
+  if (terr?.bridges.length) inst.bridges = terr.bridges.map((b) => ({ ...b }));
+  // (a blocker is an object that blocks, so the decor, the torches and the packs, which look for free tiles, keep clear of it)
+  if (terr) for (const b of terr.blockers) addObject(world, b.kind, b.x, b.y, { variant: (b.x * 7 + b.y * 13) % 2 });
 
   /** Closes corridor `li` with a gate where it meets room `ri`. */
   const gateAt = (li: number, ri: number, into: { x: number; y: number }[]): void => {
@@ -342,9 +352,21 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       }
     return false;
   };
-  const free = (x: number, y: number): boolean => isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined;
+  // The terrain engine measured its paths without the decor and the torches, which stand along the walls: they keep three tiles from its
+  // hazards, bridges and blockers, so they never narrow a way between a wall and the terrain.
+  const nearTerrain = new Uint8Array(MAP_W * MAP_H);
+  if (terr) {
+    const mark = (x0: number, y0: number, w: number, h: number) => {
+      for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (inBounds(STANDARD_MAP, x, y)) nearTerrain[tileIndex(STANDARD_MAP, x, y)] = 1;
+    };
+    for (const t of terr.tiles) if (WALL_TERRAIN.has(t.terrain) || t.terrain === 'bridge') mark(t.x, t.y, 1, 1);
+    for (const b of terr.blockers) mark(b.x, b.y, b.w, b.h);
+  }
+  const free = (x: number, y: number): boolean =>
+    isFloor(x, y) && world.occupancy[`${x},${y}`] === undefined && !WALL_TERRAIN.has(T[tileIndex(STANDARD_MAP, x, y)]!) && T[tileIndex(STANDARD_MAP, x, y)] !== 'bridge' && !nearTerrain[tileIndex(STANDARD_MAP, x, y)];
   const px = (t: number): number => t * TILE + TILE / 2;
 
+  const decor: number[] = [];
   def.rooms.forEach((r, ri) => {
     const c = centre(r);
     // a puzzle room's three plates: two near the top corners and one near the bottom, clear of the corridor mouths
@@ -393,7 +415,8 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       const s = along[Math.floor(rnd() * along.length)]!;
       if (!free(s.x, s.y) || nearMouth(s.x, s.y) || !clearOf(s.x, s.y)) continue;
       const kind = def.decor[Math.floor(rnd() * def.decor.length)]!;
-      if (addObject(world, kind, s.x, s.y, { variant: randInt(rnd, 0, 2) })) n++;
+      const o = addObject(world, kind, s.x, s.y, { variant: randInt(rnd, 0, 2) });
+      if (o) n++, decor.push(o.id);
     }
     if (r.kind === 'start') {
       // the way out on the far side from the first corridor, and where you arrive in the middle
@@ -429,12 +452,70 @@ export function buildDungeon(def: SagaDungeonDef, rnd: () => number, solid: Terr
       const index = inst.packs.length;
       inst.packs.push(pack);
       members.forEach((species, mi) => {
-        const [ox, oy] = PACK_SPOTS[mi % PACK_SPOTS.length]!;
+        // the story engine's own tile for each member, else the old cross round the pack's spot
+        const own = r.members?.[pi]?.[mi];
+        const [ox, oy] = own ? [own.x - mx, own.y - my] : PACK_SPOTS[mi % PACK_SPOTS.length]!;
         pack.members.push(spawnSagaMob(world, inst, species, px(mx + ox), px(my + oy), 'mob', index, r.roles?.[pi]?.[mi], r.stars?.[pi]?.[mi]).id);
       });
     });
+    // the story's props: fire, barricades, wreckage (nothing in the way: none of them is solid)
+    for (const p of r.props ?? []) addObject(world, p.kind, p.x, p.y, { variant: p.variant });
+    // the survivor: a bound target (hit its bonds to free it); `runsim.ts` keeps the lifecycle
+    if (r.survivor) {
+      inst.survivor = spawnSagaMob(world, inst, SURVIVOR_SPECIES, px(r.survivor.x), px(r.survivor.y), 'ice', -1).id;
+      inst.mobs[inst.survivor]!.rescueTarget = true;
+    }
   });
+  if (terr) keepWide(world, def, inst.start, decor);
   return world;
+}
+
+/**
+ * The terrain engine measured its 3-wide ways (rule 3) without the decor, which is drawn after it: where a piece of decor beside a
+ * blocker or a pool narrows the way from the start to a room's middle, the pieces go, one at a time, until the way is wide again
+ * (rare; every draw stays as it was, so a stop that was fine does not change).
+ */
+function keepWide(world: WorldState, def: SagaDungeonDef, start: { x: number; y: number }, decor: number[]): void {
+  const middles = def.rooms.filter((r) => r.kind !== 'rest').map(centre);
+  const solid = (x: number, y: number): boolean => {
+    if (!inBounds(world, x, y) || WALL_TERRAIN.has(world.terrain[tileIndex(world, x, y)]!)) return true;
+    const id = world.occupancy[`${x},${y}`];
+    return id !== undefined && !!world.objects[id] && objectDef(world.objects[id]!.kind).solid;
+  };
+  const narrow = (x: number, y: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (solid(x + dx, y + dy)) return true;
+    return false;
+  };
+  const wide = (): boolean => {
+    if (narrow(start.x, start.y)) return true;
+    const seen = new Uint8Array(MAP_W * MAP_H);
+    const q = [start.y * MAP_W + start.x];
+    seen[q[0]!] = 1;
+    for (let h = 0; h < q.length; h++) {
+      const x = q[h]! % MAP_W;
+      const y = (q[h]! / MAP_W) | 0;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+        const i = ny * MAP_W + nx;
+        if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || seen[i] || narrow(nx, ny)) continue;
+        seen[i] = 1;
+        q.push(i);
+      }
+    }
+    return middles.every((m) => !!seen[m.y * MAP_W + m.x]);
+  };
+  if (wide()) return;
+  const solidDecor = decor.filter((id) => world.objects[id] && objectDef(world.objects[id]!.kind).solid);
+  // the one piece in the way, if one is enough; else the pieces in the order they were drawn, until the way is wide
+  for (const id of solidDecor) {
+    const o = removeObject(world, id)!;
+    if (wide()) return;
+    world.objects[id] = o;
+    for (let dy = 0; dy < objectDef(o.kind).h; dy++) for (let dx = 0; dx < objectDef(o.kind).w; dx++) world.occupancy[`${o.x + dx},${o.y + dy}`] = id;
+  }
+  for (const id of solidDecor) {
+    removeObject(world, id);
+    if (wide()) return;
+  }
 }
 
 /** Where a fallen player gets up: the last rest stone someone reached, else where you came in. */

@@ -1,6 +1,6 @@
 // The ground: which tile picture each cell shows (the 2D game's choice, edges and all), drawn for the cells in view.
 // Under ground the rock around a cave is solid darkness (in the farm's monster cave that rock is 'water').
-import { TILE, mapH, mapW, type Terrain, type WorldState } from '@varldstradet/shared';
+import { TILE, mapH, mapW, type BridgeTile, type Terrain, type WorldState } from '@varldstradet/shared';
 import { getArt } from '@art/textures.ts';
 import type { Sprite } from './atlas.ts';
 import { drawSprite } from './gfx.ts';
@@ -29,8 +29,14 @@ export class Ground {
     this.frames = [new Int32Array(this.W * this.H), new Int32Array(this.W * this.H)];
   }
 
+  /** The decks of a dungeon stop's bridges (the terrain engine's), by cell. */
+  private bridges = new Map<number, BridgeTile>();
+
+  /** The ground a cell's edges see: a bridge deck counts as the hazard it crosses, so no shore is drawn beside a bridge. */
   private terrainAt(x: number, y: number): Terrain | undefined {
-    return x < 0 || y < 0 || x >= this.W || y >= this.H ? undefined : this.world.terrain[y * this.W + x];
+    if (x < 0 || y < 0 || x >= this.W || y >= this.H) return undefined;
+    const b = this.bridges.get(y * this.W + x);
+    return b ? b.over : this.world.terrain[y * this.W + x];
   }
 
   /** Sides of (x,y) whose ground is of another kind: 1 up, 2 right, 4 down, 8 left. */
@@ -46,6 +52,8 @@ export class Ground {
     if (this.under === 'cave' && (t === 'rock' || t === 'basalt')) return art.terrain.rock;
     // ice-age rock and Christmas: snow on the cliffs too
     const snowy = this.snowy || (t === 'rock' && this.world.biome === 'is');
+    const b = t === 'bridge' ? this.bridges.get(y * this.W + x) : undefined;
+    if (b) return art.terrain.dungeon.bridge(b.look, b.axis, b.over, b.side, b.end, x, y, frame);
     const same = art.terrain.edgeGroup(t);
     return art.terrain.index(t, x, y, snowy, same ? this.edgeMask(x, y, same) : 0, frame);
   }
@@ -59,6 +67,7 @@ export class Ground {
   rebuild(): void {
     this.water = [];
     this.lava = [];
+    this.bridges = new Map((this.world.saga?.bridges ?? []).map((b) => [b.y * this.W + b.x, b]));
     for (let y = 0; y < this.H; y++)
       for (let x = 0; x < this.W; x++) {
         this.setCell(x, y);

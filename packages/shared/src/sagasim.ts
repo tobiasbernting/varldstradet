@@ -88,6 +88,7 @@ import {
   sagaItem,
   sagaKey,
   sagaQuest,
+  STARTER_WEAPON,
   type ClassId,
   type DungeonId,
   type SagaFighter,
@@ -609,7 +610,8 @@ const bodyFits = (area: WorldState, x: number, y: number): boolean => ![-1, 1].s
 /** A monster a spell can hit: in a fight or waiting (not on its way home), close enough, in sight for ranged spells. */
 function pickMob(h: Here, p: PlayerState, f: SagaFighter, range: number, wanted: number | undefined, sight: boolean, fightOnly = false): SagaMob | null {
   const ok = (m: SagaMob | undefined): m is SagaMob => {
-    if (!m || m.state === 'home' || (fightOnly && m.state !== 'fight')) return false;
+    // (the auto-attack swings only at a fight, or at the bonds of a survivor the hero has chosen)
+    if (!m || m.state === 'home' || (fightOnly && m.state !== 'fight' && !(m.rescueTarget && m.id === f.target))) return false;
     const a = h.area.animals[m.id];
     return !!a && dist(a, p) <= range + 0.6 && (!sight || lineOfSight(h.area, p.x, p.y, a.x, a.y));
   };
@@ -2208,7 +2210,9 @@ export function tickSaga(area: WorldState, key: string, dtMs: number, ctx: SimCt
     }
     // the auto-attack: in a fight every hero swings their everyday attack at their target by themselves (never at a waiting pack);
     // out of a fight the pips fade after a while
-    if (fighting) {
+    // (and at a survivor's bonds the hero has chosen: after the fight the room is quiet, and that is when it gets freed)
+    const bonds = !fighting && f.target !== undefined && !!inst.mobs[f.target]?.rescueTarget;
+    if (fighting || bonds) {
       const auto = attackSpellOf(f.cls);
       if (f.frozen === undefined && now >= (f.cd[auto] ?? 0)) out.push(...castSpell(farm, p.id, auto, undefined, ctx, { quiet: true, auto: true }));
     } else if (f.pips > 0 && now - (inst.foughtAt ?? 0) >= PIP_FADE_MS) f.pips = 0;
@@ -2450,14 +2454,25 @@ export function sagaSnapshot(farm: WorldState, now: number): Record<string, Saga
 // Act II: gear, hero levels, hero mode out in the world, field tasks and Loke's roaming servants
 // ---------------------------------------------------------------------------
 
-/** Saves from before gear: the gear record is made and the best weapon in the bag is put on. True if it changed. */
+/**
+ * Saves from before gear: the gear record is made and the best weapon in the bag is put on. And a hero with a class
+ * and no weapon at all (none on, none in the bag) gets their class's starter weapon on. True if it changed.
+ */
 export function ensureGear(p: PlayerState): boolean {
   const prog = p.saga;
-  if (!prog || prog.gear) return false;
-  const best = gearOf(p).weapon;
-  prog.gear = {};
-  if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
-  return true;
+  if (!prog) return false;
+  let changed = false;
+  if (!prog.gear) {
+    const best = gearOf(p).weapon;
+    prog.gear = {};
+    if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
+    changed = true;
+  }
+  if (prog.cls && !prog.gear.weapon && !p.inventory.some((s) => s && sagaItem(s.item)?.kind === 'weapon')) {
+    prog.gear.weapon = STARTER_WEAPON[prog.cls];
+    changed = true;
+  }
+  return changed;
 }
 
 /** A fighter's full health: the class's (they keep what they gained or lost). */
@@ -2583,9 +2598,16 @@ export function ensureLevelRewards(p: PlayerState, out?: Change[]): boolean {
   return changed;
 }
 
-/** Outside dungeons, bag selection is for actions only. Wardrobe looks are drawn from the outfit. */
+/**
+ * What a hero holds in hand: the weapon they have on. In dungeons an unarmed hero holds the selected bag item only
+ * when it is a weapon or a tool, so a Läkedryck or a material is never drawn where a weapon should be. Outside
+ * dungeons, bag selection is for actions only. Wardrobe looks are drawn from the outfit.
+ */
 export const shownHeld = (p: PlayerState): string | null => {
   const weapon = p.saga?.gear?.weapon;
-  return weapon ?? (isSagaKey(p.area) ? p.inventory[p.selected]?.item ?? null : null);
+  if (weapon) return weapon;
+  if (!isSagaKey(p.area)) return null;
+  const item = p.inventory[p.selected]?.item;
+  return item && (sagaItem(item)?.kind === 'weapon' || ITEMS[item]?.category === 'tool') ? item : null;
 };
 

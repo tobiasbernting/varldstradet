@@ -48,7 +48,7 @@ Everything with an info card (`cards.info`) also explains itself on keyboard foc
 | Sound on / off | ☰ → 🔊 tile | **none** (M is the map) | HUD ring | tap tile (switch, menu stays open) | **MISSING** | |
 | Fullscreen | ☰ → ⛶ tile (hidden when installed) | **none** | HUD ring | tap tile | **MISSING** | iPhone shows a hint instead. |
 | Förklara (explain mode) | ☰ → ❔ tile; in a fight also on the bar | `?` (fight only) | R3 or d-pad ↑ (fight only) | ☰ tile; ❔ on the bar; ☰ carries a ? while on | #09 single **?** | Outside a fight `?` is Help, see §2. |
-| Logg (everything the game wrote) | `log.ts` window, filters Alla / Händelser / Chatt, unread dot | L (L or Esc closes); ↑ ↓ PgUp PgDn Home End scroll | HUD ring, or the Logg button in Help | 📜 *Logg* top right; Help → 📜 | #19 *Meny* → *Logg* (plan 5.1: dot moves to ☰) | Does not pause the game. |
+| Logg (everything the game wrote) | `log.ts` window, filters Alla / Händelser / Chatt | L (L or Esc closes); ↑ ↓ PgUp PgDn Home End scroll | HUD ring, or the Logg button in Help | ☰ → 📜 *Logg*; Help → 📜 | #19 *Meny* → *Logg* | Does not pause the game. |
 | Help | window `help` (topic tabs, *Spela om tipsen*, ⚙️, 📜 buttons) | H, ? (outside fight) | Start | ☰ → ❓; shown once on the first visit | 5.6 · #31 *Help* | Hugin lessons replay from here. |
 | Hugin's tip: thank / dismiss | raven bubble | Esc (when no window is open) | B (only in a fight, instead of casting spell 3) | tap the bubble or the bird; ✕ | 5.6 contextual cards · stays | Goes by itself after 8 s. |
 | Level chip → journal | `.chip.level` | – | – | tap | stays | |
@@ -195,7 +195,7 @@ Checked by reading the V3 source strings and scene list. ☐ = not in V3 (or onl
 - [ ] Boss cast bar and phase pips, wave counter ("Skogen rör sig"), enemy status effects
 - [ ] Rules you must still be able to read: weakness (▼ element), difficulty, path, särdrag, medals (Runmärken)
 - [ ] Timer, 🌟 spirit, 🪙 silver, 🌱 seeds (plan: move to run details, do not delete); the late-timer warning
-- [ ] Logg unread dot on ☰; family list 👪
+- [ ] Logg in ☰ without a badge; family list 👪
 - [ ] Left-hand mode and HUD size (they move every control)
 
 **5.3 Stops**
