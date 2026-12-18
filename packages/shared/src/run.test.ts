@@ -352,7 +352,7 @@ describe('the route generator (generateRoute)', () => {
   it('builds the stops: 100 seeded runs, each on a path through the route, walkable from the start with the gate and the rest stone where they should be', { timeout: 120_000 }, async () => {
     for (let seed = 1; seed <= 100; seed++) {
       // (let the test runner report in now and then: a worker that never does gets a timeout from the runner on a busy machine)
-      if (seed % 10 === 0) await new Promise((r) => setImmediate(r));
+      await new Promise((r) => setImmediate(r));
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
       const plan = generateRun(seed, { boss, replay: seed % 3 === 0, clears: 1 + (seed % 3) });
       expect(plan.stops).toHaveLength(plan.route.nodes.length);
@@ -375,7 +375,7 @@ describe('the route generator (generateRoute)', () => {
     const used = new Set<string>();
     for (let seed = 1; seed < 80; seed++) {
       const boss = DUNGEON_IDS[seed % DUNGEON_IDS.length]!;
-      const plan = generateRun(seed, { boss });
+      const plan = generateRun(seed, { boss, kit: baseKit(boss) }); // (the rooms and packs, not the terrain: the base kit)
       const mobs = dungeonMobs(boss);
       const species = new Set([...mobs.small, ...mobs.medium, ...mobs.big]);
       expect([...species].every((m) => (DUNGEONS[boss].rooms.flatMap((r) => r.packs ?? []).flat() as string[]).includes(m))).toBe(true);
