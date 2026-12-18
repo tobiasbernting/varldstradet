@@ -6,6 +6,7 @@
   "scripts": {
     "art:crypt": "node packages/art-pipeline/crypt.mjs",
     "illustrated": "cd packages/server && node --import tsx ../clientljs/illustrated.mjs",
+    "art:preview": "cd packages/clientljs && vite --open /art-preview.html",
     "dev": "pnpm -r --parallel --stream run dev",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",

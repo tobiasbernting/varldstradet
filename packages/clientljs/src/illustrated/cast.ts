@@ -39,12 +39,12 @@ const HOLD_ITEM: Record<string, { len?: number; at?: number; down?: boolean }> =
   mjolner: { len: 11 },
   gruvhacka: { len: 11 },
 };
-function holdOf(id: string) {
+export function holdOf(id: string) {
   const base = HOLD[sagaItem(id)?.tool ?? ''] ?? HOLD.sword!;
   return { len: base.len, at: base.at, down: false, ...HOLD_ITEM[id] };
 }
 /** The grip's x in a painted row: the middle of the first run of opaque pixels (a bow's grip, not its string). */
-function gripX(ctx: CanvasRenderingContext2D, w: number, y: number): number | undefined {
+export function gripX(ctx: CanvasRenderingContext2D, w: number, y: number): number | undefined {
   const row = ctx.getImageData(0, Math.round(y), w, 1).data;
   let start = -1;
   for (let x = 0; x < w; x++) {

@@ -19,6 +19,17 @@ To compare the pictures, open [pixel mode](http://127.0.0.1:5180/?art=pixel) in 
 
 ![Tinget with the original HUD](screenshots/client-town.jpg)
 
+## Art preview (for Astra)
+
+Run `pnpm art:preview`. It opens `/art-preview.html` straight from `illustrated/cast/sheets`, with no server and no game. Pick an id on the left to see every clip in every facing, played at the index's timing. One-shot clips repeat after a short hold, and borrowed or mirrored views are labelled. Below the grid, every frame of each view is shown once.
+
+- Choose a weapon and a hat to see them at the sockets, held the way the game holds them.
+- The pivot (yellow) and the sockets (red for hand, blue for head) are marked.
+- At the top, the page runs the same `index.json` checks as CI. Ids that fail are shown in red in the list.
+- Reload after an export to see it.
+
+With `pnpm illustrated` running, the same page is at http://127.0.0.1:5180/art-preview.html.
+
 ## Keyboard
 
 - Move with WASD or arrows. Hold Shift to run. Face an object and use E or Space to interact.
