@@ -9,7 +9,12 @@ const convert = (...args) => execFileSync('convert', args.map(String)).toString(
 const frames = {};
 function sheet(name, names, xs, ys) {
   const source = 'originals/' + name + '.png';
-  const key = name === 'props' ? ['-alpha', 'off', '-fuzz', '21%', '-transparent', 'white'] : [];
+  // The crossing sheet has a translucent neutral matte. Derive opacity from saturation and clear the stray tint above the cliff.
+  const key = name === 'crossing'
+    ? ['-alpha', 'off', '-fill', 'white', '-draw', 'rectangle 620,0 1253,165',
+       '(', '+clone', '-colorspace', 'HSB', '-channel', 'G', '-separate', '+channel', '-level', '7%,20%', ')',
+       '-compose', 'CopyOpacity', '-composite']
+    : name === 'props' ? ['-alpha', 'off', '-fuzz', '21%', '-transparent', 'white'] : [];
   convert(source, ...key, '-quality', 91, out + '/' + name + '.webp');
   names.split(' ').forEach((id, i) => {
     const col = i % (xs.length - 1),
@@ -66,6 +71,7 @@ sheet('frost', 'iceIcon iceSpear iceRune iceBurst', [0, 627, 1254], [0, 579, 125
 const icon = frames.iceIcon;
 convert('originals/frost.png', '-crop', icon.w + 'x' + icon.h + '+' + icon.x + '+' + icon.y,
   '+repage', '-resize', '144x144', '-quality', 94, out + '/isspjut.webp');
+sheet('crossing', 'footbridge cliff gravel verge', [0, 620, 1254], [0, 600, 1254]);
 sheet('island', 'mushrooms plate clover pavingA pavingB pavingC grove reeds fern', [0, 414, 814, 1254], [0, 402, 778, 1254]);
 sheet(
   'heroes',

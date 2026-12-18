@@ -423,6 +423,8 @@ export class SagaUi {
   private line = 0;
   private lineKey = '';
   private volvaTab: 'story' | 'journal' = 'story';
+  /** Return to Sigrun for the reward after choosing the first class through her story. */
+  private introChoice = false;
   /** Kämpastenen: the class looked at. */
   private pickCls: ClassId | null = null;
   private loots: LootChange[] = [];
@@ -1409,6 +1411,7 @@ export class SagaUi {
     if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
     this.close(true);
     this.win = win;
+    this.introChoice = false;
     if (win === 'volva') this.volvaTab = 'story';
     if (win === 'class') this.pickCls = readProgress(myPlayer()).cls ?? null;
     this.modal = h('div', { class: 'modal saga-modal' });
@@ -1486,6 +1489,12 @@ export class SagaUi {
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);
     this.modal.append(panel);
+    // Each line and class preview replaces the focused button along with the panel.
+    if (this.win === 'volva' || this.win === 'class') {
+      const action = panel.querySelector<HTMLElement>('.q-act button:not(:disabled)');
+      const fallback = panel.querySelector<HTMLElement>('.cls.on, .tabs .on');
+      (action ?? fallback)?.focus({ preventScroll: true });
+    }
   }
 
   // Kämpastenen: the four classes, one looked at closely, and the one you have
@@ -1514,9 +1523,15 @@ export class SagaUi {
     const choose = h('button', { class: 'pick', disabled: pick === mine }, pick === mine ? `✓ ${T.sagaMine}` : `${T.sagaPick}: ${c.emoji} ${c.name}`);
     onTap(choose, () => {
       if (pick === mine) return;
+      const intro = this.introChoice;
+      if (intro && !readProgress(myPlayer()).heard) net.send({ t: 'saga', a: 'chapter' });
       net.send({ t: 'saga', a: 'class', cls: pick });
       SAGA_SFX.spell('lakekrets');
-      setTimeout(() => this.close(), 350);
+      if (intro) this.open('volva');
+      else {
+        const modal = this.modal;
+        setTimeout(() => { if (this.modal === modal) this.close(); }, 350);
+      }
     });
     const top = h('div', { class: 'top' }, h('span', { class: 'em' }, c.emoji), h('div', null, h('b', null, c.name), h('div', { class: 'tags' }, h('span', { class: 'role' }, c.roleName), h('span', null, `❤️ ${fmt(T.sagaHealth, { hp: c.hp })}`))));
     const card = h('div', { class: 'saga-classcard' }, top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells);
@@ -1569,6 +1584,7 @@ export class SagaUi {
     const said = h('div', { class: 'saga-lines' });
     lines.slice(0, this.line + 1).forEach((l, i) => said.append(h('p', { class: i === this.line ? 'now' : '' }, l)));
     body.append(h('div', { class: 'saga-chapter' }, `📜 ${heading}`), h('div', { class: 'npc-talk' }, portrait, said));
+    const intro = prog.chapter === 0 && !prog.cls;
     const act = h('div', { class: 'q-act' });
     if (this.line < lines.length - 1) {
       const more = h('button', null, T.sagaMore);
@@ -1582,7 +1598,7 @@ export class SagaUi {
       body.append(h('div', { class: 'saga-goal' }, h('b', null, `🎯 ${T.sagaGoal}: `), ch.goal), h('div', { class: 'q-reward' }, fmt(T.sagaReward, { reward: rewardText(ch.reward) })));
       const yes = h('button', null, T.sagaPromise);
       onTap(yes, () => net.send({ t: 'saga', a: 'chapter' }));
-      act.append(yes);
+      if (!intro) act.append(yes);
     } else if (mode === 'done') {
       body.append(h('div', { class: 'q-reward big' }, fmt(T.sagaReward, { reward: rewardText(ch.reward) })));
       const take = h('button', { class: 'gold' }, `🎁 ${T.sagaTakeReward}`);
@@ -1593,7 +1609,11 @@ export class SagaUi {
     }
     // the four classes are picked (and changed between runs) with Völvan
     const way = h('button', { class: prog.cls ? 'alt' : '' }, prog.cls ? `🔄 ${T.sagaChangeWay}` : T.sagaChooseWay);
-    onTap(way, () => this.open('class'));
+    if (intro && !prog.heard) way.textContent = T.sagaPromise + ' ' + T.sagaChooseWay;
+    onTap(way, () => {
+      this.open('class');
+      this.introChoice = intro;
+    });
     if (this.line >= lines.length - 1) act.append(way);
     body.append(act);
   }

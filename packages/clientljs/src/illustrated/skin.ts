@@ -6,6 +6,7 @@ import {
   hashInts,
   isHolmeKey,
   mapW,
+  mapH,
   objectDef,
   TILE,
   type WorldState,
@@ -67,7 +68,8 @@ const resized = (s: Sprite, h: number, w = (h * s.w) / s.h): Sprite => ({ ...s, 
 export class IllustratedSkin {
   private sprites = new Map<string, Sprite>();
   private objects = new Map<number, Sprite>();
-  private decorations: { s: Sprite; x: number; y: number }[] = [];
+  private decorations: { s: Sprite; x: number; y: number; angle?: number }[] = [];
+  readonly startingHero = document.createElement('canvas');
   readonly tiles = new Map<number, Sprite>();
   private pictures = new Map<string, Picture>();
   private birds = new Map<string, HTMLCanvasElement>();
@@ -75,13 +77,15 @@ export class IllustratedSkin {
     return this.birds.get(pose === 'up' ? 'ravenStep' : 'raven')!;
   }
   async preload() {
-    const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme']);
+    const sheets = new Set([...Object.values(frames).map((f) => f.sheet), 'draug', 'town', 'holme', 'sky']);
     await Promise.all(
       [...sheets].map(async (sheet) => {
         const src = new Image();
         src.src = '/saga/' + sheet + '.webp';
         await src.decode();
-        if (sheet === 'town' || sheet === 'holme') {
+        if (sheet === 'sky') {
+          this.pictures.set(sheet, { src, sx: 0, sy: 0, sw: src.width, sh: src.height, extrude: true });
+        } else if (sheet === 'town' || sheet === 'holme') {
           // Sample continuous painted ground across neighbouring cells, keeping the server's path edges.
           const plaza = sheet === 'town';
           const cols = plaza ? 27 : 8,
@@ -103,6 +107,11 @@ export class IllustratedSkin {
           }
       }),
     );
+
+    const hero = this.pictures.get('hird')!;
+    this.startingHero.width = hero.sw;
+    this.startingHero.height = hero.sh;
+    this.startingHero.getContext('2d')!.drawImage(hero.src, hero.sx, hero.sy, hero.sw, hero.sh, 0, 0, hero.sw, hero.sh);
 
     // Rounded gilt corners leave the centre clear when aiming through the character.
     const cursor = document.createElement('canvas');
@@ -164,10 +173,29 @@ export class IllustratedSkin {
         } else this.decorations.push({ s: resized(s, p.h / 3, p.w / 3), x: p.x * TILE, y: p.y * TILE });
       }
     } else if (area === 'farm' || isHolmeKey(area)) {
+      const height = mapH(world);
+      const sky = this.sprites.get('sky')!;
+      const du = (sky.u1 - sky.u0) / width, dv = (sky.v1 - sky.v0) / height;
       world.terrain.forEach((t, i) => {
         const x = i % width,
           y = Math.floor(i / width);
-        const trail = isHolmeKey(area) && (t === 'path_dirt' || t === 'path_stone');
+        if (t === 'void' || t === 'floor_wood') {
+          this.tiles.set(i, { ...sky, u0: sky.u0 + x * du, u1: sky.u0 + (x + 1) * du,
+            v0: sky.v0 + y * dv, v1: sky.v0 + (y + 1) * dv });
+          // One two-tile-wide deck per rectangular bridge, anchored at its north-west corner.
+          if (t === 'floor_wood' && world.terrain[i - 1] !== t && world.terrain[i - width] !== t) {
+            const vertical = world.terrain[i - 1] === 'void';
+            const stride = vertical ? width : 1;
+            let length = 1;
+            while (world.terrain[i + length * stride] === t) length++;
+            const cx = (x + (vertical ? 1 : length / 2)) * TILE;
+            const cy = (y + (vertical ? length / 2 : 1)) * TILE;
+            const deck = resized(this.sprites.get('footbridge')!, TILE * 2.45, length * TILE + 4);
+            this.decorations.push({ s: deck, x: cx, y: cy + deck.h / 2, angle: vertical ? Math.PI / 2 : 0 });
+          }
+          return;
+        }
+        const trail = t === 'gravel' || (isHolmeKey(area) && (t === 'path_dirt' || t === 'path_stone'));
         if (t === 'grass' || trail) {
           const u = x % 16,
             v = y % 16;
@@ -179,13 +207,23 @@ export class IllustratedSkin {
           });
           const salt = hashInts(x, y, 101);
           if (trail) {
-            const name = ['pavingA', 'pavingB', 'pavingC'][salt % 3]!;
-            const size = t === 'path_dirt' ? 14 : 18;
+            const name = t === 'gravel' ? 'gravel' : ['pavingA', 'pavingB', 'pavingC'][salt % 3]!;
+            const size = t === 'gravel' ? 19 + salt % 5 : t === 'path_dirt' ? 14 : 18;
             this.decorations.push({
               s: resized(this.sprites.get(name)!, size, size + 1),
               x: (x + 0.5) * TILE,
               y: (y + 0.5) * TILE + size / 2,
+              angle: t === 'gravel' ? (salt % 13 - 6) * 0.07 : 0,
             });
+            // Break up the stair-step boundary where the gravel meets the plaza.
+            if (t === 'gravel') {
+              for (const [offset, dx, dy] of [[-width, 0, -1], [1, 1, 0], [width, 0, 1], [-1, -1, 0]] as const) {
+                if (world.terrain[i + offset] !== 'path_stone') continue;
+                const h = 7 + salt % 4;
+                this.decorations.push({ s: resized(this.sprites.get('gravel')!, h, 17),
+                  x: (x + 0.5) * TILE + dx * 8, y: (y + 0.5) * TILE + dy * 8 + h / 2, angle: dx * Math.PI / 2 });
+              }
+            }
           } else if (hashInts(x, y, 100) % 8 === 0) {
             const edge = [i - 1, i + 1, i + width, i - width].some((j) => world.terrain[j] === 'void');
             const name = edge ? 'grove' : ['tuft', 'bloom', 'clover', 'reeds', 'fern'][salt % 5]!;
@@ -196,6 +234,15 @@ export class IllustratedSkin {
             });
           }
         }
+        if (t === 'grass') {
+          const cx = (x + 0.5) * TILE, cy = (y + 0.5) * TILE;
+          for (const [offset, dx, dy] of [[-width, 0, -1], [1, 1, 0], [width, 0, 1], [-1, -1, 0]] as const) {
+            if (world.terrain[i + offset] !== 'void') continue;
+            const ledge = dy === 1;
+            const s = resized(this.sprites.get(ledge ? 'cliff' : 'verge')!, ledge ? 12 + hashInts(x, y, 35) % 4 : 6, 19);
+            this.decorations.push({ s, x: cx + dx * 7, y: cy + dy * 7 + s.h / 2 + (ledge ? 4 : 0), angle: dx * Math.PI / 2 });
+          }
+        }
         // The 27 x 16 plaza is centred at (32, 22) in generateTown.
         if (area === 'farm' && t === 'path_stone')
           this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
@@ -203,7 +250,11 @@ export class IllustratedSkin {
     }
   }
   decorate(visible: (x: number, y: number, w: number, h: number) => boolean) {
-    for (const { s, x, y } of this.decorations) if (visible(x - s.w / 2, y - s.h, s.w, s.h)) drawSprite(s, x, y - s.h / 2);
+    for (const { s, x, y, angle } of this.decorations) {
+      const w = angle ? s.h : s.w, h = angle ? s.w : s.h;
+      const cy = y - s.h / 2;
+      if (visible(x - w / 2, cy - h / 2, w, h)) drawSprite(s, x, cy, s.w, s.h, angle);
+    }
   }
   object(o: WorldObject, area: string) {
     let sprite = this.objects.get(o.id);

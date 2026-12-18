@@ -16,6 +16,7 @@ export class Picker {
   constructor(
     private ui: HTMLElement,
     private onPick: (id: string) => void,
+    private startingHero?: HTMLCanvasElement,
   ) {
     this.root = h('div', { class: 'picker' });
   }
@@ -144,7 +145,11 @@ export class Picker {
       swatchesShirt,
       h('div', { class: 'tabs' }, play, back),
     );
-    const panel = h('div', { class: 'panel' }, h('h2', null, T.newCharacter), h('div', { class: 'body' }, h('div', { class: 'creator' }, preview, opts)));
+    const portraits = this.startingHero
+      ? h('div', { class: 'creator-portraits' }, h('b', null, 'I Tinget'), this.startingHero,
+          h('span', null, 'Hjälten ändras när du väljer klass.'), h('b', null, 'Ditt sparade porträtt'), preview)
+      : preview;
+    const panel = h('div', { class: 'panel' }, h('h2', null, T.newCharacter), h('div', { class: 'body' }, h('div', { class: 'creator' }, portraits, opts)));
     this.root.append(panel);
     refresh();
     setTimeout(() => name.focus(), 50);

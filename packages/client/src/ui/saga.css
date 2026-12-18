@@ -2542,10 +2542,14 @@ body.dev-pad .saga-explain .key.p {
   }
 }
 
-/* a short screen (640×360, largest text): the own frame has to show the whole name and "163 / 163" next to the dish button: wider, tighter */
-@media (max-height: 480px) {
+/* The HP text is positioned absolutely, so it cannot size the flex row itself. */
+html body.in-run .saga-party > .saga-member.me {
+  min-width: max(210px, calc(70 * var(--u)), calc(7 * var(--fs) + 108px));
+}
+/* Match the compact party breakpoint in run.css. Reserve room beside the dish for 163 / 163. */
+@media (max-height: 560px) {
   html body.in-run .saga-party > .saga-member.me {
-    width: min(210px, 38vw);
+    width: 210px;
   }
   html body .saga-member.me {
     min-width: 0;

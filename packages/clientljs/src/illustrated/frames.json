@@ -790,6 +790,34 @@
     "w": 589,
     "h": 543
   },
+  "footbridge": {
+    "sheet": "crossing",
+    "x": 19,
+    "y": 54,
+    "w": 582,
+    "h": 490
+  },
+  "cliff": {
+    "sheet": "crossing",
+    "x": 631,
+    "y": 177,
+    "w": 616,
+    "h": 361
+  },
+  "gravel": {
+    "sheet": "crossing",
+    "x": 16,
+    "y": 652,
+    "w": 582,
+    "h": 564
+  },
+  "verge": {
+    "sheet": "crossing",
+    "x": 635,
+    "y": 808,
+    "w": 605,
+    "h": 239
+  },
   "mushrooms": {
     "sheet": "island",
     "x": 75,

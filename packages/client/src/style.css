@@ -678,6 +678,21 @@ input[type='text'] {
   gap: calc(4 * var(--u));
   align-items: flex-start;
 }
+.creator-portraits {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  width: clamp(96px, 23vw, 154px);
+  gap: 6px;
+}
+.creator-portraits canvas {
+  width: min(100%, 130px);
+  image-rendering: auto;
+}
+.creator-portraits .portrait {
+  max-height: 100px;
+  max-width: 50px;
+}
 .creator .opts {
   display: flex;
   flex-direction: column;

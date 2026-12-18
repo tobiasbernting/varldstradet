@@ -1479,7 +1479,7 @@ export class View implements HudTarget {
     if (sc) {
       // the deep under the islets of the town and the holmar
       drawVoidDepth(sc);
-      drawBridgeRails(sc);
+      drawBridgeRails(sc, !!this.skin);
       // lily pads, wet earth and puddles, fallen leaves; dew in the morning sun
       this.water.drawGround(sc);
       this.nature.drawGround(sc, this.leafyTrees(sc));

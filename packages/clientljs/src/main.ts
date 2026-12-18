@@ -291,7 +291,7 @@ const picker = new Picker(ui, (id) => {
   rememberPlayer(id);
   picker.hide();
   net.connect(id);
-});
+}, skin?.startingHero);
 void picker.show();
 
 (window as unknown as { varldstradet: unknown }).varldstradet = {
