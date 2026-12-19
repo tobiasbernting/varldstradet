@@ -42,3 +42,11 @@ Use the illustrated client at normal play zoom with a disposable hero on desktop
 1. Find the shell immediately left of the hero at (63.5, 12.5) by sight. Check both the shell and hero in daylight and shadow. Crowns in front should fade together. Trees away from the pair should remain opaque.
 2. Click or tap the shell without Tab or a projected position. Check that the target frame says Jättekrabba. Defeat it, check that the hero remains visible and the hunt advances by one with no combat XP.
 3. Leave the camp, wait for the crab to respawn and return. Select it again by sight. Check that the same shore tiles are walkable and the water boundary is unchanged.
+
+### Clothing rewards (#172)
+
+Use a fresh Krigare at desktop and 1024 × 768 touch sizes. Reach level two. Choose Visa i Garderoben on the banner and check that Mantel previews Vandrarmanteln. Repeat from the earned level in Sagan. Cancel and check that the shirt is unchanged. Choose Ta på, Ta av and Ta på again. The class shirt should return on removal.
+
+Open Gravväktaren’s chest in Draugkryptan. When it drops Ringbrynja, follow Visa i Garderoben to Rustning. Check the warning about replacing the cloak before confirming. The two rewards share one cosmetic shirt slot. Repeat the wear and removal checks, leave the crypt, rest and resume. Check ownership on a second hero who has earned neither reward.
+
+Until #175 supplies wearable layers, check the small outfit preview for the garment and the painted stage for the unchanged hero and axe. Confirm the axe in the world too. Verify that neither item adds combat power or takes a pack slot.

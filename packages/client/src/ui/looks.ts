@@ -32,6 +32,7 @@ import {
   encodeLook,
   fmt,
   hasLooks,
+  itemName,
   hasWay,
   looksOutfit,
   lookPalOf,
@@ -53,7 +54,8 @@ import {
 } from '@varldstradet/shared';
 import { drawAnimal } from '@art/animals.ts';
 import { lookIcon } from '@art/characters.ts';
-import { portraitUrl } from '@art/textures.ts';
+import { baseShirt, garmentSlot } from './reward-clothes.ts';
+import { getArt, portraitUrl } from '@art/textures.ts';
 import { FX_SETTINGS, effectiveFx, fxSetting, setFxSetting, type FxSetting } from '../fxprefs.ts';
 import { net } from '../net.ts';
 import { readProgress } from '@varldstradet/shared';
@@ -434,6 +436,12 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   if (st.trial && st.trial.slot !== slot) st.trial = null;
   const trial = st.trial;
   const changes = trialChanges(prog, cls, trial);
+  const base = baseShirt(me);
+  const garments = cls === me.saga?.cls && base ? me.wardrobe.filter(id => id !== base && garmentSlot(id) === slot) : [];
+  const current = garments.find(id => id === me.outfit.shirt);
+  const selected = garments.find(id => id === st.sel);
+  const garment = !trial && (selected ?? current);
+  const icon = (id: string) => h('img', { class: 'pic', src: paintedArt()?.item(id) ?? getArt().iconUrl[id], alt: '', draggable: 'false' });
 
   // a square picture tile per slot: the worn piece's sprite (or the slot's emoji when bare) and a short word under it
   const slotBtn = (s: LookSlot): HTMLElement => {
@@ -441,15 +449,17 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
     const tried = trial && trial.slot === s;
     const shown = tried ? tryLooks(prog, cls, trial)?.[s] : w ? encodeLook(w.piece, tierOf(prog, w.piece), w.way) : undefined;
     const pieceName = tried ? (trial.piece ? lookPiece(trial.piece)?.name : undefined) : w ? lookPiece(w.piece)?.name : undefined;
+    const dressed = me.outfit.shirt && cls === me.saga?.cls && garmentSlot(me.outfit.shirt) === s && me.outfit.shirt !== base ? me.outfit.shirt : undefined;
     const on = s === slot;
     const b = h(
       'button',
       { class: `slot-btn${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': pieceName ? fmt(LOOK_T.slotWorn, { slot: LOOK_SLOT_NAMES[s]!, piece: pieceName }) : fmt(LOOK_T.slotBare, { slot: LOOK_SLOT_NAMES[s]! }) },
-      shown ? h('img', { class: 'pic', src: lookIconUrl(shown), alt: '', draggable: 'false' }) : h('span', { class: 'pic em', 'aria-hidden': 'true' }, LOOK_SLOT_EMOJI[s]),
+      !shown && dressed ? icon(dressed) : shown ? h('img', { class: 'pic', src: lookIconUrl(shown), alt: '', draggable: 'false' }) : h('span', { class: 'pic em', 'aria-hidden': 'true' }, LOOK_SLOT_EMOJI[s]),
       h('span', { class: 'lbl' }, `${on ? '✓ ' : ''}${LOOK_T.slotShort[s]}`),
     );
     onTap(b, () => {
       SFX.talk();
+      st.sel = null;
       st.slot = s;
       host.rerender();
     });
@@ -464,6 +474,13 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
   // with the painted art: the painted hero, alive, turning when tapped (looks show once they are painted too)
   const live = paintedArt()?.stage(cls ?? 'hird', 280, paintedGear({ ...me, outfit }, cls), LOOK_T.stage);
   const stage = h('div', { class: 'dress-stage' }, live ?? h('img', { class: 'hero', src: portraitUrl(me.appearance, outfit, 10), alt: LOOK_T.stage, draggable: 'false' }), h('div', { class: 'platform', 'aria-hidden': 'true' }));
+  if (garment) {
+    // These icons lack wearable layers. Preview the actual shirt on the
+    // original outfit figure beside the painted cast.
+    const preview = { ...outfit, shirt: garment };
+    delete preview.looks;
+    stage.append(h('img', { class: 'garment-preview', src: portraitUrl(me.appearance, preview, 5), alt: itemName(garment) }));
+  }
   root.append(h('div', { class: 'dress' }, h('div', { class: 'dress-side left' }, ...SLOTS_LEFT.map(slotBtn)), stage, h('div', { class: 'dress-side right' }, ...SLOTS_RIGHT.map(slotBtn))));
 
   // one row of tiles: what you own for this slot (Ta av first). Pieces of different sets mix freely.
@@ -477,7 +494,18 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
     st.trial = bare ? null : { slot, piece: null };
     host.rerender();
   });
-  strip.append(none);
+  if (!current || wear[slot]) strip.append(none);
+  for (const id of garments) {
+    const worn = id === current;
+    const b = h('button', { type: 'button', class: 'tile garment' + (worn ? ' worn' : '') + (id === garment ? ' sel' : ''), 'aria-pressed': String(id === garment) },
+      icon(id), h('span', { class: 'cap' }, (worn ? '✓ ' : '') + itemName(id)));
+    onTap(b, () => {
+      st.trial = null;
+      st.sel = id;
+      host.rerender();
+    });
+    strip.append(b);
+  }
   for (const p of owned) {
     const tier = tierOf(prog, p.id);
     const worn = wear[slot]?.piece === p.id;
@@ -498,11 +526,30 @@ function renderDress(host: LooksHost, root: HTMLElement, me: NonNullable<ReturnT
     strip.append(b);
   }
   root.append(strip);
-  if (!owned.length) root.append(h('p', { class: 'empty' }, hasLooks(prog) ? LOOK_T.stripEmpty : LOOK_T.empty));
+  if (!owned.length && !garments.length) root.append(h('p', { class: 'empty' }, hasLooks(prog) ? LOOK_T.stripEmpty : LOOK_T.empty));
 
   // one compact line: what is tried (in words) and its colours; or the plain promise
   const tp = trial?.piece ? lookPiece(trial.piece) : undefined;
   const info = h('div', { class: 'dress-info', role: 'status', 'aria-live': 'polite' });
+  if (garment && base) {
+    const worn = garment === current;
+    info.append(h('b', { class: 'nm' }, itemName(garment) + (worn ? ' · På' : ' · Provar')),
+      h('span', null, 'Bara utseende. Plagget visas på den lilla figuren.'));
+    if (!worn && me.outfit.shirt && me.outfit.shirt !== base) info.append(h('span', null, 'Ersätter ' + itemName(me.outfit.shirt) + '.'));
+    const cancel = h('button', { class: 'cancel-btn', type: 'button' }, LOOK_T.cancel);
+    onTap(cancel, () => {
+      st.sel = null;
+      if (worn) host.close();
+      else host.rerender();
+    });
+    const equip = h('button', { class: 'wear-btn', type: 'button' }, worn ? LOOK_T.takeOff : LOOK_T.putOn);
+    onTap(equip, () => {
+      st.sel = null;
+      net.send({ t: 'equip', slot: 'shirt', item: worn ? base : garment });
+    });
+    root.append(info, h('div', { class: 'dress-foot' }, h('div', { class: 'dress-actions' }, cancel, equip)));
+    return;
+  }
   if (trial && tp) {
     info.append(h('b', { class: 'nm' }, fmt(LOOK_T.trying, { piece: tp.name })), h('span', { class: 'tx' }, `${stars(tierOf(prog, tp.id))} ${tierOf(prog, tp.id)}/5`));
     const dungeon = dungeonOfPiece(tp.id);
@@ -736,6 +783,8 @@ export function resetLooksWindow(selectPiece?: string, tab?: 'wear' | 'set' | 'p
   st.trial = null;
   if (tab) st.tab = tab;
   st.sel = selectPiece ?? null;
+  const slot = selectPiece && garmentSlot(selectPiece);
+  if (slot) st.slot = slot;
 }
 export { setsOf };
 

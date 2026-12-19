@@ -1556,6 +1556,7 @@ export function devHeroLevel(world: WorldState, playerId: string, level: number)
   const goal = XP_LEVELS[Math.max(1, Math.min(MAX_LEVEL, Math.round(level))) - 1]!;
   const out: Change[] = [];
   giveXp(p, Math.max(1, goal - (p.saga?.xp ?? 0)), out);
+  out.push(playerChange(p)); // As on a kill, publish the earned clothing alongside the banner.
   return out;
 }
 
