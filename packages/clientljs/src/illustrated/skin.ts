@@ -21,6 +21,7 @@ import {
   type WorldObject,
   type PlayerState,
   zoneCamps,
+  type BridgeTile,
 } from '@varldstradet/shared';
 import { atlas, type Sprite, type Picture } from '../atlas.ts';
 import { drawSprite, type DrawQueue } from '../gfx.ts';
@@ -401,7 +402,10 @@ export class IllustratedSkin {
     }
     // (monsters stand in world units; the realm's camps are known before their monsters arrive from the server)
     for (const a of Object.values(world.animals)) if (close({ x: a.x / TILE, y: a.y / TILE })) near.add(a.species);
-    if (world.saga?.id === 'draug') near.add('ground:draug_rock');
+    if (world.saga?.id === 'draug') {
+      near.add('ground:draug_rock');
+      if (world.terrain.includes('water') || world.saga?.bridges?.some((b) => b.over === 'water')) near.add('ground:water');
+    }
     if (zone) for (const c of zoneCamps(zoneOfKey(area))) if (close(c)) for (const id of c.who) near.add(id);
     if (zone) {
       near.add('ground:forest_floor');
@@ -458,7 +462,10 @@ export class IllustratedSkin {
     for (const a of Object.values(world.animals)) want.add(a.species);
     if (isZoneKey(area)) for (const c of zoneCamps(zoneOfKey(area))) for (const id of c.who) want.add(id);
     const d = world.saga?.id;
-    if (d === 'draug') want.add('ground:draug_rock');
+    if (d === 'draug') {
+      want.add('ground:draug_rock');
+      if (world.terrain.includes('water') || world.saga?.bridges?.some((b) => b.over === 'water')) want.add('ground:water');
+    }
     if (d && DUNGEONS[d]) {
       for (const sp of dungeonSpecies(d)) want.add(sp);
       want.add(DUNGEONS[d].boss);
@@ -512,12 +519,19 @@ export class IllustratedSkin {
       }
       // the bedrock around the crypt's rooms (Astra's draug_rock, #169): one quiet slate variant per 4 x 4 block,
       // laid under the resolver's walls and floors; collision is the terrain's, untouched
+      // and a generated stop's pools (Astra's b259958 playtest): the realm's painted water, one still frame, under the walls
+      // (a bridge's cells show what it crosses: water, else the bedrock of the chasm; its deck is laid over below)
+      const bridges = new Map((world.saga.bridges ?? []).map((b) => [b.y * width + b.x, b]));
       world.terrain.forEach((t, i) => {
-        if (t !== 'rock') return;
         const x = i % width,
           y = Math.floor(i / width);
-        const v = hashInts(seed, x >> 2, y >> 2) % 4;
-        const s = this.cast.world(`ground:draug_rock:${v}:${(y & 3) * 4 + (x & 3)}`);
+        const under = t === 'bridge' ? (bridges.get(i)?.over === 'water' ? 'water' : 'rock') : t;
+        if (under !== 'rock' && under !== 'water') return;
+        const cell = (y & 3) * 4 + (x & 3);
+        const s =
+          under === 'rock'
+            ? this.cast.world(`ground:draug_rock:${hashInts(seed, x >> 2, y >> 2) % 4}:${cell}`)
+            : this.cast.world(`ground:water:0:${cell}`);
         if (s) this.tiles.set(i, s);
       });
       const ids = new Map(Object.values(world.objects).map((o) => [o.y * width + o.x, o.id]));
@@ -530,6 +544,7 @@ export class IllustratedSkin {
           if (id !== undefined) this.objects.set(id, resized(s, p.h / 3, p.w / 3));
         } else this.decorations.push({ s: resized(s, p.h / 3, p.w / 3), x: p.x * TILE, y: p.y * TILE });
       }
+      this.bridgeDecks(world, bridges);
     } else if (world.saga?.id && this.cast.kit(world.saga.id)) {
       this.loadKit(world, this.cast.kit(world.saga.id)!);
     } else if (area === 'farm' || isHolmeKey(area)) {
@@ -772,7 +787,18 @@ export class IllustratedSkin {
         this.decorations.push({ s: sz, x: (x + 0.5 + dx / 2) * TILE, y: (y + 0.5 + dy / 2) * TILE + TILE / 2, ...(angle ? { angle } : {}) });
       }
     });
-    // each bridge: its painting stretched over the deck, along the way across
+    this.bridgeDecks(world, bridges);
+    // a wall with open floor in front of it shows its face; the rest of the wall shows its top
+    for (const o of Object.values(world.objects)) {
+      if (o.kind !== 'saga_wall') continue;
+      const front = o.y + 1 < mapH(world) && walk((o.y + 1) * width + o.x) && !Object.values(world.objects).some((w) => w.kind === 'saga_wall' && w.x === o.x && w.y === o.y + 1);
+      const s = pick('saga_wall', front ? kit.tiles.face : kit.tiles.cap, o.x, o.y, 97);
+      if (s) this.objects.set(o.id, resized(s, (TILE * 1.1 * s.h) / s.w, TILE * 1.1));
+    }
+  }
+  /** Each bridge of a stop: its painting stretched over the deck, along the way across (kits and the crypt). */
+  private bridgeDecks(world: WorldState, bridges: Map<number, BridgeTile>) {
+    const width = mapW(world);
     const seen = new Set<number>();
     for (const [i0, b0] of bridges) {
       if (seen.has(i0)) continue;
@@ -795,13 +821,6 @@ export class IllustratedSkin {
       const cx = ((x0 + x1) / 2) * TILE,
         cy = ((y0 + y1) / 2) * TILE;
       this.decorations.push({ s: sz, x: cx, y: cy + sz.h / 2, ...(b0.axis === 'v' ? { angle: Math.PI / 2 } : {}) });
-    }
-    // a wall with open floor in front of it shows its face; the rest of the wall shows its top
-    for (const o of Object.values(world.objects)) {
-      if (o.kind !== 'saga_wall') continue;
-      const front = o.y + 1 < mapH(world) && walk((o.y + 1) * width + o.x) && !Object.values(world.objects).some((w) => w.kind === 'saga_wall' && w.x === o.x && w.y === o.y + 1);
-      const s = pick('saga_wall', front ? kit.tiles.face : kit.tiles.cap, o.x, o.y, 97);
-      if (s) this.objects.set(o.id, resized(s, (TILE * 1.1 * s.h) / s.w, TILE * 1.1));
     }
   }
   /** Painted town things over the lit scene: the nine root doors on Asken's trunk and its growth, stage by stage. */

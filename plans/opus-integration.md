@@ -8,7 +8,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | Branch | SHA | When |
 | --- | --- | --- |
 | astra/ui-content | 875058e | 2026-12-19 (run 2) |
-| art/v2-world | f667a39 | 2026-12-19 (run 2) |
+| art/v2-world | e3bb3d5 | 2026-12-19 (run 3) |
 
 ## Run 2 · 2026-12-19 (playtest 4401a4b)
 
@@ -20,7 +20,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | #160 | astra-dev | ready-for-test | 402e4e9 merged: Utrustning hides Ta av for a classed hero's weapon; journeys wait for the veil |
 | #159 | astra-dev | ready-for-test | ed18e2b merged: dungeon party rows sit below the hero card; party.spec passes in all 4 layouts (and with ASTRA_INTEGRATED=1) |
 | #170 | integration | ready-for-test | open-world monster levels: camps carry a level (Midgård 1–5, Jotunheim 5–10); XP ×(1+0.1·diff) in [0.5,1.5], grey (≤ −5) gives 0 and never aggroes; aggro range ±0.5 tile per level; `AnimalState.level` for the UI |
-| #169 | integration | ready-for-test | Draugkryptan bedrock (d21e2dc): rock cells get ground:draug_rock, one variant per 4 x 4 block by the stop's seed, under the resolver's walls; collision untouched |
+| #169 | integration | ready-for-test | Draugkryptan bedrock (d21e2dc): rock cells get ground:draug_rock, one variant per 4 x 4 block by the stop's seed, under the resolver's walls; collision untouched. After Astra's b259958 playtest: generated stops' water gets ground:water (still frame 0) and bridge cells show what they cross with the crossing deck laid over (shared with the kits) |
 | #158 | integration | blocked | design decision |
 
 Tests (run 2): client 133, server 54, zones 10 (new passive-crab test), typecheck clean, shared 1135/1135 (full). tests/astra (bbc09c1 suite on the combined code): all 4 projects pass (10.0 min). Cold entry here ~11–14 s to a complete village (software rendering, 18 of 27 sheets); return from the roster shows no gap frame.
