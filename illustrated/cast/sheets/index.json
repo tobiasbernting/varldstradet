@@ -42071,5 +42071,33 @@
         }
       }
     }
+  },
+  "maps": {
+    "midgard": {
+      "sheet": "map_midgard.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 1280,
+      "bounds": [
+        0,
+        0,
+        160,
+        128
+      ]
+    },
+    "jotunheim": {
+      "sheet": "map_jotunheim.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1280,
+      "bounds": [
+        0,
+        0,
+        128,
+        128
+      ]
+    }
   }
 }
