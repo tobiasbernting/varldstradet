@@ -299,7 +299,7 @@ addO(O('longhouse', { w: 6, h: 2, breakWith: undefined }));
 addO(O('zone_pass', { breakWith: undefined, interact: 'pass', light: true }));
 addO(O('zone_roost', { breakWith: undefined, interact: 'pass' }));
 // v2's village buildings and yard things (Astra's art/v2-world): their footprints in tiles, never broken
-for (const [kind, w, h] of [['hut', 4, 3], ['inn', 6, 4], ['fisher_shed', 4, 3], ['guard_tower', 3, 3], ['well', 2, 2], ['quest_board', 2, 1], ['drying_rack', 3, 1], ['rune_shrine', 2, 2]] as const)
+for (const [kind, w, h] of [['hut', 4, 3], ['inn', 6, 4], ['fisher_shed', 4, 3], ['guard_tower', 3, 3], ['well', 2, 2], ['quest_board', 2, 1], ['drying_rack', 3, 1], ['rune_shrine', 2, 2], ['fisknat', 2, 1]] as const)
   addO(O(kind, { w, h, breakWith: undefined }));
 addO(O('saga_hall', { w: 7, h: 2, breakWith: undefined }));
 addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));

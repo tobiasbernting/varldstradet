@@ -763,7 +763,7 @@ export function drawObjects(): Record<string, ObjectArt> {
   drawHouse(set);
   drawKitLoke(set);
   // v2's village (zones.ts): pixel stand-ins for Astra's painted buildings, so the pixel view still shows them
-  for (const [kind, like] of [['hut', 'house_small'], ['fisher_shed', 'house_small'], ['inn', 'longhouse'], ['guard_tower', 'house_small'], ['well', 'rune_stone'], ['quest_board', 'party_board'], ['drying_rack', 'weapon_rack'], ['rune_shrine', 'rune_stone']] as const)
+  for (const [kind, like] of [['hut', 'house_small'], ['fisher_shed', 'house_small'], ['inn', 'longhouse'], ['guard_tower', 'house_small'], ['well', 'rune_stone'], ['quest_board', 'party_board'], ['drying_rack', 'weapon_rack'], ['rune_shrine', 'rune_stone'], ['fisknat', 'weapon_rack']] as const)
     if (!art[kind] && art[like]) art[kind] = art[like]!;
   return art;
 }

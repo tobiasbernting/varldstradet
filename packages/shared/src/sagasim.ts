@@ -425,6 +425,7 @@ export function questState(p: PlayerState | undefined, q: SagaQuest): 'locked' |
   if (prog.done.includes(q.id)) return 'done';
   const have = prog.quests[q.id];
   if (have !== undefined) return questCount(p!, q) >= q.count ? 'ready' : 'active';
+  if (q.after && !prog.done.includes(q.after)) return 'locked';
   if (q.zone) return 'offer';
   const ch = DUNGEONS[q.dungeon].chapter;
   return prog.cleared.includes(q.dungeon) || prog.chapter > ch || (prog.chapter === ch && prog.heard) ? 'offer' : 'locked';

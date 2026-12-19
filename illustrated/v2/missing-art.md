@@ -25,3 +25,13 @@ In the browser console, `varldstradetArt.missing()` gives the live list.
 - **Utseende (appearance)**: your brief asks that every appearance can play every class (skin tone, hair,
   hairstyle, starting colours). The painted heroes have one look per class, so the choice is left out until
   there are painted variants (or layered hair/skin pieces) to show it.
+
+## First journey (Astra's playtest, d51a89c), wired 2026-12-19
+
+- `cast.fisknat_trasigt` / `cast.fisknat_lagat`: object `fisknat` on the plaza at (50,51), beside Ylva; it is drawn
+  mended for a hero once they have handed in *Krabban i nätet* (each hero sees their own net).
+- `icons.ylva_portratt`: Ylva's talk sheet. Hallvard, Ulfhild and Ragnar have no dialogue bust yet, so their
+  walking painting stands in (portraits wanted: `byaldste`, `jagare`, `smed`).
+- `icons.svart_rotflisa`: the item the first quest gives (in the reward sheet and the bag).
+- `icons.rott_flote`: by the hero's name at the hearth ("Ylvas flöte").
+- Not wired yet: the blue vein echo at the crypt door, and the first equipment action (needs a starter piece to give).

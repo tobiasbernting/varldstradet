@@ -9,6 +9,7 @@ import { toGate } from '../net.js';
 import { rememberedPlayer } from '../state.js';
 import { clear } from './dom.js';
 import './hearth.css';
+import { iconHtml } from './v2icons.ts';
 
 const assetUrls = import.meta.glob('../../../../illustrated/v2/ux/assets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const art = (name: string): string => assetUrls[`../../../../illustrated/v2/ux/assets/${name}.webp`] ?? '';
@@ -312,7 +313,8 @@ export class Picker {
       ? `${btn('new', '＋　Skapa ny hjälte')}<small>Vill du spela en annan klass? Skapa en ny hjälte på nivå 1. Dina andra hjältar finns kvar.</small>`
       : `<small>Bara en vuxen i familjen kan lägga till fler hjältar på den här enheten.</small>`;
     const goal = h.goal ? `${esc(h.goal.text)}${h.goal.of ? ` · ${h.goal.n ?? 0} av ${h.goal.of}` : ''}` : '';
-    const resume = goal ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}</div>` : '';
+    const float = h.tokens?.includes('rott_flote') ? `<div class="vh-row token">${iconHtml('rott_flote', 40)}<small>Ylvas flöte</small></div>` : '';
+    const resume = goal ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}${float}</div>` : '';
     return this.topbar() + `<div class="side"><section class="roster stack">${hero(c)}${eye('Vid härden')}<h2>${single ? 'Välkommen tillbaka!' : 'Välj hjälte'}</h2><div class="stack listing">${rows}</div>${btn('play', `Fortsätt som ${esc(h.name)}　›`, 'gold break')}${add}${resume}</section></div>`;
   }
 

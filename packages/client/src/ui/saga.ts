@@ -121,6 +121,7 @@ import {
   levelOf,
   showsLevel,
   liveTarget,
+  nearbyMonsters,
   myClass,
   posOf,
   potionCooldown,
@@ -718,7 +719,8 @@ export class SagaUi {
     const me = myPlayer();
     const now = serverNow();
     const danger = !!sagaSnap()?.b?.cast || (!!me && (activeWorld()?.saga?.zones ?? []).some((z) => z.dmg > 0 && z.at > now && z.at - now < 1500 && Math.hypot(me.x - z.x, me.y - z.y) <= z.r * TILE + 8));
-    const context = targetCueContext(client.me, fightMode() && !danger, me?.area ?? '', run?.node, run?.phase);
+    // (Astra's playtest: the targeting help only once an enemy is in view, never on an empty road)
+    const context = targetCueContext(client.me, fightMode() && !danger && nearbyMonsters(10).length > 0, me?.area ?? '', run?.node, run?.phase);
     if (context === this.hintFor) return;
     lane.dismiss('target-cue');
     this.hintText = null;

@@ -64,6 +64,7 @@ export const OBJECT_NAMES: Record<string, string> = {
   well: 'Brunnen',
   quest_board: 'Budtavlan',
   drying_rack: 'Torkställningen',
+  fisknat: 'Ylvas nät',
   rune_shrine: 'Runaltaret',
   lantern: 'Lykta',
   street_lamp: 'Lykta',

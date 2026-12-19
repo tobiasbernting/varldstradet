@@ -33,7 +33,7 @@ import {
 import '@v1/style.css';
 import './style.css';
 import { net } from '@v1/net.ts';
-import { bus, client, helpSeen, markHelpSeen, rememberPlayer } from '@v1/state.ts';
+import { bus, client, helpSeen, markHelpSeen, myPlayer, rememberPlayer } from '@v1/state.ts';
 import { h } from '@v1/ui/dom.ts';
 import { initGamepad } from '@v1/ui/gamepad.ts';
 import { Hud } from '@v1/ui/hud.ts';
@@ -99,6 +99,19 @@ if (skin) {
 }
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
+if (skin) {
+  // Ylva's net is mended for the hero who helped her (each hero sees their own village): drawn again when that changes
+  const mended = (): boolean => !!myPlayer()?.saga?.done.includes('mg_natet');
+  skin.netMended = mended;
+  let was = mended();
+  bus.on('state', () => {
+    const now = mended();
+    if (now !== was) {
+      was = now;
+      view.load();
+    }
+  });
+}
 function applyZoom(): void {
   const zoom = computeZoom();
   setCanvasPixelRatio(Number.isInteger(zoom) ? 1 : Math.min(2, devicePixelRatio || 1));

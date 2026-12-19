@@ -52,6 +52,10 @@ export const TOWN_ROOST = { x: 42, y: 20 };
 const TOWN_FROM_ROOST: Spot = { x: 42, y: 21, facing: 'down' };
 /** Midgård's village (Ylva Havsdotter's) and Draugkryptan's door, in tiles. */
 export const MIDGARD_VILLAGE = { x: 52, y: 48 };
+/** Ylva's torn net beside her on the plaza (2 x 1), and where a new hero first stands: Ylva and the net in view (Astra's
+ * playtest: the long road from the raven's landing comes after the hero knows why they travel). */
+export const YLVA_NET = { x: 50, y: 51 };
+export const MIDGARD_FIRST: Spot = { x: 55, y: 55, facing: 'up' };
 export const DRAUGKRYPTAN_DOOR = { x: 22, y: 30 };
 
 /** v2: dungeons whose door stands out in a zone: the door's tile, and where you come out when you leave the dungeon. */
@@ -170,7 +174,9 @@ function generateMidgard(): WorldState {
   add('barrel_stack', V.x + 7, V.y - 3);
   add('mead_barrel', V.x - 7, V.y - 3);
   add('bench', V.x - 2, V.y + 4);
-  add('bench', V.x + 2, V.y + 4);
+  // (two tiles east of Ylva's southern approach: the walk up to her from the road stays clear)
+  add('bench', V.x + 4, V.y + 4);
+  add('fisknat', YLVA_NET.x, YLVA_NET.y);
   // Draugkryptan's door in the north-west, gravestones around it (the dungeon comes in P3)
   const D = DRAUGKRYPTAN_DOOR;
   keep(D.x, D.y, 6);
@@ -258,6 +264,8 @@ const CAMPS: Record<ZoneId, { at: [number, number]; who: string[] }[]> = {
     { at: [86, 38], who: ['ulv'] },
     { at: [122, 96], who: ['ulv', 'ulv'] },
     { at: [130, 40], who: ['ulv', 'ulv', 'ulv'] },
+    // the crab caught in Ylva's net, the first fight (it stays by the net, just west of it)
+    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'] },
     // crabs on the beach
     { at: [62, 13], who: ['jattekrabba'] },
     { at: [92, 13], who: ['jattekrabba'] },

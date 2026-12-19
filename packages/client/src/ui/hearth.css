@@ -251,7 +251,7 @@
 .vhh .dock.left{left:3.4vw}.vhh .dock.right{right:3.4vw}
 .vhh .dock button{display:flex;flex-direction:column;align-items:center;gap:.2em;min-width:4.7em;padding:.45em .72em;background:#081e24f2;border:1px solid #b49459;border-radius:6px;color:#fff4d8;font:600 .88em 'Trebuchet MS',Arial,sans-serif}
 .vhh .dock img{width:2em;height:2em;object-fit:contain}
-.vhh .action{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);width:min(36vw,460px)}
+.vhh .action{position:absolute;bottom:calc(4vh + 150px);z-index:5;left:50%;transform:translateX(-50%);width:min(36vw,460px)}
 .vhh .action .gold{width:100%;color:#2e1a09;font:bold 1.18em Georgia,'Times New Roman',serif;background:linear-gradient(#ffe69f,#e8af50 90%);border:1px solid #ffe4a0;border-radius:5px;box-shadow:inset 0 0 0 3px #8f52135c,0 4px 18px #090e1666;padding:.74em 1em}
 .vhh button:focus-visible{outline:3px solid #fff4ad;outline-offset:3px}
 /* v2: the old drawn minimap and the hero's own party frame make way for the plate and the painted map */
@@ -279,3 +279,7 @@ body.v2hud .saga-member.me{display:none!important}
 .vh.vh-float:before{display:none}
 .vh.vh-float .overlay{pointer-events:auto}
 .vh.vh-float .sheet{width:min(30em,92vw);max-height:92vh;overflow:auto}
+/* Astra's talk: the painted bust stands on the sheet's line, the words beside it */
+.vh.vh-float .vh-row.talk{align-items:flex-end;gap:1em}
+.vh.vh-float .vh-row.talk .portrait{border-bottom:1px solid #a87c40}
+.vh .vh-row.token{gap:.5em;align-items:center}
