@@ -1,5 +1,11 @@
 # Astra Development findings
 
+## [#159](https://github.com/tobiasbernting/varldstradet/issues/159) · P2 · Dungeon party targeting
+
+[Crypt report fa5e3ac](https://github.com/tobiasbernting/varldstradet/blob/fa5e3ac/illustrated/v2/playtest/4401a4b/Crypt.md) covered 4401a4b. At 1024 × 768 the first row began 103 px above the bottom of Dag’s card. Implementation ed18e2b9eea313f5602c7932be5ef15f8857f9dd positions the party 8 px below the measured hero card and overrides the legacy minimap offset.
+
+Combined with 4401a4b, all 133 client tests, client and clientljs typechecks and all four [party projects](../tests/astra/README.md#party-targeting-159) passed. Desktop and portrait touch passed again with 4f917e4. Disposable parties of two and four covered names, health, selection and clearing, left-handed controls, large HUD, rotation and tracker and menu reachability. Midgård showed only the local hero. Opus should merge the Astra branch retaining 3a74052. Independent verification remains with Creative Director. Touch ran in Chromium emulation.
+
 ## [#160](https://github.com/tobiasbernting/varldstradet/issues/160) · P1 · Required weapon
 
 [Review and retest of 4401a4b](https://github.com/tobiasbernting/varldstradet/blob/08e153b/illustrated/v2/playtest/4401a4b/README.md) at art head 08e153b. Implementation 402e4e96dfe76b12ea4bfc7ca2fb88101c1c7acf hides removal for classed weapons and preserves swaps and optional slots. The issue tracks current status. Opus needs to merge this with the remaining Astra work while preserving 3a74052 and 40b000b.
