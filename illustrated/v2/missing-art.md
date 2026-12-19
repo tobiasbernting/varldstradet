@@ -11,6 +11,7 @@ In the browser console, `varldstradetArt.missing()` gives the live list.
 | ~~ground~~ | ~~`bifrost`~~ | town (farm) | **done**: grounds.bifrost wired as three lanes from the centre 288 px |
 | ~~critter~~ | ~~`sparrow`~~ | meadows | **done**: cast.sparrow wired 2026-12-19 (frames 0 idle, 1 peck, 6 hop, 2 7 3 4 flight) |
 | ~~critter~~ | ~~`butterfly`~~ | by flowers | **done**: cast.butterfly wired with its four colour pairs |
+| ~~ground~~ | ~~`rock`~~ | Draugkryptan (saga:draug) | **done**: grounds.draug_rock (d21e2dc) wired 2026-12-19 under the crypt resolver, one variant per 4 x 4 block (#169) |
 
 ## Known gaps not drawn in the world yet
 

@@ -401,6 +401,7 @@ export class IllustratedSkin {
     }
     // (monsters stand in world units; the realm's camps are known before their monsters arrive from the server)
     for (const a of Object.values(world.animals)) if (close({ x: a.x / TILE, y: a.y / TILE })) near.add(a.species);
+    if (world.saga?.id === 'draug') near.add('ground:draug_rock');
     if (zone) for (const c of zoneCamps(zoneOfKey(area))) if (close(c)) for (const id of c.who) near.add(id);
     if (zone) {
       near.add('ground:forest_floor');
@@ -457,6 +458,7 @@ export class IllustratedSkin {
     for (const a of Object.values(world.animals)) want.add(a.species);
     if (isZoneKey(area)) for (const c of zoneCamps(zoneOfKey(area))) for (const id of c.who) want.add(id);
     const d = world.saga?.id;
+    if (d === 'draug') want.add('ground:draug_rock');
     if (d && DUNGEONS[d]) {
       for (const sp of dungeonSpecies(d)) want.add(sp);
       want.add(DUNGEONS[d].boss);
@@ -508,6 +510,16 @@ export class IllustratedSkin {
       for (const o of Object.values(world.objects)) {
         if (o.kind === 'saga_rest') this.objects.set(o.id, resized(this.sprites.get('rest')!, 28));
       }
+      // the bedrock around the crypt's rooms (Astra's draug_rock, #169): one quiet slate variant per 4 x 4 block,
+      // laid under the resolver's walls and floors; collision is the terrain's, untouched
+      world.terrain.forEach((t, i) => {
+        if (t !== 'rock') return;
+        const x = i % width,
+          y = Math.floor(i / width);
+        const v = hashInts(seed, x >> 2, y >> 2) % 4;
+        const s = this.cast.world(`ground:draug_rock:${v}:${(y & 3) * 4 + (x & 3)}`);
+        if (s) this.tiles.set(i, s);
+      });
       const ids = new Map(Object.values(world.objects).map((o) => [o.y * width + o.x, o.id]));
       for (const p of resolveCrypt(world, seed, world.saga.run?.node ?? 0)) {
         const cell = (p.y - 1) * width + p.x - 0.5;

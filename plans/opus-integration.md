@@ -7,8 +7,8 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 
 | Branch | SHA | When |
 | --- | --- | --- |
-| astra/ui-content | a164c7b | 2026-12-19 (run 2) |
-| art/v2-world | b270a3a | 2026-12-19 (run 2) |
+| astra/ui-content | bbc09c1 | 2026-12-19 (run 2) |
+| art/v2-world | fa5e3ac | 2026-12-19 (run 2) |
 
 ## Run 2 · 2026-12-19 (playtest 4401a4b)
 
@@ -17,10 +17,11 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | #153 | integration | ready-for-test | veil goes up the moment an area is drawn without the paintings around the hero (cold entry, return from the roster, any re-entry, not keyed by area); lifts only after the area was drawn again with them, one frame later; after 25 s or a failed load it offers "Försök igen" / "Spela ändå". Nearby set = ground, cliffs, passes, props, people and the realm's monster camps within ~16 x 11 tiles; realm props use their own realm's sheets (`id@biome`); the rest streams in behind |
 | #155 | integration | ready-for-test (follow-up) | the net's crab is passive (tangled): it never pulls a hero by sight, so idling by Ylva earns nothing; a blow wakes it |
 | #151 #152 #162–#168 | astra-dev | ready-for-test | a164c7b merged (2a1d350 class dialogue / net reveal / family guidance, 83971e2 campaign test, e613c05 browser suite) |
-| #160 | astra-dev | ready (Astra Development) | browser suite: desktop still expects "Ta av" on the weapon (server refuses since 3a74052); all journeys must also wait for `.paint-veil` to be hidden (`data-state="done"`) before the hit-area check |
+| #160 | astra-dev | ready-for-test | 402e4e9 merged: Utrustning hides Ta av for a classed hero's weapon; journeys wait for the veil |
+| #169 | integration | ready-for-test | Draugkryptan bedrock (d21e2dc): rock cells get ground:draug_rock, one variant per 4 x 4 block by the stop's seed, under the resolver's walls; collision untouched |
 | #158 | integration | blocked | design decision |
 
-Tests (run 2): client 133, server 54, zones 10 (new passive-crab test), typecheck clean, shared 1133/1133 (full). tests/astra with a local veil wait: touch-1280, touch-1024, touch-820 pass; desktop fails only at the #160 weapon step. Cold entry here ~11–14 s to a complete village (software rendering, 18 of 27 sheets); return from the roster shows no gap frame.
+Tests (run 2): client 133, server 54, zones 10 (new passive-crab test), typecheck clean, shared 1133/1133 (full). tests/astra (bbc09c1 suite on the combined code): all 4 projects pass (10.0 min). Cold entry here ~11–14 s to a complete village (software rendering, 18 of 27 sheets); return from the roster shows no gap frame.
 
 ## Run 1 · 2026-12-19 (playtest 954ec30) · published 40b000b
 
