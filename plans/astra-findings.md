@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#167](https://github.com/tobiasbernting/varldstradet/issues/167) · P1 · Fixed crypt quest tracking
+
+Reopened by `5697cb9` on `5b9ff15`. `6d18395` uses the current quest in the fixed crypt and routes ready hand-ins to the portal. Client typecheck and trail tests passed for 1/5, switching pins, no pin, 5/5, Midgård and town. Chromium desktop and touch tablet verified the 5/5 tracker, farewell, roster return, far checkpoint and both ways out with disposable saves. Integrate before #173. Opus to supply the published SHA.
+
 ## [#172](https://github.com/tobiasbernting/varldstradet/issues/172) · P1 · Earned wardrobe rewards
 
 Report `5697cb9` on `5b9ff15`. `ce95fcc` shows earned cloaks and mail under Mantel and Rustning with direct reward links and the existing shirt equip command. Client and shared typechecks, 135 client tests, 78 saga and looks tests, and desktop and touch Chromium passed. The browser used seeded mail and a simulated loot event. The separate chest test verified the Gravväktaren drop, exit, gear, stats and hero isolation. #175 tracks missing painted layers. Opus to record the integrated SHA.
