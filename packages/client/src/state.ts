@@ -49,6 +49,7 @@ export interface Events {
   medal: number;
   /** Röstprat: rooms, speakers, the handshake and who is talking (ui/voice.ts). */
   voice: Extract<ServerMsg, { t: 'voice' }>;
+  saved: boolean;
 }
 
 class Bus {

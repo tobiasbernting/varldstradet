@@ -39,6 +39,8 @@ describe('Game', () => {
     const p = game.world.players[a.id]!;
     chooseClass(game.world, a.id, 'magiker');
     expect(p.saga?.cls).toBe('vaktare');
+    // a new hero wakes at the raven landing in Midgård, not in the town
+    expect(p.area).toBe('zone:midgard');
   });
 
   it('lists a hero with how they looked going into their last run (display data only)', async () => {

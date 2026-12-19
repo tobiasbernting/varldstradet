@@ -206,6 +206,8 @@ export type ClientMsg =
   | { t: 'dev'; a: 'pet'; id: string }
   | { t: 'dev'; a: 'petgear'; tier?: number; set?: string }
   | { t: 'dev'; a: 'petscare' }
+  /** v2 "Avsluta för i dag": write the game to the database now; answered with `saved`. */
+  | { t: 'save' }
   | { t: 'ping' };
 
 export interface PlayerSnap {
@@ -248,6 +250,8 @@ export type ServerMsg =
   | { t: 'voice'; ev: 'ice'; servers: IceServer[] }
   | { t: 'voice'; ev: 'signal'; from: string; data: unknown }
   | { t: 'voice'; ev: 'talking'; id: string; on: boolean }
+  /** The answer to `save`: whether the database took it (the rest screen says "Sparat" only then). */
+  | { t: 'saved'; ok: boolean }
   | { t: 'pong' };
 
 export interface PlayerSummary {

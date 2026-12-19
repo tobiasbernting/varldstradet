@@ -1,6 +1,8 @@
 // HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
 import { A11Y_T, GARDEN_T, HOLME_T, HOTBAR_SIZE, HOUSE_T, holmeKey, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHolmeKey, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
 import { Minimap } from './minimap.ts';
+import { HearthHud } from './hearthhud.ts';
+import './hearth.css';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
 import { bus, client, furnish, canFurnish, myPlayer, serverNow } from '../state.js';
@@ -86,7 +88,7 @@ export class Hud {
     // The top right: two round buttons, in a run as out of one: the map (the little map of where you are; in a run the map of the road)
     // and ☰, which opens the menu with everything else (ui/hudmenu.ts). The Logg is a tile in the menu.
     // ☰ stands in the corner, where it is easiest to hit.
-    const mapBtn = this.roundBtn('🧭', () => this.minimap.toggle(), A11Y_T.map, A11Y_T.btnMap);
+    const mapBtn = this.roundBtn('🧭', () => this.toggleMap(), A11Y_T.map, A11Y_T.btnMap);
     mapBtn.classList.add('map-btn');
     const routeBtn = this.roundBtn('🗺️', () => document.dispatchEvent(new Event('vt:runmap')), RUN_UI.route, RUN_UI.infoMap);
     routeBtn.classList.add('route-btn');
@@ -96,8 +98,13 @@ export class Hud {
     onTap(menuBtn, () => document.dispatchEvent(new Event('vt:menu')));
     const right = h('div', { class: 'hud-right' }, mapBtn, routeBtn, menuBtn);
     this.minimap = new Minimap();
-    document.addEventListener('vt:minimap', () => this.minimap.toggle());
+    document.addEventListener('vt:minimap', () => this.toggleMap());
     this.root.append(this.top, right, this.arch, this.hotbar, this.heldName, zone, act, run, this.minimap.el);
+    // v2: Astra's HUD frame over the game (the old top row and round buttons make way, see hearth.css)
+    this.v2 = new HearthHud(openMenu);
+    this.root.classList.add('v2');
+    this.root.prepend(this.v2.el);
+    document.body.classList.add('v2hud');
     centerColumn(this.root);
     ui.append(this.root);
     this.setupJoystick(zone);
@@ -140,7 +147,14 @@ export class Hud {
     this.menuBtn.classList.toggle('furnishing', furnish.on);
   }
 
+  private v2: HearthHud;
+  /** v2: the map is Astra's painted realm map overlay; the old drawn minimap stays hidden. */
+  toggleMap(): void {
+    this.v2.toggleMap();
+  }
+
   render(): void {
+    this.v2.render();
     this.renderTop();
     this.renderFurnish();
     const me = myPlayer();

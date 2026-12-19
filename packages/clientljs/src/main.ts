@@ -137,7 +137,7 @@ const settings = new SettingsUi(ui);
 // Logg: everything the game wrote on the screen (L, the HUD's 📜, the help)
 const log = new LogUi(ui, () => chat.open());
 // Meny: everything that has no button of its own at the top of the screen (the HUD's ☰)
-const hudMenu = new HudMenu(ui, { open: (kind) => menus.toggle(kind), minimap: () => hud.minimap.toggle(), furnish: () => hud.toggleFurnish(), toast: (text, ms) => hud.toast(text, ms) });
+const hudMenu = new HudMenu(ui, { open: (kind) => menus.toggle(kind), minimap: () => hud.toggleMap(), furnish: () => hud.toggleFurnish(), toast: (text, ms) => hud.toast(text, ms) });
 /** Any window open: the world stops reading taps and keys. */
 function syncUiOpen(): void {
   view.uiOpen = menus.isOpen() || saga.isOpen() || run.isOpen() || settings.isOpen() || log.isOpen() || hudMenu.isOpen();
@@ -202,7 +202,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'l' || e.key === 'L') document.dispatchEvent(new Event('vt:log'));
   // Möblera has its own key (G is the wardrobe: ui/saga.ts takes it before this handler is reached); it only does anything in your own house
   else if ((e.key === 'o' || e.key === 'O') && !menus.isOpen()) hud.toggleFurnish();
-  else if (e.key === 'm' || e.key === 'M') hud.minimap.toggle();
+  else if (e.key === 'm' || e.key === 'M') hud.toggleMap();
   else if (/^[1-8]$/.test(e.key)) hud.select(Number(e.key) - 1);
 });
 
@@ -307,6 +307,14 @@ const picker = new Picker(ui, (id) => {
 }, skin?.startingHero);
 void picker.show();
 
+/** Byt hjälte / Till mina hjältar (v2 Meny): back to the roster. The hero stays remembered, only to be preselected there
+ * (Astra: last played first); the roster never loads a hero by itself. */
+function switchPlayer(): void {
+  net.disconnect();
+  location.reload();
+}
+document.addEventListener('vt:switchHero', switchPlayer);
+
 (window as unknown as { varldstradet: unknown }).varldstradet = {
   client,
   picker,
@@ -316,11 +324,7 @@ void picker.show();
   hugin,
   mute: (m = true) => setMuted(m),
   muted: () => isMuted(),
-  switchPlayer: () => {
-    net.disconnect();
-    rememberPlayer(null);
-    location.reload();
-  },
+  switchPlayer,
 };
 
 // Prevent the browser from zooming or scrolling on double tap

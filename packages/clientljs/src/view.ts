@@ -1099,7 +1099,12 @@ export class View implements HudTarget {
     const sc = this.makeScene(world, dt);
     this.scene = sc;
     this.nature.update(sc, this.leafyTrees(sc));
-    this.critters.update(sc, Object.values(world.objects));
+    // the fields' sparrows and butterflies are pixel art: with painted art they wait for Astra's critter paintings
+    if (!this.skin) this.critters.update(sc, Object.values(world.objects));
+    else {
+      this.skin.note('critter', 'sparrow');
+      this.skin.note('critter', 'butterfly');
+    }
     this.water.update(sc, this.mapWeather());
     this.homes.update(sc, this.chimneys(sc));
     this.sounds.update(sc, this.nearFire(me));
@@ -1806,7 +1811,7 @@ export class View implements HudTarget {
     if (on('smoke'))
       for (const ov of this.objects.values())
         if (ov.ownChimney && ov.chimney && inView(ov.x, ov.y, ov.sprite.w, ov.sprite.h)) q.push(ov.depth + 0.01, this.extras.chimney, ov.chimney.x, ov.chimney.y + 4);
-    if (sc) this.critters.queue(sc, q);
+    if (sc && !this.skin) this.critters.queue(sc, q);
     this.fx.draw(q);
     this.sagaFx.queue(q);
     q.flush();

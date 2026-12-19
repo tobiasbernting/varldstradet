@@ -226,3 +226,56 @@
 .vh .vh-hud .player{min-width:12em}
 .vh .creation{padding-top:6vh}}
 .vh .vh-panel h2,.vh .btn,.vh .vh-bar,.vh .plate{overflow-wrap:anywhere}
+/* v2's HUD frame (hearthhud.ts, Astra's 05-world). The old top row, round buttons and minimap make way for it. */
+.hud.v2 .hud-top,.hud.v2 .hud-right{display:none!important}
+.vhh{position:absolute;inset:0;pointer-events:none;color:#fff4d8;font:clamp(13px,1.05vw,19px)/1.4 'Trebuchet MS',Arial,sans-serif;--gold:#ffda8b}
+.vhh>*{pointer-events:auto}
+.vhh .plate{position:absolute;background:#081e24f2;border:1px solid #b49459;border-radius:6px;padding:.6em .9em;box-shadow:0 5px 16px #06141c50;color:#fff4d8;font:inherit}
+.vhh button{cursor:pointer;min-height:46px}
+.vhh .player{top:2.6vh;left:3.4vw;display:flex;gap:.8em;align-items:center;min-width:15em}
+.vhh .por{width:3.4em;height:3.4em;overflow:hidden;border:1.5px solid #d5ad68;border-radius:50%;background:radial-gradient(#aca074,#214044);position:relative;flex:none}
+.vhh .por img{position:absolute;height:266%;top:1%;left:-50%}
+.vhh .por.p1 img{left:-61%}.vhh .por.p2 img{left:-52%}.vhh .por.p3 img{left:-43%}
+.vhh .who{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.vhh .nm{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.vhh .ic{width:1.4em;height:1.4em;object-fit:contain}
+.vhh small{color:#d0deda}
+.vhh .meter{height:9px;background:#041318;border-radius:4px;box-shadow:0 0 0 1px #e4d1aa55;overflow:hidden}
+.vhh .meter i{height:100%;display:block;background:linear-gradient(#79cb90,#338260)}
+.vhh .meter.xp i{background:linear-gradient(#f9da8d,#b87824)}
+.vhh .place{top:2.6vh;left:50%;transform:translateX(-50%)}
+.vhh .menu{top:2.6vh;right:3.4vw;font-weight:700}
+.vhh .tracker{top:16%;right:3.4vw;width:min(24vw,310px);text-align:center;display:flex;flex-direction:column;gap:4px}
+.vhh .eyebrow{color:var(--gold);font-size:.74em;text-transform:uppercase;letter-spacing:.18em;font-weight:700}
+.vhh .dock{position:absolute;bottom:3.6vh;display:flex;gap:10px}
+.vhh .dock.left{left:3.4vw}.vhh .dock.right{right:3.4vw}
+.vhh .dock button{display:flex;flex-direction:column;align-items:center;gap:.2em;min-width:4.7em;padding:.45em .72em;background:#081e24f2;border:1px solid #b49459;border-radius:6px;color:#fff4d8;font:600 .88em 'Trebuchet MS',Arial,sans-serif}
+.vhh .dock img{width:2em;height:2em;object-fit:contain}
+.vhh .action{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);width:min(36vw,460px)}
+.vhh .action .gold{width:100%;color:#2e1a09;font:bold 1.18em Georgia,'Times New Roman',serif;background:linear-gradient(#ffe69f,#e8af50 90%);border:1px solid #ffe4a0;border-radius:5px;box-shadow:inset 0 0 0 3px #8f52135c,0 4px 18px #090e1666;padding:.74em 1em}
+.vhh button:focus-visible{outline:3px solid #fff4ad;outline-offset:3px}
+/* v2: the old drawn minimap and the hero's own party frame make way for the plate and the painted map */
+.hud.v2 .minimap{display:none!important}
+body.v2hud .saga-member.me{display:none!important}
+.vhh-map{position:absolute;inset:0;z-index:40;background:#06141cb0;display:grid;place-items:center;color:#fff4d8;font:clamp(13px,1.05vw,19px)/1.4 'Trebuchet MS',Arial,sans-serif}
+.vhh-map[hidden]{display:none}
+.vhh-map .sheet{background:#081e24f2;border:1px solid #b49459;border-radius:8px;padding:.8em 1em 1em;box-shadow:0 8px 30px #06141c90;max-width:92vw}
+.vhh-map .head{display:flex;align-items:baseline;gap:1em;margin-bottom:.6em}
+.vhh-map .head b{font-size:1.25em;color:#ffda8b}
+.vhh-map .head small{flex:1;color:#d0deda}
+.vhh-map .head button{min-height:40px;padding:0 1em;background:#123038;color:#fff4d8;border:1px solid #b49459;border-radius:6px;cursor:pointer;font:inherit}
+.vhh-map .none{margin:1em 0 .4em;max-width:28em}
+.vhh-map .paper{position:relative;cursor:crosshair;line-height:0}
+.vhh-map .paper img.realm{max-width:min(84vw,1100px);max-height:76vh;display:block;border-radius:4px}
+.vhh-map .pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1.2}
+.vhh-map .pin i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff4d8;background:#3a9a6a;box-shadow:0 0 0 3px #06141c80}
+.vhh-map .pin.goal i{background:#ffda8b;border-color:#5a3a10;transform:rotate(45deg);border-radius:3px}
+.vhh-map .pin.way i{background:#d8574a}
+.vhh-map .pin em{position:absolute;left:50%;top:20px;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:.8em;background:#081e24e0;padding:1px 6px;border-radius:4px}
+.vhh-map .pin.goal em{top:auto;bottom:20px}
+/* Astra's sheets over the game (Meny "Vid härden", "Avsluta för i dag"): the front door's look without its backdrop */
+.vh.vh-float{position:fixed;inset:0;z-index:95;background:none;min-height:0;overflow:visible;pointer-events:none}
+.vh.vh-float[hidden]{display:none}
+.vh.vh-float:before{display:none}
+.vh.vh-float .overlay{pointer-events:auto}
+.vh.vh-float .sheet{width:min(30em,92vw);max-height:92vh;overflow:auto}

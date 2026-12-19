@@ -529,6 +529,17 @@ export class Game {
       client.link.send({ t: 'pong' });
       return;
     }
+    if (msg.t === 'save') {
+      // what changed is already marked; this writes it now instead of at the next periodic flush
+      this.store.flush(this.world).then(
+        () => client.link.send({ t: 'saved', ok: true }),
+        (e) => {
+          console.error('save failed', e);
+          client.link.send({ t: 'saved', ok: false });
+        },
+      );
+      return;
+    }
     if (msg.t === 'hello') {
       const p = this.world.players[msg.playerId];
       if (!p) {

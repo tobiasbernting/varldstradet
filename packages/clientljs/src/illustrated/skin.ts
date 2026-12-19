@@ -135,6 +135,10 @@ export class IllustratedSkin {
       console.info(`[art] missing ${kind}: ${key}`);
     }
   }
+  /** Lists a missing painting that is simply left out (too small for a marked gap), such as the fields' sparrows. */
+  note(kind: string, id: string): void {
+    this.flag(kind, id);
+  }
   /** A marked gap (a dark plate with a dashed gold edge), sized in world units, for a missing painting. */
   gap(kind: string, id: string, w: number, h: number): Sprite[] {
     // (a painting that exists but is still on its way is not missing: the area is drawn again when it arrives)

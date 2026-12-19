@@ -36,6 +36,8 @@ const btn = (a: string, t: string, k = '', extra = '') => `<button type="button"
 const eye = (t: string) => `<span class="eyebrow">${t}</span>`;
 const port = (n: number) => `<span class="vh-por p${n}">${img('hero' + n, '')}</span>`;
 const meter = (p: number, k = 'xp') => `<div class="meter ${k}"><i style="width:${Math.round(p)}%"></i></div>`;
+/** The front door's little builders, for the in-game sheets that share its look (hearthhud.ts). */
+export const UX = { esc, img, btn, eye, port, meter };
 const hero = (n: number, k = 'hero') => `<div class="ground"></div>${img('hero' + n, k)}`;
 const mark = (e: string | undefined) => (e && e in MARKS ? img(MARKS[e as keyof typeof MARKS].icon) : '');
 

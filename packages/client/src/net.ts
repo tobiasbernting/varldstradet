@@ -31,6 +31,11 @@ export class Net {
     this.open();
   }
 
+  /** Whether the line to the server is up now. */
+  get online(): boolean {
+    return this.ws?.readyState === WebSocket.OPEN;
+  }
+
   disconnect(): void {
     this.closedByUser = true;
     this.ws?.close();
@@ -160,6 +165,9 @@ export class Net {
         break;
       case 'voice':
         bus.emit('voice', msg);
+        break;
+      case 'saved':
+        bus.emit('saved', msg.ok);
         break;
       case 'pong':
         break;

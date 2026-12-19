@@ -9,11 +9,15 @@ In the browser console, `varldstradetArt.missing()` gives the live list.
 | Kind | Id | Where | Note |
 |---|---|---|---|
 | ground | `bifrost` | town (farm) | the rainbow bridge cells on Tinget |
+| critter | `sparrow` | meadows | small birds that hop and peck in the grass and fly off when someone comes close (left out until painted) |
+| critter | `butterfly` | by flowers | butterflies resting on flowers on warm days (left out until painted) |
 
 ## Known gaps not drawn in the world yet
 
 - **Riders**: a hero on a mount shows a gap (mounts come at level 20 in v2).
-- **Minimap**: still drawn as coloured blocks; the painted `maps.midgard` / `maps.jotunheim` are next to wire.
+- **Map in town and dungeons**: Karta shows your painted `maps.midgard` / `maps.jotunheim` out in the realms.
+  The town (Tinget) and the dungeons have no painted map, so Karta says so there; a small room map for dungeons
+  (09-crypt) needs a painting per dungeon.
 - **Dungeons** (Draugkryptan and on) are not scanned yet.
 
 ## For the front door (Vid härden)
