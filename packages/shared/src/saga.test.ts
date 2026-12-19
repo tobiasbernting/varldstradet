@@ -734,15 +734,16 @@ describe('Lokes list: gear and levels', () => {
     }
   });
 
-  it('an unarmed hero with a class gets the starter weapon, but not over one in the bag', () => {
+  it('an unarmed hero with a class gets the starter weapon, or puts on the one in the bag', () => {
     const p = family().players[0]!;
     p.saga = { cls: 'magiker', chapter: 1, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], gear: {} };
     expect(ensureGear(p)).toBe(true);
     expect(p.saga.gear?.weapon).toBe('ekstav');
     p.saga.gear = {};
     p.inventory[0] = { item: 'runsvard', count: 1 };
-    expect(ensureGear(p)).toBe(false);
-    expect(p.saga.gear?.weapon).toBeUndefined();
+    expect(ensureGear(p)).toBe(true);
+    expect(p.saga.gear?.weapon).toBe('runsvard');
+    expect(p.inventory.some((s) => s?.item === 'runsvard')).toBe(false);
   });
 
   it('an unarmed hero in a dungeon does not hold a selected potion like a weapon', () => {

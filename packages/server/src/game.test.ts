@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseClass, DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
+import { chooseClass, ensureGear, equipGear, STARTER_WEAPON, DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
 import { Game, devUnlockAllAllowed, type Link } from './game.ts';
 import { MemoryStore } from './db/store.ts';
 
@@ -41,6 +41,26 @@ describe('Game', () => {
     expect(p.saga?.cls).toBe('vaktare');
     // a new hero wakes at the raven landing in Midgård, not in the town
     expect(p.area).toBe('zone:midgard');
+  });
+
+  it('v2: every class starts with its starter weapon equipped, once, and keeps a weapon in hand', async () => {
+    const game = new Game(new MemoryStore(), { autoStart: false });
+    await game.start();
+    const look = { skin: '#f1c9a5', hair: '#5a3a1e', hairStyle: 'short' };
+    for (const cls of ['vaktare', 'krigare', 'helare', 'magiker'] as const) {
+      const a = game.createHero(`Hjälte ${cls}`, look, undefined, cls, `req-${cls}`);
+      if (typeof a === 'string') throw new Error(a);
+      // a retried request is the same hero, with the same single weapon
+      game.createHero(`Hjälte ${cls}`, look, undefined, cls, `req-${cls}`);
+      const p = game.world.players[a.id]!;
+      expect(p.saga?.gear?.weapon).toBe(STARTER_WEAPON[cls]);
+      expect(p.inventory.some((s) => s?.item === STARTER_WEAPON[cls])).toBe(false);
+      // making sure again (a rejoin, a fight) hands out nothing more
+      expect(ensureGear(p)).toBe(false);
+      // the weapon is swapped, never taken off
+      equipGear(game.world, p.id, 'weapon', null);
+      expect(p.saga?.gear?.weapon).toBe(STARTER_WEAPON[cls]);
+    }
   });
 
   it('lists a hero with how they looked going into their last run (display data only)', async () => {

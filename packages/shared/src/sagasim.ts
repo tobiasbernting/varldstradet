@@ -14,7 +14,7 @@ import { addObject, inBounds, mapH, mapW, objectAt, removeObject, tileIndex } fr
 import type { Change } from './protocol.ts';
 
 import { DUNGEON_DOORS } from './zones.ts';
-import { zoneKey } from './homekeys.ts';
+import { isZoneKey, zoneKey } from './homekeys.ts';
 import {
   CALM_MS,
   CLASSES,
@@ -64,6 +64,8 @@ import {
   fightStats,
   isGearSlot,
   xpLevel,
+  mobXp,
+  mobSight,
   XP_LEVELS,
   MAX_LEVEL,
   SAGA_BOSSES,
@@ -92,6 +94,7 @@ import {
   sagaItem,
   sagaKey,
   sagaQuest,
+  RARITY_ORDER,
   STARTER_WEAPON,
   type ClassId,
   type DungeonId,
@@ -147,6 +150,8 @@ const MOB_HALF = 5;
 
 /** A player's saga, created the first time something needs it. */
 export const progressOf = (p: PlayerState): SagaProgress => (p.saga ??= newSagaProgress());
+/** A hero's level, from their XP. */
+const heroLevel = (p: PlayerState): number => xpLevel(p.saga?.xp ?? 0);
 const EMPTY: SagaProgress = newSagaProgress();
 /** A player's saga for reading (clients): never changes the player. */
 export const readProgress = (p: PlayerState | undefined): SagaProgress => p?.saga ?? EMPTY;
@@ -1411,13 +1416,15 @@ function mobDown(h: Here, m: SagaMob, ctx: SimCtx, out: Change[]): void {
     freeFrom(h, m, out);
     return;
   }
-  const party = partyOf(h);
+  // out in an open realm everyone there fights in one record: only those who fought this one (on its threat list)
+  // or stood close by when it fell share the kill, never someone across the map
+  const party = isZoneKey(h.key) ? partyOf(h).filter((p) => (m.threat[p.id] ?? 0) > 0 || Math.hypot(p.x - at.x, p.y - at.y) <= 10 * TILE) : partyOf(h);
   const xp = m.kind === 'boss' ? SAGA_XP.boss : m.kind === 'mini' ? SAGA_XP.mini : m.kind === 'add' ? SAGA_XP.add : SAGA_XP.mob;
   for (const p of party) {
     if (h.inst.fighters[p.id]?.target === m.id) delete h.inst.fighters[p.id]!.target;
-    questCredit(h.area, p, m.species, ctx, out, true);
+    questCredit(h.area, p, m.species, ctx, out, true, { x: at.x / TILE, y: at.y / TILE });
     bump(p, 'sagaMobs', 1, out);
-    giveXp(p, xp, out, h);
+    giveXp(p, mobXp(xp, m.level, heroLevel(p)), out, h);
   }
   if (m.pack >= 0) {
     const pack = h.inst.packs[m.pack]!;
@@ -1535,11 +1542,13 @@ export function devHeroLevel(world: WorldState, playerId: string, level: number)
 export const CLEARED_STAT: Record<DungeonId, string> = { draug: 'sagaDraug', frost: 'sagaFrost', surt: 'sagaSurt', hel: 'sagaHel', dvarg: 'sagaDvarg', orm: 'sagaOrm', alv: 'sagaAlv', fenrir: 'sagaFenrir', loke: 'sagaLoke' };
 
 /** Kill quests count the monster; collect quests may find what the villager wants on it (in a dungeon). */
-function questCredit(area: WorldState, p: PlayerState, species: string, ctx: SimCtx, out: Change[], collect: boolean): void {
+function questCredit(area: WorldState, p: PlayerState, species: string, ctx: SimCtx, out: Change[], collect: boolean, where?: { x: number; y: number }): void {
   const prog = p.saga;
   if (!prog) return;
+  const inside = (c: { x: number; y: number; r: number }) => !!where && Math.hypot(where.x - c.x, where.y - c.y) <= c.r;
   for (const q of SAGA_QUESTS) {
     if (prog.quests[q.id] === undefined) continue;
+    if ((q.at && !inside(q.at)) || (q.away && inside(q.away))) continue;
     // (a stat-mate counts for its original: "8 skelettkrigare" is filled by a Rostdraug too)
     if (q.kind === 'kill' && q.target === mobBase(species) && prog.quests[q.id]! < q.count) {
       prog.quests[q.id]!++;
@@ -1714,9 +1723,12 @@ function tickMob(h: Here, m: SagaMob, dtMs: number, ctx: SimCtx, fields: Map<str
   if (!stats) return;
   if (m.state === 'idle') {
     a.moving = false;
+    if (m.passive) return;
     const sight = (boss ? 5 : (def?.aggro ?? 4)) * (h.inst.run?.sight ?? 1);
     for (const p of partyOf(h)) {
-      if (!upright(h, p) || dist(p, a) > sight || !lineOfSight(h.area, a.x, a.y, p.x, p.y)) continue;
+      // (an open-world monster sees further a hero below its level, nearer one above it, and a grey one not at all)
+      const see = mobSight(sight, m.level, heroLevel(p));
+      if (!see || !upright(h, p) || dist(p, a) > see || !lineOfSight(h.area, a.x, a.y, p.x, p.y)) continue;
       pull(h, m, p.id, now, out);
       break;
     }
@@ -2476,6 +2488,17 @@ export function sagaSnapshot(farm: WorldState, now: number): Record<string, Saga
  * Saves from before gear: the gear record is made and the best weapon in the bag is put on. And a hero with a class
  * and no weapon at all (none on, none in the bag) gets their class's starter weapon on. True if it changed.
  */
+function bestBagWeapon(p: PlayerState): string | undefined {
+  let best: { id: string; rank: number } | undefined;
+  for (const sl of p.inventory) {
+    const d = sl ? sagaItem(sl.item) : undefined;
+    if (d?.kind !== 'weapon') continue;
+    const rank = RARITY_ORDER.indexOf(d.rarity);
+    if (!best || rank > best.rank) best = { id: d.id, rank };
+  }
+  return best?.id;
+}
+
 export function ensureGear(p: PlayerState): boolean {
   const prog = p.saga;
   if (!prog) return false;
@@ -2486,8 +2509,12 @@ export function ensureGear(p: PlayerState): boolean {
     if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
     changed = true;
   }
-  if (prog.cls && !prog.gear.weapon && !p.inventory.some((s) => s && sagaItem(s.item)?.kind === 'weapon')) {
-    prog.gear.weapon = STARTER_WEAPON[prog.cls];
+  // a hero always has a weapon in hand: the best one in the bag (it leaves the bag), else the class's starter (made
+  // once: from then on it is equipped, so this never hands out a second one)
+  if (prog.cls && !prog.gear.weapon) {
+    const best = bestBagWeapon(p);
+    if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
+    else prog.gear.weapon = STARTER_WEAPON[prog.cls];
     changed = true;
   }
   return changed;
@@ -2518,6 +2545,8 @@ export function equipGear(world: WorldState, playerId: string, slot: string, ite
   const out: Change[] = [];
   if (itemId === null) {
     if (!old) return [];
+    // the weapon is swapped, never taken off: a hero is never left empty-handed
+    if (slot === 'weapon' && prog.cls) return [toast(p.id, T.sagaWeaponKeep)];
     if (addItem(p.inventory, old, 1) > 0) return [toast(p.id, T.sagaEquipBagFull)];
     delete gear[slot];
     out.push(toast(p.id, fmt(T.sagaUnequipped, { item: itemName(old) })));

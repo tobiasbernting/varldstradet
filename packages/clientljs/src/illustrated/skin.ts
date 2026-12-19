@@ -9,7 +9,6 @@ import {
   DUNGEON_IDS,
   dungeonSpecies,
   rootDoorSpot,
-  STARTER_WEAPON,
   hashInts,
   isHolmeKey,
   isZoneKey,
@@ -21,6 +20,8 @@ import {
   type WorldState,
   type WorldObject,
   type PlayerState,
+  zoneCamps,
+  type BridgeTile,
 } from '@varldstradet/shared';
 import { atlas, type Sprite, type Picture } from '../atlas.ts';
 import { drawSprite, type DrawQueue } from '../gfx.ts';
@@ -68,6 +69,18 @@ const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdal
 const PEOPLE_ART: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
 /** v2: which painted pass stands for an object in a zone. */
 const PASS_ART: Record<string, [string, string]> = { zone_pass: ['mountain_pass', 'open'], zone_roost: ['raven_roost', 'base'], saga_gate: ['cave_mouth', 'open'] };
+/** How far (radians) a long weapon seen from the side leans back over the shoulder from its grip, clear of the face. */
+const LONG_TILT = 0.62;
+/**
+ * Where a held item's centre goes (relative to the hero's anchor) so its grip stays on the hand socket when it is turned
+ * by `angle` (clockwise, about its centre, y down): the grip's offset from the centre turns with it.
+ */
+function held(g: { x: number; y: number; ax: number; ay: number }, angle: number): { x: number; y: number; angle: number } {
+  if (!angle) return { x: g.x - g.ax, y: g.y - g.ay, angle: 0 };
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  return { x: g.x - (g.ax * c - g.ay * s), y: g.y - (g.ax * s + g.ay * c), angle };
+}
 /** Which ground lies over which where two meet (the higher one's soft edge is laid over the lower). */
 // (a dirt road wears into the grass beside it; the grass grows in over the plaza's stones)
 const GROUND_RANK: Record<string, number> = { water: 0, frozen_water: 0, road_stone: 1, ice: 2, sand: 3, frozen_rock: 3, meadow: 5, snow: 5, forest_floor: 6, road_dirt: 7 };
@@ -135,6 +148,16 @@ export class IllustratedSkin {
       console.info(`[art] missing ${kind}: ${key}`);
     }
   }
+  /** Astra's meadow wildlife (cast.sparrow, cast.butterfly, right view; left is mirrored by the caller). */
+  readonly wildlife = {
+    // sparrow frames: 0 idle, 1 peck, 6 hop, 2 7 3 4 in flight (Art-delivery.md)
+    bird: (state: 'idle' | 'peck' | 'hop' | 'fly', t: number): Sprite | undefined =>
+      this.cast.pictureAt('sparrow', 'right', state === 'fly' ? [2, 7, 3, 4][Math.floor(t * 14) % 4]! : state === 'peck' ? 1 : state === 'hop' ? 6 : 0),
+    fly: (colour: number, open: boolean): Sprite | undefined => {
+      const pair = this.cast.colours('butterfly', 'right')?.[colour % 4] ?? [0, 1];
+      return this.cast.pictureAt('butterfly', 'right', open ? pair[0]! : pair[1]!);
+    },
+  };
   /** Lists a missing painting that is simply left out (too small for a marked gap), such as the fields' sparrows. */
   note(kind: string, id: string): void {
     this.flag(kind, id);
@@ -303,6 +326,7 @@ export class IllustratedSkin {
   /** Set by the view: draw the current area again (its art just arrived). */
   onArt?: () => void;
   private streaming = false;
+  private retries = 0;
   private lastArt = 0;
   /** Cut the sheets the current area (and anything drawn that is not cut yet) needs, in the background, one at a time. */
   private stream(): void {
@@ -323,7 +347,11 @@ export class IllustratedSkin {
         for (const key of cast.keys()) this.cast.adopt(key, packed[j++]!);
         cast.clear();
         atlas.flush();
-        if (this.wantMissing && this.cast.ready(this.want)) {
+        if (this.wantMissing && !this.nearDrawn && this.near.length && this.cast.ready(this.near)) {
+          // the hero's surroundings are complete: draw them now, before the far parts of the realm
+          this.lastArt = performance.now();
+          this.onArt?.();
+        } else if (this.wantMissing && this.cast.ready(this.want)) {
           this.wantMissing = false;
           this.lastArt = performance.now();
           this.onArt?.();
@@ -337,26 +365,131 @@ export class IllustratedSkin {
         await new Promise((r) => setTimeout(r, 30));
       }
     })()
-      .catch((error) => console.warn('Painted art stopped loading', error))
+      .catch((error) => {
+        // a sheet that failed to arrive (a dropped connection): try again in a moment, the loading veil stays up meanwhile
+        console.warn('Painted art stopped loading, retrying', error);
+        this.retries++;
+        if (this.retries <= 5) window.setTimeout(() => this.stream(), 2000 * this.retries);
+      })
       .finally(() => (this.streaming = false));
+  }
+  /** Where the hero stands (in tiles, not world units), so the paintings around them are cut first; set by the game. */
+  focus?: () => { x: number; y: number } | undefined;
+  /** The ids around the hero when the area was entered (a subset of `want`, at its front). */
+  private near: string[] = [];
+  private nearDrawn = false;
+  /** In a realm, a prop's own realm paintings (`<id>@<biome>`) when it has some, else the prop. */
+  private realmArt(id: string, area: string): string {
+    if (!isZoneKey(area)) return id;
+    const scoped = `${id}@${biomeOf(area)}`;
+    return this.cast.known(scoped) ? scoped : id;
+  }
+  /** The ids a screen around the hero shows: its ground, cliffs, passes, props and creatures (undefined: no hero). */
+  private nearIds(world: WorldState, area: string): Set<string> | undefined {
+    const f = this.focus?.();
+    if (!f) return undefined;
+    // (a tablet landscape screen shows about 20 x 13 tiles around the hero: a few steps more on each side)
+    const rx = 16, ry = 11;
+    const zone = isZoneKey(area);
+    // (a realm is painted from its grounds; the old tiles and the dungeon wall are not drawn there)
+    const near = new Set<string>(zone ? [] : ['saga_wall']);
+    const width = mapW(world), height = mapH(world);
+    for (let y = Math.max(0, Math.floor(f.y - ry)); y < Math.min(height, f.y + ry); y++) {
+      for (let x = Math.max(0, Math.floor(f.x - rx)); x < Math.min(width, f.x + rx); x++) {
+        const t = world.terrain[y * width + x]!;
+        if (!zone) near.add(t);
+        else {
+          const m = groundMat(t, biomeOf(area), false);
+          if (m) near.add(`ground:${m}`);
+        }
+        if (t === 'grass') for (const id of ['sparrow', 'butterfly']) near.add(id);
+        if (t === 'bifrost') near.add('ground:bifrost');
+      }
+    }
+    const close = (o: { x: number; y: number }) => Math.abs(o.x - f.x) < rx + 4 && Math.abs(o.y - f.y) < ry + 4;
+    for (const o of Object.values(world.objects)) {
+      if (!close(o)) continue;
+      near.add(this.realmArt(this.artOf(o.kind), area));
+      if (zone && PASS_ART[o.kind]) near.add(`pass:${PASS_ART[o.kind]![0]}`);
+    }
+    // (monsters stand in world units; the realm's camps are known before their monsters arrive from the server)
+    for (const a of Object.values(world.animals)) if (close({ x: a.x / TILE, y: a.y / TILE })) near.add(a.species);
+    if (world.saga?.id === 'draug') {
+      near.add('ground:draug_rock');
+      if (world.terrain.includes('water') || world.saga?.bridges?.some((b) => b.over === 'water')) near.add('ground:water');
+    }
+    if (zone) for (const c of zoneCamps(zoneOfKey(area))) if (close(c)) for (const id of c.who) near.add(id);
+    if (zone) {
+      near.add('ground:forest_floor');
+      near.add(`cliff:${biomeOf(area)}_rock`);
+      for (const id of Object.values(PEOPLE_ART)) near.add(id);
+    }
+    return near;
+  }
+  /** Whether the paintings around the hero are in: the rest of the realm streams in behind them. */
+  nearReady(): boolean {
+    return this.cast.ready(this.near.length ? this.near : this.want);
+  }
+  /** Set by the game: an area was drawn; `complete` when the paintings around the hero were all in for it. */
+  onLoad?: (complete: boolean) => void;
+  /** Whether the paintings stopped arriving (every retry failed): the veil offers to try again. */
+  get artFailed(): boolean {
+    return this.retries > 5;
+  }
+  /** Try the paintings that did not arrive again (the veil's "Försök igen"). */
+  retryArt(): void {
+    this.retries = 0;
+    this.stream();
+  }
+  private redrawAsked = 0;
+  /**
+   * Whether the area on screen was drawn with the paintings around the hero (the loading veil lifts on this). When they
+   * are in but the area was drawn before (its redraw was skipped mid-load), it is drawn again, at most once a second.
+   */
+  nearShown(): boolean {
+    if (this.nearDrawn) return true;
+    if (this.nearReady() && performance.now() - this.redrawAsked > 1000) {
+      this.redrawAsked = performance.now();
+      this.onArt?.();
+    }
+    return this.nearDrawn;
   }
   /** Whether every painting the current area needs is in (tests and the preview wait on it). */
   areaReady(): boolean {
     return this.cast.ready(this.want);
+  }
+  /** How many of the current area's paintings are in, of how many (the loading veil's bar). */
+  areaProgress(): [number, number] {
+    const ids = this.near.length ? this.near : this.want;
+    return [ids.filter((id) => this.cast.ready([id])).length, ids.length];
+  }
+  /** The area the skin last drew. */
+  get drawnArea(): string {
+    return this.areaKey;
   }
 
   load(world: WorldState, area: string) {
     this.areaKey = area;
     const want = new Set<string>();
     for (const a of Object.values(world.animals)) want.add(a.species);
+    if (isZoneKey(area)) for (const c of zoneCamps(zoneOfKey(area))) for (const id of c.who) want.add(id);
     const d = world.saga?.id;
+    if (d === 'draug') {
+      want.add('ground:draug_rock');
+      if (world.terrain.includes('water') || world.saga?.bridges?.some((b) => b.over === 'water')) want.add('ground:water');
+    }
     if (d && DUNGEONS[d]) {
       for (const sp of dungeonSpecies(d)) want.add(sp);
       want.add(DUNGEONS[d].boss);
     }
-    for (const t of new Set(world.terrain)) want.add(t);
-    want.add('saga_wall');
-    for (const o of Object.values(world.objects)) want.add(this.artOf(o.kind));
+    if (!isZoneKey(area)) {
+      for (const t of new Set(world.terrain)) want.add(t);
+      want.add('saga_wall');
+    }
+    for (const o of Object.values(world.objects)) want.add(this.realmArt(this.artOf(o.kind), area));
+    // the fields' small life, wherever there is grass
+    if (world.terrain.includes('grass')) for (const id of ['sparrow', 'butterfly']) want.add(id);
+    if (world.terrain.includes('bifrost')) want.add('ground:bifrost');
     if (isZoneKey(area)) {
       for (const t of new Set(world.terrain)) {
         const m = groundMat(t, biomeOf(area), false);
@@ -369,11 +502,20 @@ export class IllustratedSkin {
     }
     // the ground and the trees first: they fill the screen, the rest stands on them
     const first = (id: string) => (id.startsWith('ground:') || id.startsWith('cliff:') ? 0 : id.startsWith('tree') || id.startsWith('pass:') ? 1 : 2);
-    this.want = [...want].filter((id) => this.cast.has(id) || this.cast.known(id)).sort((a, b) => first(a) - first(b));
+    const usable = (id: string) => this.cast.has(id) || this.cast.known(id);
+    // what the hero sees on arrival comes before the rest of the realm (the veil lifts on it: #153)
+    const near = this.nearIds(world, area);
+    const byFirst = (a: string, b: string) => first(a) - first(b);
+    this.near = near ? [...near].filter(usable).sort(byFirst) : [];
+    this.want = [...this.near, ...[...want].filter((id) => usable(id) && !near?.has(id)).sort(byFirst)];
     // a stop with bridges wants their paintings
     for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
     this.wantMissing = !this.cast.ready(this.want);
+    // (an area without a hero in it is "near" in full)
+    this.nearDrawn = this.cast.ready(this.near.length ? this.near : this.want);
+    // (told at once, before the next frame: the loading veil goes up over a fresh area that would show gaps)
+    this.onLoad?.(this.nearDrawn);
     if (this.wantMissing) this.stream();
     this.tiles.clear();
     this.objects.clear();
@@ -387,6 +529,23 @@ export class IllustratedSkin {
       for (const o of Object.values(world.objects)) {
         if (o.kind === 'saga_rest') this.objects.set(o.id, resized(this.sprites.get('rest')!, 28));
       }
+      // the bedrock around the crypt's rooms (Astra's draug_rock, #169): one quiet slate variant per 4 x 4 block,
+      // laid under the resolver's walls and floors; collision is the terrain's, untouched
+      // and a generated stop's pools (Astra's b259958 playtest): the realm's painted water, one still frame, under the walls
+      // (a bridge's cells show what it crosses: water, else the bedrock of the chasm; its deck is laid over below)
+      const bridges = new Map((world.saga.bridges ?? []).map((b) => [b.y * width + b.x, b]));
+      world.terrain.forEach((t, i) => {
+        const x = i % width,
+          y = Math.floor(i / width);
+        const under = t === 'bridge' ? (bridges.get(i)?.over === 'water' ? 'water' : 'rock') : t;
+        if (under !== 'rock' && under !== 'water') return;
+        const cell = (y & 3) * 4 + (x & 3);
+        const s =
+          under === 'rock'
+            ? this.cast.world(`ground:draug_rock:${hashInts(seed, x >> 2, y >> 2) % 4}:${cell}`)
+            : this.cast.world(`ground:water:0:${cell}`);
+        if (s) this.tiles.set(i, s);
+      });
       const ids = new Map(Object.values(world.objects).map((o) => [o.y * width + o.x, o.id]));
       for (const p of resolveCrypt(world, seed, world.saga.run?.node ?? 0)) {
         const cell = (p.y - 1) * width + p.x - 0.5;
@@ -397,6 +556,7 @@ export class IllustratedSkin {
           if (id !== undefined) this.objects.set(id, resized(s, p.h / 3, p.w / 3));
         } else this.decorations.push({ s: resized(s, p.h / 3, p.w / 3), x: p.x * TILE, y: p.y * TILE });
       }
+      this.bridgeDecks(world, bridges);
     } else if (world.saga?.id && this.cast.kit(world.saga.id)) {
       this.loadKit(world, this.cast.kit(world.saga.id)!);
     } else if (area === 'farm' || isHolmeKey(area)) {
@@ -473,6 +633,25 @@ export class IllustratedSkin {
         // The 27 x 16 plaza is centred at (32, 22) in generateTown.
         if (area === 'farm' && t === 'path_stone')
           this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
+      });
+    }
+    // Bifröst's rainbow deck (town and the home islands): lanes across, rows along, one variant per row
+    if (world.terrain.includes('bifrost')) {
+      const lanes = new Map<number, number>();
+      world.terrain.forEach((t, i) => {
+        if (t !== 'bifrost' || this.tiles.has(i)) return;
+        const x = i % width,
+          y = Math.floor(i / width);
+        // the lane counts from the deck's left edge in this row (in town that is x = 31)
+        let left = lanes.get(y);
+        if (left === undefined) {
+          left = x;
+          while (left > 0 && world.terrain[y * width + left - 1] === 'bifrost') left--;
+          lanes.set(y, left);
+        }
+        const v = hashInts(0, y, 31) % 4;
+        const s = this.cast.world(`bifrost:${v}:${((y % 4) + 4) % 4}:${(x - left) % 3}`);
+        if (s) this.tiles.set(i, s);
       });
     }
     this.fillGaps(world, area);
@@ -620,7 +799,18 @@ export class IllustratedSkin {
         this.decorations.push({ s: sz, x: (x + 0.5 + dx / 2) * TILE, y: (y + 0.5 + dy / 2) * TILE + TILE / 2, ...(angle ? { angle } : {}) });
       }
     });
-    // each bridge: its painting stretched over the deck, along the way across
+    this.bridgeDecks(world, bridges);
+    // a wall with open floor in front of it shows its face; the rest of the wall shows its top
+    for (const o of Object.values(world.objects)) {
+      if (o.kind !== 'saga_wall') continue;
+      const front = o.y + 1 < mapH(world) && walk((o.y + 1) * width + o.x) && !Object.values(world.objects).some((w) => w.kind === 'saga_wall' && w.x === o.x && w.y === o.y + 1);
+      const s = pick('saga_wall', front ? kit.tiles.face : kit.tiles.cap, o.x, o.y, 97);
+      if (s) this.objects.set(o.id, resized(s, (TILE * 1.1 * s.h) / s.w, TILE * 1.1));
+    }
+  }
+  /** Each bridge of a stop: its painting stretched over the deck, along the way across (kits and the crypt). */
+  private bridgeDecks(world: WorldState, bridges: Map<number, BridgeTile>) {
+    const width = mapW(world);
     const seen = new Set<number>();
     for (const [i0, b0] of bridges) {
       if (seen.has(i0)) continue;
@@ -643,13 +833,6 @@ export class IllustratedSkin {
       const cx = ((x0 + x1) / 2) * TILE,
         cy = ((y0 + y1) / 2) * TILE;
       this.decorations.push({ s: sz, x: cx, y: cy + sz.h / 2, ...(b0.axis === 'v' ? { angle: Math.PI / 2 } : {}) });
-    }
-    // a wall with open floor in front of it shows its face; the rest of the wall shows its top
-    for (const o of Object.values(world.objects)) {
-      if (o.kind !== 'saga_wall') continue;
-      const front = o.y + 1 < mapH(world) && walk((o.y + 1) * width + o.x) && !Object.values(world.objects).some((w) => w.kind === 'saga_wall' && w.x === o.x && w.y === o.y + 1);
-      const s = pick('saga_wall', front ? kit.tiles.face : kit.tiles.cap, o.x, o.y, 97);
-      if (s) this.objects.set(o.id, resized(s, (TILE * 1.1 * s.h) / s.w, TILE * 1.1));
     }
   }
   /** Painted town things over the lit scene: the nine root doors on Asken's trunk and its growth, stage by stage. */
@@ -805,8 +988,9 @@ export class IllustratedSkin {
     }
     return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
   }
-  /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The class's own
-   * starting weapon and hat are already painted in, so only other ones are layered. */
+  /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The heroes are
+   * painted empty-handed, so every weapon is layered, the class's starter too (Astra: Krigo had empty fists); the
+   * class's own hat is painted in, so only other hats are. */
   gear(q: DrawQueue, p: PlayerState, a: Motion, x: number, foot: number, depth: number, flip: number) {
     const cls = p.saga?.cls;
     const weapon = p.saga?.gear?.weapon;
@@ -817,21 +1001,23 @@ export class IllustratedSkin {
       const g = this.cast.look(a, l, p.facing, flip);
       if (!g) continue;
       const long = l.slot === 'weapon' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
-      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
-      q.push(depth + layerDepth(l, p.facing, long), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+      const at = held(g, long ? -LONG_TILT * flip : 0);
+      q.push(depth + layerDepth(l, p.facing, false), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
     const items: string[] = [];
-    if (weapon && (!cls || weapon !== STARTER_WEAPON[cls]) && !wears(looks, 'weapon')) items.push(weapon);
+    if (weapon && !wears(looks, 'weapon')) items.push(weapon);
     if (hat && (!cls || hat !== CLASSES[cls].outfit.hat) && !wears(looks, 'hat')) items.push(hat);
     for (const item of items) {
       const g = this.cast.gear(a, item, flip);
       if (!g) continue;
-      // a hand item goes behind the body seen from behind, and so does a long staff or spear seen from the side
-      // (in front it would cross the face), held out past the back so it still shows
+      // a hand item goes behind the body seen from behind. A long staff or spear seen from the side stays in the hand,
+      // in front of the body, leant back about its grip over the shoulder so its head clears the face (Astra's 4401a4b
+      // weapons playtest: drawn behind, the shaft hid behind the hood and the hand looked empty; leant forward from the
+      // hand socket, the crown covered the face)
       const long = g.socket === 'hand' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
-      const behind = long || (g.socket === 'hand' && p.facing === 'up');
-      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
-      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+      const behind = g.socket === 'hand' && p.facing === 'up';
+      const at = held(g, long ? -LONG_TILT * flip : 0);
+      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
   }
   headgear(p: PlayerState) {

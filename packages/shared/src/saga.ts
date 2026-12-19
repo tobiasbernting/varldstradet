@@ -1711,6 +1711,26 @@ export const LEVEL_REWARDS: Record<number, LevelReward> = {
 export const auraOf = (level: number): 0 | 1 | 2 => (level >= 20 ? 2 : level >= 10 ? 1 : 0);
 
 /** The level a hero with this much experience has (1–20). */
+/**
+ * Open-world XP by level difference (WoW-like): a monster 5 or more levels below the hero is grey and gives nothing;
+ * otherwise +-10 % per level, between half and one and a half of the base.
+ */
+export function mobXp(base: number, mobLevel: number | undefined, heroLevel: number): number {
+  if (mobLevel === undefined) return base;
+  const diff = mobLevel - heroLevel;
+  if (diff <= -5) return 0;
+  return Math.max(1, Math.round(base * Math.min(1.5, Math.max(0.5, 1 + 0.1 * diff))));
+}
+/**
+ * How far (tiles) an open-world monster notices a hero: half a tile further per level it has over them, nearer per
+ * level below (never under 2); a grey monster (5 or more levels below) leaves the hero alone.
+ */
+export function mobSight(base: number, mobLevel: number | undefined, heroLevel: number): number {
+  if (mobLevel === undefined) return base;
+  const diff = mobLevel - heroLevel;
+  if (diff <= -5) return 0;
+  return Math.min(base + 2, Math.max(2, base + 0.5 * diff));
+}
 export const xpLevel = (xp: number): number => {
   let level = 1;
   while (level < MAX_LEVEL && xp >= XP_LEVELS[level]!) level++;
@@ -1777,6 +1797,9 @@ export interface SagaQuest {
   zone?: string;
   /** v2: offered only once this quest is handed in (a chain: the first rescue, then the hunt). */
   after?: string;
+  /** v2: a kill counts only inside this circle (tiles), e.g. the crab in Ylva's net; `away`: only outside it. */
+  at?: { x: number; y: number; r: number };
+  away?: { x: number; y: number; r: number };
   /** XP when handed in (default SAGA_XP.quest). */
   xp?: number;
 }
@@ -2094,6 +2117,10 @@ export interface SagaMob {
   id: number;
   species: string;
   kind: 'mob' | 'mini' | 'boss' | 'add' | 'ice';
+  /** Never pulls a hero by sight: it fights only once struck (a realm camp such as the net's crab). */
+  passive?: boolean;
+  /** An open-world monster's level (see mobXp, mobSight); dungeon monsters have none. */
+  level?: number;
   hp: number;
   max: number;
   /** Where it stands until someone comes near (px). */
@@ -2275,6 +2302,12 @@ export interface SagaInstance {
   /** v2's open world (zones.ts): each pack's camp (who stands where), and when a wiped-out camp comes back. */
   camps?: { species: string; x: number; y: number }[][];
   campBackAt?: Record<number, number>;
+  /** v2: how long each camp stays empty after it is beaten (ms; CAMP_BACK_MS when left out). */
+  campBackMs?: number[];
+  /** Per camp: its monsters never notice a passer-by (they fight only when struck), such as the crab caught in Ylva's net. */
+  campPassive?: boolean[];
+  /** Per camp: its monsters' level (open realms). */
+  campLevel?: number[];
 }
 
 /**

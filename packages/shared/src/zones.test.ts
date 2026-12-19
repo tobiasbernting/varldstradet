@@ -14,6 +14,7 @@ import {
   tick,
   DRAUGKRYPTAN_DOOR,
   MIDGARD_ARRIVAL,
+  YLVA_NET,
   MIDGARD_VILLAGE,
   TILE,
   TOWN_ROOST,
@@ -33,6 +34,9 @@ import {
   setOnline,
   tileIndex,
   zoneKey,
+  mobXp,
+  mobSight,
+  XP_LEVELS,
   type SimCtx,
   type WorldState,
 } from './index.ts';
@@ -182,6 +186,101 @@ describe('fighting in the open world', () => {
   });
 });
 
+describe('credit in the open world', () => {
+  it("only the crab in Ylva's net counts for her rescue, only those near or fighting share a kill, and the net's crab is back soon", () => {
+    const farm = generateWorld();
+    const mk = (name: string) => {
+      const p = createPlayer(farm, name, look);
+      setOnline(farm, p.id, true);
+      p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: { mg_natet: 0 }, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+      devZone(farm, p.id, 'midgard');
+      return p;
+    };
+    const p = mk('Krigo');
+    const far = mk('Långt');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    far.x = MIDGARD_ARRIVAL.x * TILE;
+    far.y = MIDGARD_ARRIVAL.y * TILE;
+    let now = 3_000_000;
+    const c = (): SimCtx => ({ season: 'none', rnd: mulberry32(now), now });
+    const beat = (camp: number) => {
+      for (let i = 0; i < 2400 && !inst.packs[camp]!.dead; i++) {
+        now += 50;
+        tick(farm, 50, c());
+        const target = inst.packs[camp]!.members.find((id) => inst.mobs[id]);
+        if (target !== undefined) {
+          const m = mid.animals[target]!;
+          p.x = m.x + TILE;
+          p.y = m.y;
+          castSpell(mid, p.id, 'yxhugg', target, c());
+          castSpell(mid, p.id, 'jattehugg', target, c());
+        }
+        for (const id of [p.id, far.id]) {
+          const f = inst.fighters[id];
+          if (f) f.hp = f.max;
+        }
+        far.x = MIDGARD_ARRIVAL.x * TILE;
+        far.y = MIDGARD_ARRIVAL.y * TILE;
+      }
+      expect(inst.packs[camp]!.dead).toBe(true);
+    };
+    const crabCamp = (near: boolean) =>
+      inst.packs.findIndex((pk) => {
+        const a = mid.animals[pk.members[0]!];
+        return a?.species === 'jattekrabba' && (Math.hypot(a.x / TILE - YLVA_NET.x, a.y / TILE - YLVA_NET.y) < 7) === near;
+      });
+    // a crab on the beach: no credit for the rescue
+    beat(crabCamp(false));
+    expect(p.saga!.quests.mg_natet).toBe(0);
+    // the crab in the net: credit for Krigo, none for the hero by the raven's landing
+    const net = crabCamp(true);
+    const farXp = far.saga!.xp ?? 0;
+    beat(net);
+    expect(p.saga!.quests.mg_natet).toBe(1);
+    expect(far.saga!.quests.mg_natet).toBe(0);
+    expect(far.saga!.xp ?? 0).toBe(farXp);
+    // the net's crab comes back in seconds, not minutes (once nobody stands on its spot)
+    p.x = MIDGARD_ARRIVAL.x * TILE;
+    p.y = MIDGARD_ARRIVAL.y * TILE;
+    now += 1000;
+    tick(farm, 50, c());
+    now += 21_000;
+    tick(farm, 50, c());
+    expect(inst.packs[net]!.dead).toBe(false);
+  });
+
+  it("the crab tangled in Ylva's net never comes for a hero idling beside it (no XP without a blow)", () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Runa', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    const net = inst.packs.findIndex((pk) => {
+      const a = mid.animals[pk.members[0]!];
+      return a?.species === 'jattekrabba' && Math.hypot(a.x / TILE - YLVA_NET.x, a.y / TILE - YLVA_NET.y) < 7;
+    });
+    const crab = mid.animals[inst.packs[net]!.members[0]!]!;
+    // right beside it, in plain sight, for a minute
+    p.x = crab.x + TILE * 1.5;
+    p.y = crab.y;
+    let now = 5_000_000;
+    for (let i = 0; i < 1200; i++) {
+      now += 50;
+      tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    }
+    expect(inst.mobs[crab.id]!.state).toBe('idle');
+    expect(p.saga!.xp ?? 0).toBe(0);
+    // a blow wakes it
+    castSpell(mid, p.id, 'yxhugg', crab.id, { season: 'none', rnd: mulberry32(now), now });
+    now += 50;
+    tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    expect(inst.mobs[crab.id]!.state).toBe('fight');
+  });
+});
+
 describe('quests in Midgård', () => {
   it("the village's people stand in Midgård, offer their quests from the start, and pay XP when one is handed in", () => {
     const farm = generateWorld();
@@ -237,5 +336,44 @@ describe("Draugkryptan's door in Midgård", () => {
     leaveSaga(farm, p);
     expect(p.area).toBe(zoneKey('midgard'));
     expect(Math.floor(p.y / TILE)).toBe(DRAUGKRYPTAN_DOOR.y + 2);
+  });
+});
+
+describe('monster levels in the open world', () => {
+  it('XP and sight follow the level difference; a grey monster gives nothing and leaves the hero alone', () => {
+    expect(mobXp(5, undefined, 9)).toBe(5);
+    expect(mobXp(5, 3, 3)).toBe(5);
+    expect(mobXp(5, 5, 3)).toBe(6);
+    expect(mobXp(5, 9, 1)).toBe(8);
+    expect(mobXp(5, 1, 4)).toBe(4);
+    expect(mobXp(5, 1, 6)).toBe(0);
+    expect(mobSight(4, 3, 3)).toBe(4);
+    expect(mobSight(4, 7, 3)).toBe(6);
+    expect(mobSight(4, 1, 5)).toBe(2);
+    expect(mobSight(4, 1, 6)).toBe(0);
+  });
+
+  it("every realm camp has a level, and Midgård's beach crab leaves a level-6 hero beside it alone", () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Tor', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare', xp: XP_LEVELS[5] } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    for (const m of Object.values(inst.mobs)) {
+      expect(m.level).toBeGreaterThanOrEqual(1);
+      expect(mid.animals[m.id]!.level).toBe(m.level);
+    }
+    const crab = Object.values(inst.mobs).find((m) => m.species === 'jattekrabba' && !m.passive && m.level === 1)!;
+    const a = mid.animals[crab.id]!;
+    p.x = a.x + TILE * 2;
+    p.y = a.y;
+    let now = 7_000_000;
+    for (let i = 0; i < 100; i++) {
+      now += 50;
+      tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    }
+    expect(inst.mobs[crab.id]!.state).toBe('idle');
   });
 });

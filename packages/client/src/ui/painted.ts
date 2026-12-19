@@ -41,7 +41,7 @@ export function npcPortraitUrl(npc: { id: string; appearance: Appearance; outfit
   return art?.still(npc.id, CHAR_W * scale, CHAR_H * scale) ?? portraitUrl(npc.appearance, npc.outfit, scale);
 }
 
-/** What is layered on a painted hero of class `cls`: its Garderoben looks, the weapon when the
+/** What is layered on a painted hero of class `cls`: its Garderoben looks, the weapon (the starter too: the heroes are painted empty-handed) when the
  * player has that class, and the hat (not the class's own). As the game draws it (clientljs illustrated/skin.ts gear). */
 export function paintedGear(p: Figure, cls: ClassId | undefined): string[] {
   const out: string[] = [];

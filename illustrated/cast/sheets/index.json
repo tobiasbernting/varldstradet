@@ -27166,6 +27166,250 @@
         2,
         1
       ]
+    },
+    "sparrow": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "angsliv.webp",
+          "height": 96,
+          "frames": [
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 55,
+              "py": 87
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 53,
+              "py": 85
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 56,
+              "py": 58
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 55,
+              "py": 55
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 52,
+              "py": 56
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 54,
+              "py": 85
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 51,
+              "py": 81
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 52,
+              "py": 51
+            }
+          ]
+        }
+      }
+    },
+    "butterfly": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "angsliv.webp",
+          "height": 96,
+          "frames": [
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            },
+            {
+              "x": 8,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            },
+            {
+              "x": 120,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            },
+            {
+              "x": 120,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            },
+            {
+              "x": 232,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            },
+            {
+              "x": 232,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48,
+              "sheet": "fjarilar.webp"
+            }
+          ],
+          "colours": [
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              10,
+              11
+            ]
+          ]
+        }
+      }
+    },
+    "kryptrot": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "krypttrad.webp",
+          "height": 192,
+          "frames": [
+            {
+              "sheet": "krypttrad.webp",
+              "x": 8,
+              "y": 8,
+              "w": 192,
+              "h": 192,
+              "px": 62,
+              "py": 178
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
     }
   },
   "kits": {
@@ -30294,6 +30538,42 @@
       "h": 384,
       "px": 192,
       "py": 383
+    },
+    "byaldste_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 8,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "jagare_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 408,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "smed_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 808,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "amulet_ylva": {
+      "sheet": "krypttrad.webp",
+      "x": 216,
+      "y": 8,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 191
     }
   },
   "equipment": {
@@ -41676,6 +41956,72 @@
           "h": 384
         }
       ]
+    },
+    "bifrost": {
+      "biome": "tinget",
+      "base": [
+        {
+          "sheet": "bifrost.webp",
+          "x": 8,
+          "y": 8,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 408,
+          "y": 8,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 8,
+          "y": 408,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 408,
+          "y": 408,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "draug_rock": {
+      "biome": "draug",
+      "base": [
+        {
+          "sheet": "draug_rock.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ]
     }
   },
   "cliffs": {
@@ -42173,6 +42519,136 @@
         128,
         128
       ]
+    },
+    "farm": {
+      "sheet": "map_farm.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "draug": {
+      "sheet": "map_draug.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "frost": {
+      "sheet": "map_frost.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "surt": {
+      "sheet": "map_surt.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "hel": {
+      "sheet": "map_hel.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "dvarg": {
+      "sheet": "map_dvarg.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "orm": {
+      "sheet": "map_orm.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "alv": {
+      "sheet": "map_alv.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "fenrir": {
+      "sheet": "map_fenrir.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "loke": {
+      "sheet": "map_loke.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024,
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ]
     }
   },
   "ambient": {
@@ -42212,5 +42688,2693 @@
         "h": 620
       }
     ]
+  },
+  "appearance": {
+    "classes": {
+      "vaktare": {
+        "sheet": "skapardrakter.webp",
+        "x": 8,
+        "y": 8,
+        "w": 560,
+        "h": 724,
+        "px": 309,
+        "py": 93
+      },
+      "helare": {
+        "sheet": "skapardrakter.webp",
+        "x": 616,
+        "y": 8,
+        "w": 530,
+        "h": 724,
+        "px": 266,
+        "py": 93
+      },
+      "krigare": {
+        "sheet": "skapardrakter.webp",
+        "x": 1224,
+        "y": 8,
+        "w": 490,
+        "h": 724,
+        "px": 271,
+        "py": 93
+      },
+      "magiker": {
+        "sheet": "skapardrakter.webp",
+        "x": 1832,
+        "y": 8,
+        "w": 592,
+        "h": 724,
+        "px": 271,
+        "py": 93
+      }
+    },
+    "styles": {
+      "short": {
+        "down": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 4,
+              "w": 192,
+              "h": 192,
+              "px": 103,
+              "py": 149
+            }
+          ]
+        },
+        "right": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 204,
+              "w": 192,
+              "h": 192,
+              "px": 92,
+              "py": 149
+            }
+          ]
+        },
+        "up": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 404,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ]
+        }
+      },
+      "long": {
+        "down": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 604,
+              "w": 192,
+              "h": 192,
+              "px": 105,
+              "py": 148
+            }
+          ]
+        },
+        "right": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 804,
+              "w": 192,
+              "h": 192,
+              "px": 89,
+              "py": 148
+            }
+          ]
+        },
+        "up": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 1004,
+              "w": 192,
+              "h": 192,
+              "px": 93,
+              "py": 148
+            }
+          ]
+        }
+      },
+      "curly": {
+        "down": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 1204,
+              "w": 192,
+              "h": 192,
+              "px": 107,
+              "py": 151
+            }
+          ]
+        },
+        "right": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 1404,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 151
+            }
+          ]
+        },
+        "up": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 1604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 151
+            }
+          ]
+        }
+      },
+      "ponytail": {
+        "down": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 1804,
+              "w": 192,
+              "h": 192,
+              "px": 111,
+              "py": 154
+            }
+          ]
+        },
+        "right": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 2004,
+              "w": 192,
+              "h": 192,
+              "px": 108,
+              "py": 154
+            }
+          ]
+        },
+        "up": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 2204,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 154
+            }
+          ]
+        }
+      },
+      "bald": {
+        "down": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 2404,
+              "w": 192,
+              "h": 192,
+              "px": 102,
+              "py": 149
+            }
+          ]
+        },
+        "right": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 2604,
+              "w": 192,
+              "h": 192,
+              "px": 91,
+              "py": 149
+            }
+          ]
+        },
+        "up": {
+          "skin": [
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 4,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 204,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 404,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 604,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 804,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_skin.webp",
+              "x": 1004,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            }
+          ],
+          "hair": [
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 4,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 204,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 404,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 604,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 804,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1004,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1204,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_hair.webp",
+              "x": 1404,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            }
+          ],
+          "shirt": [
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 4,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 204,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 404,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            },
+            {
+              "sheet": "skapare_shirt.webp",
+              "x": 604,
+              "y": 2804,
+              "w": 192,
+              "h": 192,
+              "px": 94,
+              "py": 149
+            }
+          ]
+        }
+      }
+    },
+    "skin": [
+      "#f7d7c0",
+      "#f1c9a5",
+      "#dba97d",
+      "#b97a4e",
+      "#8d5a32",
+      "#5a3a22"
+    ],
+    "hair": [
+      "#f2d16b",
+      "#d98b3a",
+      "#8a4a1e",
+      "#5a3a1e",
+      "#2b2119",
+      "#c43a2a",
+      "#e87ab8",
+      "#5aa0e8"
+    ],
+    "shirt": {
+      "shirt_red": "#d9453b",
+      "shirt_blue": "#3b6fd9",
+      "shirt_green": "#3ba35b",
+      "shirt_yellow": "#e8c23a"
+    },
+    "krigareArms": {
+      "offset": [
+        120,
+        160
+      ],
+      "frames": [
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 8,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        },
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 144,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        },
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 280,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        },
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 416,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        },
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 552,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        },
+        {
+          "sheet": "krigare_armar.webp",
+          "x": 8,
+          "y": 688,
+          "w": 330,
+          "h": 120,
+          "px": 0,
+          "py": 0
+        }
+      ]
+    }
   }
 }

@@ -364,6 +364,8 @@ export interface AnimalState {
   id: number;
   species: string;
   name: string;
+  /** An open-world monster's level (its camp's): XP and how far off it notices a hero follow the difference. */
+  level?: number;
   x: number;
   y: number;
   facing: Facing;

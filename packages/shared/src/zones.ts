@@ -257,34 +257,44 @@ function generateJotunheim(): WorldState {
 // ---- monsters: camps that come back ----
 
 /** Monster camps per zone: who, and roughly where (tiles). Each camp is a pack; it comes back CAMP_BACK_MS after it is beaten. */
-const CAMPS: Record<ZoneId, { at: [number, number]; who: string[] }[]> = {
+/**
+ * Each realm's monster camps. `level`: the camp's monster level (Midgård 1-5 around the village and out to the crypt,
+ * Jotunheim 5-10 from the pass inwards), which sets XP and how far off they notice a hero (mobXp, mobSight).
+ */
+const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; level: number; back?: number; passive?: boolean }[]> = {
   midgard: [
     // wolves in the woods
-    { at: [72, 92], who: ['ulv', 'ulv'] },
-    { at: [86, 38], who: ['ulv'] },
-    { at: [122, 96], who: ['ulv', 'ulv'] },
-    { at: [130, 40], who: ['ulv', 'ulv', 'ulv'] },
+    { at: [72, 92], who: ['ulv', 'ulv'], level: 3 },
+    { at: [86, 38], who: ['ulv'], level: 2 },
+    { at: [122, 96], who: ['ulv', 'ulv'], level: 4 },
+    { at: [130, 40], who: ['ulv', 'ulv', 'ulv'], level: 4 },
     // the crab caught in Ylva's net, the first fight (it stays by the net, just west of it)
-    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'] },
+    // (back soon, so the next hero who arrives does not wait two minutes for their first fight)
+    // (tangled, it never comes for anyone: a hero idling by Ylva is not drawn into fights, Astra's 4401a4b playtest)
+    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'], level: 1, back: 20_000, passive: true },
     // crabs on the beach
-    { at: [62, 13], who: ['jattekrabba'] },
-    { at: [92, 13], who: ['jattekrabba'] },
-    { at: [132, 12], who: ['jattekrabba', 'jattekrabba'] },
+    { at: [62, 13], who: ['jattekrabba'], level: 1 },
+    { at: [92, 13], who: ['jattekrabba'], level: 2 },
+    { at: [132, 12], who: ['jattekrabba', 'jattekrabba'], level: 2 },
     // the dead stir round Draugkryptan
-    { at: [30, 24], who: ['gravrotta', 'gravrotta'] },
-    { at: [14, 36], who: ['gravrotta', 'skelett'] },
-    { at: [34, 38], who: ['skelett', 'draugbage'] },
+    { at: [30, 24], who: ['gravrotta', 'gravrotta'], level: 3 },
+    { at: [14, 36], who: ['gravrotta', 'skelett'], level: 4 },
+    { at: [34, 38], who: ['skelett', 'draugbage'], level: 5 },
   ],
   jotunheim: [
-    { at: [40, 50], who: ['isvarg', 'isvarg'] },
-    { at: [60, 92], who: ['isvarg', 'isvarg', 'isvarg'] },
-    { at: [92, 40], who: ['isvarg', 'isande'] },
-    { at: [80, 58], who: ['frosttroll'] },
-    { at: [56, 30], who: ['isande', 'isande'] },
-    { at: [104, 74], who: ['rimtroll', 'frosttroll'] },
-    { at: [116, 90], who: ['bergsjatte'] },
+    { at: [40, 50], who: ['isvarg', 'isvarg'], level: 5 },
+    { at: [60, 92], who: ['isvarg', 'isvarg', 'isvarg'], level: 6 },
+    { at: [92, 40], who: ['isvarg', 'isande'], level: 7 },
+    { at: [80, 58], who: ['frosttroll'], level: 7 },
+    { at: [56, 30], who: ['isande', 'isande'], level: 6 },
+    { at: [104, 74], who: ['rimtroll', 'frosttroll'], level: 9 },
+    { at: [116, 90], who: ['bergsjatte'], level: 10 },
   ],
 };
+/** A realm's monster camps (where they stand, who they are): the client cuts their paintings with the realm's. */
+export function zoneCamps(id: string): { x: number; y: number; who: string[] }[] {
+  return (CAMPS[id as ZoneId] ?? []).map((c) => ({ x: c.at[0], y: c.at[1], who: c.who }));
+}
 /** How long a beaten camp stays empty. */
 export const CAMP_BACK_MS = 2 * 60 * 1000;
 /** Which dungeon's rules (names, looks) a zone's fights use. */
@@ -330,6 +340,9 @@ function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number 
     mobHeals: 0,
     camps: [],
     campBackAt: {},
+    campBackMs: CAMPS[id].map((c) => c.back ?? CAMP_BACK_MS),
+    campPassive: CAMPS[id].map((c) => !!c.passive),
+    campLevel: CAMPS[id].map((c) => c.level),
   };
   world.saga = inst;
   for (const camp of CAMPS[id]) {
@@ -346,6 +359,13 @@ function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number 
 /** Puts camp `i`'s monsters (back) at their spots, as pack `i`. Returns the new animals. */
 function spawnCamp(world: WorldState, inst: SagaInstance, i: number) {
   const made = inst.camps![i]!.map((m) => spawnSagaMob(world, inst, m.species, m.x, m.y, 'mob', i));
+  if (inst.campPassive?.[i]) for (const a of made) inst.mobs[a.id]!.passive = true;
+  const level = inst.campLevel?.[i];
+  if (level !== undefined)
+    for (const a of made) {
+      a.level = level;
+      inst.mobs[a.id]!.level = level;
+    }
   inst.packs[i] = { members: made.map((a) => a.id), dead: false };
   return made;
 }
@@ -358,7 +378,7 @@ export function tickCamps(area: WorldState, key: string, now: number, out: Chang
   inst.packs.forEach((pack, i) => {
     if (!pack.dead) return;
     if (back[i] === undefined) {
-      back[i] = now + CAMP_BACK_MS;
+      back[i] = now + (inst.campBackMs?.[i] ?? CAMP_BACK_MS);
       return;
     }
     if (now < back[i]!) return;

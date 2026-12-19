@@ -3,7 +3,7 @@ import { setPaintedArt } from '@v1/ui/painted.ts';
 // Sagan om Världsträdet (LittleJS): the same server, HUD, menus, sounds and pixel art as the 2D game, with the world drawn by
 // LittleJS: light and shadow through the day, lamps at night, and things that sway, squash and pop.
 import './prefs.ts';
-import { A11Y_T, T } from '@varldstradet/shared';
+import { A11Y_T, T, TILE } from '@varldstradet/shared';
 import {
   averageFPS,
   engineInit,
@@ -100,6 +100,72 @@ if (skin) {
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
 if (skin) {
+  // The landing waits for its paintings (Astra's playtests: no marked gap in any uncovered frame, cold or on a return):
+  // a veil goes up as soon as an area is drawn without the paintings around the hero (the rest of the realm streams in
+  // behind it), and lifts once the area has been drawn again with them, a frame later. After 25 s, or when the
+  // paintings stop arriving, it offers to try again or to play on with the gaps.
+  skin.focus = () => {
+    const p = myPlayer();
+    return p ? { x: p.x / TILE, y: p.y / TILE } : undefined;
+  };
+  const veil = document.createElement('div');
+  veil.className = 'paint-veil';
+  veil.setAttribute('role', 'status');
+  veil.style.cssText = 'position:fixed;inset:0;z-index:80;display:none;place-items:center;background:radial-gradient(#173a3d,#061419 75%);color:#fff4d8;font:600 20px Georgia,serif;transition:opacity .4s';
+  const button = 'font:600 16px Georgia,serif;padding:10px 18px;border-radius:8px;border:1px solid #e4d1aa88;cursor:pointer';
+  veil.innerHTML =
+    '<div style="text-align:center;display:grid;gap:14px;justify-items:center"><span class="veil-text">Världen målas fram …</span>' +
+    '<span style="display:block;width:260px;height:8px;border-radius:4px;background:#041318;box-shadow:0 0 0 1px #e4d1aa55;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(#f9da8d,#b87824)"></i></span>' +
+    `<span class="veil-stuck" style="display:none;gap:12px"><button type="button" data-veil="retry" style="${button};background:#f2cf86;color:#2a1a0c">Försök igen</button>` +
+    `<button type="button" data-veil="play" style="${button};background:#0d2a30;color:#fff4d8">Spela ändå</button></span></div>`;
+  document.body.append(veil);
+  const bar = veil.querySelector('i')!;
+  const text = veil.querySelector<HTMLElement>('.veil-text')!;
+  const stuck = veil.querySelector<HTMLElement>('.veil-stuck')!;
+  let veilSince = Infinity;
+  const cover = () => {
+    veilSince = performance.now();
+    veil.dataset.state = 'loading';
+    text.textContent = 'Världen målas fram …';
+    stuck.style.display = 'none';
+    veil.style.display = 'grid';
+    veil.style.opacity = '1';
+  };
+  const lift = () => {
+    veilSince = Infinity;
+    veil.dataset.state = 'lifting';
+    // (one more frame drawn under the veil, so the first uncovered frame is the finished one)
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        veil.style.opacity = '0';
+        window.setTimeout(() => {
+          if (veil.dataset.state !== 'lifting') return;
+          veil.style.display = 'none';
+          veil.dataset.state = 'done';
+        }, 400);
+      }),
+    );
+  };
+  skin.onLoad = (complete) => {
+    if (!complete && veilSince === Infinity && client.world) cover();
+  };
+  veil.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-veil]')?.dataset.veil;
+    if (a === 'retry') {
+      skin.retryArt();
+      cover();
+    } else if (a === 'play') lift();
+  });
+  window.setInterval(() => {
+    if (veilSince === Infinity) return;
+    const [n, of] = skin.areaProgress();
+    bar.style.width = `${of ? Math.round((100 * n) / of) : 100}%`;
+    if (skin.nearShown()) lift();
+    else if ((skin.artFailed || performance.now() - veilSince > 25_000) && stuck.style.display === 'none') {
+      text.textContent = skin.artFailed ? 'Några målningar kom inte fram.' : 'Målningarna dröjer …';
+      stuck.style.display = 'flex';
+    }
+  }, 200);
   // Ylva's net is mended for the hero who helped her (each hero sees their own village): drawn again when that changes
   const mended = (): boolean => !!myPlayer()?.saga?.done.includes('mg_natet');
   skin.netMended = mended;
