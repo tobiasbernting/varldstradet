@@ -2,9 +2,7 @@
 
 **Astra Engine · pre-production recommendation · pending review in [#176](https://github.com/tobiasbernting/varldstradet/issues/176)**
 
-Choose **Godot 4 with typed GDScript, native clients and a headless Godot session server** for the first authorized proof. Retain a narrow TypeScript service for identity and durable records. Sharing the controller, collision imports and moving platforms between client and authority removes a major source of discrepancies. An integrated scene editor gives Sol and level authors a way to inspect clearance, rig sockets and sightlines together. This choice adds a second runtime and a port of gameplay rules. It depends on families being able to install the game.
-
-**Decision rule.** If Tobias requires zero-install browser play, lead with Babylon.js and a shared TypeScript movement kernel using Rapier WASM on client and server. If native performance or content throughput fails after one bounded tuning pass, compare Unity URP on the identical route. Require the [same measurements](performance-budgets.md) before adoption. No candidate has passed a project benchmark. No migration or prototype is authorized.
+**Current recommendation.** [Decision 02](architecture-verdict.md) selects Babylon.js, shared TypeScript and Rapier for browser-first planning under Tobias’s P01–P06. Godot 4 is the installed contingency subject to a demonstrated quality gap. The comparison below records capability assumptions. No benchmark or production has been authorised.
 
 ## Confirmed inputs
 
@@ -15,7 +13,7 @@ The [vision, pp. 3, 8–9, 12–18](https://github.com/tobiasbernting/varldstrad
 | [main fbe4c05](https://github.com/tobiasbernting/varldstradet/tree/fbe4c050ee841fe21f6328ad3aa915e6cb40ddda) | README and packages/server/package.json describe the browser game, Node, ws, Drizzle, Postgres and Vitest. Use as reference and source of service tests. |
 | [v2/wow-lite 75f5fc8](https://github.com/tobiasbernting/varldstradet/tree/75f5fc804a50a21dd3a6129847439250ac574566/packages) | shared/src/zones.ts uses tile doors and a 40-tile view. shared/src/protocol.ts sends x,y and facing to server/src/game.ts and applyMove in shared/src/sim.ts. server/src/db/schema.ts stores typed JSONB. A bridge and a path below it need separate support surfaces, visibility and hit tests. |
 | [Illustrated proof ea89408](https://github.com/tobiasbernting/varldstradet/tree/ea894086b6bb8ebb6317985dbdbbea1a9b0e3631/illustrated) and v2 clientljs/src/illustrated/world.ts | Original client integration and Canvas2D sprite drawing. Audit portraits, Swedish text, sound and icons for rights and resolution. Painted layers cannot supply a rear-view rig. |
-| [m5c-runs-client 23462ba](https://github.com/tobiasbernting/varldstradet/blob/23462bab9950d487e3d6f5c1075c57244455b029/packages/godot/scripts/actor.gd) | A Node3D actor uses directional billboards. Review API and tooling experience with Opus. A working skinned hero or authoritative 3D controller remains unverified. |
+| [m5c-runs-client 23462ba](https://github.com/tobiasbernting/varldstradet/blob/23462bab9950d487e3d6f5c1075c57244455b029/packages/godot/scripts/actor.gd) | A Node3D actor uses directional billboards. Retain API and tooling evidence for Engine review. A working skinned hero or authoritative 3D controller remains unverified. |
 
 The designated planning branch was published from v2 at 75f5fc8 during review. These findings are independent of the requested Opus audit.
 

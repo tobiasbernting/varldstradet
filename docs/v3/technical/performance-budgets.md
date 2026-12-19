@@ -1,5 +1,7 @@
 # Performance budgets and evidence
 
+**Current gate.** Apply [Decision 02](architecture-verdict.md) for adverse motion, melee, recovery and distribution. Windows and Mac first, then both physical tablet families before family testing. Use household-only WSS.
+
 The [vision](engine-evaluation.md) targets stable **60 fps on computers and 30 fps on a real tablet**. All other numbers below are proposed limits for the first proof. None are measured results or minimum product specifications.
 
 ## Comparison protocol
@@ -43,3 +45,5 @@ For streaming, start at ≤1.5 s p99 from local request to usable cell. At assum
 Profile CPU, GPU, physics, nav, decompression, synchronization and save latency separately. If over budget first trim transparent foliage, shadow range, water reflections and cosmetic particles, then adjust LOD and scheduling. Preserve landmarks, collision, readable gear, bell cues and floor warnings. Repeat the same route. A lower resolution or changed target needs a recorded review.
 
 DevOps should measure concurrency at these limits. Estimate monthly cost from provisioned instance-hours × hourly quote + egress GiB × rate + database, backups, logs, signing, licenses and CI. Divide by observed active party-hours. At the downstream ceiling four clients consume about 0.88 GiB per party-hour before join bursts. Report idle and peak cases and a capacity reserve. Tobias sets the spending ceiling before scale commitments.
+
+For the web path include UI compositing and browser worker memory, report shared-process attribution limits and separate CSS viewport from render size. Check Safari with VoiceOver and Android Chrome with TalkBack, keyboard focus return, long Swedish strings and large text after rotation and resume. Compare native semantics on the same devices if a switch is proposed. Accessible operation remains unverified until physical tests.

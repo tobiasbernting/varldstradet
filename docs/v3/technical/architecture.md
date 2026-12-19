@@ -1,25 +1,25 @@
 # Proposed runtime and data contracts
 
-**Planning draft.** See [engine decision](engine-evaluation.md), [gates](technical-roadmap.md) and [risks](technical-risks.md). Assumptions for sizing only are native installs, online solo and parties of one to four. Raid size, offline support, supported stores and community scale require Tobias. The Director owns gameplay semantics.
+**Planning contract.** [Decision 02](architecture-verdict.md) governs both delivery options. Browser first, one household, 1–4 online, no built-in voice through family testing. Director owns gameplay semantics.
 
 ## One authority per party
 
 | Boundary | Responsibilities | Contract |
 |---|---|---|
-| Native Godot client | Controls, camera, predicted local motor, interpolated peers, visuals, Swedish UI and accessibility | Sends intentions. Reads versioned snapshots and confirmed outcomes. Local caches are replaceable. |
-| Headless Godot instance | Sole writer of party simulation, clock, collision, nav, NPCs, combat, chapter projection, checkpoints and eligibility | Runs the same pinned movement code and collision bake as clients. Submits authenticated durable commands. No DB credentials on clients. |
+| Babylon.js browser client (Godot native contingency) | Controls, camera, predicted local motor, interpolated peers, visuals, Swedish UI and accessibility | Sends intentions. Reads versioned snapshots and confirmed outcomes. Local caches are replaceable. |
+| Node party worker (Godot headless contingency) | Sole writer of party simulation, clock, collision, nav, NPCs, combat, chapter projection, checkpoints and eligibility | Runs the same pinned movement code and collision bake as clients. Submits authenticated durable commands. No DB credentials on clients. |
 | TypeScript service | Family access, roster, session allocation, short-lived tickets, schema validation and transactional persistence | HTTPS for clients, authenticated private server API. Adapt audited v2 components behind v3 contracts. |
 | Isolated Postgres and versioned content store | Hero revisions, family unlocks, receipts, session checkpoints and immutable manifests | Separate credentials, backups and release namespace. No writes or reads against live v2 during proof. |
 
-Start with one process per active family, idle shutdown after checkpoint. The host chooses the chapter. The server owns the simulation even in solo play. Party members may separate across loaded cells. Keep realm travel in the same process initially. Confirm destination readiness before releasing source residency. Defer distributed handoff, public matchmaking, voice and global persistent simulation pending scope and safety review.
+Start with one isolated authority per active party, idle shutdown after checkpoint. The host chooses the chapter. The server owns the simulation even in solo play. Party members may separate across loaded cells. Keep realm travel in the same process initially. Confirm destination readiness before releasing source residency. Defer distributed handoff, public matchmaking, voice and global persistent simulation pending scope and safety review.
 
 ### Session protocol
 
-1. Authenticate and authorize hero membership. Allocate an exclusive hero lease with a fencing generation. Bind a short-lived single-use join ticket to session, hero, protocol major and content hash. Reject incompatible peers before spawn. Require secure transport with authenticated encryption, test ENet with DTLS on each OS. Keep tokens out of logs.
+1. Authenticate and authorize hero membership. Allocate an exclusive hero lease with a fencing generation. Bind a short-lived single-use join ticket to session, hero, protocol major and content hash. Reject incompatible peers before spawn. Require WSS and verify endpoint identity. Keep tokens out of logs.
 2. At 30 Hz consume bounded, sequenced input frames (tick, move axes, facing yaw, buttons, action ID and optional target). Drop repeats and stale generations. Cap speed, step, range, cooldowns and line of sight on authority. Neutralize missing sustained input after a short timeout. Validate every interaction against current world state.
-3. Send sequenced replaceable snapshots at 15 Hz with server tick, acknowledged input, baseline ID, entity transforms, velocity, motor mode and support ID. Request full state on a missing baseline. Use separate reliable ordered channels for joins, topology changes and transaction receipts. Revalidate late actions. Never depend on cross-channel order.
-4. Predict the local capsule, rewind to acknowledged state and replay remaining inputs. Smooth visual corrections only. Buffer remote motion initially by 100 ms. Snap on discontinuities or floor changes. Physics is not assumed bitwise deterministic.
-5. On reconnect rotate lease, load a fresh baseline and reconcile durable receipts before enabling input. Freeze host chapter for the session on host loss, pending Director policy. On crash recover the last committed safe point. Test a secure WebSocket fallback on UDP-blocked networks against the same latency gate.
+3. Send sequenced replaceable snapshots at 15 Hz with server tick, acknowledged input, baseline ID, entity transforms, velocity, motor mode and support ID. Request full state on a missing baseline. Use logical priority queues on one reliable stream for joins, topology changes and transaction receipts. Revalidate late actions. Never depend on cross-channel order.
+4. Predict the local capsule, rewind to acknowledged state and replay remaining inputs. Smooth visual corrections only. Buffer remote motion initially by 150–180 ms. Snap on discontinuities or floor changes. Physics is not assumed bitwise deterministic.
+5. On reconnect rotate lease, load a fresh baseline and reconcile durable receipts before enabling input. Suspend the entire session on host loss. On crash recover the last committed safe point.
 
 ## Geography and simulation
 
@@ -71,3 +71,13 @@ For the first clearance study try 3 m wide, 3 m high passages, 5 m turning bays 
 ## Interface review
 
 Adopt [Sol's 76e11d4 contract](https://github.com/tobiasbernting/varldstradet/blob/76e11d47518a516787b67a4ae2084edcebce0cca/docs/v3/art/3d-asset-contract.md) as the proof baseline. Convert +Z asset forward to −Z motor forward once at the visual root and test a labelled direction marker. Use the JSON sidecar, hand_r, hand_l, back and head sockets, 0.5 m snap grid and 2 m bays. Count handhelds separately. Evaluate 30 Hz clip samples against fast motions. Gameplay supplies interaction state and traversal rules. Engine builds and validates the nav graph. Visual markers cannot grant hits.
+
+## Household and device acceptance
+
+Apply [Gameplay 6196df6](https://github.com/tobiasbernting/varldstradet/blob/6196df6/docs/v3/gameplay/gameplay-architecture.md) in the common TypeScript service for both runtimes. Verify authenticated account, invited hero and host household equality before revealing even a roster, again at acceptance and reconnect. Reject revoked, forwarded, expired, reused or fifth-seat joins atomically. Rotate a reconnecting seat once. Suspend on host or solo loss, fence old writers, reject further advances and resume only with that host from the confirmed checkpoint. A wipe advances the encounter epoch and invalidates late attacks.
+
+Record contributions by encounter, hero, event, stratum and support when a meaningful effect occurs. Retain protective participation through guest loss. Latch or release abandoned controls safely. A releases, B diverts, C drains and veteran D protects. A/B/C earn the crossing once, B/C keep distinct clues and D gets at most one cosmetic memory. No backward grants to late joiners. Preserve qualified pending credit independently of consent. Show private Swedish consequence and pending state. Bind a choice to its offered revision. Cancel unconfirmed offers on disconnect or after a proposed 60 seconds, allow a fresh offer, never auto-choose. Serialize host loss against commit. Recover the earlier court or committed bridge accordingly. Replay confirmed receipts once.
+
+For [Sol 6cd68d2](https://github.com/tobiasbernting/varldstradet/blob/6cd68d2/docs/v3/art/ui-delivery-estimate.md), Engine accepts GLB plus sidecar for planning. Pin Babylon glTF loader with engine, convert proxies by role to Rapier collision and separate camera masks, verify forward marker, walk, socket, grip and attached proxy after reload. Use discrete LOD meshes and instance repeated opaque props. Probe ASTC/ETC2 or BC support, budget decoded fallback before loading. Engine owns tier enforcement. Repeat the same fixtures with Godot importer if justified.
+
+Compare quay axe, uphill aqueduct, dusk roofs, Court lantern and rainy bridge on both tiers. Require 4/5 recognition per device for weapon, route and threat. Test orbit with concurrent action, 48 logical pixel targets, scaled Swedish text, 4.5:1 normal contrast, 3:1 large text and controls, keyboard escape and restored focus. Expose pending, helper, confirmed, rejected and reconnect states to DOM semantics or native accessibility APIs. Test screen-reader announcements once per outcome, private directional pings with elevation and named landing, muted warnings and consent before regroup. A silent canvas or inaccessible native control fails even at target fps.
