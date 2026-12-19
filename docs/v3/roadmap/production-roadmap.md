@@ -18,19 +18,21 @@ The game succeeds when a child can guide a parent to a place that changed becaus
 
 ## Reconciled effort assumptions
 
-| Shared gate | Bookkeeping in this roadmap | Engine person-weeks | Gameplay person-weeks | Sol person-days |
-|---|---|---:|---:|---:|
-| A | 1 and 2 combined | 4–7 | 2–4 | 5–9 |
-| B | 3 | 5–9 | 3–5 | 5–9 |
-| C | 4 | 6–10 | 6–10 | 8–14 |
-| D | 5 | 4–8 | 4–7 | 20–35 |
-| A–D | Through one finished district | 19–34 | 15–26 | 38–67 |
+Astra Engine approved browser-first planning for milestones 1–2. The proposal uses Babylon.js/WebGL2, shared TypeScript/Rapier and Node authority over secure WebSockets. The installed alternative requires evidence of a browser-specific quality failure after a tuning pass, a successful matched comparison and Tobias’s approval. Both columns cover the same game and are alternatives.
+
+| Gate | Milestones | Engine weeks, browser | Engine weeks, installed | Gameplay weeks | Sol common days |
+|---|---|---:|---:|---:|---:|
+| A | 1 and 2 combined | 5–9 | 6–12 | 2–4 | 5–9 |
+| B | 3 | 5–9 | 6–10 | 3–5 | 5–9 |
+| C | 4 | 6–10 | 7–11 | 6–10 | 8–14 |
+| D | 5 | 4–7 | 5–8 | 4–7 | 20–35 |
+| A–D | Through one finished district | 20–35 | 24–41 | 15–26 | 38–67 |
+
+All units are person-effort. Sol’s common days include 30–51 art days and 8–16 UI days. Add the selected interface work once, giving **43–76 browser days** or **48–85 installed days** including common work. Engine covers the shell, input and transport. Gameplay owns rules and expected outcomes. Sol owns views and accessibility behaviour. DevOps estimates setup separately at 2–4 browser days or 5–10 installed days, plus 0.25–0.5 or 0.75–1.5 days per release respectively. Voice is deferred. Do not add earlier audit allowances for these same tasks.
 
 Treat the visual review as a separate stop within A’s estimate. Reprice if it requires another scene. Gameplay adds 5–9 person-weeks for the pass and Raid I proof alone. These independent ranges overlap in integration and assume working interfaces. They omit full writing, independent QA, directing, procurement and portions of operations. Calendar dates require named capacity, dependency waits and a reconciled work breakdown. No total game budget follows from multiplying by nine.
 
-**Historical estimates awaiting independent verification.** Opus estimates 28–51 technical person-weeks for the native candidate and 24–44 for the browser candidate through D, with roughly ±40% uncertainty. These are alternative estimates with overlapping scope. Do not add them to the table. The ranges overlap too much to select an engine by headline cost. Require comparable rules, accessible Swedish UI, signing, test harness and voice rows from Engine and DevOps before approval.
-
-**Hosting revision.** Prefer the existing v2 host only if it can safely accommodate four players without affecting the playable game. Hosted estimates in DevOps bb1236f are historical comparisons only. DevOps should identify isolation, backup, recovery and incremental costs. If headroom is unknown, record the missing evidence and minimum hardware requirements. No spending authorised. Exclude built-in voice from the first family test. Re-estimate against the [confirmed product decisions](approval-gates.md).
+**Hosting and review status.** Existing v2 host capacity and restore readiness remain unproven. Engine must check DevOps’s revised reservation and distribution assumptions against the four-player budget. No live checks, spending or deployment are authorised. Keep milestone 0 open pending the [remaining reviews](dependencies.md) and Tobias’s separate approval.
 
 **Cut order.** Drop dynamic reflections, elaborate cloth, crowds, wide appearance sliders, challenge variants, market systems and additional distribution paths first. Preserve camera control, two genuinely different routes, solo access, mixed family play, meaningful rewards, real tablet checks and recovery. If those no longer fit, pause for a scope decision.
 

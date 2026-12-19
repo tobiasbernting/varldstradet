@@ -2,6 +2,19 @@
 
 **Confirmed publications.** All six planning branches share [75f5fc8](https://github.com/tobiasbernting/varldstradet/commit/75f5fc804a50a21dd3a6129847439250ac574566). Links freeze the reviewed evidence. This register supersedes earlier snapshots that found only branch bases. Publication does not imply acceptance.
 
+## Current review evidence
+
+| Owner and revision | Director check | Next handoff |
+|---|---|---|
+| [Gameplay 6196df6](https://github.com/tobiasbernting/varldstradet/tree/6196df6e0317793dd58a754e3664aa040b8dc35d/docs/v3/gameplay) | Household admission, host suspension, contribution and consent cases published | #177 checks the newer Engine verdict |
+| [Sol 6cd68d2](https://github.com/tobiasbernting/varldstradet/tree/6cd68d202b7ac4cb2aeedb63c6587baa3b3e48ba/docs/v3/art) | Common work and platform-specific UI reconcile. Inventory supplied to #179 | #182 checks accessibility and scope against the newer Engine contract |
+| [Engine 17cb863](https://github.com/tobiasbernting/varldstradet/tree/17cb8636ac067bf5cb003f5877683037953ab18b/docs/v3/technical) | Browser-first verdict for planning milestones 1–2. Estimates supersede the original comparison | #176 checks later hosting evidence and resolves any review findings |
+| [DevOps 93fcdcb](https://github.com/tobiasbernting/varldstradet/tree/93fcdcb22d37e8cb1107b1335767e15d008c3cc4/docs/v3/infrastructure) | Delivery costs separated from runtime work. Project fields inaccessible. Hardware capacity and recovery unverified | #181 records assumptions for Engine review. #179 retains existing assets pending evidence |
+
+Director consolidates in #178. Keep review requests on open issues and check for comments added after closure. A review of a prior revision cannot approve a later change.
+
+## Earlier review history
+
 | Review | Director disposition | Remaining dependency |
 |---|---|---|
 | [Engine 0843a6f](https://github.com/tobiasbernting/varldstradet/tree/0843a6f2ab255bc3a2fdf36ec45400581838d2d6/docs/v3/technical) | Stacked surfaces, physical thresholds, signed access and real-device budgets support the brief. Start clearance tests at 3 m wide and high with 5 m turns | Engine resolves audit and signs the architecture conditional on product constraints |
@@ -10,7 +23,7 @@
 | [DevOps bb1236f](https://github.com/tobiasbernting/varldstradet/tree/bb1236f5d1b199d1a79375567a38655789cde60b/docs/v3/infrastructure) | Accept isolation, synthetic restore, reversible rollout and retained v2 history. One preview, one region proposed | Verify actual host, backups, network path, distribution, CI and cost per party-hour. No cleanup authority |
 | [Opus 86e766e](https://github.com/tobiasbernting/varldstradet/tree/86e766e6d3679d6a9c2d7fe7c2b1abaa3cce71ef/docs/v3/audit) | Accept independent challenge to estimate coverage and portability. Preserve rule fixtures, portraits and narrative sources for evaluation. Flat coordinates cannot establish elevation | Optional fixed-snapshot review only. Astra and Sol independently validate findings. No dependency |
 
-## Close the ten audit questions
+## Initial audit questions and planning constraints
 
 | Audit | Disposition before gate 0 exits |
 |---|---|
