@@ -10,7 +10,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | astra/ui-content | 284c4bd | 2026-12-19 |
 | art/v2-world | 4cee0ef | 2026-12-19 |
 
-## Run 1 · 2026-12-19 (playtest 954ec30)
+## Run 1 · 2026-12-19 (playtest 954ec30) · published 40b000b
 
 | Issue | Owner | Status | What |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Also: art validator (packages/art-illustrated cast.test.ts) now knows the v2 ids
 
 ## Tests (run 1)
 
-shared 1123+ (full), client 133, server 54 (incl. new starter-weapon test), art-illustrated 9, zones/content 16 incl. new credit test; `pnpm -r typecheck` clean. Browser smoke: Krigare created, veil lifted after ~18 s on a cold local start, axe in hand, painted sparrows in the meadow, live missing list empty.
+shared 1131/1131 (full), client 133, server 54 (incl. new starter-weapon test), art-illustrated 9, zones/content 16 incl. new credit test; `pnpm -r typecheck` clean. Browser smoke: Krigare created, veil lifted after ~18 s on a cold local start, axe in hand, painted sparrows in the meadow, live missing list empty.
 
 ## Ready for independent playtest
 
