@@ -27166,6 +27166,154 @@
         2,
         1
       ]
+    },
+    "sparrow": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "angsliv.webp",
+          "height": 96,
+          "frames": [
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 55,
+              "py": 87
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 53,
+              "py": 85
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 56,
+              "py": 58
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 55,
+              "py": 55
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 52,
+              "py": 56
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 54,
+              "py": 85
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 8,
+              "w": 96,
+              "h": 96,
+              "px": 51,
+              "py": 81
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 120,
+              "w": 96,
+              "h": 96,
+              "px": 52,
+              "py": 51
+            }
+          ]
+        }
+      }
+    },
+    "butterfly": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "angsliv.webp",
+          "height": 96,
+          "frames": [
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 8,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 120,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 232,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            },
+            {
+              "sheet": "angsliv.webp",
+              "x": 344,
+              "y": 232,
+              "w": 96,
+              "h": 96,
+              "px": 48,
+              "py": 48
+            }
+          ]
+        }
+      }
     }
   },
   "kits": {
