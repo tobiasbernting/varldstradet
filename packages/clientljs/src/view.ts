@@ -430,7 +430,8 @@ export class View implements HudTarget {
       const snap = client.snaps.npcs.get(npc.id);
       const x = snap?.x ?? npc.x * TILE + TILE / 2;
       const y = snap?.y ?? npc.y * TILE + TILE / 2;
-      const frames = this.skin?.npc(npc.id) ?? characterSprites(npc.appearance, npc.outfit);
+      // (painted only: a person Astra has not painted yet stands as a marked gap, listed for her)
+      const frames = this.skin ? (this.skin.npc(npc.id) ?? this.skin.gap('person', npc.id, 16, 28)) : characterSprites(npc.appearance, npc.outfit);
       this.npcs.set(npc.id, this.newActor('npc', frames, npc.id, x, y, this.makeLabel(npc.name, 'npc')));
     }
     this.roofsDirty = true;
@@ -538,7 +539,7 @@ export class View implements HudTarget {
     // trees through the year: autumn colours, snow on the branches, blossom
     const look = treeLook(o.kind, o.x, o.y, this.year, this.snowGround, this.extras);
     const frames = look?.frames ?? art.frames;
-    const illustration = this.skin?.object(o, this.area, this.year === 'winter' || this.snowGround, this.nightLook);
+    const illustration = this.skin ? (this.skin.object(o, this.area, this.year === 'winter' || this.snowGround, this.nightLook) ?? this.skin.gapObject(o)) : undefined;
     const sprite = illustration?.sprite ?? frames[variant] ?? frames[0]!;
     const x = o.x * TILE + (illustration?.ox ?? art.ox);
     const y = o.y * TILE + (illustration?.oy ?? art.oy);
@@ -672,7 +673,9 @@ export class View implements HudTarget {
 
   private putAnimal(a: AnimalState): void {
     const variant = (a.variant ?? 0) % (ANIMAL_VARIANTS[a.species] ?? 1);
-    const frames = (!a.wear && this.skin?.animal(a.species)) || animalSprites(a.species, false, client.season === 'jul', variant, a.wear);
+    const frames = this.skin
+      ? ((!a.wear && this.skin.animal(a.species)) || this.skin.gap('creature', a.wear ? `${a.species} (pet gear)` : a.species, 16, 14))
+      : animalSprites(a.species, false, client.season === 'jul', variant, a.wear);
     const key = `${a.species}-false-${client.season === 'jul'}-${variant}${a.wear ? `-${JSON.stringify(a.wear)}` : ''}`;
     let actor = this.animals.get(a.id);
     if (!actor) {
@@ -1537,8 +1540,8 @@ export class View implements HudTarget {
       drawVoidDepth(sc);
       drawBridgeRails(sc, !!this.skin);
       // lily pads, wet earth and puddles, fallen leaves; dew in the morning sun
-      // (a painted zone has its own ground paintings: no pixel lily pads or leaves over them)
-      if (!(this.skin && isZoneKey(this.area))) {
+      // (painted: no pixel lily pads or leaves over the paintings)
+      if (!this.skin) {
         this.water.drawGround(sc);
         this.nature.drawGround(sc, this.leafyTrees(sc));
       }

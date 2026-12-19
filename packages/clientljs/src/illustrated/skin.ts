@@ -120,6 +120,46 @@ export class IllustratedSkin {
   readonly tiles = new Map<number, Sprite>();
   private pictures = new Map<string, Picture>();
   private birds = new Map<string, HTMLCanvasElement>();
+  /**
+   * What the game wanted to draw and Astra has not painted yet, by kind (object, creature, person, ground, rider): v2
+   * never falls back to pixel art, it draws a marked gap and lists it here (`missingArt()`, for her next brief).
+   */
+  readonly missing = new Map<string, Set<string>>();
+  private gaps = new Map<string, Sprite>();
+  private flag(kind: string, id: string, where?: string) {
+    let set = this.missing.get(kind);
+    if (!set) this.missing.set(kind, (set = new Set()));
+    const key = where ? `${id} @ ${where}` : id;
+    if (!set.has(key)) {
+      set.add(key);
+      console.info(`[art] missing ${kind}: ${key}`);
+    }
+  }
+  /** A marked gap (a dark plate with a dashed gold edge), sized in world units, for a missing painting. */
+  gap(kind: string, id: string, w: number, h: number): Sprite[] {
+    // (a painting that exists but is still on its way is not missing: the area is drawn again when it arrives)
+    if (!this.cast.has(PEOPLE_ART[id] ?? id)) this.flag(kind, id, this.areaKey);
+    return Array<Sprite>(9).fill(this.gapSprite(w, h));
+  }
+  private gapSprite(w: number, h: number): Sprite {
+    const key = `${w}x${h}`;
+    let s = this.gaps.get(key);
+    if (!s) this.gaps.set(key, (s = resized(this.sprites.get('missing')!, h, w)));
+    return s;
+  }
+  /** An object's gap, over its footprint (or undefined for things that are never drawn, such as a dungeon's markers). */
+  gapObject(o: WorldObject) {
+    const def = objectDef(o.kind);
+    if (!this.cast.has(o.kind) && !PASS_ART[o.kind] && !props[o.kind]) this.flag('object', o.kind, this.areaKey);
+    const sprite = this.gapSprite(def.w * TILE, def.h * TILE);
+    return { sprite, ox: 0, oy: 0 };
+  }
+  /** Every missing painting so far, by kind, as plain text lines. */
+  missingArt(): Record<string, string[]> {
+    return Object.fromEntries([...this.missing].map(([k, v]) => [k, [...v].sort()]));
+  }
+  private areaKey = '';
+
   /** Astra's painted cast: heroes, the starter, town people and creatures. */
   private cast = new Cast();
   /** The painted cast for the windows (portraits, items, the wardrobe's live hero). */
@@ -191,6 +231,22 @@ export class IllustratedSkin {
       ctx.rotate(Math.PI / 2);
     }
     this.pictures.set('cursor', { src: cursor, sx: 0, sy: 0, sw: 96, sh: 96 });
+    // the marked gap for a painting that is missing (see `gap`)
+    const gap = document.createElement('canvas');
+    gap.width = gap.height = 64;
+    const g = gap.getContext('2d')!;
+    g.fillStyle = 'rgba(9, 29, 35, 0.72)';
+    g.fillRect(2, 2, 60, 60);
+    g.strokeStyle = '#ffda8b';
+    g.lineWidth = 3;
+    g.setLineDash([8, 6]);
+    g.strokeRect(3.5, 3.5, 57, 57);
+    g.fillStyle = '#ffda8b';
+    g.font = 'bold 30px serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('?', 32, 34);
+    this.pictures.set('missing', { src: gap, sx: 0, sy: 0, sw: 64, sh: 64 });
 
     for (const id of ['raven', 'ravenStep']) {
       const f = this.pictures.get(id)!;
@@ -279,6 +335,7 @@ export class IllustratedSkin {
   }
 
   load(world: WorldState, area: string) {
+    this.areaKey = area;
     const want = new Set<string>();
     for (const a of Object.values(world.animals)) want.add(a.species);
     const d = world.saga?.id;
@@ -405,6 +462,15 @@ export class IllustratedSkin {
           this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
       });
     }
+    this.fillGaps(world, area);
+  }
+  /** v2 is painted only: every cell still without a painting gets the marked gap, and its terrain is listed. */
+  private fillGaps(world: WorldState, area: string) {
+    world.terrain.forEach((t, i) => {
+      if (this.tiles.has(i)) return;
+      if (!this.wantMissing) this.flag('ground', t, area);
+      this.tiles.set(i, this.gapSprite(TILE, TILE));
+    });
   }
   /**
    * v2's open world: Astra's ground materials (a base crop is 4 x 4 tiles, so the cell picks its quarter of it and every
@@ -696,7 +762,7 @@ export class IllustratedSkin {
   hero(p: PlayerState, a: Motion, t: number, calm: boolean, down = false) {
     const { walk, swing } = a;
     const cls = p.saga?.cls;
-    if (p.riding !== undefined) return;
+    if (p.riding !== undefined) return this.gap('rider', `${cls ?? 'hird'} riding`, 18, 29)[0];
     // On foot the painted cast takes priority over wardrobe cosmetics (mounts keep the original rider art).
     const id = cls ?? 'hird';
     if (this.cast.has(id)) {

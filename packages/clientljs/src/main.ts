@@ -73,7 +73,8 @@ function computeZoom(): number {
 }
 const labels = h('div', { id: 'labels' });
 ui.append(labels);
-const mode = new URLSearchParams(location.search).get('art') ?? import.meta.env.MODE;
+// v2 is painted only: the pixel art shows only when asked for by hand (?art=pixel, for debugging)
+const mode = new URLSearchParams(location.search).get('art') ?? 'illustrated';
 async function loadSkin() {
   if (mode !== 'illustrated') return;
   try {
@@ -93,6 +94,8 @@ if (skin) {
   };
   spellPictures.set('isspjut', '/saga/isspjut.webp');
   setPaintedArt(skin.ui);
+  // (for the art checks: the paintings the game wanted and Astra has not made yet)
+  (window as unknown as { varldstradetArt: unknown }).varldstradetArt = { missing: () => skin.missingArt() };
 }
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
