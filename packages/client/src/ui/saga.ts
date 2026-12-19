@@ -142,6 +142,7 @@ import { seenTips, tipPic, tipStore } from './hugin.ts';
 import { huginCanvas } from '@art/hugin.ts';
 import { pathIcon } from './runpick.ts';
 import { SAGA_SFX } from '../sagasfx.ts';
+import { garmentSlot } from './reward-clothes.ts';
 import { lookIconUrl, lootLookCard, lootReveal, rememberLooks, renderLooks, resetLooksWindow } from './looks.ts';
 import { SFX } from '../sound.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '../state.ts';
@@ -1241,10 +1242,25 @@ export class SagaUi {
     bus.emit('chat', { t: 'chat', from: '', name: `⚔️ ${name}`, text, at: Date.now() });
   }
 
+  private garmentLink(id?: string) {
+    if (!id || !garmentSlot(id)) return null;
+    const link = h('button', { type: 'button', class: 'show-garment' }, 'Visa i Garderoben');
+    onTap(link, event => {
+      event.stopPropagation();
+      this.openLooks(null, { tab: 'wear', garment: id });
+    });
+    return link;
+  }
+
   /** A title banner: a card in the message lane, and a line in the log (a plain prompt like "Välj väg!" is only shown). */
   private banner(c: BannerChange): void {
     const kind = c.kind ?? 'enter';
     const el = h('div', { class: `lane-item saga-banner ${kind}` }, h('div', { class: 'big' }, c.text), c.sub ? (kind === 'level' ? levelSub(c) : h('div', { class: 'sub' }, c.sub)) : null);
+    if (kind === 'level' && c.text.startsWith('Nivå ')) {
+      const n = Number(/\d+/.exec(c.text)?.[0]);
+      const link = this.garmentLink(LEVEL_REWARDS[n]?.item);
+      if (link) el.append(link);
+    }
     const prompt = [RUN_T.pickTitle, RUN_T.routeTitle, RUN_T.pathTitle, RUN_T.zoneClear].includes(c.text);
     const logKind: LogKind = kind === 'level' ? 'level' : kind === 'enter' || kind === 'chapter' || kind === 'boss' ? 'story' : 'run';
     const icon = { enter: '🏰', chapter: '📜', boss: '👑', cleared: '🏆', reward: '🎁', rest: '💚', wipe: '💀', level: '⭐' }[kind];
@@ -1425,18 +1441,17 @@ export class SagaUi {
   // ---- windows ----
 
   /** Garderoben (the wardrobe of looks); `stand`: the gear stand in the house it is picking a look for. */
-  openLooks(stand: number | null = null, opts: { tab?: 'wear' | 'set' | 'pet'; note?: string; only?: 'clothes' | 'pets' } = {}): void {
+  openLooks(stand: number | null = null, opts: { garment?: string; tab?: 'wear' | 'set' | 'pet'; note?: string; only?: 'clothes' | 'pets' } = {}): void {
     this.close(true);
     this.standObj = stand;
     this.looksNote = opts.note ?? null;
     this.looksOnly = opts.only ?? null;
-    resetLooksWindow(undefined, opts.tab);
-    this.open('gear');
+    this.open('gear', opts.garment, opts.tab);
   }
 
-  open(win: Win): void {
+  open(win: Win, garment?: string, tab?: 'wear' | 'set' | 'pet'): void {
     if (win === 'quests') this.log = new QuestLog();
-    if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
+    if (win === 'gear' && this.win !== 'gear') resetLooksWindow(garment, tab);
     this.close(true);
     this.win = win;
     this.introChoice = false;
@@ -1835,6 +1850,9 @@ export class SagaUi {
     for (const n of Object.keys(LEVEL_REWARDS).map(Number).sort((a, b) => a - b)) {
       const got = level >= n;
       const row = h('div', { class: `lv${got ? ' got' : ''}${!got && next ? ' next' : ''}` }, h('span', { class: 'n' }, got ? `✓ ${n}` : fmt(T.sagaRewardLocked, { n })), h('span', { class: 'rws' }, ...rewardParts(n)));
+      const item = LEVEL_REWARDS[n]?.item;
+      const link = got && item && me.wardrobe.includes(item) && this.garmentLink(item);
+      if (link) row.querySelector('.rws')?.append(link);
       if (!got) next = false;
       list.append(row);
     }
@@ -1925,7 +1943,7 @@ export class SagaUi {
             'div',
             { class: `loot rar-${rar}` },
             h('span', { class: 'pic' }, itemIcon(item)),
-            h('div', { class: 'col' }, h('b', { class: 'nm' }, `${itemName(item)}${count > 1 ? ` × ${count}` : ''}`), h('span', { class: 'rar' }, RARITY_NAMES[rar]), d?.text ? h('div', { class: 'tx' }, d.text) : null),
+            h('div', { class: 'col' }, h('b', { class: 'nm' }, `${itemName(item)}${count > 1 ? ` × ${count}` : ''}`), h('span', { class: 'rar' }, RARITY_NAMES[rar]), d?.text ? h('div', { class: 'tx' }, d.text) : null, this.garmentLink(item)),
           ),
           { '--r': rar === 'common' ? '#cfc9b2' : RARITY_COLORS[rar] },
         ),

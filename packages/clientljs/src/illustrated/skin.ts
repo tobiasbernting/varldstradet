@@ -420,6 +420,7 @@ export class IllustratedSkin {
     for (const o of Object.values(world.objects)) {
       if (!close(o)) continue;
       near.add(this.realmArt(this.artOf(o.kind), area));
+      if (area === 'zone:midgard' && o.kind === 'saga_gate' && this.netMended?.()) near.add('kryptrot');
       if (zone && PASS_ART[o.kind]) near.add(`pass:${PASS_ART[o.kind]![0]}`);
     }
     // (monsters stand in world units; the realm's camps are known before their monsters arrive from the server)
@@ -506,6 +507,7 @@ export class IllustratedSkin {
         const m = groundMat(t, biomeOf(area), false);
         if (m) want.add(`ground:${m}`);
       }
+      if (area === 'zone:midgard' && this.netMended?.()) want.add('kryptrot');
       want.add('ground:forest_floor');
       want.add(`cliff:${biomeOf(area)}_rock`);
       for (const o of Object.values(world.objects)) if (PASS_ART[o.kind]) want.add(`pass:${PASS_ART[o.kind]![0]}`);
@@ -896,6 +898,11 @@ export class IllustratedSkin {
   }
   /** Set by the client: whether this hero has handed in Ylva's first quest (her net is drawn mended then, for them only). */
   netMended?: () => boolean;
+  cryptRoot() {
+    if (this.areaKey !== 'zone:midgard' || !this.netMended?.()) return;
+    const root = this.cast.still('kryptrot', 0);
+    return root && resized(root, 2 * TILE);
+  }
   /** The cast id an object is painted as: most are their kind; a few change with the hero's own progress. */
   private artOf(kind: string): string {
     if (kind === 'fisknat') return this.netMended?.() ? 'fisknat_lagat' : 'fisknat_trasigt';

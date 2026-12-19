@@ -361,11 +361,15 @@ describe('monster levels in the open world', () => {
     expect(mobSight(4, 2, 7)).toBe(0);
   });
 
-  it("every realm camp has a level, and Midgård's beach crab leaves a level-6 hero beside it alone", () => {
+  it.each([
+    { hero: 6, level: 1, xp: 0 },
+    { hero: 6, level: 2, xp: 3 },
+    { hero: 7, level: 2, xp: 0 },
+  ])('level $hero vs beach crab $level grants $xp XP and one hunt credit', ({ hero, level, xp }) => {
     const farm = generateWorld();
     const p = createPlayer(farm, 'Tor', look);
     setOnline(farm, p.id, true);
-    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare', xp: XP_LEVELS[5] } as unknown as typeof p.saga;
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: { mg_krabbor: 0 }, done: ['mg_natet'], found: [], cls: 'krigare', xp: XP_LEVELS[hero - 1] } as unknown as typeof p.saga;
     devZone(farm, p.id, 'midgard');
     const mid = getArea(farm, zoneKey('midgard'))!;
     const inst = mid.saga!;
@@ -373,16 +377,28 @@ describe('monster levels in the open world', () => {
       expect(m.level).toBeGreaterThanOrEqual(1);
       expect(mid.animals[m.id]!.level).toBe(m.level);
     }
-    const crab = Object.values(inst.mobs).find((m) => m.species === 'jattekrabba' && !m.passive && m.level === 1)!;
+    const crab = Object.values(inst.mobs).find((m) => m.species === 'jattekrabba' && !m.passive && m.level === level)!;
     const a = mid.animals[crab.id]!;
     p.x = a.x + TILE * 2;
     p.y = a.y;
     let now = 7_000_000;
-    for (let i = 0; i < 100; i++) {
+    const step = () => {
       now += 50;
-      tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+      const ctx: SimCtx = { season: 'none', rnd: mulberry32(now), now };
+      tick(farm, 50, ctx);
+      return ctx;
+    };
+    for (let i = 0; i < 100; i++) step();
+    expect(crab.state === 'idle').toBe(xp === 0);
+    for (let i = 0; i < 600 && inst.mobs[crab.id]; i++) {
+      p.x = a.x + TILE;
+      p.y = a.y;
+      const ctx = step();
+      castSpell(mid, p.id, 'yxhugg', crab.id, ctx);
+      castSpell(mid, p.id, 'jattehugg', crab.id, ctx);
     }
-    expect(inst.mobs[crab.id]!.state).toBe('idle');
+    expect(p.saga!.quests.mg_krabbor).toBe(1);
+    expect(p.saga!.xp).toBe(XP_LEVELS[hero - 1]! + xp);
   });
 });
 

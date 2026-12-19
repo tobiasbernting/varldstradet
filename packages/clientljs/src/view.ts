@@ -1634,6 +1634,15 @@ export class View implements HudTarget {
         return true;
       });
     }
+    // Fade every foreground crown touching a silhouette. Even several layers
+    // should leave the beach hunt legible without changing terrain or collision.
+    const beach = this.skin && this.area === 'zone:midgard' && vy < 20 * TILE;
+    const silhouettes = beach ? [{ x: me.x, y: me.y }] : undefined;
+    if (silhouettes) {
+      for (const a of this.animals.values()) {
+        if (a.species === 'jattekrabba' && a.y < 20 * TILE && inView(a.x - TILE, a.y - TILE, 2 * TILE, 2 * TILE)) silhouettes.push(a);
+      }
+    }
     for (const ov of this.objects.values()) {
       if (ov.flat) continue;
       const s = ov.sprite;
@@ -1660,7 +1669,18 @@ export class View implements HudTarget {
       const cx = footX + Math.sin(angle) * (h / 2);
       const cy = footY - Math.cos(angle) * (h / 2);
       const coversHero = this.skin && !ov.art && ov.depth > me.y + 4 && Math.abs(me.x - cx) < w * 0.41 && me.y > cy - h / 2 && me.y < cy + h / 2;
-      q.push(ov.depth, sprite, cx, cy, w, h, angle, coversHero ? alpha(0.38) : WHITE);
+      let tint = coversHero ? alpha(0.38) : WHITE;
+      if (silhouettes && (ov.o.kind === 'tree' || ov.o.kind === 'tree_pine')) {
+        const covers = (actor: { x: number; y: number }) =>
+          ov.depth >= actor.y + 4 && Math.abs(actor.x - cx) < w / 2 + TILE && actor.y + 4 >= cy - h / 2;
+        if (silhouettes.some(covers)) tint = alpha(0.06);
+      }
+      q.push(ov.depth, sprite, cx, cy, w, h, angle, tint);
+      // The blue root is a personal story detail on the left jamb, never a world object.
+      if (ov.o.kind === 'saga_gate' && this.area === 'zone:midgard') {
+        const root = this.skin?.cryptRoot();
+        if (root) q.push(ov.depth + 0.01, root, cx - w * 0.32, footY - root.h / 2, root.w, root.h);
+      }
       // a weapon, shield or amulet put on a gear stand hangs on its arms
       if (ov.o.kind === 'gear_stand' && ov.o.data) {
         // (a look from the owner's collection stands there with its shine; an old stand holds an item)
