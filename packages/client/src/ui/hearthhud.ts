@@ -11,6 +11,7 @@ import {
   NPCS,
   SAGA_QUESTS,
   itemName,
+  offersPendant,
   questCount,
   questState,
   sagaQuest,
@@ -108,6 +109,9 @@ export class HearthHud {
       } else if (a === 'more') {
         this.closeSheet();
         document.dispatchEvent(new Event('vt:menu'));
+      } else if (a === 'pendant:wear' || a === 'pendant:pack') {
+        net.send({ t: 'saga', a: 'pendant', choice: a === 'pendant:wear' ? 'wear' : 'pack' });
+        this.closeSheet();
       } else if (a?.startsWith('take:')) {
         // Accepting never replaces another pin.
         net.send({ t: 'saga', a: 'quest', id: a.slice(5) });
@@ -373,8 +377,18 @@ export class HearthHud {
         btn('choose:' + v.id, e(v.title) + ' · ' + ({ offer: 'Nytt', ready: 'Lämna in', active: 'Pågår' } as Record<string, string>)[questState(me, v)], 'slim'),
       )
       .join('');
+    const gift = npc.id === 'ylva' && offersPendant(me);
+    if (gift && this.choice === 'pendant') {
+      const old = me.saga?.gear?.amulet;
+      const hint = old ? `Om du tar på dig halsbandet hamnar ${e(itemName(old))} i packningen.` : 'Du kan byta amulett senare under Packning → Byt utrustning.';
+      return {
+        title: 'Ylvas halsband',
+        content: `<div class="vh-row">${iconHtml('amulet_ylva', 96)}<p>Du räddade mitt nät. Jag har gjort ett halsband åt dig av ett av mina flöten.</p></div>
+          <p>${hint}</p>${btn('pendant:wear', 'Ta på', 'gold')}${btn('pendant:pack', 'Lägg i packningen')}${btn('close', 'Kanske senare')}`,
+      };
+    }
     const tip = q && lesson(me, q);
-    const head = `<div class="vh-row talk">${face}<div>${eye(role)}${q ? `<h3>${e(q.title)}</h3><small>${status}</small>` : ''}</div></div>${more}${tip ? '<p>' + e(tip) + '</p>' : ''}`;
+    const head = `<div class="vh-row talk">${face}<div>${eye(role)}${q ? `<h3>${e(q.title)}</h3><small>${status}</small>` : ''}</div></div>${more}${gift ? btn('choose:pendant', 'Ylvas halsband · Gåva', 'slim') : ''}${tip ? '<p>' + e(tip) + '</p>' : ''}`;
     const greeting = npc.greeting[0] ?? '';
     if (!q) return { title: e(npc.name), content: `${head}<p>${e(greeting)}</p>${btn('close', 'Vi ses senare', 'gold')}` };
     if (st === 'offer')

@@ -1391,6 +1391,7 @@ export const SAGA_ITEMS: SagaItemDef[] = [
   { id: 'offhand_tyrshandske', name: 'Tyrs handske', rarity: 'legendary', kind: 'offhand', text: 'Guden Tyrs järnhandske. Den är lite för stor, men det gör inget.' },
   { id: 'offhand_lokesmask', name: 'Lokes mask', rarity: 'legendary', kind: 'offhand', text: 'En mask som ler. Ibland blinkar den åt dig.' },
   // amulets
+  { id: 'amulet_ylva', name: 'Ylvas halsband', rarity: 'uncommon', kind: 'amulet', text: 'Ett litet flöte på en flätad tråd. En gåva från Ylva för att du räddade nätet.' },
   { id: 'amulet_vegvisir', name: 'Vegvisir', rarity: 'uncommon', kind: 'amulet', text: 'En runa som visar vägen hem, var du än är.' },
   { id: 'amulet_helring', name: 'Hels ring', rarity: 'rare', kind: 'amulet', text: 'En ring av svart sten. Den är alltid lite kall.' },
   { id: 'amulet_andvaranaut', name: 'Andvaranaut', rarity: 'epic', kind: 'amulet', text: 'Fafners ring. Den vill gärna ha mer guld.' },

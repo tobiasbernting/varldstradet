@@ -1660,6 +1660,11 @@ export class View implements HudTarget {
       const cy = footY - Math.cos(angle) * (h / 2);
       const coversHero = this.skin && !ov.art && ov.depth > me.y + 4 && Math.abs(me.x - cx) < w * 0.41 && me.y > cy - h / 2 && me.y < cy + h / 2;
       q.push(ov.depth, sprite, cx, cy, w, h, angle, coversHero ? alpha(0.38) : WHITE);
+      // The blue root is a personal story detail on the left jamb, never a world object.
+      if (ov.o.kind === 'saga_gate' && this.area === 'zone:midgard') {
+        const root = this.skin?.cryptRoot();
+        if (root) q.push(ov.depth + 0.01, root, cx - w * 0.32, footY - root.h / 2, root.w, root.h);
+      }
       // a weapon, shield or amulet put on a gear stand hangs on its arms
       if (ov.o.kind === 'gear_stand' && ov.o.data) {
         // (a look from the owner's collection stands there with its shine; an old stand holds an item)

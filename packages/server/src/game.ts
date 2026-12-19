@@ -30,6 +30,7 @@ import {
   devUnlockChapters,
   devTerrain,
   equipGear,
+  claimPendant,
   shownHeld,
   drinkPotion,
   isSagaKey,
@@ -639,6 +640,7 @@ export class Game {
         else if (msg.a === 'treasure') changes = setTreasureGoal(me, msg.piece);
         else if (msg.a === 'chapter') changes = sagaChapter(this.world, pid);
         else if (msg.a === 'quest') changes = sagaQuestAct(this.world, pid, String(msg.id ?? ''));
+        else if (msg.a === 'pendant') changes = claimPendant(this.world, pid, msg.choice);
         else if (msg.a === 'equip') changes = equipGear(this.world, pid, String(msg.slot ?? ''), typeof msg.item === 'string' ? msg.item : null);
         break;
       case 'house':

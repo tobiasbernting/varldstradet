@@ -129,6 +129,7 @@ export type ClientMsg =
   | { t: 'saga'; a: 'chapter' }
   | { t: 'saga'; a: 'treasure'; piece: string | null }
   | { t: 'saga'; a: 'quest'; id: string }
+  | { t: 'saga'; a: 'pendant'; choice: 'wear' | 'pack' }
   /** Gear: put a weapon, an offhand or an amulet from the bag on (null takes it off again, back into the bag). */
   | { t: 'saga'; a: 'equip'; slot: 'weapon' | 'offhand' | 'amulet'; item: string | null }
   /** Garderoben: put a look on (piece null: take the slot's off) for a class, in a colourway ('svar'/'extrem'), or show one on the gear stand `obj`. */

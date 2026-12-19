@@ -438,6 +438,27 @@ export function questState(p: PlayerState | undefined, q: SagaQuest): 'locked' |
 /** How far a player has got with a quest (collect quests count what is in the bag). */
 export const questCount = (p: PlayerState, q: SagaQuest): number => (q.kind === 'collect' ? countItem(p.inventory, q.target) : (p.saga?.quests[q.id] ?? 0));
 
+const PENDANT = 'amulet_ylva';
+
+export function offersPendant(p: PlayerState): boolean {
+  const prog = readProgress(p);
+  return prog.done.includes('mg_natet') && !prog.found.includes(PENDANT) &&
+    prog.gear?.amulet !== PENDANT && !countItem(p.inventory, PENDANT);
+}
+
+/** Ylva keeps the gift until the hero explicitly accepts it. Never drop it on a shared map. */
+export function claimPendant(world: WorldState, playerId: string, choice: 'wear' | 'pack'): Change[] {
+  const farm = farmOf(world);
+  const p = farm.players[playerId];
+  if (!p || (choice !== 'wear' && choice !== 'pack') || !nearNpc(farm, p, 'ylva') || !offersPendant(p)) return [];
+  const f = hereOf(world, p)?.inst.fighters[p.id];
+  if (f && (f.down !== undefined || f.frozen !== undefined)) return [toast(p.id, T.sagaEquipNotNow)];
+  if (addItem(p.inventory, PENDANT, 1)) return [toast(p.id, T.sagaEquipBagFull)];
+  progressOf(p).found.push(PENDANT);
+  if (choice === 'wear') return equipGear(world, playerId, 'amulet', PENDANT);
+  return [toast(p.id, 'Ylvas halsband ligger i din packning.'), playerChange(p)];
+}
+
 /** A villager's quest: take it, or hand it in when it is done. */
 export function sagaQuestAct(world: WorldState, playerId: string, questId: string): Change[] {
   const farm = farmOf(world);
