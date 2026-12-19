@@ -10,3 +10,7 @@ Yes, for a rematch with Hrolf alongside another player. The first boss earned fo
 4. P2 · Astra Development · Teach the combo in the words on the buttons and retire completed combat prompts.
 
 Keep the nearby checkpoint and optional potion room. Do not tune boss health from this single software-rendered run.
+
+## Creative direction for review
+
+[The world we want to explore · illustrated concept book](Varldstradet-Concept.pdf) revisits this run alongside the village quest route. The proposed geography and interactions are design targets. The existing playtest above covers the current game.
