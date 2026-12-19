@@ -1,6 +1,8 @@
 # Sagan om Världsträdet v3
 
-**Planning entry point · Astra Director · milestone 0 · production on hold**
+**Astra Director · Milestones 1–2 approved for a private browser prototype**
+
+[Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) covers [P07 and the implementation handoffs](decisions/decision-log.md#p07--private-browser-prototype--19-december-2026). [Engine #185](https://github.com/tobiasbernting/varldstradet/issues/185) must verify isolation before development. The live v2 host is excluded.
 
 A dead courier brings back a thirty-year-old letter. Follow her beneath the road, open a crossing and come home to a village that now has visitors. The first test of the game is whether a child can guide a parent back by a different route.
 
@@ -37,4 +39,4 @@ The [18-page vision](https://github.com/tobiasbernting/varldstradet/blob/138ea92
 - [17 · From the hearth to the second evening](design/17-ux-and-player-journey.md)
 - [18 · A working build can fail](design/18-playtesting-and-acceptance.md)
 
-Keep planning in English and player-facing copy in Swedish. Keep documents on the designated planning branches. No game code, production art, live data changes, cleanup or merge into the playable branch is authorised by this packet.
+Keep planning in English and player-facing copy in Swedish. Keep planning branches documentation-only. No live data changes, cleanup or merge into the playable branch.

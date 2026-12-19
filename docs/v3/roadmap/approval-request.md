@@ -1,6 +1,8 @@
 # Producer decision · First playable crossing
 
-**Awaiting Tobias.** Approve the [consolidated roadmap](production-roadmap.md) in principle and authorise only milestones 1–2 of the [milestone plan](milestones.md) as a private, isolated browser prototype using available resources. Stop after the visual review. No new expenditure, paid services, hardware purchases, use of the live v2 host or playable-branch changes are included. Approval would require a separate implementation handoff. Planning automations remain planning-only.
+**Approved · 19 December 2026.** [Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) applies to [01253e160a532a06b715dbfcb68b2ae0f6d12b66](https://github.com/tobiasbernting/varldstradet/blob/01253e160a532a06b715dbfcb68b2ae0f6d12b66/docs/v3/roadmap/approval-request.md). See the [decision log](../decisions/decision-log.md) for handoffs.
+
+**Original request.** Approve the [consolidated roadmap](production-roadmap.md) in principle and authorise only milestones 1–2 of the [milestone plan](milestones.md) as a private, isolated browser prototype using available resources. Stop after the visual review. No new expenditure, paid services, hardware purchases, use of the live v2 host or playable-branch changes are included. Approval would require a separate implementation handoff. Planning automations remain planning-only.
 
 ## What the family should be able to do
 

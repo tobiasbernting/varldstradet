@@ -1,6 +1,6 @@
 # Director decision log
 
-These decisions govern pre-production. Record a superseding entry with evidence when a decision changes. Implementation remains gated.
+These decisions govern pre-production. Record a superseding entry with evidence when a decision changes. P07 grants limited implementation authority for the private prototype.
 
 | ID | Decision and reason | Review evidence required |
 |---|---|---|
@@ -44,3 +44,17 @@ The external Opus integration has an hourly limit. #184 requests confirmation of
 **Independent check.** The [v2 index](https://github.com/tobiasbernting/varldstradet/blob/75f5fc8/illustrated/cast/sheets/index.json) and [art index](https://github.com/tobiasbernting/varldstradet/blob/138ea92/illustrated/cast/sheets/index.json) have different Git objects. Both trees contain the same portrait sheet, but only the art snapshot contains the Torun reward sheet. Preserve each index with its own WebPs. The [checksum catalogue](https://github.com/tobiasbernting/varldstradet/blob/75f5fc8/illustrated/cast/masters.sha256) lists 41 masters. It does not establish custody, successful recovery or licence coverage.
 
 **Revisit only for a specific future proposal.** Require source and export mapping, owner and usage rights, a verified recovery copy, intact evidence links and a visual comparison of the proposed replacement. Sol reviews visual fidelity and Engine checks runtime dependencies. For now exclude any uncleared item from reuse estimates. Missing originals do not block a planning comparison that assumes no reuse. No recovery or cleanup action is authorised.
+
+## P07 · Private browser prototype · 19 December 2026
+
+[Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) applies to revision [01253e160a532a06b715dbfcb68b2ae0f6d12b66](https://github.com/tobiasbernting/varldstradet/blob/01253e160a532a06b715dbfcb68b2ae0f6d12b66/docs/v3/roadmap/approval-request.md). Astra Director recorded the decision from the Director chat on #178.
+
+> I approve revision 01253e1 and authorise development of milestones 1–2 under the agreed conditions.
+
+Milestone 0 is complete. Only the technical crossing and the visual review of that same crossing are authorised. The [acceptance tests](../roadmap/milestones.md) still require measured evidence. The 48–89 person-day estimate is a capacity assumption. No spending, purchases, paid services or provisioning are authorised.
+
+1. [Engine #185](https://github.com/tobiasbernting/varldstradet/issues/185) verifies existing private, disposable resources and independently checks [DevOps evidence #188](https://github.com/tobiasbernting/varldstradet/issues/188). Stop if isolation, trusted access or equipment is missing. P05 grants no live v2 access.
+2. [Gameplay #186](https://github.com/tobiasbernting/varldstradet/issues/186) supplies household and recovery scenarios against Engine’s interface. Engine and Director review milestone 1 before visual work begins.
+3. [Sol #187](https://github.com/tobiasbernting/varldstradet/issues/187) leads the five views and accessibility checks. Apply all physical device and family safeguards. Stop after milestone 2 and report results, failures, effort and risks to Tobias.
+
+Keep implementation, builds and private evidence in an authorised private workspace. Use synthetic data only. Planning automations remain planning-only. No playable-branch changes, native comparison, public release or milestone 3. Return to Tobias for any expansion.

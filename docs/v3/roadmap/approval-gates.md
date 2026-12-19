@@ -1,6 +1,6 @@
 # Approval gates
 
-**Current verdict — hold at 0.** The player experience is defined for planning. Engine approved the browser-first architecture for planning milestones 1–2. Gameplay and Sol reviewed that decision. Engine completed the conditional infrastructure review. [Tobias’s decision on the isolated proof](approval-request.md) remains open.
+**Milestone 0 complete.** [Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) covers only the [private browser prototype](approval-request.md). Both technical and visual acceptance remain open.
 
 ## Product decisions from Tobias · 19 December 2026
 
@@ -12,7 +12,7 @@
 | Voice | Defer built-in voice until after the family playtest | Exclude it from initial delivery and estimates. Revisit only after family feedback |
 | Hosting | Use the existing v2 host if it has spare capacity. Otherwise return a hardware requirement to Tobias | Estimate local capacity, isolation, recovery and incremental costs. No paid infrastructure assumed |
 
-These product answers do not authorise production or spending. Director recommends limiting any first production approval to milestones 1–2.
+P07 limits milestones 1–2 to existing isolated resources. No live v2 host access or spending is authorised.
 
 ## Required record
 
@@ -21,7 +21,7 @@ These product answers do not authorise production or spending. Director recommen
 - [x] [Gameplay and Sol reviewed Engine 17cb863](dependencies.md) against household, accessibility and visual requirements. Director accepts both planning reviews. Gameplay owns expected results, Engine owns validation and the execution harness, Sol owns presentation and human checks. The effort ranges stand.
 - [x] Engine verified the conditional distribution, capacity and recovery plan in Decision 03. Live host use remains excluded. No Opus response is required.
 - [x] Director published the revised estimate, remaining uncertainties and scope in the approval request.
-- [ ] Tobias explicitly approves that consolidated revision, funded milestones and constraints. Link the decision on #178. Silence, a merged document or a passing test does not grant permission.
+- [x] [Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) names revision [01253e160a532a06b715dbfcb68b2ae0f6d12b66](https://github.com/tobiasbernting/varldstradet/blob/01253e160a532a06b715dbfcb68b2ae0f6d12b66/docs/v3/roadmap/approval-request.md) and limits development to milestones 1–2 under the submitted conditions.
 
 ## After approval
 

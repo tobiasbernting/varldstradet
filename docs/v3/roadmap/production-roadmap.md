@@ -1,17 +1,17 @@
 # Consolidated production roadmap · Director review draft
 
-**Status — milestone 0 only.** [Decision requested for milestones 1–2](approval-request.md). No production authority. [Dependencies](dependencies.md) records the revisions actually reviewed. [Gates](approval-gates.md) distinguishes approval to test a proposal from proof that it works.
+**Milestones 1–2 authorised.** [Tobias’s approval](https://github.com/tobiasbernting/varldstradet/issues/178#issuecomment-7870777847) covers the [private browser prototype](approval-request.md) only. See [reviewed dependencies](dependencies.md) and [approval gates](approval-gates.md).
 
 ## Recommendation to Tobias
 
-Fund by evidence. First seek approval for a bounded technical and visual proof within the consolidated plan. Decide on the playable slice after seeing the same crossing on physical hardware. Keep nine realms as the campaign design. Defer a commitment to ship all nine on a date until a finished district and first raid establish throughput.
+Review the technical and visual evidence before considering a playable slice. Keep nine realms as the campaign design. Defer a commitment to ship all nine on a date until a finished district and first raid establish throughput.
 
 The game succeeds when a child can guide a parent to a place that changed because they went there. The critical path is an agreed platform and recovery policy → controllable shared 3D space → legible character and landscape → freely navigable watershed → dungeon with two solutions → an evening worth repeating. A successful renderer alone retires only one risk.
 
 ## Work sequence
 
-1. **Now.** Resolve the independent audit findings, apply the confirmed product decisions, have Engine verify operating and recovery assumptions and sign the conditional architecture after Gameplay and Sol cross-checks. Director issues a costed revision for Tobias. Keep work to documents and decisions.
-2. **If approved, milestones 1–2.** Engine and DevOps establish an isolated two-client test. Gameplay tests targeting and interaction on stacked surfaces. Sol tests one rig, axe, arch and material family. Director reviews the same scene twice, first for control, then for visual communication.
+1. **Milestone 0 complete.** See the [decision log](../decisions/decision-log.md) for the approved revision and separate implementation handoffs.
+2. **Milestones 1–2.** [Engine #185](https://github.com/tobiasbernting/varldstradet/issues/185) verifies isolation and establishes a two-client test. Gameplay supplies targeting and recovery cases. After technical and play acceptance, Sol tests one rig, axe, arch and material family on the same route. Stop after visual review. All later milestones require separate approval.
 3. **Milestones 3–5.** Author the whole watershed in rough form, then both crypt paths. Finish only the quay district after orientation and recovery pass. Include one flood, one rescue, one meaningful gear change and the new ferry. Record where a family voluntarily goes next.
 4. **Milestone 6.** Complete Midgård and Jotunheim together with Raid I. Re-estimate a second kit, two settlements in trade, an authored crossing and a raid. Compare reuse against actual time spent repairing variation.
 5. **Milestones 7–8.** Commission one dependent group at a time. Pair the craft journeys before the foundry. Pair heat and mist before the ledger. End at the crown and return home. Revisit existing places before commissioning new territory.
@@ -32,7 +32,7 @@ All units are person-effort. Sol’s common days include 30–51 art days and 8�
 
 Treat the visual review as a separate stop within A’s estimate. Reprice if it requires another scene. Gameplay adds 5–9 person-weeks for the pass and Raid I proof alone. These independent ranges overlap in integration and assume working interfaces. They omit full writing, independent QA, directing, procurement and portions of operations. Calendar dates require named capacity, dependency waits and a reconciled work breakdown. No total game budget follows from multiplying by nine.
 
-**Hosting and review status.** Existing v2 host capacity and restore readiness remain unproven. Engine accepted the assumptions for planning in Decision 03. Setup plus four releases totals 3–6 browser or 8–16 installed operator days, replacing earlier allowances. No live checks, spending or deployment are authorised. Keep milestone 0 open pending Tobias’s explicit decision.
+**Hosting and review status.** Existing v2 host capacity and restore readiness remain unproven. Engine accepted the assumptions for planning in Decision 03. Setup plus four releases totals 3–6 browser or 8–16 installed operator days, replacing earlier allowances. No live checks, spending or deployment are authorised. Use only existing isolated resources for the approved prototype.
 
 **Cut order.** Drop dynamic reflections, elaborate cloth, crowds, wide appearance sliders, challenge variants, market systems and additional distribution paths first. Preserve camera control, two genuinely different routes, solo access, mixed family play, meaningful rewards, real tablet checks and recovery. If those no longer fit, pause for a scope decision.
 
