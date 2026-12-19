@@ -8,7 +8,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | Branch | SHA | When |
 | --- | --- | --- |
 | astra/ui-content | 875058e | 2026-12-19 (run 2) |
-| art/v2-world | e3bb3d5 | 2026-12-19 (run 3) |
+| art/v2-world | 02f39ea | 2026-12-19 (run 3) |
 
 ## Run 2 · 2026-12-19 (playtest 4401a4b)
 
