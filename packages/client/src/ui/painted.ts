@@ -1,7 +1,7 @@
 // Painted pictures for the windows, when the game runs with the illustrated art (?art=illustrated). The illustrated skin
 // registers itself here (clientljs main.ts); without it every helper falls back to the pixel art, so the windows work
 // the same in both looks. Only pictures change here: what a window shows and does stays in its own file.
-import { CLASSES, STARTER_WEAPON, type Appearance, type ClassId, type Outfit } from '@varldstradet/shared';
+import { CLASSES, type Appearance, type ClassId, type Outfit } from '@varldstradet/shared';
 import { CHAR_H, CHAR_W } from '@art/characters.ts';
 import { portraitUrl } from '@art/textures.ts';
 
@@ -41,7 +41,7 @@ export function npcPortraitUrl(npc: { id: string; appearance: Appearance; outfit
   return art?.still(npc.id, CHAR_W * scale, CHAR_H * scale) ?? portraitUrl(npc.appearance, npc.outfit, scale);
 }
 
-/** What is layered on a painted hero of class `cls`: its Garderoben looks, the weapon (not the class's starter, already painted in) when the
+/** What is layered on a painted hero of class `cls`: its Garderoben looks, the weapon when the
  * player has that class, and the hat (not the class's own). As the game draws it (clientljs illustrated/skin.ts gear). */
 export function paintedGear(p: Figure, cls: ClassId | undefined): string[] {
   const out: string[] = [];
@@ -49,7 +49,7 @@ export function paintedGear(p: Figure, cls: ClassId | undefined): string[] {
   const looks = p.outfit.looks ?? {};
   for (const [slot, code] of Object.entries(looks)) if (code) out.push(`look:${slot}:${code}`);
   const weapon = p.saga?.cls === cls ? p.saga?.gear?.weapon : undefined;
-  if (weapon && (!cls || weapon !== STARTER_WEAPON[cls]) && !looks.weapon) out.push(weapon);
+  if (weapon && !looks.weapon) out.push(weapon);
   const hat = p.outfit.hat;
   if (hat && (!cls || hat !== CLASSES[cls].outfit.hat) && !looks.hat) out.push(hat);
   return out;

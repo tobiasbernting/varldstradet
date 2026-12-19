@@ -8,6 +8,7 @@ import { FX_SETTINGS, fxSetting, setFxSetting, type FxSetting } from '../fxprefs
 import { clear, h, onTap } from './dom.ts';
 import { canSpeak, speak } from './speech.ts';
 
+import {miniOn,toggleMini} from './astra/trail.ts'
 export class SettingsUi {
   onChange: (open: boolean) => void = () => {};
   private modal: HTMLElement | null = null;
@@ -96,6 +97,9 @@ export class SettingsUi {
     body.append(h('h3', null, A11Y_T.secButtons));
     choice<number>('hold', A11Y_T.hold, A11Y_T.holdText, [[HOLD_CHOICES[0], A11Y_T.holdShort], [HOLD_CHOICES[1], A11Y_T.holdMid], [HOLD_CHOICES[2], A11Y_T.holdLong]], HOLD_CHOICES.includes(p.hold as 300) ? p.hold : 450, (v) => setPref('hold', v));
     choice<HudSize>('hud', A11Y_T.hudSize, A11Y_T.hudSizeText, [['small', A11Y_T.hudSmall], ['normal', A11Y_T.hudNormal], ['large', A11Y_T.hudLarge]], hudSize(), (v) => setPref('hud', v));
+    const mini=h('button',{type:'button','data-key':'mini','aria-pressed':String(miniOn())},miniOn()?'Dölj minikarta':'Visa minikarta');
+    onTap(mini,()=>{toggleMini();this.render()});
+    body.append(h('div',{class:'row'},h('div',{class:'lbl'},'Minikarta · N'),h('div',{class:'choices'},mini)));
     toggle('left', A11Y_T.left, A11Y_T.leftText);
     // Hugin, the raven who teaches (ui/hugin.ts)
     toggle('hugin', `🐦‍⬛ ${HUGIN_T.setting}`, HUGIN_T.settingText);

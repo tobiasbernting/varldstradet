@@ -2,8 +2,12 @@
 // they are at the top, ☰ Meny at the upper right, one tracked goal on the right, Packning and Uppdrag at the lower left,
 // Karta and Lag at the lower right, and one contextual action in the middle ("Prata med Ylva ›") when it is near.
 // The centre stays clear. The game's own spell bar, party frames and fight windows are unchanged.
-import { CALM_MS, CLASSES, NPCS, SAGA_QUESTS, itemName, questCount, questState, sagaQuest, type SagaQuest, TILE, XP_LEVELS, ZONES, areaName, heroLevel, readProgress } from '@varldstradet/shared';
-import { client, myPlayer } from '../state.js';
+import {liveTarget,posOf,fighterOf} from '../saga.ts'
+import { lineOfSight,SPELLS, CALM_MS, CLASSES, NPCS, SAGA_QUESTS, itemName, questCount, questState, sagaQuest, type SagaQuest, TILE, XP_LEVELS, ZONES, areaName, heroLevel, readProgress } from '@varldstradet/shared';
+import {Mini} from './astra/mini.ts'
+import {destination,lesson,miniOn,toggleMini} from './astra/trail.ts'
+import {markHelpSeen} from '../state.ts'
+import { activeWorld,myPlayer } from '../state.js';
 import { net } from '../net.js';
 import { currentObjective } from './objective.ts';
 import { bus, serverNow } from '../state.js';
@@ -19,7 +23,7 @@ const mapOf = (zone: string): string => mapUrls[`../../../../illustrated/cast/sh
 const ORDER = ['vaktare', 'helare', 'krigare', 'magiker'];
 const MARK_ICON: Record<string, string> = { asken: 'hearth_rune', korpen: 'flight', stjarnan: 'quest_star', kristallen: 'rare' };
 /** Painted dialogue portraits (index.json icons), and the walking paintings that stand in until one is painted. */
-const PORTRAITS: Record<string, string> = { ylva: 'ylva_portratt' };
+const PORTRAITS: Record<string, string> = { ylva: 'ylva_portratt', hallvard:'byaldste_portratt',ulf:'jagare_portratt',ragna:'smed_portratt' };
 const PEOPLE: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
 const ROLES: Record<string, string> = { ylva: 'Fiskare', hallvard: 'Byäldste', ragna: 'Smed', ulf: 'Jägare' };
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -45,15 +49,28 @@ export class HearthHud {
   private saveTimer = 0;
   private afterSave: (() => void) | null = null;
 
-  constructor(private openMenu: (ui: 'inventory') => void) {
+  private mini=new Mini()
+  private preview?:SagaQuest
+  private returnTo:HTMLElement|null=null
+  private choice=''
+  constructor(private openMenu: (ui: 'inventory'|'help') => void) {
+    // Register before the legacy first-visit welcome listener.
+    bus.on('welcome',markHelpSeen)
+    document.addEventListener('vt:questmap',event=>{
+      this.preview=(event as CustomEvent<SagaQuest>).detail
+      this.toggleMap(true)
+    })
     this.sheet = document.createElement('div');
     this.sheet.className = 'vh vh-float';
     this.sheet.hidden = true;
+    this.sheet.addEventListener('touchmove',event=>event.stopPropagation(),{passive:true})
     this.sheet.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.classList.contains('overlay')) return this.closeSheet();
       const a = t.closest<HTMLElement>('[data-a]')?.dataset.a;
       if (a === 'close') this.closeSheet();
+      else if(a==='help'){this.closeSheet();this.openMenu('help')}
+      else if(a?.startsWith('choose:')){this.choice=a.slice(7);this.drawSheet();this.sheet.querySelector<HTMLElement>('.gold')?.focus()}
       else if (a === 'roster') this.toRoster();
       else if (a === 'rest') this.rest();
       else if (a === 'retry') this.rest();
@@ -64,7 +81,7 @@ export class HearthHud {
         this.closeSheet();
         document.dispatchEvent(new Event('vt:menu'));
       } else if (a?.startsWith('take:')) {
-        // taking a quest tracks it and gives the hero back at once
+        // Accepting never replaces another pin.
         net.send({ t: 'saga', a: 'quest', id: a.slice(5) });
         this.closeSheet();
       } else if (a?.startsWith('hand:')) {
@@ -81,6 +98,15 @@ export class HearthHud {
     document.addEventListener(
       'keydown',
       (e) => {
+        if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]'))return
+        if(this.mapOpen){
+          if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();this.toggleMap(false)}
+          e.stopPropagation()
+          return
+        }
+        if(!this.sheetKind&&this.el.offsetWidth&&e.key.toLowerCase()==='n'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('.modal')){
+          toggleMini();this.render()
+        }
         if (e.key === 'Escape' && this.sheetKind) {
           e.preventDefault();
           e.stopPropagation();
@@ -117,6 +143,8 @@ export class HearthHud {
     this.el.className = 'vhh';
     this.map = document.createElement('div');
     this.map.className = 'vhh-map';
+    this.map.setAttribute('role','dialog')
+    this.map.setAttribute('aria-label','Karta')
     this.map.hidden = true;
     this.map.addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
@@ -135,7 +163,8 @@ export class HearthHud {
     this.el.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a;
       if (!a) return;
-      if (a === 'menu') this.openSheet('menu');
+      if(a==='mini'){toggleMini();this.render();this.el.querySelector<HTMLElement>('[data-a=mini]')?.focus()}
+      else if (a === 'menu') this.openSheet('menu');
       else if (a === 'bag') this.openMenu('inventory');
       else if (a === 'book') document.dispatchEvent(new Event('vt:journal'));
       else if (a === 'map') this.toggleMap();
@@ -150,16 +179,17 @@ export class HearthHud {
   /** Hit or hitting in the last few seconds (the same calm the game waits for before health comes back). */
   private inFight(): boolean {
     const me = myPlayer();
-    const f = me ? client.world?.saga?.fighters?.[me.id] : undefined;
+    const f = me ? activeWorld()?.saga?.fighters?.[me.id] : undefined;
     return !!f && f.fightAt > 0 && serverNow() - f.fightAt < CALM_MS;
   }
 
   openSheet(kind: 'menu' | 'rest' | 'busy' | 'talk' | 'reward'): void {
     if (!this.sheet.isConnected) this.el.after(this.sheet);
+    this.choice='';
     this.sheetKind = kind;
     this.sheet.hidden = false;
     this.drawSheet();
-    this.sheet.querySelector<HTMLElement>('.gold, button')?.focus({ preventScroll: true });
+    this.sheet.querySelector<HTMLElement>('.gold')?.focus({ preventScroll: true });
   }
 
   closeSheet(): void {
@@ -211,7 +241,7 @@ export class HearthHud {
     const n = Math.max(0, ORDER.indexOf(prog.cls ?? ''));
     const level = heroLevel(prog);
     const cls = prog.cls ? CLASSES[prog.cls].name : '';
-    const place = areaName(me.area ?? 'farm', client.world ?? undefined);
+    const place = areaName(me.area ?? 'farm', activeWorld() ?? undefined);
     const xp = prog.xp ?? 0;
     const from = XP_LEVELS[level - 1] ?? 0,
       to = XP_LEVELS[level];
@@ -220,7 +250,7 @@ export class HearthHud {
     let content = '';
     if (this.sheetKind === 'menu') {
       title = 'Vid härden';
-      content = `${img('hearth', 'innview')}<div class="vh-row">${port(n)}<div class="grow break">${e(me.name)} · ${cls}<br><small>Nivå ${level} · ${e(place)}</small></div></div>${btn('close', 'Fortsätt spela', 'gold')}${btn('roster', 'Byt hjälte')}${btn('rest', 'Avsluta för i dag')}${btn('settings', 'Inställningar')}${btn('more', 'Fler val')}`;
+      content = `${img('hearth', 'innview')}<div class="vh-row">${port(n)}<div class="grow break">${e(me.name)} · ${cls}<br><small>Nivå ${level} · ${e(place)}</small></div></div>${btn('close', 'Fortsätt spela', 'gold')}${btn('roster', 'Byt hjälte')}${btn('rest', 'Avsluta för i dag')}${btn('settings', 'Inställningar')}${btn('help','Hjälp')}${btn('more', 'Fler val')}`;
     } else if (this.sheetKind === 'talk') {
       ({ title, content } = this.talkSheet(me));
     } else if (this.sheetKind === 'reward') {
@@ -229,13 +259,13 @@ export class HearthHud {
       title = leveled ? 'Ny nivå!' : 'Uppdrag klart';
       const gain = q ? this.rewardLine(q) : '';
       const item = q?.reward.item;
-      const next = this.rewardQuest === 'mg_natet' ? 'Ylva lagar sitt nät. Rotflisan kommer från Draugkryptan, västerut längs stigen.' : '';
+      const next = this.rewardQuest === 'mg_natet' ? 'Ylva lagar sitt nät. Hjälp henne på stranden i norr. Rotflisan kommer från Draugkryptan i nordväst.' : '';
       content = `<div class="vh-row">${iconHtml('quest_star', 64)}<div><h3>${e(q?.title ?? '')}</h3><strong>${gain}</strong></div></div>${item ? `<div class="vh-row">${iconHtml(item, 72)}<div><b>${e(itemName(item))}</b><br><small>Ligger i din packning.</small></div></div>` : ''}<p>${e(me.name)} · Nivå ${level}</p>${meter(part)}${next ? `<p>${next}</p>` : ''}${btn('close', 'Fortsätt', 'gold')}${next ? btn('showmap', 'Visa kartan') : ''}`;
     } else if (this.sheetKind === 'busy') {
       title = 'Mitt i en strid';
       content = `<p>Du kan avsluta när striden är över och ingen fiende jagar dig. Dina nivåer och ditt uppdrag är kvar.</p>${btn('close', 'Fortsätt striden', 'gold')}`;
     } else {
-      const goal = currentObjective(me, client.world ?? undefined);
+      const goal = currentObjective(me, activeWorld() ?? undefined);
       const status =
         this.save === 'saved'
           ? '<small>Sparat.</small>'
@@ -263,14 +293,16 @@ export class HearthHud {
     if (!npc) return { title: '', content: btn('close', 'Vi ses senare', 'gold') };
     const mine = SAGA_QUESTS.filter((q) => q.npc === npc.id);
     const pick = (st: string) => mine.find((q) => questState(me, q) === st);
-    const q = pick('ready') ?? pick('offer') ?? pick('active');
+    const q = mine.find(q=>q.id===this.choice && ['offer','ready','active'].includes(questState(me,q))) ?? pick('ready') ?? pick('offer') ?? pick('active');
     const st = q ? questState(me, q) : '';
     const pic = PORTRAITS[npc.id] ? iconHtml(PORTRAITS[npc.id]!, 168, 'v2i portrait') : '';
     const fallback = !pic && PEOPLE[npc.id] ? paintedArt()?.still(PEOPLE[npc.id]!, 168, 168) : undefined;
     const face = pic || (fallback ? `<img alt="" class="portrait" src="${fallback}" style="width:168px;height:168px;object-fit:contain">` : '');
     const role = `${ROLES[npc.id] ?? ''}${ROLES[npc.id] ? ' · ' : ''}${e(areaName(npc.area ?? 'farm'))}`;
     const status = st === 'offer' ? 'Nytt uppdrag' : st === 'ready' ? 'Klart att lämna in' : st === 'active' ? 'Pågår' : '';
-    const head = `<div class="vh-row talk">${face}<div>${eye(role)}${q ? `<h3>${e(q.title)}</h3><small>${status}</small>` : ''}</div></div>`;
+    const more=mine.filter(v=>v!==q&&['offer','ready','active'].includes(questState(me,v))).map(v=>btn('choose:'+v.id, e(v.title)+' · '+({offer:'Nytt',ready:'Lämna in',active:'Pågår'} as Record<string,string>)[questState(me,v)],'slim')).join('')
+    const tip=q&&lesson(me,q)
+    const head = `<div class="vh-row talk">${face}<div>${eye(role)}${q ? `<h3>${e(q.title)}</h3><small>${status}</small>` : ''}</div></div>${more}${tip?'<p>'+e(tip)+'</p>':''}`;
     const greeting = npc.greeting[0] ?? '';
     if (!q) return { title: e(npc.name), content: `${head}<p>${e(greeting)}</p>${btn('close', 'Vi ses senare', 'gold')}` };
     if (st === 'offer')
@@ -295,10 +327,12 @@ export class HearthHud {
   }
 
   toggleMap(open = !this.mapOpen): void {
+    if(open&&!this.mapOpen)this.returnTo=document.activeElement as HTMLElement
+    if(!open){this.preview=undefined;this.returnTo?.focus({preventScroll:true})}
     this.mapOpen = open;
     this.map.hidden = !open;
-    if (open && !this.map.isConnected) this.el.after(this.map);
-    if (open) this.drawMap();
+    if (open && !this.map.isConnected) document.body.append(this.map);
+    if (open){this.drawMap();this.map.querySelector('button')?.focus()}
   }
 
   private drawMap(): void {
@@ -312,12 +346,20 @@ export class HearthHud {
     }
     const z = ZONES[zone as keyof typeof ZONES];
     const pin = (x: number, y: number, cls: string, label: string) => `<span class="pin ${cls}" style="left:${(x / z.w) * 100}%;top:${(y / z.h) * 100}%"><i></i><em>${esc(label)}</em></span>`;
-    const goal = currentObjective(me, client.world ?? undefined);
+    const goal = this.preview?.zone===zone ? destination(me,this.preview) : currentObjective(me, activeWorld() ?? undefined);
     let pins = pin(me.x / TILE, me.y / TILE, 'me', me.name);
     if (goal.target) pins += pin(goal.target.x / TILE, goal.target.y / TILE, 'goal', goal.text);
     const w = this.waypoint?.zone === zone ? this.waypoint : null;
     if (w) pins += pin(w.x, w.y, 'way', 'Ditt mål');
-    this.map.innerHTML = `<div class="sheet"><div class="head"><b>${esc(z.name)}</b><small>Klicka på kartan för att sätta ut ett mål.</small><button type="button" data-a="close">Stäng</button></div><div class="paper"><img class="realm" alt="" src="${mapOf(zone)}">${pins}</div></div>`;
+    const paper=this.map.querySelector('.paper')
+    if(paper?.getAttribute('data-zone')===zone){
+      const next=document.createElement('template')
+      next.innerHTML=pins
+      paper.querySelectorAll('.pin').forEach(p=>p.remove())
+      paper.append(next.content)
+      return
+    }
+    this.map.innerHTML = `<div class="sheet"><div class="head"><b>${esc(z.name)}</b><small>Klicka på kartan för att sätta ut ett mål.</small><button type="button" data-a="close">Stäng</button></div><div class="paper" data-zone="${zone}"><img class="realm" alt="" src="${mapOf(zone)}">${pins}</div></div>`;
   }
 
   render(): void {
@@ -332,9 +374,22 @@ export class HearthHud {
     const from = XP_LEVELS[level - 1] ?? 0,
       to = XP_LEVELS[level];
     const xpPart = to === undefined ? 1 : Math.max(0, Math.min(1, (xp - from) / (to - from)));
-    const f = client.world?.saga?.fighters?.[me.id];
-    const hp = f ? Math.max(0, f.hp / f.max) : 1;
-    const goal = currentObjective(me, client.world ?? undefined);
+    const f = activeWorld()?.saga?.fighters?.[me.id];
+    const snapshot=fighterOf(me.id)
+    const hp=snapshot&&snapshot[1]>0?Math.max(0,snapshot[0]/snapshot[1]):f?Math.max(0,f.hp/f.max):1
+    const goal = currentObjective(me, activeWorld() ?? undefined);
+    const target=liveTarget()
+    const pos=typeof target==='number'?posOf(target):null
+    const area=activeWorld()
+    const attack=cls&&SPELLS[CLASSES[cls].auto]
+    let cue=''
+    if(pos&&attack&&area&&prog.quests.mg_natet===0){
+      if(Math.hypot(me.x-pos.x,me.y-pos.y)>(attack.range+.6)*TILE)cue='Gå närmare krabban.'
+      else if(attack.kind==='bolt'&&!lineOfSight(area,me.x,me.y,pos.x,pos.y))cue='Gå runt nätet för att få fri sikt.'
+      else cue='Tryck på krabban för att anfalla.'
+    }
+    const zone=this.zone() as keyof typeof ZONES|null
+    this.mini.update(me,zone,mapOf(zone??''),goal.target)
     // the contextual action: talk to the one the goal points at, once they are close
     let action = '';
     const t = goal.target;
@@ -343,17 +398,25 @@ export class HearthHud {
       const npc = Object.values(NPCS).find((v) => v.name === t.name);
       if (npc) action = `<button type="button" class="gold" data-a="talk:${npc.id}">Prata med ${esc(npc.name.split(' ')[0]!)}　›</button>`;
     }
+    if(!action&&zone){
+      const near=Object.values(NPCS).filter(n=>n.area===me.area).map(n=>({n,d:Math.hypot((n.x+.5)*TILE-me.x,(n.y+.5)*TILE-me.y)})).sort((a,b)=>a.d-b.d)[0]
+      if(near&&near.d<3.8*TILE)action=`<button type="button" class="gold" data-a="talk:${near.n.id}">Prata med ${esc(near.n.name.split(' ')[0]!)}　›</button>`
+    }
     const mark = me.emblem && MARK_ICON[me.emblem] ? `<img alt="" class="ic" src="${art(MARK_ICON[me.emblem]!)}">` : '';
     const html = `<div class="plate player"><span class="por p${n}"><img alt="" src="${art('hero' + n)}"></span><div class="who"><div class="nm"><b>${esc(me.name)}</b>${mark}</div><div class="meter life"><i style="width:${Math.round(hp * 100)}%"></i></div><small>${cls ? CLASSES[cls].name : ''} · Nivå ${level}</small><div class="meter xp"><i style="width:${Math.round(xpPart * 100)}%"></i></div></div></div>
 <div class="plate place">${esc(areaName(me.area ?? 'farm'))}</div>
 <button type="button" class="plate menu" data-a="menu" aria-haspopup="dialog">☰　Meny</button>
-<button type="button" class="plate tracker" data-a="book"><span class="eyebrow">Aktivt uppdrag</span><b>${esc(goal.text)}</b></button>
+${zone?`<button type="button" class="plate mini-switch" data-a="mini" aria-pressed="${miniOn()}">${miniOn()?'Dölj':'Visa'} minikarta</button>`:''}
+<button type="button" class="plate tracker"  data-a="book"><span class="eyebrow">Aktivt uppdrag</span><b>${esc(goal.text)}</b>${cue?'<small>'+cue+'</small>':''}${!action&&zone==='midgard'&&!prog.done.includes('mg_natet')&&prog.quests.mg_natet===undefined?'<small>Gå mot Ylva med piltangenterna eller dra på marken.</small>':''}</button>
 <div class="dock left"><button type="button" data-a="bag"><img alt="" src="${art('quest_leverera')}">Packning</button><button type="button" data-a="book"><img alt="" src="${art('hearth_rune')}">Uppdrag</button></div>
 <div class="dock right"><button type="button" data-a="map"><img alt="" src="${art('quest_utforska')}">Karta</button><button type="button" data-a="party"><img alt="" src="${art('quest_hjalp')}">Lag</button></div>
 <div class="action">${action}</div>`;
     if (html === this.last) return;
     this.last = html;
+    const focused=this.el.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.a:null
     this.el.innerHTML = html;
+    this.el.append(this.mini.el)
+    if(focused)this.el.querySelector<HTMLElement>(`[data-a="${focused}"]`)?.focus({preventScroll:true})
   }
 
   private lastMap = 0;

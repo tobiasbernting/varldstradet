@@ -9,6 +9,8 @@ import { toGate } from '../net.js';
 import { rememberedPlayer } from '../state.js';
 import { clear } from './dom.js';
 import './hearth.css';
+import './astra/story.css';
+import {lastLine} from './astra/trail.ts';
 import { iconHtml } from './v2icons.ts';
 
 const assetUrls = import.meta.glob('../../../../illustrated/v2/ux/assets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
@@ -287,14 +289,14 @@ export class Picker {
 
   private choose(): string {
     const a = CLASSES[this.c]!;
-    return this.topbar('cancel') + `<div class="creation">${hero(this.c)}<section class="stack">${eye('Ny hjälte　 /　 1 av 2')}<h2>Välj klass</h2><p>Hur vill du hjälpa laget?</p>${CLASSES.map((b, i) => `<button type="button" aria-pressed="${i === this.c}" data-a="pick:${i}" class="choice ${i === this.c ? 'selected' : ''}">${port(i)}<span><b>${b.name}</b><small>${b.job}</small></span><span class="check">${i === this.c ? '✓' : ''}</span></button>`).join('')}<small>Varje hjälte har en egen klass och börjar på nivå 1.</small></section>
+    return this.topbar('cancel') + `<div class="creation">${hero(this.c)}<section class="stack">${eye('Ny hjälte　 /　 1 av 2')}<h2>Välj klass</h2><p>Prova på stranden innan du väljer. Du kan öva utan att spara.</p>${CLASSES.map((b, i) => `<button type="button" aria-pressed="${i === this.c}" data-a="pick:${i}" class="choice ${i === this.c ? 'selected' : ''}">${port(i)}<span><b>${b.name}</b><small>${b.job}</small></span><span class="check">${i === this.c ? '✓' : ''}</span></button>`).join('')}<small>Varje hjälte har en egen klass och börjar på nivå 1.</small></section>
 <section class="sheet stack">${eye(a.tool)}<h1>${a.name}</h1><p>${a.text}</p><div class="skill">${img(a.icon, 'mark')}<div><strong>${a.move}</strong><small>Vid 3 ${a.charge} · ${a.does}</small></div></div>${btn('try', 'Prova på stranden')}${btn('name', `Välj ${a.name}　›`, 'gold')}</section></div>`;
   }
 
   private naming(): string {
     const c = CLASSES[this.c]!;
     const marks = HERO_EMBLEMS.map((s) => `<button type="button" title="${MARKS[s].name}" aria-label="${MARKS[s].name}" aria-pressed="${this.sig === s}" data-a="sig:${s}" class="btn swatch ${this.sig === s ? 'selected' : ''}">${img(MARKS[s].icon)}</button>`).join('');
-    const content = `${eye('Ny hjälte　 /　 2 av 2')}<h2>Vem är du?</h2><div class="vh-bar">${port(this.c)}<div class="grow">${c.name} · Nivå 1</div>${btn('choose', 'Ändra klass', 'slim')}</div><label for="vh-name">Hjältens namn</label><input id="vh-name" autocomplete="off" maxlength="16" placeholder="Skriv ett namn" value="${esc(this.draft)}"${this.nameError ? ' aria-invalid="true" aria-describedby="vh-err"' : ''}><strong id="vh-err" role="alert">${this.nameError}</strong><p>Välj ditt märke</p><div class="vh-row">${marks}</div><small>Märket syns vid ditt namn. ${MARKS[this.sig].name} är vald.</small>${btn('check', 'Granska hjälten　›', 'gold')}`;
+    const content = `${eye('Ny hjälte　 /　 2 av 2')}<h2>Vad heter din hjälte?</h2><div class="vh-bar">${port(this.c)}<div class="grow">${c.name} · Nivå 1</div>${btn('choose', 'Ändra klass', 'slim')}</div><label for="vh-name">Hjältens namn</label><input id="vh-name" autocomplete="off" maxlength="16" placeholder="Skriv ett namn" value="${esc(this.draft)}"${this.nameError ? ' aria-invalid="true" aria-describedby="vh-err"' : ''}><strong id="vh-err" role="alert">${this.nameError}</strong><p>Välj ditt märke</p><div class="vh-row">${marks}</div><small>Märket syns vid ditt namn. ${MARKS[this.sig].name} är vald.</small>${btn('check', 'Granska hjälten　›', 'gold')}`;
     return this.topbar('choose') + `<div class="side">${hero(this.c, 'hero sidehero')}<section class="stack detail sheet">${content}</section></div>`;
   }
 
@@ -312,9 +314,10 @@ export class Picker {
     const add = this.canCreate
       ? `${btn('new', '＋　Skapa ny hjälte')}<small>Vill du spela en annan klass? Skapa en ny hjälte på nivå 1. Dina andra hjältar finns kvar.</small>`
       : `<small>Bara en vuxen i familjen kan lägga till fler hjältar på den här enheten.</small>`;
-    const goal = h.goal ? `${esc(h.goal.text)}${h.goal.of ? ` · ${h.goal.n ?? 0} av ${h.goal.of}` : ''}` : '';
+    const pin=lastLine(h.id);
+    const goal = pin ? esc(pin) : h.goal ? `${esc(h.goal.text)}${h.goal.of ? ` · ${h.goal.n ?? 0} av ${h.goal.of}` : ''}` : '';
     const float = h.tokens?.includes('rott_flote') ? `<div class="vh-row token">${iconHtml('rott_flote', 40)}<small>Ylvas flöte</small></div>` : '';
-    const resume = goal ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}${float}</div>` : '';
+    const resume = goal ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(!pin && h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}${float}</div>` : '';
     return this.topbar() + `<div class="side"><section class="roster stack">${hero(c)}${eye('Vid härden')}<h2>${single ? 'Välkommen tillbaka!' : 'Välj hjälte'}</h2><div class="stack listing">${rows}</div>${btn('play', `Fortsätt som ${esc(h.name)}　›`, 'gold break')}${add}${resume}</section></div>`;
   }
 

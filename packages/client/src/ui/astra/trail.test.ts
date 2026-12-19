@@ -1,0 +1,35 @@
+import { expect, it } from 'vitest';
+import { createPlayer, generateWorld, progressOf, sagaQuest, TILE, NPCS } from '@varldstradet/shared';
+import { currentObjective } from '../objective.ts';
+import { destination, lastLine, lesson, miniOn, pinned, toggleMini, track } from './trail.ts';
+
+it('keeps the pin separate from previews, other heroes, visibility and the archive', () => {
+  const farm = generateWorld();
+  const hero = createPlayer(farm, 'Liv', { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' });
+  hero.area = 'zone:midgard';
+  const progress = progressOf(hero);
+  progress.cls = 'helare';
+  progress.done.push('mg_natet');
+  progress.quests = { mg_krabbor: 1, mg_klor: 0 };
+  const hunt = sagaQuest('mg_krabbor')!;
+  const claws = sagaQuest('mg_klor')!;
+  track(hero.id, claws);
+  expect(currentObjective(hero).text).toContain('krabbklor');
+  expect(destination(hero, hunt).text).toContain('1/4');
+  expect(lastLine(hero.id)).toContain('krabbklor');
+  expect(pinned('another hero')).toBe('');
+  const visible = miniOn();
+  toggleMini();
+  expect(miniOn()).toBe(!visible);
+  expect(pinned(hero.id)).toBe(claws.id);
+  toggleMini();
+  progress.quests.mg_krabbor = 4;
+  expect(currentObjective(hero).text).toContain('krabbklor');
+  track(hero.id, hunt);
+  expect(currentObjective(hero).target?.x).toBe((NPCS.ylva!.x + 0.5) * TILE);
+  progress.done.push(hunt.id);
+  delete progress.quests.mg_krabbor;
+  expect(currentObjective(hero).text).toContain('krabbklor');
+  expect(pinned(hero.id)).toBe('');
+  expect(lesson(hero, sagaQuest('mg_vakten')!)).toContain('Solstråle');
+});

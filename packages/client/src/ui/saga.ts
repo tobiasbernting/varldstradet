@@ -170,9 +170,10 @@ const FLAG_ICONS: [number, string][] = [
   [FLAG.shield, '🔰'],
 ];
 
-type Win = 'class' | 'volva' | 'journal' | 'family' | 'loot' | 'gear';
+import {QuestLog,equipment} from './astra/book.ts'
+type Win = 'quests'|'kit'|'collection'|'class' | 'volva' | 'journal' | 'family' | 'loot' | 'gear';
 /** The windows that are tabs of the saga's book. */
-const BOOK: readonly Win[] = ['journal', 'gear'];
+const BOOK: readonly Win[] = ['quests','journal','collection','kit','gear'];
 type LootChange = Extract<Change, { t: 'loot' }>;
 type BannerChange = Extract<Change, { t: 'banner' }>;
 
@@ -424,6 +425,7 @@ interface Slot {
 }
 
 export class SagaUi {
+  private log=new QuestLog()
   /** Called when a saga window opens or closes (the game stops reading keys and taps meanwhile). */
   onChange: (open: boolean) => void = () => {};
 
@@ -549,7 +551,8 @@ export class SagaUi {
       this.openLooks();
     });
     // the journal's level page: the HUD's level chip asks for it
-    document.addEventListener('vt:journal', () => this.open('journal'));
+    document.addEventListener('vt:kit',()=>this.open('kit'))
+    document.addEventListener('vt:journal', () => this.open('quests'));
     // Smed-Stina's window (ui/menus.ts) opens the wardrobe on the sets tab with a line about collecting them
     document.addEventListener('vt:sets', () => this.openLooks(null, { tab: 'set', note: LOOK_T.stinaLine }));
     document.addEventListener('vt:looks-arch', () => this.openLooks());
@@ -632,7 +635,7 @@ export class SagaUi {
     }
     if (this.menus.isOpen()) return false;
     if (e.key === 'j' || e.key === 'J') {
-      this.open('journal');
+      this.open('quests');
       return true;
     }
     if (e.key === 'g' || e.key === 'G') {
@@ -720,7 +723,7 @@ export class SagaUi {
     const now = serverNow();
     const danger = !!sagaSnap()?.b?.cast || (!!me && (activeWorld()?.saga?.zones ?? []).some((z) => z.dmg > 0 && z.at > now && z.at - now < 1500 && Math.hypot(me.x - z.x, me.y - z.y) <= z.r * TILE + 8));
     // (Astra's playtest: the targeting help only once an enemy is in view, never on an empty road)
-    const context = targetCueContext(client.me, fightMode() && !danger && nearbyMonsters(10).length > 0, me?.area ?? '', run?.node, run?.phase);
+    const context = targetCueContext(client.me, fightMode() && !danger && (me?.area !== "zone:midgard" || me.saga?.quests.mg_natet !== undefined || !!me.saga?.done.includes("mg_natet")) && nearbyMonsters(10).length > 0, me?.area ?? '', run?.node, run?.phase);
     if (context === this.hintFor) return;
     lane.dismiss('target-cue');
     this.hintText = null;
@@ -1419,6 +1422,7 @@ export class SagaUi {
   }
 
   open(win: Win): void {
+    if(win==='quests')this.log=new QuestLog()
     if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
     this.close(true);
     this.win = win;
@@ -1462,12 +1466,13 @@ export class SagaUi {
     if (!me) return;
     clear(this.modal);
     const closeBtn = h('button', { class: 'close' }, '✕');
-    onTap(closeBtn, () => this.close());
+    closeBtn.addEventListener('click', () => this.close());
     const titles: Record<Win, string> = {
       class: `🗿 ${T.sagaStoneTitle}`,
       volva: `🔮 ${NPCS[VOLVA_ID]?.name ?? ''}`,
-      journal: `📖 ${T.sagaJournalTitle}`,
-      family: `👪 ${T.familyTitle}`,
+      quests:T.sagaJournalTitle,kit:T.sagaJournalTitle,collection:T.sagaJournalTitle,
+      journal:T.sagaJournalTitle,
+      family: T.familyTitle,
       loot: '',
       gear: this.looksOnly === 'pets' ? `🐾 ${HOLME_T.hutTitle}` : this.looksOnly === 'clothes' ? `🧥 ${HOLME_T.chestTitle}` : `👕 ${LOOK_T.title}`,
     };
@@ -1479,8 +1484,7 @@ export class SagaUi {
     else if (this.win === 'volva') this.renderVolva(panel, body);
     else if (BOOK.includes(this.win)) {
       // the journal, the wardrobe (Garderoben) and the discoveries are tabs of one book (the wardrobe with a class or a look)
-      const pages: [Win, string][] = [['journal', T.sagaJournalTab]];
-      pages.push(['gear', `👕 ${LOOK_T.title}`]);
+      const pages: [Win, string][] = [['quests','Uppdragslogg'],['journal','Sagan'],['collection','Samlingar'],['kit','Utrustning'],['gear','Garderoben']];
       if (this.standObj === null && !this.looksOnly) {
         const tabs = h('div', { class: 'tabs' });
         for (const [w, label] of pages) {
@@ -1496,10 +1500,18 @@ export class SagaUi {
         panel.insertBefore(tabs, body);
       }
       if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, only: this.looksOnly === 'saga' ? null : this.looksOnly }, body);
+      else if(this.win==='quests')this.log.render(body,me)
+      else if(this.win==='kit')body.append(equipment(me))
       else this.renderJournal(body);
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);
     this.modal.append(panel);
+    if(BOOK.includes(this.win)){
+      panel.setAttribute('role','dialog')
+      panel.setAttribute('aria-label',titles[this.win])
+      closeBtn.setAttribute('aria-label','Stäng')
+      if(!document.querySelector('.vhh-map:not([hidden])'))panel.querySelector<HTMLElement>('.tabs .on')?.focus({preventScroll:true})
+    }
     // Each line and class preview replaces the focused button along with the panel.
     if (this.win === 'volva' || this.win === 'class') {
       const action = panel.querySelector<HTMLElement>('.q-act button:not(:disabled)');
@@ -1663,7 +1675,8 @@ export class SagaUi {
         collection.append(h('div', { class: 'row' }, h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(weapon.id, 1)), alt: '', draggable: 'false' }), h('span', null, `${T.adventureWeapons}: ${owned ? weapon.name : T.adventureUnknown}`)));
       }
     }
-    body.append(collection);
+    if(this.win==='collection'){collection.open=true;body.append(collection);return}
+    if(this.win!=='journal'||this.looksOnly)body.append(collection);
     this.renderLevels(body);
     body.append(h('div', { class: 'saga-head' }, T.sagaChapters));
     const chapters = h('div', { class: 'saga-list' });
@@ -1807,7 +1820,7 @@ export class SagaUi {
         'div',
         { class: `row${p.online ? '' : ' off'}` },
         h('img', { class: 'face', src: heroPortraitUrl(p, 2) }),
-        h('span', { class: 'name' }, `${c ? `${c.emoji} ` : ''}${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`, title ? h('span', { class: 'ttl' }, ` <${title}>`) : null, h('br'), h('span', { class: 'need' }, where)),
+        h('span', { class: 'name' }, `${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`, title ? h('span', { class: 'ttl' }, ` <${title}>`) : null, h('br'), h('span', { class: 'need' }, [c?.name,'Nivå '+heroLevel(p.saga),where].filter(Boolean).join(' · '))),
       );
       rows.append(row);
     }
@@ -1941,7 +1954,7 @@ export class SagaUi {
       const head = lks.length ? LOOK_T.lootSummaryHead : fmt(replay ? T.sagaReplayChest : T.sagaLootTitle, { from });
       panel.insertBefore(h('h2', null, h('span', { class: 'chest', 'aria-hidden': 'true' }, replay ? '📦' : '🎁'), head), body);
       if (replay) body.prepend(h('p', { class: 'replay-note' }, T.sagaReplaySub));
-      body.append(h('h3', { class: 'keep' }, `💾 ${LOOK_T.lootKeep}`), rows, h('div', { class: 'q-act' }, ok));
+      body.append(h('h3', { class: 'keep' }, `${myPlayer()!.name} · ${LOOK_T.lootKeep}`), rows, h('div', { class: 'q-act' }, ok));
     }
     if (first) {
       SAGA_SFX.loot(replay ? Math.min(best, 2) : best);
