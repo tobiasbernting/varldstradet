@@ -36,6 +36,8 @@ import {
   zoneKey,
   mobXp,
   mobSight,
+  zoneCamps,
+  ensureGear,
   XP_LEVELS,
   type SimCtx,
   type WorldState,
@@ -351,6 +353,12 @@ describe('monster levels in the open world', () => {
     expect(mobSight(4, 7, 3)).toBe(6);
     expect(mobSight(4, 1, 5)).toBe(2);
     expect(mobSight(4, 1, 6)).toBe(0);
+    // the boundary at Midgård's level-2 beach camp (Astra's 79aa7f6 playtest): level 6 is still noticed (-4), at a
+    // short range and for reduced XP; level 7 is grey (-5)
+    expect(mobXp(5, 2, 6)).toBe(3);
+    expect(mobSight(4, 2, 6)).toBe(2);
+    expect(mobXp(5, 2, 7)).toBe(0);
+    expect(mobSight(4, 2, 7)).toBe(0);
   });
 
   it("every realm camp has a level, and Midgård's beach crab leaves a level-6 hero beside it alone", () => {
@@ -375,5 +383,52 @@ describe('monster levels in the open world', () => {
       tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
     }
     expect(inst.mobs[crab.id]!.state).toBe('idle');
+  });
+});
+
+describe('camps in the open', () => {
+  it('no tree stands on or just south of a monster camp, so its crown never hides the monsters (#171)', () => {
+    for (const id of ['midgard', 'jotunheim'] as const) {
+      const z = generateZone(id);
+      for (const c of zoneCamps(id)) {
+        const hidden = Object.values(z.objects).filter(
+          (o) => (o.kind === 'tree' || o.kind === 'tree_pine') && Math.abs(o.x - c.x) <= 2 && o.y - c.y >= -2 && o.y - c.y <= 5,
+        );
+        expect(hidden.map((o) => `${id} ${o.kind} ${o.x},${o.y}`)).toEqual([]);
+      }
+    }
+  });
+});
+
+describe("Ylva's pendant (#158)", () => {
+  it('comes once per hero with the rescue, into the bag and not put on; an old save that already helped her gets it on load', () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Saga', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: { mg_natet: 1 }, done: [], found: [], cls: 'magiker', gear: { weapon: 'ekstav' } } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const ylva = NPCS.ylva!;
+    p.x = ylva.x * TILE + TILE / 2;
+    p.y = (ylva.y + 1) * TILE + TILE / 2;
+    const count = () => p.inventory.reduce((n, s) => n + (s?.item === 'amulet_ylva' ? s.count : 0), 0);
+    sagaQuestAct(farm, p.id, 'mg_natet');
+    expect(p.saga!.done).toContain('mg_natet');
+    expect(count()).toBe(1);
+    expect(p.saga!.gear?.amulet).toBeUndefined();
+    expect(p.saga!.gear?.weapon).toBe('ekstav');
+    // never twice: not on load, not if the bag loses it
+    expect(ensureGear(p)).toBe(false);
+    expect(count()).toBe(1);
+    const slot = p.inventory.findIndex((s) => s?.item === 'amulet_ylva');
+    p.inventory[slot] = null;
+    ensureGear(p);
+    expect(count()).toBe(0);
+    // an old save (handed in before the pendant existed) gets it once, on load
+    const old = createPlayer(farm, 'Gammal', look);
+    old.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: ['mg_natet'], found: [], cls: 'krigare', gear: { weapon: 'jarnyxa' } } as unknown as typeof old.saga;
+    expect(ensureGear(old)).toBe(true);
+    expect(old.inventory.filter((s) => s?.item === 'amulet_ylva').length).toBe(1);
+    expect(ensureGear(old)).toBe(false);
+    expect(old.saga!.gear?.amulet).toBeUndefined();
   });
 });

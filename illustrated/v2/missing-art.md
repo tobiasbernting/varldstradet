@@ -12,6 +12,7 @@ In the browser console, `varldstradetArt.missing()` gives the live list.
 | ~~critter~~ | ~~`sparrow`~~ | meadows | **done**: cast.sparrow wired 2026-12-19 (frames 0 idle, 1 peck, 6 hop, 2 7 3 4 flight) |
 | ~~critter~~ | ~~`butterfly`~~ | by flowers | **done**: cast.butterfly wired with its four colour pairs |
 | ~~ground~~ | ~~`rock`~~ | Draugkryptan (saga:draug) | **done**: grounds.draug_rock (d21e2dc) wired 2026-12-19 under the crypt resolver, one variant per 4 x 4 block (#169) |
+| ~~prop~~ | ~~`kryptrot`, `icons.amulet_ylva`~~ | Midgård crypt door, Packning | **done**: wired 2026-12-19 (#158): the root stands at the left jamb for heroes with the splinter; the pendant is the item amulet_ylva |
 
 ## Known gaps not drawn in the world yet
 

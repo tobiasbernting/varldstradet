@@ -186,6 +186,9 @@ function generateMidgard(): WorldState {
   for (const [dx, dy] of [[-4, -2], [4, -1], [-3, 3], [5, 3], [-5, 1]] as const) add('saga_gravestone', D.x + dx, D.y + dy);
   // the raven's roost (home to the town) and the pass gate
   keep(MIDGARD_ARRIVAL.x, MIDGARD_ARRIVAL.y, 4);
+  // no tree crowns over a monster camp: a crown reaches about three tiles up from its trunk, so the ground below
+  // and around each camp stays open (Astra's 79aa7f6 playtest: the first beach crab hid under the canopy, #171)
+  for (const c of CAMPS.midgard) keepCamp(keep, c.at);
   add('zone_roost', MIDGARD_ROOST.x, MIDGARD_ROOST.y);
   add('zone_pass', MIDGARD_PASS_GATE.x, MIDGARD_PASS_GATE.y);
   // forest and meadow: dense woods where the hills are high, flowers and tufts in the open
@@ -235,6 +238,7 @@ function generateJotunheim(): WorldState {
   const cells = road([[JOTUN_PASS_GATE.x + 4, JOTUN_PASS_ROW], [40, 66], [66, 74], [96, 70], [110, 82]], 'path_stone');
   for (const [x, y] of cells) keep(x, y, 1);
   keep(JOTUN_FROM_PASS.x, JOTUN_FROM_PASS.y, 3);
+  for (const c of CAMPS.jotunheim) keepCamp(keep, c.at);
   add('zone_pass', JOTUN_PASS_GATE.x, JOTUN_PASS_GATE.y);
   // the giants' camp at the road's end (Utgårds borg's door comes with Raid 1)
   keep(110, 82, 5);
@@ -291,6 +295,11 @@ const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; level: number
     { at: [116, 90], who: ['bergsjatte'], level: 10 },
   ],
 };
+/** Keeps a camp's spot and the ground south of it (where a tree's crown would reach up over it) free of growth. */
+function keepCamp(keep: (x: number, y: number, r: number) => void, at: [number, number]): void {
+  keep(at[0], at[1], 2);
+  keep(at[0], at[1] + 3, 2);
+}
 /** A realm's monster camps (where they stand, who they are): the client cuts their paintings with the realm's. */
 export function zoneCamps(id: string): { x: number; y: number; who: string[] }[] {
   return (CAMPS[id as ZoneId] ?? []).map((c) => ({ x: c.at[0], y: c.at[1], who: c.who }));

@@ -1622,6 +1622,7 @@ export class View implements HudTarget {
     // --- everything else, back to front ---
     const q = this.queue;
     if (this.area === 'farm') this.skin?.queueTown(q, world, t, prefs().calm);
+    this.skin?.queueStands(q);
     // the painted fall of what was just slain, then it is gone
     if (this.skin && this.fallen.length) {
       this.fallen = this.fallen.filter((f) => {

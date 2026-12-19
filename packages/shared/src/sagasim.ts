@@ -457,6 +457,11 @@ export function sagaQuestAct(world: WorldState, playerId: string, questId: strin
   const out: Change[] = [];
   p.stars += q.reward.stars;
   if (q.reward.item) giveItems(farm, p, q.reward.item, q.reward.count ?? 1, out);
+  if (q.gift && !prog.gifts?.includes(q.gift)) {
+    // a keepsake, once per hero: into the bag (the hero chooses whether to wear it), remembered even if it is lost
+    (prog.gifts ??= []).push(q.gift);
+    giveItems(farm, p, q.gift, 1, out);
+  }
   bump(p, 'sagaQuests', 1, out);
   giveXp(p, q.xp ?? SAGA_XP.quest, out);
   out.push(toast(p.id, fmt(T.sagaQuestDone, { title: q.title })), fxOn(p.area, tileOf(p.x), tileOf(p.y), 'sparkle'), playerChange(p));
@@ -2515,6 +2520,13 @@ export function ensureGear(p: PlayerState): boolean {
     const best = bestBagWeapon(p);
     if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
     else prog.gear.weapon = STARTER_WEAPON[prog.cls];
+    changed = true;
+  }
+  // a keepsake owed for a quest handed in before it existed (once; with a full bag it waits for the next load)
+  for (const q of SAGA_QUESTS) {
+    if (!q.gift || !prog.done.includes(q.id) || prog.gifts?.includes(q.gift)) continue;
+    if (addItem(p.inventory, q.gift, 1) > 0) continue;
+    (prog.gifts ??= []).push(q.gift);
     changed = true;
   }
   return changed;
