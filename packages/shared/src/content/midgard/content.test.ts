@@ -1,3 +1,4 @@
+import { villageStory } from './voices.ts';
 import { expect, it } from 'vitest';
 import { generateZone, NPCS, SAGA_QUESTS, sagaItem, XP_LEVELS, CLASSES, createPlayer, generateWorld, questState, readProgress } from '../../index.ts';
 import { MIDGARD_QUESTS as quests, lessons } from './index.ts';
@@ -45,4 +46,15 @@ it.each(Object.values(CLASSES))('has enough solo XP even ignoring kills and rand
       xp += q.xp!;
     }
   expect(xp).toBeGreaterThanOrEqual(XP_LEVELS[4]!);
+});
+
+it('offers a different request and discovery for every permanent class on the tower and rune trail', () => {
+  for (const id of ['mg_vakten', 'mg_runan']) {
+    const q = quests.find((v) => v.id === id)!;
+    const stories = Object.values(CLASSES).map((cls) => villageStory(q, cls.id));
+    expect(new Set(stories.map((s) => s.tell[0])).size).toBe(4);
+    expect(new Set(stories.map((s) => s.done[0])).size).toBe(4);
+    for (const story of stories) expect({ ...story, tell: q.tell, done: q.done }).toEqual(q);
+    expect(villageStory(q)).toBe(q);
+  }
 });
