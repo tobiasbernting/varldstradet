@@ -31,3 +31,33 @@ Prototype a helper joining the child’s objective, a permanent family tree toke
 ## Ready for review
 
 Capture first launch, the rescue from each class, before and after the reward, return with one and two heroes, and the same forest after both entry paths. Verify double taps, reconnect during hand-in, a second level-one hero and the original hero’s unchanged save. Watch a child find Ylva and resume the next day without coaching. Record where they hesitate.
+
+## Opening art · first delivery
+
+![Net states and clues](../../cast/sheets/ylvas_nat.webp)
+![Dialogue portrait](../../cast/sheets/ylva_portratt.webp)
+
+All five entries are in the shared index. Keep the existing actor for movement. Use the portrait at 128–192 CSS pixels in Ylva’s conversation with her name and one action.
+
+| Entry | Placement |
+| --- | --- |
+| `cast.fisknat_trasigt` | Torn net at the water’s edge beside Ylva. Keep the landward approach clear. |
+| `cast.fisknat_lagat` | Swap in place after the rescue. Both props use a 2 × 1 footprint and (96,181) foot in a 192 × 192 crop. Give them one shared world anchor. |
+| `icons.rott_flote` | Red float on the rescued hero’s hearth panel. Use a short label such as **Ylvas flöte**. |
+| `icons.svart_rotflisa` | Show **Svart rotflisa** when the net is freed. Echo its blue vein at the crypt door. |
+| `icons.ylva_portratt` | Dialogue bust, aligned to the bottom of its frame. |
+
+Register the new prop names in the engine’s object mapping and the three UI keys in the icon lookup. Keep state swaps cosmetic for collision and do not duplicate either reward on reload. Confirm placement in the running engine.
+
+### Index recovery for this revision only
+
+The checked-in index is ready to use. The legacy builder drops v2 data. If reproducing this exact revision, use a disposable clean checkout and run from its root.
+
+```sh
+(cd illustrated/cast && node build.mjs --update)
+git apply --check illustrated/v2/playtest/rebuild.patch
+git apply illustrated/v2/playtest/rebuild.patch
+git diff --exit-code HEAD -- illustrated/cast/sheets/index.json
+```
+
+This patch is only for the intermediate legacy output. It includes the earlier v2 records. Preserve later additions separately when updating the builder.

@@ -27118,6 +27118,54 @@
           ]
         }
       }
+    },
+    "fisknat_trasigt": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "ylvas_nat.webp",
+          "height": 192,
+          "frames": [
+            {
+              "sheet": "ylvas_nat.webp",
+              "x": 8,
+              "y": 8,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 181
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "fisknat_lagat": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "ylvas_nat.webp",
+          "height": 192,
+          "frames": [
+            {
+              "sheet": "ylvas_nat.webp",
+              "x": 216,
+              "y": 8,
+              "w": 192,
+              "h": 192,
+              "px": 96,
+              "py": 181
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
     }
   },
   "kits": {
@@ -30219,6 +30267,33 @@
       "h": 144,
       "px": 71,
       "py": 143
+    },
+    "rott_flote": {
+      "sheet": "ylvas_nat.webp",
+      "x": 32,
+      "y": 216,
+      "w": 144,
+      "h": 144,
+      "px": 72,
+      "py": 143
+    },
+    "svart_rotflisa": {
+      "sheet": "ylvas_nat.webp",
+      "x": 240,
+      "y": 216,
+      "w": 144,
+      "h": 144,
+      "px": 72,
+      "py": 143
+    },
+    "ylva_portratt": {
+      "sheet": "ylva_portratt.webp",
+      "x": 8,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
     }
   },
   "equipment": {
