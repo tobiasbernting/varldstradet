@@ -53,3 +53,11 @@ The new index.appearance section supplies four front-door costumes and interchan
 2. Select styles[hairStyle][direction] using down, right or up. Mirror the complete right composite for left. Draw skin[skinIndex], hair[hairIndex], shirt[shirtIndex] in that order. Align each px,py with (310,213). Indices use the appearance.skin and appearance.hair arrays and appearance.shirt keys in red, blue, green, yellow order. The shirt colour shows at the collar. Bald retains coloured brows.
 3. Reuse the down composite in the roster, book and HUD. These are modular portraits. The full costumes are for creation. For animated play the three head angles are supplied separately. Fit to each pose with a neck attachment and mask the original hair, beard or hood first. Current head sockets were designed for hats. Verify all turns before enabling play overlays. Do not put an extra head over an unmasked sprite. Keep the pose test separate from the creation preview.
 4. Lazy load the appearance sheets on entering customisation. Test four classes × five styles, the lightest and darkest tones, ponytail clearance, gear previews and the same saved combination after reconnect.
+
+## Butterfly selector and follow-up UX
+
+Read cast.butterfly.views.right.colours[colour][flap] as indices into that view’s frames using the game's four existing slots. Resolve each frame's own sheet. Kålfjäril, citronfjäril and blåvinge use compact vector-painted sprites for small sizes. Nässelfjäril uses the detailed original. All have open and folded wings.
+
+![Additional butterfly pairs](../cast/sheets/fjarilar.webp)
+
+Open the [adventure book and minimap handoff](book/README.md) for Krigo's quest log, equipped axe, painted dialogue, map toggle and test plan.
