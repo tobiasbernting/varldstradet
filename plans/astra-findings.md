@@ -1,6 +1,14 @@
 # Astra Development findings
 
-Latest reviewed art head and report commit [4cee0ef](https://github.com/tobiasbernting/varldstradet/commit/4cee0ef71dd666890578b9787d2e343848753852). The [Krigo report](https://github.com/tobiasbernting/varldstradet/blob/4cee0ef/illustrated/v2/playtest/954ec30/README.md) tested Opus build 954ec30 and supersedes the earlier 360c211 dock observations. Art delivery 1a3db4d was reviewed separately. See [integration notes](astra-integration.md) for branch dependencies and smoke steps.
+## [#160](https://github.com/tobiasbernting/varldstradet/issues/160) · P1 · Required weapon
+
+[Review and retest of 4401a4b](https://github.com/tobiasbernting/varldstradet/blob/08e153b/illustrated/v2/playtest/4401a4b/README.md) at art head 08e153b. Implementation 402e4e96dfe76b12ea4bfc7ca2fb88101c1c7acf hides removal for classed weapons and preserves swaps and optional slots. The issue tracks current status. Opus needs to merge this with the remaining Astra work while preserving 3a74052 and 40b000b.
+
+Tested a local combination of Astra a164c7b plus this change and v2/wow-lite 4401a4b. All 133 client tests, 17 Midgård and zone tests, the shared gear test, the server starter test and four package typechecks passed. All four Chromium projects passed in 11.5 minutes after waiting for the integrated loading cover. Starter weapons survived combat, hand-in and reconnect. A separate disposable desktop fixture swapped Järnyxa for Runsvärd and back and equipped and removed Dvärgsköld and Hels ring without duplicates. See [integration steps](astra-integration.md#required-weapon-and-integrated-journeys-160). Physical devices and production saves were outside this run.
+
+## Earlier findings for 954ec30
+
+Earlier art and report commit [4cee0ef](https://github.com/tobiasbernting/varldstradet/commit/4cee0ef71dd666890578b9787d2e343848753852). The [Krigo report](https://github.com/tobiasbernting/varldstradet/blob/4cee0ef/illustrated/v2/playtest/954ec30/README.md) tested Opus build 954ec30 and supersedes the earlier 360c211 dock observations. Art delivery 1a3db4d was reviewed separately. See [integration notes](astra-integration.md) for branch dependencies and smoke steps.
 
 | Report SHA | Priority | Finding | Status | Implementation SHA | Test evidence | Outstanding dependency |
 | --- | --- | --- | --- | --- | --- | --- |
