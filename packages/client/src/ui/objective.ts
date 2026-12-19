@@ -1,8 +1,28 @@
 // The one objective shown at the top left of Gården (plan 5.4): a short line for the chip, and whether it is time to go to the arch.
 // Pure: it reads the player's saga progress and returns words, so the chip (ui/saga.ts), the arrow (ui/hud.ts) and the tests agree.
-import { GARDEN_T, NPCS, SPAWN, VOLVA_SPOT, SAGA_CHAPTERS, SAGA_QUESTS, T, TILE, VOLVA_ID, chapterDone, fmt, isZoneKey, questCount, questState, readProgress, zoneKey, type PlayerState, type WorldState } from '@varldstradet/shared';
+import {
+  DRAUGKRYPTAN_DOOR,
+  GARDEN_T,
+  NPCS,
+  SPAWN,
+  VOLVA_SPOT,
+  SAGA_CHAPTERS,
+  SAGA_QUESTS,
+  T,
+  TILE,
+  VOLVA_ID,
+  chapterDone,
+  fmt,
+  isZoneKey,
+  questCount,
+  questState,
+  readProgress,
+  zoneKey,
+  type PlayerState,
+  type WorldState,
+} from '@varldstradet/shared';
 
-import {destination,pinned,track} from './astra/trail.ts'
+import { destination, pinned, track } from './astra/trail.ts';
 export interface Objective {
   /** ❗ something to do, 🎯 something being done, ✅ finished, 📖 nothing in particular. */
   icon: string;
@@ -37,16 +57,24 @@ export function currentObjective(me: PlayerState | undefined, world?: WorldState
       const at = world?.npcs?.[id] ?? (n ? tileCentre(n.x, n.y) : undefined);
       return n && at ? { x: at.x, y: at.y, name: n.name } : undefined;
     };
-    const pin = here.find(q=>q.id===pinned(me.id));
-    if(pin){
-      const state=questState(me,pin)
-      if(state==='active'||state==='ready')return destination(me,pin)
-      if(state==='done')track(me.id)
+    if (me.area === 'zone:jotunheim' && pinned(me.id)) {
+      const pass = Object.values(world?.objects ?? {}).find((o) => o.kind === 'zone_pass');
+      if (pass) return { icon: '🎯', text: 'Följ passet västerut till Midgård', kind: 'quest', target: { ...tileCentre(pass.x, pass.y), name: 'Midgård' } };
+    }
+    const pin = here.find((q) => q.id === pinned(me.id));
+    if (pin) {
+      const state = questState(me, pin);
+      if (state === 'active' || state === 'ready') return destination(me, pin);
+      if (state === 'done') track(me.id);
     }
     const ready = here.find((q) => questState(me, q) === 'ready');
     if (ready) return { icon: '❗', text: fmt(GARDEN_T.objHandIn, { npc: NPCS[ready.npc]?.name ?? ready.npc }), kind: 'quest', target: giver(ready.npc) };
     const active = here.find((q) => questState(me, q) === 'active');
-    if (active) return destination(me,active);
+    if (active) return destination(me, active);
+    if (me.area === 'zone:midgard' && readProgress(me).done.includes('mg_dorr') && !readProgress(me).cleared.includes('draug')) {
+      const { x, y } = DRAUGKRYPTAN_DOOR;
+      return { icon: '🎯', text: 'Följ stigen mot Draugkryptan i nordväst', kind: 'quest', target: { ...tileCentre(x, y), name: 'Draugkryptan' } };
+    }
     const offer = here.find((q) => questState(me, q) === 'offer');
     if (offer) return { icon: '❗', text: fmt(GARDEN_T.objTalkTo, { npc: NPCS[offer.npc]?.name ?? offer.npc }), kind: 'quest', target: giver(offer.npc) };
   }

@@ -1,6 +1,6 @@
 // HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
 import { A11Y_T, GARDEN_T, HOLME_T, HOTBAR_SIZE, HOUSE_T, holmeKey, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHolmeKey, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
-import {iconHtml} from './v2icons.ts'
+import { iconHtml } from './v2icons.ts';
 import { Minimap } from './minimap.ts';
 import { HearthHud } from './hearthhud.ts';
 import './hearth.css';
@@ -30,8 +30,8 @@ export function slotEl(stack: ItemStack | null, opts: { selected?: boolean; pick
   const el = h('div', { class: `slot${opts.selected ? ' selected' : ''}${opts.picked ? ' picked' : ''}${opts.dim ? ' dim' : ''}` });
   if (opts.key) el.append(h('span', { class: 'key' }, opts.key));
   if (stack) {
-    const clue = stack.item==='svart_rotflisa' ? iconHtml(stack.item,40) : '';
-    if(clue) el.insertAdjacentHTML('beforeend',clue);
+    const clue = stack.item === 'svart_rotflisa' ? iconHtml(stack.item, 40) : '';
+    if (clue) el.insertAdjacentHTML('beforeend', clue);
     else el.append(icon(stackIconUrl(stack), stackName(stack)));
     el.dataset.infoName = stackName(stack);
     el.dataset.infoText = itemText(stack.item);
@@ -68,14 +68,25 @@ export class Hud {
     this.chips = h('div', { class: 'hud-chips' });
     this.top = h('div', { class: 'hud-top' }, h('div', { class: 'hud-obj' }), this.chips);
     // the arrow that points to the place of the objective the chip names (never a button of its own)
-    this.arch = h('div', { class: 'hud-arch', hidden: true, role: 'img', 'aria-label': GARDEN_T.archArrow }, h('span', { class: 'ar', 'aria-hidden': 'true' }, '➤'), h('span', { class: 'wd', 'aria-hidden': 'true' }, GARDEN_T.archWord));
+    this.arch = h(
+      'div',
+      { class: 'hud-arch', hidden: true, role: 'img', 'aria-label': GARDEN_T.archArrow },
+      h('span', { class: 'ar', 'aria-hidden': 'true' }, '➤'),
+      h('span', { class: 'wd', 'aria-hidden': 'true' }, GARDEN_T.archWord),
+    );
     this.hotbar = h('div', { class: 'hotbar' });
     this.heldName = h('div', { class: 'hud-name' });
     this.joyKnob = h('i');
     this.joy = h('div', { class: 'joy' }, this.joyKnob);
     const zone = h('div', { class: 'joy-zone' }, this.joy);
     // the two big buttons on a touch screen: they have words too (in a fight "Slå", else "Använd")
-    const act = h('button', { class: 'act-btn', type: 'button', 'aria-label': `${A11Y_T.hit} / ${A11Y_T.use}` }, h('span', { class: 'ic' }, '✋'), h('span', { class: 'lb use' }, A11Y_T.use), h('span', { class: 'lb hit' }, A11Y_T.hit));
+    const act = h(
+      'button',
+      { class: 'act-btn', type: 'button', 'aria-label': `${A11Y_T.hit} / ${A11Y_T.use}` },
+      h('span', { class: 'ic' }, '✋'),
+      h('span', { class: 'lb use' }, A11Y_T.use),
+      h('span', { class: 'lb hit' }, A11Y_T.hit),
+    );
     cards.info(act, '✋', `${A11Y_T.hit} / ${A11Y_T.use}`, A11Y_T.hitText);
     cards.press(act, () => this.scene()?.act());
     const run = h('button', { class: 'run-btn', type: 'button', 'aria-label': A11Y_T.run }, h('span', { class: 'ic' }, '🏃'), h('span', { class: 'lb' }, A11Y_T.run));
@@ -215,9 +226,11 @@ export class Hud {
     }
     // (no purse: nothing in the game spends kronor any more; the shop, the smithy and the crafts are gone)
     // pizza power, or a berserker's rage in a dungeon
-    if (me && me.boostUntil !== undefined && me.boostUntil > serverNow()) chips.append(isSagaKey(me.area) ? h('div', { class: 'chip', title: SPELLS.raseri?.name }, '🔥💨') : h('div', { class: 'chip', title: T.pizzaPower }, '🍕💨'));
+    if (me && me.boostUntil !== undefined && me.boostUntil > serverNow())
+      chips.append(isSagaKey(me.area) ? h('div', { class: 'chip', title: SPELLS.raseri?.name }, '🔥💨') : h('div', { class: 'chip', title: T.pizzaPower }, '🍕💨'));
     // hearts: in the cave, when hurt, and always while walking the world as a hero
-    if (me && me.hearts < MAX_HEARTS) chips.append(h('div', { class: 'chip hearts' }, '❤️'.repeat(Math.max(0, me.hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - me.hearts))));
+    if (me && me.hearts < MAX_HEARTS)
+      chips.append(h('div', { class: 'chip hearts' }, '❤️'.repeat(Math.max(0, me.hearts)) + '🖤'.repeat(Math.max(0, MAX_HEARTS - me.hearts))));
     if (me && isHomeKey(me.area)) {
       // whose house this is
       const owner = client.world?.players[ownerOfHome(me.area)];
@@ -228,8 +241,7 @@ export class Hud {
       const home = h('button', { type: 'button', class: 'chip house', title: HOLME_T.pickHome }, `🧭 ${HOLME_T.goHome}`);
       onTap(home, () => net.send({ t: 'holme', a: 'visit' }));
       chips.append(home);
-    }
-    else if (me && isSagaKey(me.area)) chips.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
+    } else if (me && isSagaKey(me.area)) chips.append(h('div', { class: 'chip' }, `⚔️ ${areaName(me.area)}`));
   }
 
   /**

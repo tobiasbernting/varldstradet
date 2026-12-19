@@ -14,7 +14,7 @@ import { h } from '../dom.ts';
 import { net } from '../../net.ts';
 import { paintedArt } from '../painted.ts';
 import { iconHtml } from '../v2icons.ts';
-import { destination, lesson, pinned, track } from './trail.ts';
+import { villageStory, destination, lesson, pinned, track } from './trail.ts';
 
 const filters = { all: 'Aktiva', active: 'Pågår', ready: 'Lämna in', done: 'Klara' };
 type Filter = keyof typeof filters;
@@ -25,7 +25,7 @@ export class QuestLog {
   private position = 0;
   render(body: HTMLElement, me: PlayerState) {
     const state = (q: SagaQuest) => questState(me, q);
-    const quests = SAGA_QUESTS.filter((q) => q.zone === 'midgard');
+    const quests = SAGA_QUESTS.filter((q) => q.zone === 'midgard').map(q => villageStory(q, me.saga?.cls));
     const list = (filter: Filter) => quests.filter((q) => (filter === 'all' ? ['active', 'ready'].includes(state(q)) : state(q) === filter));
     const lead = quests.find((q) => state(q) === 'offer');
     const visible = list(this.filter);

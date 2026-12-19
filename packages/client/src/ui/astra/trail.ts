@@ -1,3 +1,4 @@
+import { villageStory } from '../../../../shared/src/content/midgard/voices.ts';
 import { NPCS, TILE, YLVA_NET, questState, questCount, type PlayerState, type SagaQuest } from '@varldstradet/shared';
 import { lessons } from '../../../../shared/src/content/midgard/index.ts';
 
@@ -62,3 +63,4 @@ export function destination(me: PlayerState, q: SagaQuest) {
     icon: active ? '🎯' : '❗',
   };
 }
+export { villageStory };
