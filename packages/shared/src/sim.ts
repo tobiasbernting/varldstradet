@@ -3,12 +3,12 @@
 
 import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from './data.ts';
 
-import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts';
+import { DUNGEONS, VOLVA_ID, dungeonOfKey, isFightKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, isZoneKey, ownerOfHolme, ownerOfHome, zoneKey, zoneOfKey } from './homekeys.ts';
-import { MIDGARD_ARRIVAL, generateZone, isZoneId, passTarget, zoneName } from './zones.ts';
+import { MIDGARD_ARRIVAL, generateZone, isZoneId, passTarget, tickCamps, zoneName } from './zones.ts';
 import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
 import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
@@ -357,7 +357,7 @@ export function performAction(world: WorldState, playerId: string, tx: number, t
   if (isHomeKey(world.area)) return homeFloorAct(world, p, tx, ty, ctx, out);
   if (isHolmeKey(world.area)) return holmeAct(world, p, tx, ty);
   if (isFarm(world)) return lobbyAct(world, p, tx, ty, ctx, out);
-  if (isZoneKey(world.area)) return zoneAct(world, p, tx, ty, out);
+  if (isZoneKey(world.area)) return zoneAct(world, p, tx, ty, ctx, out);
   // (the old wild maps, caves and villages cannot be reached any more: nothing to do on them)
   return out;
 }
@@ -443,10 +443,14 @@ function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx
 }
 
 /** Out in a zone (v2's open world): for now, the gates and the raven roost. */
-function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, out: Change[]): Change[] {
+function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
   const obj = objectAt(world, tx, ty);
-  if (obj && objectDef(obj.kind).interact === 'pass') usePass(world, p, obj, out);
-  return out;
+  if (obj && objectDef(obj.kind).interact === 'pass') {
+    usePass(world, p, obj, out);
+    return out;
+  }
+  // everything else is the fight engine's, as in a dungeon (rest stones, monsters)
+  return sagaAct(world, p, tx, ty, ctx);
 }
 
 /** A zone's gate or the raven roost: off to the map on the other side (zones.ts passTarget). */
@@ -782,7 +786,7 @@ export function applyMove(world: WorldState, playerId: string, x: number, y: num
 function applyMoveInner(world: WorldState, playerId: string, x: number, y: number, facing: Facing, moving: boolean, clamp?: (x: number, y: number) => [number, number]): void {
   const p = world.players[playerId];
   if (!p || !Number.isFinite(x) || !Number.isFinite(y)) return;
-  if (isSagaKey(world.area) && sagaRooted(world, p)) return;
+  if (isFightKey(world.area) && sagaRooted(world, p)) return;
   if (p.moveLock && p.moveLock > 0) {
     // just arrived on another map: the client's old positions are meaningless; accept only nearby ones
     if (Math.hypot(x - p.x, y - p.y) > 3 * TILE) return;
@@ -1092,6 +1096,7 @@ function tickOtherAreas(world: WorldState, dtMs: number, ctx: SimCtx, out: Chang
     }
     const local: Change[] = [];
     if (a.saga) tickSaga(a, k, dtMs, ctx, out);
+    if (a.saga?.camps) tickCamps(a, k, ctx.now, out);
     tickAnimals(a, dtMs, ctx, local);
     tickDrops(a, local);
     if (isHomeKey(k)) tickHome(a, out);

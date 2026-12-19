@@ -6,7 +6,8 @@
 // glowing on top. Out in the world a hero's spells and hits are drawn the same way (the telegraphs, bars and the
 // fallen and frozen are the dungeons' only).
 import { cameraShake, drawEllipse, drawLine, drawLineList, drawPoly, rgb, setAdditiveBlendMode, vec2, type Color, type Vector2 } from 'littlejsengine';
-import { BLOCK_SPECIES, CLASSES, CLASS_IDS, FIGHT_UI, BOSS_POWERS, ELEMENT_ICONS, MOB_FLAG, PIP_MAX, ROLE, RUN_T, SAGA_BOSSES, SAGA_MOBS, SPELLS, SPEND, T, TILE, fmt, isSagaKey, type Change, type MobRole, type SagaZone } from '@varldstradet/shared';
+import { BLOCK_SPECIES, CLASSES, CLASS_IDS, FIGHT_UI, BOSS_POWERS, ELEMENT_ICONS, MOB_FLAG, PIP_MAX, ROLE, RUN_T, SAGA_BOSSES, SAGA_MOBS, SPELLS, SPEND, T, TILE, fmt, isSagaKey,
+  isFightKey, type Change, type MobRole, type SagaZone } from '@varldstradet/shared';
 import { FLAG, classOf, fightMode, flagsOf, isFoe, pipHalf, liveTarget, markedMob, weakOfMob, sagaSnap, setTarget, webbed } from '@v1/saga.ts';
 import { castFill, hitStopMs, juiceOf, poofCount, shakeOf, spendClass, type Juice } from '@v1/fight.ts';
 import { effectiveFx } from '@v1/fxprefs.ts';
@@ -209,7 +210,7 @@ export class SagaView {
     this.clear();
     this.area = area;
     this.live = true;
-    this.on = isSagaKey(area);
+    this.on = isFightKey(area);
     if (!this.on) return;
     const now = serverNow();
     for (const z of activeWorld()?.saga?.zones ?? []) this.born.set(z.id, Math.min(now, z.at - 1200));

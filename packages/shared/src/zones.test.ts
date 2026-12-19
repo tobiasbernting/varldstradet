@@ -1,6 +1,10 @@
 // v2's open world (zones.ts): the zones are big, joined up, and you can fly and walk between them.
 import { describe, expect, it } from 'vitest';
 import {
+  CAMP_BACK_MS,
+  castSpell,
+  devZone,
+  tick,
   DRAUGKRYPTAN_DOOR,
   MIDGARD_ARRIVAL,
   MIDGARD_VILLAGE,
@@ -114,5 +118,53 @@ describe('the zones', () => {
     expect(p.area).toBe(zoneKey('jotunheim'));
     expect(mid.players[p.id]).toBeUndefined();
     expect(getArea(farm, zoneKey('jotunheim'))!.players[p.id]).toBe(p);
+  });
+});
+
+describe('fighting in the open world', () => {
+  it('monster camps stand in the zone, a hero beats one with class spells and gets XP, and the camp comes back later', () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Saga', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+    const out = devZone(farm, p.id, 'midgard');
+    expect(out.length).toBeGreaterThan(0);
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    expect(inst.packs.length).toBeGreaterThanOrEqual(8);
+    // stand by the first wolf camp
+    const camp = inst.packs.findIndex((pk) => pk.members.every((id) => mid.animals[id]?.species === 'ulv'));
+    const wolf = mid.animals[inst.packs[camp]!.members[0]!]!;
+    p.x = wolf.x + TILE;
+    p.y = wolf.y;
+    delete p.moveLock;
+    const xp0 = p.saga!.xp ?? 0;
+    let now = 2_000_000;
+    const c = (): SimCtx => ({ season: 'none', rnd: mulberry32(now), now });
+    for (let i = 0; i < 2400 && !inst.packs[camp]!.dead; i++) {
+      now += 50;
+      tick(farm, 50, c());
+      const target = inst.packs[camp]!.members.find((id) => inst.mobs[id]);
+      if (target !== undefined) {
+        const m = mid.animals[target]!;
+        p.x = m.x + TILE;
+        p.y = m.y;
+        castSpell(mid, p.id, 'yxhugg', target, c());
+        castSpell(mid, p.id, 'jattehugg', target, c());
+      }
+      const f = inst.fighters[p.id];
+      if (f) f.hp = f.max; // (this test is about the camp, not about surviving it)
+    }
+    expect(inst.packs[camp]!.dead).toBe(true);
+    expect(p.saga!.xp ?? 0).toBeGreaterThan(xp0);
+    // nobody near: it comes back after CAMP_BACK_MS
+    p.x = MIDGARD_ARRIVAL.x * TILE;
+    p.y = MIDGARD_ARRIVAL.y * TILE;
+    now += 1000;
+    tick(farm, 50, c());
+    now += CAMP_BACK_MS + 1000;
+    const back = tick(farm, 50, c());
+    expect(inst.packs[camp]!.dead).toBe(false);
+    expect(back.some((ch) => ch.t === 'animal' && ch.animal?.species === 'ulv')).toBe(true);
   });
 });
