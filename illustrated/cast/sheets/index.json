@@ -19312,6 +19312,17 @@
               "h": 288,
               "px": 143,
               "py": 287
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 964,
+              "y": 10,
+              "w": 192,
+              "h": 170,
+              "px": 96,
+              "py": 169,
+              "biome": "jotunheim",
+              "id": "isspets"
             }
           ]
         }
@@ -19358,6 +19369,17 @@
               "h": 222,
               "px": 152,
               "py": 221
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 1176,
+              "y": 10,
+              "w": 184,
+              "h": 94,
+              "px": 92,
+              "py": 93,
+              "biome": "jotunheim",
+              "id": "snodriva"
             }
           ]
         }
@@ -20894,6 +20916,40 @@
                 236,
                 412
               ]
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 10,
+              "y": 10,
+              "w": 439,
+              "h": 512,
+              "px": 220,
+              "py": 511,
+              "biome": "jotunheim",
+              "id": "snogran",
+              "occlude": [
+                0,
+                0,
+                439,
+                435
+              ]
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 469,
+              "y": 10,
+              "w": 259,
+              "h": 360,
+              "px": 130,
+              "py": 359,
+              "biome": "jotunheim",
+              "id": "unggran",
+              "occlude": [
+                0,
+                0,
+                259,
+                306
+              ]
             }
           ]
         }
@@ -20992,6 +21048,28 @@
               "py": 164,
               "biome": "midgard",
               "id": "mossblock"
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 748,
+              "y": 10,
+              "w": 196,
+              "h": 160,
+              "px": 98,
+              "py": 159,
+              "biome": "jotunheim",
+              "id": "isblock"
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 1380,
+              "y": 10,
+              "w": 232,
+              "h": 167,
+              "px": 116,
+              "py": 166,
+              "biome": "jotunheim",
+              "id": "froststen"
             }
           ]
         }
@@ -40758,6 +40836,171 @@
           "h": 52
         }
       ]
+    },
+    "snow": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "ice": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "frozen_rock": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "frozen_water": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "road_stone": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        }
+      ]
     }
   },
   "cliffs": {
@@ -40870,6 +41113,161 @@
               2
             ],
             "topY": 39
+          }
+        ]
+      }
+    },
+    "jotunheim_rock": {
+      "rise": 2,
+      "pieces": {
+        "straight": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 12,
+            "y": 10,
+            "w": 96,
+            "h": 232,
+            "topY": 39,
+            "px": 48,
+            "py": 231,
+            "footprint": [
+              1,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 130,
+            "y": 10,
+            "w": 192,
+            "h": 232,
+            "topY": 39,
+            "px": 96,
+            "py": 231,
+            "footprint": [
+              2,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 342,
+            "y": 10,
+            "w": 384,
+            "h": 232,
+            "topY": 39,
+            "px": 192,
+            "py": 231,
+            "footprint": [
+              4,
+              1
+            ]
+          }
+        ],
+        "outer": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 764,
+            "y": 10,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 10,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "inner": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 1100,
+            "y": 10,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 318,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "end": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 12,
+            "y": 274,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "ramp": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 338,
+            "y": 274,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              2
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 626,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              2
+            ]
           }
         ]
       }
