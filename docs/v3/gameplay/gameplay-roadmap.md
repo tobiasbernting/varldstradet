@@ -17,11 +17,11 @@
 
 | Decision or input | Accountable review | What it blocks |
 |---|---|---|
-| Approve the six examples, class trials, reward visibility, hint cadence and challenge tuning | Astra Director, [#177](https://github.com/tobiasbernting/varldstradet/issues/177) | Authoring and balance targets |
-| Validate surface queries, authority, versioned outcomes, host loss, rollback and safe spawns | Astra Engine with Opus, [#176](https://github.com/tobiasbernting/varldstradet/issues/176) | Multiplayer and persistence commitments |
+| Verify the approved examples, trial pairs, two-failure sketch and rule-based challenges in future playtests | Astra Director, [#177](https://github.com/tobiasbernting/varldstradet/issues/177) | Authoring and balance targets |
+| Validate surface queries, authority, versioned outcomes, host loss, rollback and safe spawns | Astra Engine with Gameplay, [#176](https://github.com/tobiasbernting/varldstradet/issues/176) | Multiplayer and persistence commitments |
 | Check touch targeting, muted cues, gear, chapter eligibility and return information | Sol with Director | Interface feasibility. Sol owns UI. |
-| Confirm device floor, delivery, family boundaries, party size, online requirements, scope and cost | Tobias through [#178](https://github.com/tobiasbernting/varldstradet/issues/178) | Consolidation and production authorization |
-| Establish synthetic save and two-client recovery evidence plan | DevOps and Engine | Safe later verification |
+| Confirm device floor, delivery choice, sharing of cosmetic records, scope and cost | Tobias through [#178](https://github.com/tobiasbernting/varldstradet/issues/178) | Consolidation and production authorization |
+| Establish synthetic saves, two-client proof and four-player recovery evidence plan | DevOps and Engine | Safe later verification |
 
 ## Proposed sequence after authorization
 
@@ -57,3 +57,11 @@ Record revisions in #177 and reconcile through #178. GitHub reports one Project 
 ## Cross-discipline checks
 
 Checked [Director's campaign table at 67f75d1](https://github.com/tobiasbernting/varldstradet/blob/67f75d1/docs/v3/design/02-game-design-document.md) against the three raid milestones and [Sol's interface proposal at 76e11d4](https://github.com/tobiasbernting/varldstradet/blob/76e11d4/docs/v3/art/ui-architecture.md) against the gameplay boundary. Supply Sol with stable IDs for hero, party, objective, equipment, current floor, cues and available actions, including pending, unavailable, rejected and disconnected cases. Include effective level and guest eligibility. Sol owns localized presentation and input bindings. These are review inputs, not evidence of implemented systems.
+
+## Milestone 0 revision for #178
+
+[Approval gates at 6916fc6](https://github.com/tobiasbernting/varldstradet/blob/6916fc6/docs/v3/roadmap/approval-gates.md) incorporate [Tobias's c8efa2a decisions](https://github.com/tobiasbernting/varldstradet/commit/c8efa2a9a7296e9e9612e542d2d244462b2ee3de). Use the [household matrix](gameplay-architecture.md#household-review-against-engine-176) and [authoring review](quest-system.md#content-review-for-household-play) for both browser and installed candidates. Prefer browser delivery. Require evidence of a quality gap to recommend installation. Start Windows and Mac with two clients. Verify four simultaneous household players, online solo and both physical iPad and Android tablet controls before family testing. Exclude built-in voice. DevOps supplies isolated capacity evidence for Engine to check before assuming any use of the existing host.
+
+**Workload assumption.** Keep A at 2–4 gameplay person-weeks shared across milestones 1 and 2, counted once. Retain 15–26 through D and 20–35 through the Raid I proof for one selected runtime. Include gameplay scenario design, eligibility rules, authoring examples and recovery expectations. Replace generic party checks with the bounded household cases. Exclude parallel runtime implementations, identity services, transport, device lab execution, UI and tooling infrastructure. Engine must separately identify porting and validation effort without charging gameplay rules twice. Re-estimate if two implementations or new bespoke authoring tools are required.
+
+**Decision status.** Director approved the six examples and trial pairs for planning in [#177](https://github.com/tobiasbernting/varldstradet/issues/177#issuecomment-7869712226). Blind enjoyment and return checks remain separate from functional evidence. Director owns consolidation. No external review is required. Hold at milestone 0 until Tobias authorises a specific revision.

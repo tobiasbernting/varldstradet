@@ -1,6 +1,6 @@
 # Quest system | Author a question and its consequences
 
-**Design proposal for Astra Director.** The examples below are paper designs drawn from World Vision §§07–11. No existing quest is edited. V2's kill and collection counters remain useful for optional hunts.
+**Design proposal for Astra Director.** The [six examples are approved for planning](https://github.com/tobiasbernting/varldstradet/issues/177#issuecomment-7869712226) as paper designs drawn from World Vision §§07–11. No existing quest is edited. V2's kill and collection counters remain useful for optional hunts.
 
 ## Authoring contract
 
@@ -51,10 +51,18 @@ A visible broken arch suggests a detour without an offer. Reach the overlook by 
 | Hrolf's Hall | A forecast blow can break a chain at a bell. When a bell is silenced, use the other or stagger and release by hand. | A solo lever latches. Friends can divide jobs. Brace the crank or defend the courier until the boat crosses. Victory follows safe passage. |
 | Docks and home | Open lift, ladder and ferry on the walk out. | Return via ferry without repeating Hrolf. After the foundry, bring a bell to the archive. A remembered fight is optional. |
 
-A wipe returns the party to the bridge, restores chains, props, hazards and boss together, retains knowledge and never removes gear. After repeated misses offer a journal sketch showing bell and chain. Allow retreat on foot. Target 30–45 minutes for a first descent, subject to observation.
+A wipe returns the party to the bridge, restores chains, props, hazards and boss together, retains knowledge and never removes gear. After two failed attempts offer an optional sketch showing bell and chain, then explicit help on request. Allow retreat on foot. Target 30–45 minutes for a first descent, subject to observation.
 
 ## Editorial and verification pass
 
 - Walk each entrance with each route alone, then both. Check clue-first, out-of-order arrival, forgotten item, absent NPC, reset from either side, late join, disconnected helper and duplicate reward delivery. Every required outcome needs a solo path for every class.
 - Flag unreachable outcomes, mandatory cycles, missing cue alternatives, missing safe exits and an exclusive choice without a fallback. Reject mandatory opening kill quotas. Across each three consecutive story goals vary both primary action and consequence, including across branches.
 - In a blind hour ask what changed, who benefited and how to get back. If players recall only counts, revise the adventure before adding more. Give Sol the facts and cue requirements and Astra Director the route and consequence review.
+
+## Content review for household play
+
+Director chapter 08 requires three independent signs for each story question. For the crossing use the envelope, tracks or lantern. The stranded living boatman can return to work even while the dead courier still needs passage. Keep their outcomes separate. Preserve the letter through skipped conversations until delivery. Record who crosses first for the inn account.
+
+**Proposed author worksheet.** For each solution name the participating roles, location and support, accepted evidence, shared result, individual grants and rollback boundary. A ringing bell records its operator when the patrol actually diverts. A sluice records its operator when the channel opens. Both qualify for the same crossing once when the boat passes. Neither grants the other route's discovered clues. A player who only saw the ping qualifies for neither contribution.
+
+**Review test.** Swap bell for a rock with the same sound response and change the rescue witness without changing the completion rule. Trace both permutations from each entrance, including prior knowledge and a returning helper. Reject missing anchors, reused reward identities across unrelated outcomes, an unavailable witness with no fallback, mandatory simultaneous solo input or a rule tied to a particular hero class. Engine should identify any missing reusable verb or validation step before estimating a new adventure. Sol receives stable cue and Swedish text references. Director accepts narrative meaning.
