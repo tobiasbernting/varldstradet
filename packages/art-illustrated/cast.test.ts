@@ -34,6 +34,15 @@ const ids = new Set([...Object.keys(CLASSES), ...Object.keys(ANIMALS), ...NPCS, 
 // The survivor is placed by the story engine, not by ANIMALS.
 ids.add('bunden_vandrare');
 
+// WoW Lite's paint catalog also has client-side aliases and scenery with no shared simulation ID.
+const WOW_LITE_ART = [
+  'fence', 'fence_side', 'signpost', 'inn_sign', 'boat',
+  'ylva_havsdotter', 'byaldste', 'smed', 'jagare', 'natlagare', 'vedhuggare', 'sopare', 'byvakt',
+  'hare', 'radjur', 'fiskmas', 'ekorre', 'lax', 'flight_raven', 'utgardaloke',
+  'hjulspar', 'vattenpol', 'hostlov', 'brandflack', 'stridsspar', 'benrester',
+];
+for (const id of WOW_LITE_ART) ids.add(id);
+
 describe('the painted cast (illustrated/cast/sheets/index.json)', () => {
   it('every id, sheet, crop, pivot, clip frame and timing point is valid', () => {
     expect(validateCast(index, ids, sheets)).toEqual([]);
