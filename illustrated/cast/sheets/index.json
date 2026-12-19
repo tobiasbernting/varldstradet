@@ -708,6 +708,15 @@
         ],
         "loop": false
       }
+    },
+    "decal": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      }
     }
   },
   "cast": {
@@ -26989,6 +26998,126 @@
         3,
         3
       ]
+    },
+    "hjulspar": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 279,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 10,
+              "y": 10,
+              "w": 288,
+              "h": 279,
+              "px": 144,
+              "py": 278
+            }
+          ]
+        }
+      }
+    },
+    "vattenpol": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 151,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 318,
+              "y": 10,
+              "w": 198,
+              "h": 151,
+              "px": 99,
+              "py": 150
+            }
+          ]
+        }
+      }
+    },
+    "hostlov": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 139,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 536,
+              "y": 10,
+              "w": 156,
+              "h": 139,
+              "px": 78,
+              "py": 138
+            }
+          ]
+        }
+      }
+    },
+    "brandflack": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 256,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 10,
+              "y": 309,
+              "w": 282,
+              "h": 256,
+              "px": 141,
+              "py": 255
+            }
+          ]
+        }
+      }
+    },
+    "stridsspar": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 186,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 312,
+              "y": 309,
+              "w": 192,
+              "h": 186,
+              "px": 96,
+              "py": 185
+            }
+          ]
+        }
+      }
+    },
+    "benrester": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 129,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 524,
+              "y": 309,
+              "w": 135,
+              "h": 129,
+              "px": 68,
+              "py": 128
+            }
+          ]
+        }
+      }
     }
   },
   "kits": {
@@ -29946,6 +30075,150 @@
       "h": 305,
       "px": 131,
       "py": 304
+    },
+    "quest_available": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 10,
+      "w": 62,
+      "h": 144,
+      "px": 31,
+      "py": 143
+    },
+    "quest_done": {
+      "sheet": "quest_icons.webp",
+      "x": 92,
+      "y": 10,
+      "w": 97,
+      "h": 144,
+      "px": 49,
+      "py": 143
+    },
+    "quest_waiting": {
+      "sheet": "quest_icons.webp",
+      "x": 209,
+      "y": 10,
+      "w": 99,
+      "h": 144,
+      "px": 50,
+      "py": 143
+    },
+    "elite": {
+      "sheet": "quest_icons.webp",
+      "x": 328,
+      "y": 10,
+      "w": 129,
+      "h": 144,
+      "px": 65,
+      "py": 143
+    },
+    "rare": {
+      "sheet": "quest_icons.webp",
+      "x": 477,
+      "y": 10,
+      "w": 103,
+      "h": 144,
+      "px": 52,
+      "py": 143
+    },
+    "hearth_rune": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 174,
+      "w": 131,
+      "h": 144,
+      "px": 66,
+      "py": 143
+    },
+    "flight": {
+      "sheet": "quest_icons.webp",
+      "x": 161,
+      "y": 174,
+      "w": 144,
+      "h": 144,
+      "px": 72,
+      "py": 143
+    },
+    "inn": {
+      "sheet": "quest_icons.webp",
+      "x": 325,
+      "y": 174,
+      "w": 137,
+      "h": 144,
+      "px": 69,
+      "py": 143
+    },
+    "rested": {
+      "sheet": "quest_icons.webp",
+      "x": 482,
+      "y": 174,
+      "w": 133,
+      "h": 144,
+      "px": 67,
+      "py": 143
+    },
+    "quest_hjalp": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 338,
+      "w": 144,
+      "h": 83,
+      "px": 72,
+      "py": 82
+    },
+    "quest_samla": {
+      "sheet": "quest_icons.webp",
+      "x": 174,
+      "y": 338,
+      "w": 144,
+      "h": 140,
+      "px": 72,
+      "py": 139
+    },
+    "quest_radda": {
+      "sheet": "quest_icons.webp",
+      "x": 338,
+      "y": 338,
+      "w": 144,
+      "h": 103,
+      "px": 72,
+      "py": 102
+    },
+    "quest_folj": {
+      "sheet": "quest_icons.webp",
+      "x": 502,
+      "y": 338,
+      "w": 113,
+      "h": 144,
+      "px": 57,
+      "py": 143
+    },
+    "quest_leverera": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 502,
+      "w": 144,
+      "h": 128,
+      "px": 72,
+      "py": 127
+    },
+    "quest_utforska": {
+      "sheet": "quest_icons.webp",
+      "x": 174,
+      "y": 502,
+      "w": 117,
+      "h": 144,
+      "px": 59,
+      "py": 143
+    },
+    "quest_star": {
+      "sheet": "quest_icons.webp",
+      "x": 311,
+      "y": 502,
+      "w": 142,
+      "h": 144,
+      "px": 71,
+      "py": 143
     }
   },
   "equipment": {
@@ -40972,6 +41245,17 @@
           "w": 384,
           "h": 384
         }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 679,
+          "y": 309,
+          "w": 84,
+          "h": 78,
+          "px": 42,
+          "py": 77
+        }
       ]
     },
     "forest_floor": {
@@ -41005,6 +41289,17 @@
           "w": 384,
           "h": 384
         }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 10,
+          "y": 585,
+          "w": 94,
+          "h": 90,
+          "px": 47,
+          "py": 89
+        }
       ]
     },
     "sand": {
@@ -41037,6 +41332,17 @@
           "y": 788,
           "w": 384,
           "h": 384
+        }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 783,
+          "y": 309,
+          "w": 94,
+          "h": 83,
+          "px": 47,
+          "py": 82
         }
       ]
     },
