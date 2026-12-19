@@ -2,6 +2,8 @@
 
 **Status:** Inventory and review only. Candidate paths and branch counts are evidence for review. All physical cleanup requires a separately approved execution plan.
 
+
+**Current evidence:** [Archive reconciliation](archive-reconciliation.md) verifies the first retention classes against Sol’s inventory, pinned v2 and art trees, and the v2 publication trigger. It records outstanding recovery evidence.
 ## Confirmed inputs
 
 The inspected v2 branch contains playable source, deployment interfaces, illustrated exports and test artifacts. Opus has published an integration log and the art branch has an art delivery note. Neither is a per-item cleanup manifest for v3. Large-file candidates from the snapshot include self-contained playtest HTML, reference PDFs and image collections. The vision PDF itself is a retained planning source. [Repository strategy](repository-strategy.md) · [Opus log](https://github.com/tobiasbernting/varldstradet/blob/75f5fc804a50a21dd3a6129847439250ac574566/plans/opus-integration.md) · [Existing art handoff](https://github.com/tobiasbernting/varldstradet/blob/138ea92705da4b8ce4e0c36a6614f6f33edd72dd/illustrated/v2/Art-delivery.md)

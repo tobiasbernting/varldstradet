@@ -2,6 +2,8 @@
 
 **Status:** Budget assumptions in USD per month, before tax. These are planning allowances rather than vendor quotes, billing records or spending commitments. No billed resources are requested in this phase.
 
+
+**First-family-test scenario:** Tobias selected existing hardware where capacity permits and browser-preferred delivery. Use the platform-specific setup and recurring comparisons in [hosting and distribution evidence](hosting-and-distribution-evidence.md). The cloud ranges below are sensitivity estimates.
 ## Monthly model
 
 | Cost area | Isolated prototype | Private family alpha |

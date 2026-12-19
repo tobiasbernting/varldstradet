@@ -2,6 +2,8 @@
 
 **Status:** Proposal. Issues hold evidence and decisions. The Project provides ownership and status views.
 
+
+**Current evidence:** The six ownership labels now exist. [Issue routing and Project access](project-routing-evidence.md) records the labels applied to planning issues, the live Project permission gap and the legacy sync’s matching behavior.
 ## Confirmed baseline
 
 The repo has `astra-art`, `astra-dev`, `integration`, category labels, priorities `P0`–`P3`, and the active status labels below. GitHub reports one repository-linked Project, and this integration cannot read its live fields. The reconciliation PR is open. The published Opus log records that its scheduled v2 issue check ran hourly at the environment minimum and that it also checked between work steps. Main is flagged protected, with an active ruleset exposing deletion and non-fast-forward rules. The branch-protection details endpoint returned 403. The branch summary did not flag `v2/wow-lite` as protected. [Existing labels](https://github.com/tobiasbernting/varldstradet/labels) · [Project entry](https://github.com/tobiasbernting/varldstradet/projects) · [Sync PR #161](https://github.com/tobiasbernting/varldstradet/pull/161) · [Opus log](https://github.com/tobiasbernting/varldstradet/blob/75f5fc804a50a21dd3a6129847439250ac574566/plans/opus-integration.md)

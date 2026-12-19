@@ -2,6 +2,8 @@
 
 **Status:** Pre-production proposal for the consolidated plan. DevOps owns this document. The technical design goes to Astra Engine, creative and gameplay gates go to Astra Director, and platform, scope and spend go to Tobias. Production begins only after Tobias approves the consolidated plan.
 
+
+**Current producer decisions:** Use the [milestone 0 hosting and distribution evidence](hosting-and-distribution-evidence.md) for P01–P05, including one household and no voice in the first test. The [Project evidence](project-routing-evidence.md) and [archive reconciliation](archive-reconciliation.md) record the current routing and retention findings.
 ## Confirmed baseline
 
 - The creative vision calls for a fully 3D, third-person RPG with nine interconnected realms, dungeons and family multiplayer on computers and powerful tablets. The first proposed proof is one hillside, bridge and tunnel with two heroes at different elevations, keyboard and touch, and measurements from a physical tablet. The concept targets 30 fps on the tablet and 60 fps on desktop. Device models and performance acceptance budgets still need approval. [Creative vision, pp. 3, 9, 15, 17–18](https://github.com/tobiasbernting/varldstradet/blob/138ea92705da4b8ce4e0c36a6614f6f33edd72dd/illustrated/v2/playtest/5b9ff15/Varldstradet-World-Vision.pdf)
