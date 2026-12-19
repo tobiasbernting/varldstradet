@@ -7,8 +7,8 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 
 | Branch | SHA | When |
 | --- | --- | --- |
-| astra/ui-content | 44cc745 | 2026-12-19 (run 4) |
-| art/v2-world | e0e1f29 | 2026-12-19 (run 4) |
+| astra/ui-content | 8829843 | 2026-12-19 (run 4) |
+| art/v2-world | 5697cb9 | 2026-12-19 (run 4) |
 
 ## Run 4 · 2026-12-19 14:10 (playtests 52c8930, 79aa7f6, a709510)
 
@@ -17,8 +17,9 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | #154 | integration | ready-for-test | merged Astra Dev c727106 (staff turns outward as the fist extends) and the warrior hand socket 17ca07f/0ce5c98; weapons.spec 4/4 |
 | #164 | astra-dev | ready-for-test | merged a29dfc2 (Midgård objectives point to the west pass from Jotunheim) |
 | #170 | integration | ready-for-test | acceptance corrected per camp level; boundary tests 6 vs 2 (noticed at 2 tiles, 3 XP) and 7 vs 2 (grey) |
-| #171 | integration | ready-for-test | no tree on a camp or within the 2 x 5 tiles south of it (crowns reach up), both realms; test |
-| #158 | integration | ready-for-test | SagaQuest.gift: mg_natet gives amulet_ylva ("Ylvas halsband") once per hero into the bag, never equipped for them (SagaProgress.gifts); old saves get it on load; kryptrot stands at the crypt door's left jamb for heroes who handed in the rescue (y-sorted `stands`) |
+| #171 | integration | ready-for-test | no tree on a camp or within the 2 x 5 tiles south of it (crowns reach up), both realms; test. Astra Dev's 6b48a2b also fades crowns over the hero and beach crabs: both kept |
+| #158 | integration | ready-for-test | Astra Dev built it in parallel (d313d22): Ylva keeps the pendant until the hero picks Ta på / Lägg i packningen at her (`{t:'saga',a:'pendant',choice}` → claimPendant, once via found), the root is drawn on the crypt gate's left jamb. Kept hers; Opus's duplicate (quest gift into the bag, standing root) removed |
+| #172 | integration | ready-for-test | merged Astra Dev ce95fcc: earned cloaks and mail shown in Garderoben with a link from the reward |
 
 ## Run 2 · 2026-12-19 (playtest 4401a4b)
 
@@ -34,7 +35,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | #169 | integration | ready-for-test | Draugkryptan bedrock (d21e2dc): rock cells get ground:draug_rock, one variant per 4 x 4 block by the stop's seed, under the resolver's walls; collision untouched. After Astra's b259958 playtest: generated stops' water gets ground:water (still frame 0) and bridge cells show what they cross with the crossing deck laid over (shared with the kits) |
 | #158 | integration | blocked | design decision |
 
-Tests (run 4): shared 1137/1137, client 134, server 54, typecheck clean, tests/astra weapons.spec 4/4.
+Tests (run 4): shared 1141/1141, client 134, server 54, typecheck clean, tests/astra weapons.spec 4/4.
 
 Tests (run 2): client 133, server 54, zones 10 (new passive-crab test), typecheck clean, shared 1135/1135 (full). tests/astra (bbc09c1 suite on the combined code): all 4 projects pass (10.0 min). Cold entry here ~11–14 s to a complete village (software rendering, 18 of 27 sheets); return from the roster shows no gap frame.
 

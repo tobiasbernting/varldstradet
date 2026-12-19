@@ -37,7 +37,6 @@ import {
   mobXp,
   mobSight,
   zoneCamps,
-  ensureGear,
   XP_LEVELS,
   type SimCtx,
   type WorldState,
@@ -413,38 +412,5 @@ describe('camps in the open', () => {
         expect(hidden.map((o) => `${id} ${o.kind} ${o.x},${o.y}`)).toEqual([]);
       }
     }
-  });
-});
-
-describe("Ylva's pendant (#158)", () => {
-  it('comes once per hero with the rescue, into the bag and not put on; an old save that already helped her gets it on load', () => {
-    const farm = generateWorld();
-    const p = createPlayer(farm, 'Saga', look);
-    setOnline(farm, p.id, true);
-    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: { mg_natet: 1 }, done: [], found: [], cls: 'magiker', gear: { weapon: 'ekstav' } } as unknown as typeof p.saga;
-    devZone(farm, p.id, 'midgard');
-    const ylva = NPCS.ylva!;
-    p.x = ylva.x * TILE + TILE / 2;
-    p.y = (ylva.y + 1) * TILE + TILE / 2;
-    const count = () => p.inventory.reduce((n, s) => n + (s?.item === 'amulet_ylva' ? s.count : 0), 0);
-    sagaQuestAct(farm, p.id, 'mg_natet');
-    expect(p.saga!.done).toContain('mg_natet');
-    expect(count()).toBe(1);
-    expect(p.saga!.gear?.amulet).toBeUndefined();
-    expect(p.saga!.gear?.weapon).toBe('ekstav');
-    // never twice: not on load, not if the bag loses it
-    expect(ensureGear(p)).toBe(false);
-    expect(count()).toBe(1);
-    const slot = p.inventory.findIndex((s) => s?.item === 'amulet_ylva');
-    p.inventory[slot] = null;
-    ensureGear(p);
-    expect(count()).toBe(0);
-    // an old save (handed in before the pendant existed) gets it once, on load
-    const old = createPlayer(farm, 'Gammal', look);
-    old.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: ['mg_natet'], found: [], cls: 'krigare', gear: { weapon: 'jarnyxa' } } as unknown as typeof old.saga;
-    expect(ensureGear(old)).toBe(true);
-    expect(old.inventory.filter((s) => s?.item === 'amulet_ylva').length).toBe(1);
-    expect(ensureGear(old)).toBe(false);
-    expect(old.saga!.gear?.amulet).toBeUndefined();
   });
 });

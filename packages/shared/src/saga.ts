@@ -1457,7 +1457,6 @@ export const SAGA_ITEMS: SagaItemDef[] = [
   { id: 'ekstav', name: 'Ekstav', rarity: 'uncommon', kind: 'weapon', tool: 'hammer', glow: '#b9e08a', text: 'En stav av ek med guldbeslag. Den känns varm i handen.' },
   { id: 'jaktbage', name: 'Jaktbåge', rarity: 'uncommon', kind: 'weapon', tool: 'bow', glow: '#e8c890', text: 'En enkel båge av trä och snöre, men den skjuter rakt.' },
   { id: 'traskold', name: 'Träsköld', rarity: 'uncommon', kind: 'offhand', text: 'En rund sköld av trä med en kant av guld.' },
-  { id: 'amulet_ylva', name: 'Ylvas halsband', rarity: 'common', kind: 'amulet', text: 'Ett litet flöte av kork på ett band. Ylva gav dig det för att du räddade hennes nät.' },
   { id: 'stenamulett', name: 'Stenamulett', rarity: 'uncommon', kind: 'amulet', text: 'En slät sten med en kristall i, på ett läderband.' },
 ];
 /** Each class's starter weapon (from the starter set): every hero has one on from the start, so no one fights empty-handed. */
@@ -1799,11 +1798,6 @@ export interface SagaQuest {
   zone?: string;
   /** v2: offered only once this quest is handed in (a chain: the first rescue, then the hunt). */
   after?: string;
-  /**
-   * v2: a keepsake given once per hero when this quest is handed in (into the bag, never put on for them: the hero
-   * chooses to wear it), e.g. Ylva's pendant after her net. Old saves that handed it in before get it on their next load.
-   */
-  gift?: string;
   /** v2: a kill counts only inside this circle (tiles), e.g. the crab in Ylva's net; `away`: only outside it. */
   at?: { x: number; y: number; r: number };
   away?: { x: number; y: number; r: number };
@@ -2074,8 +2068,6 @@ export const sagaQuest = (id: string): SagaQuest | undefined => SAGA_QUESTS.find
 /** A player's saga: their class, where they are in Völvan's story, cleared dungeons, quests and titles. */
 export interface SagaProgress {
   cls?: ClassId;
-  /** v2: the quest keepsakes (SagaQuest.gift) this hero has been given, so each comes once. */
-  gifts?: string[];
   /** The chapter Völvan is on (index in SAGA_CHAPTERS), and whether she has told it yet. */
   chapter: number;
   heard: boolean;

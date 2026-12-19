@@ -21,8 +21,6 @@ import {
   type WorldObject,
   type PlayerState,
   zoneCamps,
-  zoneKey,
-  DRAUGKRYPTAN_DOOR,
   type BridgeTile,
 } from '@varldstradet/shared';
 import { atlas, type Sprite, type Picture } from '../atlas.ts';
@@ -137,8 +135,6 @@ export class IllustratedSkin {
   private sprites = new Map<string, Sprite>();
   private objects = new Map<number, Sprite>();
   private decorations: { s: Sprite; x: number; y: number; angle?: number }[] = [];
-  /** Paintings that stand among the actors (sorted with them by their foot, unlike the flat decorations). */
-  private stands: { s: Sprite; x: number; y: number }[] = [];
   readonly startingHero = document.createElement('canvas');
   readonly tiles = new Map<number, Sprite>();
   private pictures = new Map<string, Picture>();
@@ -484,7 +480,6 @@ export class IllustratedSkin {
     const want = new Set<string>();
     for (const a of Object.values(world.animals)) want.add(a.species);
     if (isZoneKey(area)) for (const c of zoneCamps(zoneOfKey(area))) for (const id of c.who) want.add(id);
-    if (area === zoneKey('midgard') && this.netMended?.()) want.add('kryptrot');
     const d = world.saga?.id;
     if (d === 'draug') {
       want.add('ground:draug_rock');
@@ -533,7 +528,6 @@ export class IllustratedSkin {
     this.tiles.clear();
     this.objects.clear();
     this.decorations = [];
-    this.stands = [];
     const width = mapW(world);
     if (isZoneKey(area)) this.loadZone(world, area);
     else if (world.saga?.id === 'draug') {
@@ -757,15 +751,6 @@ export class IllustratedSkin {
           run -= w;
         }
       }
-    // the black root by Draugkryptan's door, for a hero who has the splinter from Ylva's net (Astra's kryptrot, #158):
-    // against the entrance's left jamb, about two tiles high, drawn only (the entrance and its collision are unchanged)
-    if (area === zoneKey('midgard') && this.netMended?.()) {
-      const root = this.cast.still('kryptrot', 0);
-      if (root) {
-        const s = resized(root, TILE * 2.2);
-        this.stands.push({ s, x: (DRAUGKRYPTAN_DOOR.x - 0.6) * TILE, y: (DRAUGKRYPTAN_DOOR.y + 1) * TILE });
-      }
-    }
     // the painted passes, standing on their objects
     for (const o of Object.values(world.objects)) {
       const art = PASS_ART[o.kind];
@@ -880,10 +865,6 @@ export class IllustratedSkin {
         q.push(depth + 0.1, s, x, y, s.w, s.h, calm ? 0 : Math.sin(t * 0.5 + i) * 0.15);
       }
     }
-  }
-  /** The standing paintings (see `stands`), y-sorted with the actors and objects by their foot. */
-  queueStands(q: DrawQueue) {
-    for (const { s, x, y } of this.stands) q.push(y + 0.5, s, x, y - s.h / 2, s.w, s.h);
   }
   decorate(visible: (x: number, y: number, w: number, h: number) => boolean) {
     for (const { s, x, y, angle } of this.decorations) {
