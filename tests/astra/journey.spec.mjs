@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import { test } from './server.mjs';
 const heroes = ['Vidar', 'Liv', 'Krigo', 'Signe'];
 const weapons = ['Järnsvärd', 'Ekstav', 'Järnyxa', 'Ekstav'];
+const starters = ['jarnsvard', 'ekstav', 'jarnyxa', 'ekstav'];
 const classes = ['Väktare', 'Helare', 'Krigare', 'Magiker'];
 const action = (p, a) => p.locator('[data-a="' + a + '"]:visible').first();
 async function start(p, press, c, name) {
@@ -15,6 +16,7 @@ async function start(p, press, c, name) {
   await expect(p.getByRole('dialog').filter({ hasText: 'Klassen är permanent' })).toBeVisible();
   await press(action(p, 'create'));
   await expect(p.locator('.vhh .player')).toContainText(classes[c] + ' · Nivå 1');
+  await expect(p.locator('.paint-veil')).toBeHidden({ timeout: 35000 });
   await expect(p.locator('.vhh .tracker:visible').first()).toContainText('Prata med Ylva');
 }
 async function hitAreas(p) {
@@ -65,13 +67,19 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
   await act('bag');
   await expect(p.locator('.modal')).toContainText(weapons[c]);
   await press(p.getByText('Byt utrustning', { exact: true }));
-  await expect(p.locator('.kit [data-slot=weapon]')).toContainText(weapons[c]);
-  if (!touch) {
-    const weapon = p.locator('.kit [data-slot=weapon]');
-    await press(weapon.getByRole('button', { name: 'Ta av' }));
-    await press(weapon.getByRole('button', { name: 'Ta på Järnyxa' }));
-    await expect(weapon.getByRole('button', { name: 'Ta av' })).toBeVisible();
+  const weapon = p.locator('.kit [data-slot=weapon]');
+  await expect(weapon.locator('.trail-piece').first()).toHaveText(weapons[c]);
+  await expect(weapon.getByRole('button', { name: 'Ta av' })).toHaveCount(0);
+  await expect(weapon).toContainText('Du kan byta vapen');
+  const replacement = weapon.getByRole('button', { name: /^Ta på / }).first();
+  if (await replacement.count()) {
+    const alternative = (await replacement.innerText()).slice('Ta på '.length);
+    await press(replacement);
+    await expect(weapon.locator('.trail-piece').first()).toHaveText(alternative);
+    await expect.poll(async () => (await status(p)).weapon).not.toBe(starters[c]);
+    await press(weapon.getByRole('button', { name: 'Ta på ' + weapons[c], exact: true }));
   }
+  await expect.poll(() => status(p)).toMatchObject({ weapon: starters[c] });
   await press(p.locator('.kit .close'));
   await expect(p.locator('.saga-modal')).toHaveCount(0);
   await p.keyboard.down('w');
@@ -133,7 +141,7 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
       await p.waitForTimeout(1200);
     }
     await expect(p.locator('.vhh .tracker')).toContainText('Prata med Ylva', { timeout: 20000 });
-    await expect.poll(() => status(p)).toMatchObject({ xp: 5 });
+    await expect.poll(() => status(p)).toMatchObject({ xp: 5, weapon: starters[c] });
     await p.screenshot({ path: info.outputPath('victory.png') });
     await p.keyboard.down('d');
     try {
@@ -144,7 +152,7 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
     await act('talk:ylva');
     await act('hand:mg_natet');
     await expect(p.locator('.vh-float')).toContainText('Svart rotflisa');
-    await expect.poll(() => status(p)).toMatchObject({ xp: 45, splinters: 1, mended: true });
+    await expect.poll(() => status(p)).toMatchObject({ xp: 45, splinters: 1, mended: true, weapon: starters[c] });
     await press(p.locator('.vh-float .gold'));
     await p.screenshot({ path: info.outputPath('mended.png') });
     await act('talk:ylva');
@@ -163,6 +171,7 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
     await expect(p.locator('.vhh .tracker')).toContainText('krabbklor');
   }
   const saved = await status(p);
+  expect(saved.weapon).toBe(starters[c]);
   await act('menu');
   await act('rest');
   await expect(p.locator('.vh-float')).toContainText('Sparat.');
@@ -172,6 +181,7 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
   if (saved.mended) await expect(p.locator('.resume')).toContainText('Ylvas flöte');
   await act('play');
   await expect(p.locator('.vhh .player')).toContainText(name);
+  await expect(p.locator('.paint-veil')).toBeHidden({ timeout: 35000 });
   await expect.poll(() => status(p)).toEqual(saved);
   await expect(p.locator('.north-map')).toBeHidden();
   await p.screenshot({ path: info.outputPath('resume.png') });
@@ -201,6 +211,7 @@ test('from the hearth to Midgård and back', async ({ page: p }, info) => {
     await press(p.locator('.listing .choice').filter({ hasText: name }));
     await act('play');
     await expect(p.locator('.vhh .player')).toContainText(name);
+    await expect(p.locator('.paint-veil')).toBeHidden({ timeout: 35000 });
     await expect.poll(() => status(p)).toEqual(saved);
   }
   expect(errors).toEqual([]);

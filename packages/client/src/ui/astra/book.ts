@@ -159,11 +159,11 @@ export function equipment(me: PlayerState, compact = false) {
     };
     card.append(current ? piece(current) : h('p', null, 'Ledig plats'));
     if (!compact) {
-      if (current)
-        card.append(
-          h('p', null, sagaItem(current)?.text),
-          button('Ta av', () => change(null)),
-        );
+      if (current) {
+        card.append(h('p', null, sagaItem(current)?.text));
+        if (slot === 'weapon' && me.saga?.cls) card.append(h('p', null, 'Du kan byta vapen när du har ett annat i packningen.'));
+        else card.append(button('Ta av', () => change(null)));
+      }
       for (const id of new Set(me.inventory.flatMap((s) => (s && gearSlotOf(s.item) === slot && s.item !== current ? [s.item] : [])))) {
         card.append(
           piece(id),

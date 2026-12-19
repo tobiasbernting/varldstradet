@@ -16,3 +16,9 @@ Each project creates its own hero, tries a class, checks the dock and all six sp
 The book screenshot is clipped to the opaque panel to exclude changing world lighting, combat animations and notifications. Review any failure against the Swedish text and hit targets before regenerating. Run `npm test -- --project desktop --update-snapshots` only for intentional changes and inspect the resulting PNG diff. Keep the same Chromium build and Linux fonts when comparing. The other captures document live play for manual review. Check the first and returning terrain, visible weapon and repaired net in those captures.
 
 Generated captures and failure traces are local under `test-results/`. Use `npx playwright show-trace path/to/trace.zip` to see the sequence of inputs and network events. The suite does not publish to the art team's playtest directory.
+
+### Required weapon (#160)
+
+The equipment card for a classed hero offers swaps and has no **Ta av** action for the weapon. All four projects check the equipped starter in Utrustning, after the kill, at hand-in and after reconnect. When another weapon is available, the journey equips it and switches back before combat. A fresh village normally gives the hero only the starter.
+
+For a separate swap check, use a disposable Krigare with a Runsvärd, Dvärgsköld and Hels ring in the bag. Open Packning → Byt utrustning, equip Runsvärd and switch back to Järnyxa. Equip and remove the shield and ring. Confirm each returned item appears once in the bag and the equipped axe stays out of it. Never seed a family save.

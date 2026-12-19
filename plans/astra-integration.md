@@ -26,6 +26,12 @@ The final trail starts with the rescue, then Övning vid tornet, Rygg mot rygg, 
 - On 954ec30 the world can show question-mark tiles during entry. Verify visible-sheet readiness and recovery on spawn and resume. The inventory and gear UI use real equipped weapons. The world skin still suppresses starter layers. Verify the hand anchors before enabling these in clientljs. Do not grant a second weapon.
 - UI files use existing events and actions. The quest map preview is an internal DOM event named vt:questmap whose detail is a SagaQuest. Equipping sends the existing saga equip action with slot and item. Only an authoritative update changes the displayed gear. Acceptance and turn-in send the existing saga quest action with the quest id.
 
+## Required weapon and integrated journeys (#160)
+
+The [integration log at 4401a4b](https://github.com/tobiasbernting/varldstradet/blob/4401a4b/plans/opus-integration.md) records Astra through 284c4bd. Keep the 3a74052 weapon rule, starter rendering and party filtering, plus the 40b000b location checks. These supersede the corresponding 954ec30 observations above. Merge the remaining Astra commits including 2a1d350, 83971e2, e613c05 and the #160 follow-up together. No extra weapon grant or save migration is needed.
+
+Run all four projects on the merged tree. The browser checks wait for the loading cover to clear before sampling hit targets. This does not verify sprite readiness, which remains tracked separately in #153. Check legal swaps and removable accessories using the [equipment steps](../tests/astra/README.md#required-weapon-160).
+
 ## Verification
 
 Run the following after installing the workspace dependencies. Keep port 5180 free and run only one copy of the browser suite per machine.
