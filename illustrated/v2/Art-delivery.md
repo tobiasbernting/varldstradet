@@ -21,3 +21,7 @@ The unconditional p.riding gap in illustrated/skin.ts bypasses the five painted 
 Use cast.sparrow and cast.butterfly, views.right.frames. The first four sparrow frames match ex.bird in critters.ts. For richer motion use 0 idle, 5 crouch, 6 hop, 1 peck and 2,7,3,4 in flight. Mirror for left. Butterfly 0 open and 1 folded work with the existing flap selector. Use 2,3,4,5 for a smoother loop. Draw around 10 and 6 world units wide respectively. Use the existing shadow and proximity behaviour. Preload before enabling the painted wildlife queue.
 
 ![Ground and flying sparrows, tortoiseshell](../cast/sheets/angsliv.webp)
+
+## Bifröst · Tinget and the home island
+
+Use grounds.bifrost, four opaque 384 × 384 variants with matching edges. Include ground:bifrost in the town and home preloads. Preserve the longitudinal gold braids by sampling the centre 288 pixels of each variant. For bridge lanes 0,1,2 read 96-pixel windows at 48,144,240 relative to the crop. Row is y modulo 4. For a renderer limited to whole cells, use columns 0–3 scaled across the three lanes. Keep the variant constant across a row. In town the left lane starts at x=31. Draw the rune strip continuously through the portal approach.

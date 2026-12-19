@@ -7387,7 +7387,7 @@
      }
    },
    "equipment": {
-@@ -40351,5 +41435,930 @@
+@@ -40351,5 +41435,963 @@
        "sheet": "petgear.webp",
        "socket": "head"
      }
@@ -7776,6 +7776,39 @@
 +          "sheet": "jotunheim_ground.webp",
 +          "x": 1180,
 +          "y": 1572,
++          "w": 384,
++          "h": 384
++        }
++      ]
++    },
++    "bifrost": {
++      "biome": "tinget",
++      "base": [
++        {
++          "sheet": "bifrost.webp",
++          "x": 8,
++          "y": 8,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "bifrost.webp",
++          "x": 408,
++          "y": 8,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "bifrost.webp",
++          "x": 8,
++          "y": 408,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "bifrost.webp",
++          "x": 408,
++          "y": 408,
 +          "w": 384,
 +          "h": 384
 +        }

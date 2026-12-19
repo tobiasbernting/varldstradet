@@ -41824,6 +41824,39 @@
           "h": 384
         }
       ]
+    },
+    "bifrost": {
+      "biome": "tinget",
+      "base": [
+        {
+          "sheet": "bifrost.webp",
+          "x": 8,
+          "y": 8,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 408,
+          "y": 8,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 8,
+          "y": 408,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "bifrost.webp",
+          "x": 408,
+          "y": 408,
+          "w": 384,
+          "h": 384
+        }
+      ]
     }
   },
   "cliffs": {
