@@ -114,6 +114,8 @@ Object.assign(SPECIES_NAMES, {
 });
 
 export const T = {
+  // v2: a zone's gate stops heroes below the zone's first level (zones.ts)
+  zoneGate: 'Passvakten: {zone} är för farligt än. Kom tillbaka när du är nivå {n}.',
   title: 'Sagan om Världsträdet',
   whoAreYou: 'Vem är du?',
   newCharacter: 'Ny spelare',

@@ -121,6 +121,12 @@ describe('the zones', () => {
     p.x = (gate.x - 1) * TILE + TILE / 2;
     p.y = gate.y * TILE + TILE / 2;
     delete p.moveLock;
+    // a level 1 hero is stopped at the pass: Jotunheim is for level 5 and up
+    out = performAction(mid, p.id, gate.x, gate.y, ctx());
+    expect(p.area).toBe(zoneKey('midgard'));
+    expect(out.some((c) => c.t === 'toast')).toBe(true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], xp: 1000 } as unknown as typeof p.saga;
+    delete p.moveLock;
     out = performAction(mid, p.id, gate.x, gate.y, ctx());
     expect(p.area).toBe(zoneKey('jotunheim'));
     expect(mid.players[p.id]).toBeUndefined();

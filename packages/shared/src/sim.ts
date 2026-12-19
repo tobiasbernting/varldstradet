@@ -3,12 +3,12 @@
 
 import { ACHIEVEMENTS, ANIMALS, HEIMDALL_ID, ITEMS, NPCS, item, objectDef } from './data.ts';
 
-import { DUNGEONS, VOLVA_ID, dungeonOfKey, isFightKey, isSagaKey, sagaItem } from './saga.ts';
+import { DUNGEONS, VOLVA_ID, dungeonOfKey, heroLevel, isFightKey, isSagaKey, sagaItem } from './saga.ts';
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, isZoneKey, ownerOfHolme, ownerOfHome, zoneKey, zoneOfKey } from './homekeys.ts';
-import { MIDGARD_ARRIVAL, dungeonDoorAt, generateZone, isZoneId, passTarget, tickCamps, zoneName } from './zones.ts';
+import { MIDGARD_ARRIVAL, ZONES, dungeonDoorAt, generateZone, isZoneId, type ZoneId, passTarget, tickCamps, zoneName } from './zones.ts';
 import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
 import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
@@ -466,6 +466,13 @@ function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx:
 function usePass(world: WorldState, p: PlayerState, obj: WorldObject, out: Change[]): void {
   const to = passTarget(world.area ?? 'farm', obj.kind);
   if (!to) return;
+  // a zone's gate lets you through at the zone's first level (the WoW way: help can come down, never go up early)
+  const zone = isZoneKey(to.key) ? zoneOfKey(to.key) : '';
+  const need = isZoneId(zone) ? ZONES[zone].levels[0] : 1;
+  if (heroLevel(p.saga) < need) {
+    out.push(toast(p.id, fmt(T.zoneGate, { zone: ZONES[zone as ZoneId].name, n: need })));
+    return;
+  }
   if (placeIn(world, p, to.key, to.spot.x, to.spot.y, to.spot.facing, out)) out.push(toast(p.id, areaName(to.key, world)));
 }
 
