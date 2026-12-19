@@ -3623,285 +3623,16 @@
      },
      "flower": {
        "kind": "prop",
-@@ -25794,1070 +22695,4469 @@
-           "height": 297,
+@@ -26047,817 +22948,4216 @@
+           "height": 281,
            "frames": [
              {
--              "x": 338,
--              "y": 383,
--              "w": 301,
--              "h": 297,
--              "px": 151,
--              "py": 296
--            }
--          ]
--        }
--      },
--      "footprint": [
--        2,
--        2
--      ]
--    },
--    "blocker_rockfall": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 263,
--          "frames": [
-+              "x": 338,
-+              "y": 383,
-+              "w": 301,
-+              "h": 297,
-+              "px": 151,
-+              "py": 296
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        2,
-+        2
-+      ]
-+    },
-+    "blocker_rockfall": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 263,
-+          "frames": [
-+            {
-+              "x": 663,
-+              "y": 400,
-+              "w": 301,
-+              "h": 263,
-+              "px": 151,
-+              "py": 262
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        2,
-+        2
-+      ]
-+    },
-+    "prop_fire": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 276,
-+          "frames": [
-+            {
-+              "x": 1008,
-+              "y": 383,
-+              "w": 267,
-+              "h": 276,
-+              "px": 134,
-+              "py": 275
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_barricade": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 280,
-+          "frames": [
-+            {
-+              "x": 14,
-+              "y": 748,
-+              "w": 297,
-+              "h": 280,
-+              "px": 149,
-+              "py": 279
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        2,
-+        1
-+      ]
-+    },
-+    "prop_wreck": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 282,
-+          "frames": [
-+            {
-+              "x": 338,
-+              "y": 747,
-+              "w": 298,
-+              "h": 282,
-+              "px": 149,
-+              "py": 281
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_fire_draug": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 291,
-+          "frames": [
-+            {
-+              "x": 681,
-+              "y": 745,
-+              "w": 263,
-+              "h": 291,
-+              "px": 132,
-+              "py": 290
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_barricade_draug": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 273,
-+          "frames": [
-+            {
-+              "x": 986,
-+              "y": 751,
-+              "w": 303,
-+              "h": 273,
-+              "px": 152,
-+              "py": 272
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        2,
-+        1
-+      ]
-+    },
-+    "prop_wreck_draug": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 304,
-+          "frames": [
-+            {
-+              "x": 16,
-+              "y": 1106,
-+              "w": 295,
-+              "h": 304,
-+              "px": 148,
-+              "py": 303
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_fire_frost": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 296,
-+          "frames": [
-+            {
-+              "x": 344,
-+              "y": 1114,
-+              "w": 271,
-+              "h": 296,
-+              "px": 136,
-+              "py": 295
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_barricade_frost": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 294,
-+          "frames": [
-+            {
-+              "x": 658,
-+              "y": 1111,
-+              "w": 298,
-+              "h": 294,
-+              "px": 149,
-+              "py": 293
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        2,
-+        1
-+      ]
-+    },
-+    "prop_wreck_frost": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world5.webp",
-+          "height": 278,
-+          "frames": [
-+            {
-+              "x": 986,
-+              "y": 1126,
-+              "w": 301,
-+              "h": 278,
-+              "px": 151,
-+              "py": 277
-+            }
-+          ]
-+        }
-+      },
-+      "footprint": [
-+        1,
-+        1
-+      ]
-+    },
-+    "prop_fire_surt": {
-+      "kind": "prop",
-+      "views": {
-+        "down": {
-+          "sheet": "world6.webp",
-+          "height": 281,
-+          "frames": [
-+            {
+-              "x": 22,
+-              "y": 17,
+-              "w": 277,
+-              "h": 281,
+-              "px": 139,
+-              "py": 280
 +              "x": 22,
 +              "y": 17,
 +              "w": 277,
@@ -6580,13 +6311,7 @@
 +              "px": 110,
 +              "py": 249
 +            },
-             {
--              "x": 663,
--              "y": 400,
--              "w": 301,
--              "h": 263,
--              "px": 151,
--              "py": 262
++            {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 483,
 +              "y": 299,
@@ -6599,45 +6324,23 @@
          }
 -      },
 -      "footprint": [
--        2,
--        2
+-        1,
+-        1
 -      ]
 +      }
      },
--    "prop_fire": {
+-    "prop_barricade_surt": {
 -      "kind": "prop",
 +    "vedhuggare": {
 +      "kind": "villager",
        "views": {
          "down": {
--          "sheet": "world5.webp",
--          "height": 276,
+-          "sheet": "world6.webp",
+-          "height": 253,
 +          "sheet": "midgard_bybor.webp",
 +          "height": 268,
            "frames": [
              {
--              "x": 1008,
--              "y": 383,
--              "w": 267,
--              "h": 276,
--              "px": 134,
--              "py": 275
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_barricade": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 280,
--          "frames": [
 +              "sheet": "midgard_bybor.webp",
 +              "x": 719,
 +              "y": 299,
@@ -6646,29 +6349,7 @@
 +              "px": 61,
 +              "py": 267
 +            },
-             {
--              "x": 14,
--              "y": 748,
--              "w": 297,
--              "h": 280,
--              "px": 149,
--              "py": 279
--            }
--          ]
--        }
--      },
--      "footprint": [
--        2,
--        1
--      ]
--    },
--    "prop_wreck": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 282,
--          "frames": [
++            {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 861,
 +              "y": 299,
@@ -6677,29 +6358,7 @@
 +              "px": 94,
 +              "py": 266
 +            },
-             {
--              "x": 338,
--              "y": 747,
--              "w": 298,
--              "h": 282,
--              "px": 149,
--              "py": 281
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_fire_draug": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 291,
--          "frames": [
++            {
 +              "sheet": "walk_village.webp",
 +              "x": 608,
 +              "y": 10,
@@ -6708,29 +6367,7 @@
 +              "px": 70,
 +              "py": 267
 +            },
-             {
--              "x": 681,
--              "y": 745,
--              "w": 263,
--              "h": 291,
--              "px": 132,
--              "py": 290
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_barricade_draug": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 273,
--          "frames": [
++            {
 +              "sheet": "walk_village.webp",
 +              "x": 767,
 +              "y": 10,
@@ -6739,229 +6376,6 @@
 +              "px": 67,
 +              "py": 267
 +            },
-             {
--              "x": 986,
--              "y": 751,
--              "w": 303,
-+              "sheet": "midgard_bybor.webp",
-+              "x": 10,
-+              "y": 587,
-+              "w": 120,
-+              "h": 266,
-+              "px": 60,
-+              "py": 265
-+            },
-+            {
-+              "sheet": "midgard_bybor.webp",
-+              "x": 150,
-+              "y": 587,
-+              "w": 172,
-+              "h": 267,
-+              "px": 86,
-+              "py": 266
-+            },
-+            {
-+              "sheet": "midgard_bybor.webp",
-+              "x": 342,
-+              "y": 587,
-+              "w": 183,
-+              "h": 264,
-+              "px": 92,
-+              "py": 263
-+            },
-+            {
-+              "sheet": "midgard_bybor.webp",
-+              "x": 545,
-+              "y": 587,
-+              "w": 191,
-               "h": 273,
--              "px": 152,
-+              "px": 96,
-               "py": 272
--            }
--          ]
--        }
--      },
--      "footprint": [
--        2,
--        1
--      ]
--    },
--    "prop_wreck_draug": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 304,
--          "frames": [
-+            },
-             {
--              "x": 16,
--              "y": 1106,
--              "w": 295,
--              "h": 304,
--              "px": 148,
--              "py": 303
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_fire_frost": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 296,
--          "frames": [
-+              "sheet": "midgard_bybor.webp",
-+              "x": 756,
-+              "y": 587,
-+              "w": 201,
-+              "h": 242,
-+              "px": 101,
-+              "py": 241
-+            },
-             {
--              "x": 344,
--              "y": 1114,
--              "w": 271,
--              "h": 296,
--              "px": 136,
--              "py": 295
-+              "sheet": "midgard_bybor.webp",
-+              "x": 977,
-+              "y": 587,
-+              "w": 189,
-+              "h": 254,
-+              "px": 95,
-+              "py": 253
-             }
-           ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_barricade_frost": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 294,
-+        },
-+        "right": {
-+          "sheet": "midgard_bybor.webp",
-+          "height": 268,
-           "frames": [
-             {
--              "x": 658,
--              "y": 1111,
--              "w": 298,
--              "h": 294,
--              "px": 149,
--              "py": 293
--            }
--          ]
--        }
--      },
--      "footprint": [
--        2,
--        1
--      ]
--    },
--    "prop_wreck_frost": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world5.webp",
--          "height": 278,
--          "frames": [
-+              "sheet": "midgard_bybor.webp",
-+              "x": 1068,
-+              "y": 299,
-+              "w": 173,
-+              "h": 264,
-+              "px": 87,
-+              "py": 263
-+            },
-             {
--              "x": 986,
--              "y": 1126,
--              "w": 301,
--              "h": 278,
--              "px": 151,
--              "py": 277
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_fire_surt": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world6.webp",
--          "height": 281,
--          "frames": [
-+              "sheet": "midgard_bybor.webp",
-+              "x": 861,
-+              "y": 299,
-+              "w": 187,
-+              "h": 267,
-+              "px": 94,
-+              "py": 266
-+            },
-             {
--              "x": 22,
--              "y": 17,
--              "w": 277,
--              "h": 281,
--              "px": 139,
--              "py": 280
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "prop_barricade_surt": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world6.webp",
--          "height": 253,
--          "frames": [
-+              "sheet": "midgard_bybor.webp",
-+              "x": 1068,
-+              "y": 299,
-+              "w": 173,
-+              "h": 264,
-+              "px": 87,
-+              "py": 263
-+            },
-+            {
-+              "sheet": "midgard_bybor.webp",
-+              "x": 1261,
-+              "y": 299,
-+              "w": 177,
-+              "h": 264,
-+              "px": 89,
-+              "py": 263
-+            },
 +            {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 10,
@@ -6980,7 +6394,7 @@
 +              "px": 86,
 +              "py": 266
 +            },
-             {
++            {
 +              "sheet": "midgard_bybor.webp",
                "x": 342,
 -              "y": 39,
@@ -7102,7 +6516,7 @@
 -          "sheet": "world6.webp",
 -          "height": 222,
 +        },
-+        "up": {
++        "right": {
 +          "sheet": "midgard_bybor.webp",
 +          "height": 268,
            "frames": [
@@ -7130,12 +6544,12 @@
 -          "height": 308,
 -          "frames": [
 +              "sheet": "midgard_bybor.webp",
-+              "x": 10,
-+              "y": 587,
-+              "w": 120,
-+              "h": 266,
-+              "px": 60,
-+              "py": 265
++              "x": 1068,
++              "y": 299,
++              "w": 173,
++              "h": 264,
++              "px": 87,
++              "py": 263
 +            },
              {
 -              "x": 701,
@@ -7144,8 +6558,87 @@
 -              "h": 308,
 -              "px": 113,
 -              "py": 307
--            }
--          ]
++              "sheet": "midgard_bybor.webp",
++              "x": 861,
++              "y": 299,
++              "w": 187,
++              "h": 267,
++              "px": 94,
++              "py": 266
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 1068,
++              "y": 299,
++              "w": 173,
++              "h": 264,
++              "px": 87,
++              "py": 263
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 1261,
++              "y": 299,
++              "w": 177,
++              "h": 264,
++              "px": 89,
++              "py": 263
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 10,
++              "y": 587,
++              "w": 120,
++              "h": 266,
++              "px": 60,
++              "py": 265
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 150,
++              "y": 587,
++              "w": 172,
++              "h": 267,
++              "px": 86,
++              "py": 266
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 342,
++              "y": 587,
++              "w": 183,
++              "h": 264,
++              "px": 92,
++              "py": 263
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 545,
++              "y": 587,
++              "w": 191,
++              "h": 273,
++              "px": 96,
++              "py": 272
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 756,
++              "y": 587,
++              "w": 201,
++              "h": 242,
++              "px": 101,
++              "py": 241
++            },
++            {
++              "sheet": "midgard_bybor.webp",
++              "x": 977,
++              "y": 587,
++              "w": 189,
++              "h": 254,
++              "px": 95,
++              "py": 253
+             }
+           ]
 -        }
 -      },
 -      "footprint": [
@@ -7159,7 +6652,27 @@
 -        "down": {
 -          "sheet": "world6.webp",
 -          "height": 240,
--          "frames": [
++        },
++        "up": {
++          "sheet": "midgard_bybor.webp",
++          "height": 268,
+           "frames": [
+             {
+-              "x": 989,
+-              "y": 398,
+-              "w": 300,
+-              "h": 240,
+-              "px": 150,
+-              "py": 239
++              "sheet": "midgard_bybor.webp",
++              "x": 10,
++              "y": 587,
++              "w": 120,
++              "h": 266,
++              "px": 60,
++              "py": 265
++            },
++            {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 861,
 +              "y": 299,
@@ -7168,13 +6681,7 @@
 +              "px": 94,
 +              "py": 266
 +            },
-             {
--              "x": 989,
--              "y": 398,
--              "w": 300,
--              "h": 240,
--              "px": 150,
--              "py": 239
++            {
 +              "sheet": "walk_village.webp",
 +              "x": 10,
 +              "y": 299,
@@ -9773,7 +9280,444 @@
      }
    },
    "equipment": {
-@@ -40571,5 +41567,3814 @@
+@@ -40448,6 +41444,436 @@
+           }
+         }
+       }
++    },
++    "shirt_vandrarmantel@vaktare": {
++      "sheet": "torun_rewards.webp",
++      "x": 8,
++      "y": 8,
++      "w": 147,
++      "h": 156,
++      "px": 74,
++      "py": 28,
++      "scale": 1.5244,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 8,
++          "y": 8,
++          "w": 147,
++          "h": 156,
++          "px": 74,
++          "py": 28,
++          "scale": 1.5244
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 184,
++          "y": 8,
++          "w": 104,
++          "h": 156,
++          "px": 76,
++          "py": 19,
++          "scale": 1.305
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 360,
++          "y": 8,
++          "w": 147,
++          "h": 156,
++          "px": 74,
++          "py": 19,
++          "scale": 1.1946
++        }
++      },
++      "socket": "back"
++    },
++    "shirt_vandrarmantel": {
++      "sheet": "torun_rewards.webp",
++      "x": 8,
++      "y": 8,
++      "w": 147,
++      "h": 156,
++      "px": 74,
++      "py": 28,
++      "scale": 1.5244,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 8,
++          "y": 8,
++          "w": 147,
++          "h": 156,
++          "px": 74,
++          "py": 28,
++          "scale": 1.5244
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 184,
++          "y": 8,
++          "w": 104,
++          "h": 156,
++          "px": 76,
++          "py": 19,
++          "scale": 1.305
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 360,
++          "y": 8,
++          "w": 147,
++          "h": 156,
++          "px": 74,
++          "py": 19,
++          "scale": 1.1946
++        }
++      },
++      "socket": "back"
++    },
++    "shirt_ringbrynja@vaktare": {
++      "sheet": "torun_rewards.webp",
++      "x": 536,
++      "y": 8,
++      "w": 151,
++      "h": 156,
++      "px": 76,
++      "py": 36,
++      "scale": 0.569,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 536,
++          "y": 8,
++          "w": 151,
++          "h": 156,
++          "px": 76,
++          "py": 36,
++          "scale": 0.569
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 712,
++          "y": 8,
++          "w": 108,
++          "h": 156,
++          "px": 54,
++          "py": 36,
++          "scale": 0.5554
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 888,
++          "y": 8,
++          "w": 151,
++          "h": 156,
++          "px": 76,
++          "py": 36,
++          "scale": 0.5574
++        }
++      },
++      "socket": "chest"
++    },
++    "shirt_ringbrynja": {
++      "sheet": "torun_rewards.webp",
++      "x": 536,
++      "y": 8,
++      "w": 151,
++      "h": 156,
++      "px": 76,
++      "py": 36,
++      "scale": 0.569,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 536,
++          "y": 8,
++          "w": 151,
++          "h": 156,
++          "px": 76,
++          "py": 36,
++          "scale": 0.569
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 712,
++          "y": 8,
++          "w": 108,
++          "h": 156,
++          "px": 54,
++          "py": 36,
++          "scale": 0.5554
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 888,
++          "y": 8,
++          "w": 151,
++          "h": 156,
++          "px": 76,
++          "py": 36,
++          "scale": 0.5574
++        }
++      },
++      "socket": "chest"
++    },
++    "shirt_vandrarmantel@helare": {
++      "sheet": "torun_rewards.webp",
++      "x": 8,
++      "y": 184,
++      "w": 108,
++      "h": 156,
++      "px": 54,
++      "py": 28,
++      "scale": 1.7137,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 8,
++          "y": 184,
++          "w": 108,
++          "h": 156,
++          "px": 54,
++          "py": 28,
++          "scale": 1.7137
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 184,
++          "y": 184,
++          "w": 76,
++          "h": 156,
++          "px": 55,
++          "py": 19,
++          "scale": 1.4728
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 360,
++          "y": 184,
++          "w": 108,
++          "h": 156,
++          "px": 54,
++          "py": 19,
++          "scale": 1.3391
++        }
++      },
++      "socket": "back"
++    },
++    "shirt_ringbrynja@helare": {
++      "sheet": "torun_rewards.webp",
++      "x": 536,
++      "y": 184,
++      "w": 111,
++      "h": 156,
++      "px": 56,
++      "py": 36,
++      "scale": 0.6397,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 536,
++          "y": 184,
++          "w": 111,
++          "h": 156,
++          "px": 56,
++          "py": 36,
++          "scale": 0.6397
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 712,
++          "y": 184,
++          "w": 79,
++          "h": 156,
++          "px": 40,
++          "py": 36,
++          "scale": 0.6269
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 888,
++          "y": 184,
++          "w": 111,
++          "h": 156,
++          "px": 56,
++          "py": 36,
++          "scale": 0.6248
++        }
++      },
++      "socket": "chest"
++    },
++    "shirt_vandrarmantel@krigare": {
++      "sheet": "torun_rewards.webp",
++      "x": 8,
++      "y": 360,
++      "w": 156,
++      "h": 149,
++      "px": 78,
++      "py": 27,
++      "scale": 1.5387,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 8,
++          "y": 360,
++          "w": 156,
++          "h": 149,
++          "px": 78,
++          "py": 27,
++          "scale": 1.5387
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 184,
++          "y": 360,
++          "w": 116,
++          "h": 156,
++          "px": 85,
++          "py": 19,
++          "scale": 1.2931
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 360,
++          "y": 360,
++          "w": 156,
++          "h": 149,
++          "px": 78,
++          "py": 18,
++          "scale": 1.2268
++        }
++      },
++      "socket": "back"
++    },
++    "shirt_ringbrynja@krigare": {
++      "sheet": "torun_rewards.webp",
++      "x": 536,
++      "y": 360,
++      "w": 156,
++      "h": 144,
++      "px": 78,
++      "py": 33,
++      "scale": 0.5942,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 536,
++          "y": 360,
++          "w": 156,
++          "h": 144,
++          "px": 78,
++          "py": 33,
++          "scale": 0.5942
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 712,
++          "y": 360,
++          "w": 120,
++          "h": 156,
++          "px": 60,
++          "py": 36,
++          "scale": 0.5504
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 888,
++          "y": 360,
++          "w": 156,
++          "h": 144,
++          "px": 78,
++          "py": 33,
++          "scale": 0.5922
++        }
++      },
++      "socket": "chest"
++    },
++    "shirt_vandrarmantel@magiker": {
++      "sheet": "torun_rewards.webp",
++      "x": 8,
++      "y": 536,
++      "w": 119,
++      "h": 156,
++      "px": 60,
++      "py": 28,
++      "scale": 1.6086,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 8,
++          "y": 536,
++          "w": 119,
++          "h": 156,
++          "px": 60,
++          "py": 28,
++          "scale": 1.6086
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 184,
++          "y": 536,
++          "w": 85,
++          "h": 156,
++          "px": 62,
++          "py": 19,
++          "scale": 1.3962
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 360,
++          "y": 536,
++          "w": 119,
++          "h": 156,
++          "px": 60,
++          "py": 19,
++          "scale": 1.2913
++        }
++      },
++      "socket": "back"
++    },
++    "shirt_ringbrynja@magiker": {
++      "sheet": "torun_rewards.webp",
++      "x": 536,
++      "y": 536,
++      "w": 123,
++      "h": 156,
++      "px": 62,
++      "py": 36,
++      "scale": 0.6004,
++      "views": {
++        "down": {
++          "sheet": "torun_rewards.webp",
++          "x": 536,
++          "y": 536,
++          "w": 123,
++          "h": 156,
++          "px": 62,
++          "py": 36,
++          "scale": 0.6004
++        },
++        "right": {
++          "sheet": "torun_rewards.webp",
++          "x": 712,
++          "y": 536,
++          "w": 87,
++          "h": 156,
++          "px": 44,
++          "py": 36,
++          "scale": 0.5942
++        },
++        "up": {
++          "sheet": "torun_rewards.webp",
++          "x": 888,
++          "y": 536,
++          "w": 123,
++          "h": 156,
++          "px": 62,
++          "py": 36,
++          "scale": 0.6025
++        }
++      },
++      "socket": "chest"
+     }
+   },
+   "petLooks": {
+@@ -40571,5 +41997,3814 @@
        "sheet": "petgear.webp",
        "socket": "head"
      }

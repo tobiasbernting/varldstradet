@@ -91,3 +91,9 @@ Astra UI can extend PORTRAITS in hearthhud.ts with hallvard → byaldste_portrat
 The right-facing krigare-side.webp frame 10 (zero based, 308 × 274) placed the grip on the bracer. Hand moves from [246,82] to [277,82] inside the fist. Left mirrors it. Take both sockets.json and sheets/index.json together. No new sheet or code. Keep the item grip and global offsets unchanged.
 
 Verified the original crop and projected the new anchor in the client pose comparison for Järnyxa and Runsvärd. Isolated legacy build --update plus the existing recovery patch reproduced the new index byte for byte. Only this hand coordinate changed in the index. Runtime missing list empty and missing-art.md unchanged through 5b9ff15. Opus should check both directions after integration and address Ekstav attack tilt separately.
+
+## Torun wardrobe rewards · #175 and #172
+
+For v2/wow-lite 75f5fc804a50a21dd3a6129847439250ac574566. Delivered torun_rewards.webp with 24 directional crops. Resolve looks.shirt_vandrarmantel@CLASS and looks.shirt_ringbrynja@CLASS with vaktare, krigare, magiker or helare. Bare keys default to vaktare. Resolve the cosmetic shirt from outfit.shirt explicitly for both wardrobe and world. Use one at a time. Mirror right for left with the pivot. Draw the cloak at back behind the body for down and side, over the body for up. Draw mail at chest. Keep held gear in front. The cloak shows mainly at the edges from the front.
+
+Checked original index preservation, alpha gutters, crop bounds, pivots, scale and isolated legacy rebuild plus recovery patch byte equality. Inspected offline class composites at idle, walk and strike. Pending integration and in-game verification on both surfaces after resume. These layers serve the current illustrated client.

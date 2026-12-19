@@ -41444,6 +41444,436 @@
           }
         }
       }
+    },
+    "shirt_vandrarmantel@vaktare": {
+      "sheet": "torun_rewards.webp",
+      "x": 8,
+      "y": 8,
+      "w": 147,
+      "h": 156,
+      "px": 74,
+      "py": 28,
+      "scale": 1.5244,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 8,
+          "y": 8,
+          "w": 147,
+          "h": 156,
+          "px": 74,
+          "py": 28,
+          "scale": 1.5244
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 184,
+          "y": 8,
+          "w": 104,
+          "h": 156,
+          "px": 76,
+          "py": 19,
+          "scale": 1.305
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 360,
+          "y": 8,
+          "w": 147,
+          "h": 156,
+          "px": 74,
+          "py": 19,
+          "scale": 1.1946
+        }
+      },
+      "socket": "back"
+    },
+    "shirt_vandrarmantel": {
+      "sheet": "torun_rewards.webp",
+      "x": 8,
+      "y": 8,
+      "w": 147,
+      "h": 156,
+      "px": 74,
+      "py": 28,
+      "scale": 1.5244,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 8,
+          "y": 8,
+          "w": 147,
+          "h": 156,
+          "px": 74,
+          "py": 28,
+          "scale": 1.5244
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 184,
+          "y": 8,
+          "w": 104,
+          "h": 156,
+          "px": 76,
+          "py": 19,
+          "scale": 1.305
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 360,
+          "y": 8,
+          "w": 147,
+          "h": 156,
+          "px": 74,
+          "py": 19,
+          "scale": 1.1946
+        }
+      },
+      "socket": "back"
+    },
+    "shirt_ringbrynja@vaktare": {
+      "sheet": "torun_rewards.webp",
+      "x": 536,
+      "y": 8,
+      "w": 151,
+      "h": 156,
+      "px": 76,
+      "py": 36,
+      "scale": 0.569,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 536,
+          "y": 8,
+          "w": 151,
+          "h": 156,
+          "px": 76,
+          "py": 36,
+          "scale": 0.569
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 712,
+          "y": 8,
+          "w": 108,
+          "h": 156,
+          "px": 54,
+          "py": 36,
+          "scale": 0.5554
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 888,
+          "y": 8,
+          "w": 151,
+          "h": 156,
+          "px": 76,
+          "py": 36,
+          "scale": 0.5574
+        }
+      },
+      "socket": "chest"
+    },
+    "shirt_ringbrynja": {
+      "sheet": "torun_rewards.webp",
+      "x": 536,
+      "y": 8,
+      "w": 151,
+      "h": 156,
+      "px": 76,
+      "py": 36,
+      "scale": 0.569,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 536,
+          "y": 8,
+          "w": 151,
+          "h": 156,
+          "px": 76,
+          "py": 36,
+          "scale": 0.569
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 712,
+          "y": 8,
+          "w": 108,
+          "h": 156,
+          "px": 54,
+          "py": 36,
+          "scale": 0.5554
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 888,
+          "y": 8,
+          "w": 151,
+          "h": 156,
+          "px": 76,
+          "py": 36,
+          "scale": 0.5574
+        }
+      },
+      "socket": "chest"
+    },
+    "shirt_vandrarmantel@helare": {
+      "sheet": "torun_rewards.webp",
+      "x": 8,
+      "y": 184,
+      "w": 108,
+      "h": 156,
+      "px": 54,
+      "py": 28,
+      "scale": 1.7137,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 8,
+          "y": 184,
+          "w": 108,
+          "h": 156,
+          "px": 54,
+          "py": 28,
+          "scale": 1.7137
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 184,
+          "y": 184,
+          "w": 76,
+          "h": 156,
+          "px": 55,
+          "py": 19,
+          "scale": 1.4728
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 360,
+          "y": 184,
+          "w": 108,
+          "h": 156,
+          "px": 54,
+          "py": 19,
+          "scale": 1.3391
+        }
+      },
+      "socket": "back"
+    },
+    "shirt_ringbrynja@helare": {
+      "sheet": "torun_rewards.webp",
+      "x": 536,
+      "y": 184,
+      "w": 111,
+      "h": 156,
+      "px": 56,
+      "py": 36,
+      "scale": 0.6397,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 536,
+          "y": 184,
+          "w": 111,
+          "h": 156,
+          "px": 56,
+          "py": 36,
+          "scale": 0.6397
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 712,
+          "y": 184,
+          "w": 79,
+          "h": 156,
+          "px": 40,
+          "py": 36,
+          "scale": 0.6269
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 888,
+          "y": 184,
+          "w": 111,
+          "h": 156,
+          "px": 56,
+          "py": 36,
+          "scale": 0.6248
+        }
+      },
+      "socket": "chest"
+    },
+    "shirt_vandrarmantel@krigare": {
+      "sheet": "torun_rewards.webp",
+      "x": 8,
+      "y": 360,
+      "w": 156,
+      "h": 149,
+      "px": 78,
+      "py": 27,
+      "scale": 1.5387,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 8,
+          "y": 360,
+          "w": 156,
+          "h": 149,
+          "px": 78,
+          "py": 27,
+          "scale": 1.5387
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 184,
+          "y": 360,
+          "w": 116,
+          "h": 156,
+          "px": 85,
+          "py": 19,
+          "scale": 1.2931
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 360,
+          "y": 360,
+          "w": 156,
+          "h": 149,
+          "px": 78,
+          "py": 18,
+          "scale": 1.2268
+        }
+      },
+      "socket": "back"
+    },
+    "shirt_ringbrynja@krigare": {
+      "sheet": "torun_rewards.webp",
+      "x": 536,
+      "y": 360,
+      "w": 156,
+      "h": 144,
+      "px": 78,
+      "py": 33,
+      "scale": 0.5942,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 536,
+          "y": 360,
+          "w": 156,
+          "h": 144,
+          "px": 78,
+          "py": 33,
+          "scale": 0.5942
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 712,
+          "y": 360,
+          "w": 120,
+          "h": 156,
+          "px": 60,
+          "py": 36,
+          "scale": 0.5504
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 888,
+          "y": 360,
+          "w": 156,
+          "h": 144,
+          "px": 78,
+          "py": 33,
+          "scale": 0.5922
+        }
+      },
+      "socket": "chest"
+    },
+    "shirt_vandrarmantel@magiker": {
+      "sheet": "torun_rewards.webp",
+      "x": 8,
+      "y": 536,
+      "w": 119,
+      "h": 156,
+      "px": 60,
+      "py": 28,
+      "scale": 1.6086,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 8,
+          "y": 536,
+          "w": 119,
+          "h": 156,
+          "px": 60,
+          "py": 28,
+          "scale": 1.6086
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 184,
+          "y": 536,
+          "w": 85,
+          "h": 156,
+          "px": 62,
+          "py": 19,
+          "scale": 1.3962
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 360,
+          "y": 536,
+          "w": 119,
+          "h": 156,
+          "px": 60,
+          "py": 19,
+          "scale": 1.2913
+        }
+      },
+      "socket": "back"
+    },
+    "shirt_ringbrynja@magiker": {
+      "sheet": "torun_rewards.webp",
+      "x": 536,
+      "y": 536,
+      "w": 123,
+      "h": 156,
+      "px": 62,
+      "py": 36,
+      "scale": 0.6004,
+      "views": {
+        "down": {
+          "sheet": "torun_rewards.webp",
+          "x": 536,
+          "y": 536,
+          "w": 123,
+          "h": 156,
+          "px": 62,
+          "py": 36,
+          "scale": 0.6004
+        },
+        "right": {
+          "sheet": "torun_rewards.webp",
+          "x": 712,
+          "y": 536,
+          "w": 87,
+          "h": 156,
+          "px": 44,
+          "py": 36,
+          "scale": 0.5942
+        },
+        "up": {
+          "sheet": "torun_rewards.webp",
+          "x": 888,
+          "y": 536,
+          "w": 123,
+          "h": 156,
+          "px": 62,
+          "py": 36,
+          "scale": 0.6025
+        }
+      },
+      "socket": "chest"
     }
   },
   "petLooks": {
