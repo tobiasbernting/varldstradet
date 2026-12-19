@@ -9,6 +9,8 @@ Based on v2/wow-lite at 954ec30. Apply the commits in order, skipping any alread
 | d866c91 | Illustrated client UI, adventure book, equipment, local pins, maps, dialogue and pin tests. Requires the content module. |
 | 284c4bd | Class-specific tower and rune dialogue. |
 | 2a1d350 | Dialogue and archive wiring, net reveal, compass, keyboard focus and party guidance. |
+| 83971e2 | Campaign regression through all 26 quests with actual drops, camp respawns and combat credit. The test shortens travel and fights and restores health. |
+| e613c05 | Isolated Playwright suite with four reviewed Linux book baselines. No production art assets changed. |
 
 ## Journey
 
@@ -23,3 +25,16 @@ The final trail starts with the rescue, then Övning vid tornet, Rygg mot rygg, 
 - The server currently credits species, with no camp-specific check. Opus should distinguish the rescue crab from the beach, handle a new hero arriving during respawn, and preserve party credit. Do not remove old progress. The optional pendant needs an item definition and an idempotent grant before enabling it.
 - On 954ec30 the world can show question-mark tiles during entry. Verify visible-sheet readiness and recovery on spawn and resume. The inventory and gear UI use real equipped weapons. The world skin still suppresses starter layers. Verify the hand anchors before enabling these in clientljs. Do not grant a second weapon.
 - UI files use existing events and actions. The quest map preview is an internal DOM event named vt:questmap whose detail is a SagaQuest. Equipping sends the existing saga equip action with slot and item. Only an authoritative update changes the displayed gear. Acceptance and turn-in send the existing saga quest action with the quest id.
+
+## Verification
+
+Run the following after installing the workspace dependencies. Keep port 5180 free and run only one copy of the browser suite per machine.
+
+```sh
+(cd packages/shared && node_modules/.bin/tsc --noEmit && node_modules/.bin/vitest run src/content/midgard src/zones.test.ts)
+(cd packages/client && node_modules/.bin/tsc --noEmit && node_modules/.bin/vitest run)
+(cd packages/clientljs && node_modules/.bin/tsc --noEmit && node_modules/.bin/vite build)
+(cd tests/astra && npm ci && npx playwright install --with-deps chromium && npm test)
+```
+
+See [browser fixtures](../tests/astra/README.md) for individual layouts, the CHROMIUM override and review instructions. The baselines were captured on Debian 13 with Chromium 156.0.8078.79. Use the same fonts and Chromium build in CI. Treat book comparison failures as changes to review. Never regenerate snapshots automatically in CI.
