@@ -34,3 +34,22 @@ These illustrated diagrams use generateTown(7) and carve(DUNGEONS[id]) from the 
 
 ![Tinget](../cast/sheets/map_farm.webp)
 ![Draugkryptan](../cast/sheets/map_draug.webp)
+
+## P0 · Krigo is empty-handed
+
+Player screenshot shows Krigo, level-one Krigare, with two empty fists. The screenshot cannot establish inventory state. The 360c211 source has three relevant paths.
+
+- Keep STARTER_WEAPON in shared/src/saga.ts authoritative. Väktare gets jarnsvard, Krigare jarnyxa, Helare and Magiker ekstav. Grant and equip exactly once before first spawn, including creation retries. Preserve earned weapons. On legacy login, ensureGear in sagasim.ts skips an empty slot if any bag weapon exists. Equip a compatible owned weapon or provide a bound class starter if none is usable. Prevent unequipping the final usable weapon without a replacement.
+- The world renderer in clientljs/src/illustrated/skin.ts and the paintedGear helper in client/src/ui/painted.ts both exclude the starter by id. The idle art has empty hands. Include the starter in preloading and hand layers. Honour cosmetic weapon replacements, inspect strike frames for baked blades and avoid duplicates. The three existing equipment entries have grip sockets. Use the upright sword orientation. A UI icon alone does not satisfy this requirement.
+- Test all four classes at level one on create, walk, attack, turn, reload, rest, upgrade and attempted removal. Check the equipped item and visible hand independently. A cosmetic may change presentation without altering the underlying weapon.
+
+## Vid härden · modular appearance
+
+![Four sample combinations](creation.jpg)
+
+The new index.appearance section supplies four front-door costumes and interchangeable painted heads. Keep the saved appearance fields and starter shirt ids. All class, skin, hair, style and shirt choices are independent.
+
+1. Draw classes[cls] on a common 620 × 880 canvas with its px,py at (310,213). For krigare, draw krigareArms.frames[skinIndex] at krigareArms.offset relative to the costume crop origin.
+2. Select styles[hairStyle][direction] using down, right or up. Mirror the complete right composite for left. Draw skin[skinIndex], hair[hairIndex], shirt[shirtIndex] in that order. Align each px,py with (310,213). Indices use the appearance.skin and appearance.hair arrays and appearance.shirt keys in red, blue, green, yellow order. The shirt colour shows at the collar. Bald retains coloured brows.
+3. Reuse the down composite in the roster, book and HUD. These are modular portraits. The full costumes are for creation. For animated play the three head angles are supplied separately. Fit to each pose with a neck attachment and mask the original hair, beard or hood first. Current head sockets were designed for hats. Verify all turns before enabling play overlays. Do not put an extra head over an unmasked sprite. Keep the pose test separate from the creation preview.
+4. Lazy load the appearance sheets on entering customisation. Test four classes × five styles, the lightest and darkest tones, ponytail clearance, gear previews and the same saved combination after reconnect.
