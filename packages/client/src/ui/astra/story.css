@@ -28,6 +28,10 @@ body.v2hud .vhh {
   bottom: 186px;
   width: min(34vw, 400px);
 }
+/* The old minimap can lack [hidden] even when v2 hides it with CSS. */
+body.v2hud .hud.v2 .saga-party {
+  top: var(--party-top, 72px);
+}
 .v2hud .vhh .player {
   max-width: 31vw;
   overflow-wrap: anywhere;

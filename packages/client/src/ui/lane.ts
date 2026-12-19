@@ -320,8 +320,10 @@ function layout(): void {
   root0.setProperty('--hud-top', `${Math.round(top)}px`);
   const sbar = document.querySelector('.saga-bar');
   root0.setProperty('--bar-gap', visible(sbar) ? `${Math.round(vh - sbar.getBoundingClientRect().top + 8)}px` : 'calc(29 * var(--u))');
-  const map = document.querySelector('.minimap');
-  root0.setProperty('--party-top', `${Math.round(visible(map) ? map.getBoundingClientRect().bottom + 8 : top)}px`);
+  // The illustrated HUD replaces the minimap on the left with the local hero card.
+  const anchor = document.querySelector('.vhh .player') ?? document.querySelector('.minimap');
+  const partyTop = visible(anchor) ? Math.max(top, anchor.getBoundingClientRect().bottom + 8) : top;
+  root0.setProperty('--party-top', `${Math.ceil(partyTop)}px`);
   let left = 8;
   let right = 8;
   for (const sel of ['.minimap', '.saga-party', '.saga-tracker', '.act-btn', '.run-btn', '.run-runor']) {
