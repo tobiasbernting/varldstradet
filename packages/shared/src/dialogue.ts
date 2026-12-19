@@ -334,6 +334,98 @@ export const NPC_TALK: Record<string, NpcTalk> = {
     },
     weather: { rain: 'Regn? I Neapel regnar det nästan aldrig. Men här får man äta pizza inne och mysa!', sun: 'Sol! Nästan som hemma i Italien. Bellissimo!' },
   },
+  // ---- v2: Midgård's village (data.ts) ----
+  ylva: {
+    hello: ['Hej {name}. Har du kommit för att hjälpa, eller för att titta på havet?', 'Välkommen till stranden. Akta dig för krabborna.'],
+    bye: ['Må havet vara lugnt för dig.', 'Hej då, {name}. Kom förbi när näten är lagade.'],
+    how: ['Trött. Krabborna klipper och jag lagar, natt efter natt.', 'Bättre nu när någon lyssnar.'],
+    likes: ['Gryningen över havet, när allt är stilla och näten är fulla.'],
+    topics: [
+      ['Varför är krabborna så stora?', 'ylva:crabs'],
+      ['Vem var din far?', 'ylva:father'],
+    ],
+    nodes: {
+      'ylva:crabs': { say: 'Förr var de små som min hand. Sedan kryptan vaknade har allt i Midgård blivit större och argare. Något är fel.', opts: [['Vad tror du det är?', 'ylva:wrong'], BACK] },
+      'ylva:wrong': { say: 'Hallvard säger att det är Draugkungen. Jag säger att det är något ännu äldre. Fråga Völvan, om du träffar henne.', opts: [BACK] },
+      'ylva:father': { say: 'Havet var min far, säger man här. Det är därför jag heter Havsdotter. Min riktiga far seglade ut en höst och kom aldrig hem.', opts: [BACK] },
+    },
+    ask: {
+      q: 'Vad skulle du helst fånga i havet?',
+      answers: [
+        ['En jättefisk', 'Då behöver du större nät än mina!'],
+        ['En skatt', 'Havets botten är full av skatter. Och av saker som vaktar dem.'],
+        ['Ingenting, jag simmar hellre', 'Modigt. Vattnet här är kallt som Jotunheim.'],
+      ],
+    },
+  },
+  hallvard: {
+    hello: ['Ah, {name}. Sätt dig en stund och lyssna på en gammal man.', 'Välkommen till byn. Den är liten, men den är vår.'],
+    bye: ['Gå med gudarna, {name}.', 'Kom ihåg: de döda glömmer aldrig.'],
+    how: ['Benen värker, men huvudet är klart.', 'Jag har sett sjuttio vintrar. Den här blir den svåraste.'],
+    likes: ['Gamla sagor, runstenar och en brasa en kall kväll.'],
+    topics: [
+      ['Vem var Draugkungen?', 'hallvard:king'],
+      ['Vad står det på runstenen?', 'hallvard:stone'],
+    ],
+    nodes: {
+      'hallvard:king': { say: 'En hövding som ville leva för evigt. Han fick sin vilja, på sätt och vis. Han ligger i kryptan, varken levande eller död.', opts: [['Kan man besegra honom?', 'hallvard:beat'], BACK] },
+      'hallvard:beat': { say: 'Hjältar har gjort det förr. Men aldrig ensamma. Ta med vänner, eller åtminstone någon som kan hela dina sår.', opts: [BACK] },
+      'hallvard:stone': { say: '"Här vilar de som höll stranden. Må ingen väcka dem." Någon har inte läst den, uppenbarligen.', opts: [BACK] },
+    },
+    ask: {
+      q: 'Vad gör en hjälte till en hjälte, tror du?',
+      answers: [
+        ['Mod', 'Mod är bra. Men mod utan förstånd blir en kort saga.'],
+        ['Vänner', 'Klokt sagt. Ingen saga har bara en hjälte.'],
+        ['Ett bra svärd', 'Ha! Prata med Ragna, hon håller med dig.'],
+      ],
+    },
+  },
+  ulf: {
+    hello: ['Tyst, {name}. Hör du? Nej. Bra, då är ulvarna långt borta.', 'En till jägare? Bra. Vi behöver fler.'],
+    bye: ['Gå varsamt i skogen.', 'Lycka till på jakten.'],
+    how: ['Vaksam. Det är så man överlever här.', 'Hungrig. Ulvarna har skrämt bort allt vilt.'],
+    likes: ['Spår i nysnö och skogen precis innan solen går upp.'],
+    topics: [
+      ['Hur jagar man ulvar?', 'ulf:hunt'],
+      ['Vad finns bortom bergen?', 'ulf:east'],
+    ],
+    nodes: {
+      'ulf:hunt': { say: 'Aldrig ensam mot en hel flock. Dra till dig en i taget, och slåss där du har ryggen fri.', opts: [BACK] },
+      'ulf:east': { say: 'Passet i öster leder till Jotunheim. Där är vargarna vita och trollen stora som hus. Gå inte dit förrän du är stark.', opts: [['Hur stark?', 'ulf:strong'], BACK] },
+      'ulf:strong': { say: 'Starkare än du är nu. Kom tillbaka när ulvarna här inte skrämmer dig längre.', opts: [BACK] },
+    },
+    ask: {
+      q: 'Vilket djur skulle du vilja vara?',
+      answers: [
+        ['En ulv', 'Då jagar vi varandra. Det blir en bra jakt.'],
+        ['En korp', 'Korparna ser allt. Odin själv har två.'],
+        ['En björn', 'Stark och klok. Och sover hela vintern. Inte dumt.'],
+      ],
+    },
+  },
+  ragna: {
+    hello: ['{name}! Har du järn åt mig?', 'Kom in, kom in. Akta gnistorna.'],
+    bye: ['Håll eggen vass.', 'Kom tillbaka med järn!'],
+    how: ['Varm och sotig. Precis som jag vill ha det.', 'Armarna är trötta, men städet är glatt.'],
+    likes: ['Ljudet av hammare mot glödande järn. Det är världens bästa musik.'],
+    topics: [
+      ['Vad är draugjärn?', 'ragna:iron'],
+      ['Kan du smida åt mig?', 'ragna:forge'],
+    ],
+    nodes: {
+      'ragna:iron': { say: 'Järn som har legat i gravar i hundra år. Det blir hårt och kallt, och det biter bättre än nytt järn. Konstigt, men sant.', opts: [BACK] },
+      'ragna:forge': { say: 'När du har hjälpt byn, ja. Ett bra vapen ska förtjänas, inte köpas.', opts: [BACK] },
+    },
+    ask: {
+      q: 'Svärd, yxa eller stav?',
+      answers: [
+        ['Svärd', 'Klassiskt. Ett svärd förlåter aldrig en slarvig smed.'],
+        ['Yxa', 'En yxa kan både hugga ved och troll. Praktiskt.'],
+        ['Stav', 'En stav? Då ska du till en völva, inte till mig!'],
+      ],
+    },
+  },
   stina: {
     hello: ['Hej {name}! Akta, det är varmt här vid ässjan.', 'Tjena! Vill du se hur man smider?'],
     bye: ['Hej då! Kom tillbaka när du hittat fina stenar.', 'Ha det bra, {name}! Klang klang!'],

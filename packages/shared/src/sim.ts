@@ -449,6 +449,12 @@ function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx:
     usePass(world, p, obj, out);
     return out;
   }
+  // the zone's people: their window, with their quests
+  const npc = npcAt(world, tx, ty);
+  if (npc) {
+    out.push({ t: 'open', to: p.id, ui: 'npc', npc: npc.id });
+    return out;
+  }
   // everything else is the fight engine's, as in a dungeon (rest stones, monsters)
   return sagaAct(world, p, tx, ty, ctx);
 }
@@ -1097,6 +1103,7 @@ function tickOtherAreas(world: WorldState, dtMs: number, ctx: SimCtx, out: Chang
     const local: Change[] = [];
     if (a.saga) tickSaga(a, k, dtMs, ctx, out);
     if (a.saga?.camps) tickCamps(a, k, ctx.now, out);
+    if (isZoneKey(k)) tickNpcs(a, dtMs);
     tickAnimals(a, dtMs, ctx, local);
     tickDrops(a, local);
     if (isHomeKey(k)) tickHome(a, out);

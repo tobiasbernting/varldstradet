@@ -1,6 +1,12 @@
 // v2's open world (zones.ts): the zones are big, joined up, and you can fly and walk between them.
 import { describe, expect, it } from 'vitest';
 import {
+  NPCS,
+  SAGA_QUESTS,
+  npcState,
+  questState,
+  sagaQuest,
+  sagaQuestAct,
   CAMP_BACK_MS,
   castSpell,
   devZone,
@@ -166,5 +172,37 @@ describe('fighting in the open world', () => {
     const back = tick(farm, 50, c());
     expect(inst.packs[camp]!.dead).toBe(false);
     expect(back.some((ch) => ch.t === 'animal' && ch.animal?.species === 'ulv')).toBe(true);
+  });
+});
+
+describe('quests in Midgård', () => {
+  it("the village's people stand in Midgård, offer their quests from the start, and pay XP when one is handed in", () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Saga', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: false, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const here = SAGA_QUESTS.filter((q) => q.zone === 'midgard');
+    expect(here.length).toBeGreaterThanOrEqual(6);
+    for (const q of here) {
+      expect(NPCS[q.npc]?.area).toBe(zoneKey('midgard'));
+      expect(questState(p, q)).toBe('offer');
+    }
+    // tap Ylva: her window opens
+    const st = npcState(mid, 'ylva');
+    p.x = st.x + TILE;
+    p.y = st.y;
+    delete p.moveLock;
+    const opened = performAction(mid, p.id, Math.floor(st.x / TILE), Math.floor(st.y / TILE), ctx());
+    expect(opened.some((c) => c.t === 'open' && c.ui === 'npc' && c.npc === 'ylva')).toBe(true);
+    // take the crab quest, "beat" four crabs, hand it in
+    sagaQuestAct(mid, p.id, 'mg_krabbor');
+    expect(questState(p, sagaQuest('mg_krabbor')!)).toBe('active');
+    p.saga!.quests.mg_krabbor = 4;
+    const xp = p.saga!.xp ?? 0;
+    sagaQuestAct(mid, p.id, 'mg_krabbor');
+    expect(questState(p, sagaQuest('mg_krabbor')!)).toBe('done');
+    expect((p.saga!.xp ?? 0) - xp).toBe(40);
   });
 });

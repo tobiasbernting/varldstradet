@@ -345,7 +345,8 @@ describe('the lobby (Tinget vid Asken)', () => {
     expect(Object.keys(world.animals)).toHaveLength(0);
     for (const o of Object.values(world.objects)) expect(['mailbox', 'sellbox', 'start_chest', 'start_bench', 'cave', 'bus_stop']).not.toContain(o.kind);
     expect(p.inventory.filter(Boolean)).toHaveLength(0);
-    expect(Object.values(NPCS).map((n) => n.id).sort()).toEqual(['heimdall', 'sigrun', 'stina']);
+    // (v2's villagers live out in Midgård, not in the lobby)
+    expect(Object.values(NPCS).filter((n) => (n.area ?? 'farm') === 'farm').map((n) => n.id).sort()).toEqual(['heimdall', 'sigrun', 'stina']);
   });
 
   it('cannot be changed: no chopping, digging, planting or building, whatever is held', () => {

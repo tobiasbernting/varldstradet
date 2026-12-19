@@ -1,6 +1,6 @@
 // The one objective shown at the top left of Gården (plan 5.4): a short line for the chip, and whether it is time to go to the arch.
 // Pure: it reads the player's saga progress and returns words, so the chip (ui/saga.ts), the arrow (ui/hud.ts) and the tests agree.
-import { GARDEN_T, NPCS, SPAWN, VOLVA_SPOT, SAGA_CHAPTERS, SAGA_QUESTS, T, TILE, VOLVA_ID, chapterDone, fmt, questState, readProgress, type PlayerState, type WorldState } from '@varldstradet/shared';
+import { GARDEN_T, NPCS, SPAWN, VOLVA_SPOT, SAGA_CHAPTERS, SAGA_QUESTS, T, TILE, VOLVA_ID, chapterDone, fmt, isZoneKey, questCount, questState, readProgress, zoneKey, type PlayerState, type WorldState } from '@varldstradet/shared';
 
 export interface Objective {
   /** ❗ something to do, 🎯 something being done, ✅ finished, 📖 nothing in particular. */
@@ -28,6 +28,21 @@ const arch = (world?: WorldState): Objective['target'] => {
 /** The next thing to do in the saga, in one line. `world` (the town as the client sees it) places Völvan and the arch where they are. */
 export function currentObjective(me: PlayerState | undefined, world?: WorldState): Objective {
   if (!me) return { icon: '📖', text: T.sagaJournalTab.replace(/^\S+\s/, ''), kind: 'none' };
+  // v2: out in a zone, its quests come first: one to hand in, else one being done, else someone who has one to give
+  if (isZoneKey(me.area)) {
+    const here = SAGA_QUESTS.filter((q) => q.zone && zoneKey(q.zone) === me.area);
+    const giver = (id: string): Objective['target'] => {
+      const n = NPCS[id];
+      const at = world?.npcs?.[id] ?? (n ? tileCentre(n.x, n.y) : undefined);
+      return n && at ? { x: at.x, y: at.y, name: n.name } : undefined;
+    };
+    const ready = here.find((q) => questState(me, q) === 'ready');
+    if (ready) return { icon: '❗', text: fmt(GARDEN_T.objHandIn, { npc: NPCS[ready.npc]?.name ?? ready.npc }), kind: 'quest', target: giver(ready.npc) };
+    const active = here.find((q) => questState(me, q) === 'active');
+    if (active) return { icon: '🎯', text: `${active.goal} (${questCount(me, active)}/${active.count})`, kind: 'quest' };
+    const offer = here.find((q) => questState(me, q) === 'offer');
+    if (offer) return { icon: '❗', text: fmt(GARDEN_T.objTalkTo, { npc: NPCS[offer.npc]?.name ?? offer.npc }), kind: 'quest', target: giver(offer.npc) };
+  }
   const prog = readProgress(me);
   const ch = SAGA_CHAPTERS[prog.chapter];
   if (ch) {

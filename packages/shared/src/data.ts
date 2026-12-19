@@ -410,6 +410,53 @@ NPCS.stina = {
   routine: [{ at: 0, x: 48, y: 42 }],
 };
 
+// ---- v2: the people of Midgård's village (zones.ts MIDGARD_VILLAGE is 52,48); their quests are in saga.ts SAGA_QUESTS ----
+const MIDGARD = 'zone:midgard';
+NPCS.ylva = {
+  id: 'ylva',
+  name: 'Ylva Havsdotter',
+  x: 54,
+  y: 51,
+  appearance: { skin: '#e8c4a0', hair: '#c9b27a', hairStyle: 'long' },
+  outfit: { shirt: 'shirt_blue', pants: 'pants_brown', shoes: 'shoes_boots' },
+  greeting: ['Havet ger, och havet tar. I år tar det mest.', 'Mina nät är trasiga igen. Det är krabborna.', 'Har du sett något glittra nere vid strandkanten?'],
+  routine: [{ at: 0, x: 54, y: 51 }],
+  area: MIDGARD,
+};
+NPCS.hallvard = {
+  id: 'hallvard',
+  name: 'Hallvard den gamle',
+  x: 50,
+  y: 46,
+  appearance: { skin: '#d9b08c', hair: '#e8e4dc', hairStyle: 'short' },
+  outfit: { shirt: 'shirt_green', pants: 'pants_brown', shoes: 'shoes_boots' },
+  greeting: ['Jag minns när kryptan var tyst. Det var länge sedan.', 'Byn behöver hjältar nu, inte fler fiskare.', 'Runstenen här berättar om Draugkungen. Läs den, om du törs.'],
+  routine: [{ at: 0, x: 50, y: 46 }],
+  area: MIDGARD,
+};
+NPCS.ulf = {
+  id: 'ulf',
+  name: 'Ulf Spårfinnare',
+  x: 46,
+  y: 51,
+  appearance: { skin: '#c99870', hair: '#6b4428', hairStyle: 'short' },
+  outfit: { hat: 'hat_hornhjalm', shirt: 'shirt_red', pants: 'pants_brown', shoes: 'shoes_boots' },
+  greeting: ['Vargarna har blivit djärva. De kommer ända fram till vägen nu.', 'Följ spåren, inte vinden.', 'En jägare som springer blir ett byte.'],
+  routine: [{ at: 0, x: 46, y: 51 }],
+  area: MIDGARD,
+};
+NPCS.ragna = {
+  id: 'ragna',
+  name: 'Ragna Järnhand',
+  x: 59,
+  y: 45,
+  appearance: { skin: '#b97a4e', hair: '#2a1d14', hairStyle: 'ponytail' },
+  outfit: { shirt: 'shirt_overalls', pants: 'pants_blue', shoes: 'shoes_boots' },
+  greeting: ['Ett bra svärd börjar med bra järn.', 'Skeletten vid kryptan bär gammalt järn. Gott järn.', 'Kom tillbaka när du har något åt mig att smida av.'],
+  routine: [{ at: 0, x: 59, y: 45 }],
+  area: MIDGARD,
+};
+
 /** Völvan Sigrun, the seeress who tells the saga, by Kämpastenen on the square. */
 NPCS[VOLVA_ID] = {
   id: VOLVA_ID,

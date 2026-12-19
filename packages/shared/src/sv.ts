@@ -1761,6 +1761,7 @@ export const GARDEN_T = {
   objVolvaBack: 'Gå tillbaka till Völvan Sigrun',
   objRun: 'Gå genom Färdporten',
   objHandIn: 'Lämna in hos {npc}',
+  objTalkTo: 'Prata med {npc}',
   objName: 'Nästa steg i sagan',
   objInfo: 'Det här är det du ska göra härnäst i sagan. Tryck för att se allt du har att göra. Tryck igen för att gömma det.',
   objOpen: 'Tryck för att visa eller gömma mer.',
