@@ -85,3 +85,9 @@ Astra UI can extend PORTRAITS in hearthhud.ts with hallvard → byaldste_portrat
 **Art verification** — four opaque 384 × 384 crops, 96 px per tile, 4 px wrapped gutters on the 784 × 784 lossless WebP. Upper-left light. All 16 ordered variant pairs matched pixel-for-pixel horizontally and vertically after decoding. Removing only the new entry restored the source index byte for byte. The isolated legacy update plus playtest/rebuild.patch reproduced the delivered index exactly. Keep the published terrain.webp, as the legacy tool also re-encodes it.
 
 **Pending** — verify after engine integration. Walk both sides of the entrance, room edges and a generated stop. Require no repeated markers, no rock diagnostic on a fresh client, and no newly traversable cells.
+
+## #154 · Krigare side strike · a709510
+
+The right-facing krigare-side.webp frame 10 (zero based, 308 × 274) placed the grip on the bracer. Hand moves from [246,82] to [277,82] inside the fist. Left mirrors it. Take both sockets.json and sheets/index.json together. No new sheet or code. Keep the item grip and global offsets unchanged.
+
+Verified the original crop and projected the new anchor in the client pose comparison for Järnyxa and Runsvärd. Isolated legacy build --update plus the existing recovery patch reproduced the new index byte for byte. Only this hand coordinate changed in the index. Runtime missing list empty and missing-art.md unchanged through 5b9ff15. Opus should check both directions after integration and address Ekstav attack tilt separately.
