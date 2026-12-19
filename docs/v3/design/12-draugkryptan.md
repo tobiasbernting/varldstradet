@@ -12,7 +12,7 @@ Middle  well ─ Bell Court ········· gatehouse ─ stair     ╎
 Lower                 sluice ─ channel                 docks ·· ferry
 ~~~
 
-Solid connections work on first descent, subject to local actions. Dots denote releases from inside. The high tomb also connects directly to the Hall by an upper ladder walk once opened from the Hall. The dotted upper span represents this return past the roofs, separate from the patrol street. The boat passes below the Hall and the court. The Hall overlooks the court. Keep all stairs, bridge approaches and lift travel playable.
+Solid connections work on first descent, subject to local actions. Dots denote releases from inside. The high tomb connects directly to the Hall by an upper ladder walk once opened from the Hall. The dotted upper span represents this return past the roofs, separate from the patrol street. The boat passes below the Hall and the court. The Hall overlooks the court. Keep all stairs, bridge approaches and lift travel playable.
 
 ## First visit
 

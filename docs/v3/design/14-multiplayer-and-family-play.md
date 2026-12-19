@@ -12,6 +12,8 @@
 | Different previous decisions | Host scene prevails during visit. Show personal conflict privately | Preserve earlier choices. Require separate confirmation for each new exclusive outcome |
 | Join after resolution | Meet at safe landing, see the active route | No retroactive reward for proximity. Offer next eligible action |
 
+Plan around the active invited party, including approved friends from separate households. Keep family records separate. If the connection drops before individual confirmation, leave that choice unset. If it drops after confirmation, honour the existing receipt.
+
 Participation includes distracting a threat and holding a crossing. Never require a final hit. Preserve earned participation during a temporary disconnect. Confirm pending credit once on return. If the host leaves, suspend at the last confirmed safe point and explain how to resume. Avoid silently moving the group into another player’s story. Engine owns the recovery design.
 
 **Separation rules.** A friend above a bridge gets an elevation mark, direction and last known named landing. Offer regroup at a safe landing with consent. A door cannot close on a straggler without an exit. A raid departure hands off the held job. Test a pair swapping hosts, losing connection before and after the reward, rejoining with a conflicting choice and leaving mid-lift. Require zero reversals, duplicate grants or stranded guests.

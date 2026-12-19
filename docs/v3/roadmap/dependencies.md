@@ -1,0 +1,26 @@
+# Dependency and review register
+
+**Confirmed publications.** All six planning branches share [75f5fc8](https://github.com/tobiasbernting/varldstradet/commit/75f5fc804a50a21dd3a6129847439250ac574566). Links freeze the reviewed evidence. This register supersedes earlier snapshots that found only branch bases. Publication does not imply acceptance.
+
+| Review | Director disposition | Remaining dependency |
+|---|---|---|
+| [Engine 0843a6f](https://github.com/tobiasbernting/varldstradet/tree/0843a6f2ab255bc3a2fdf36ec45400581838d2d6/docs/v3/technical) | Stacked surfaces, physical thresholds, signed access and real-device budgets support the brief. Start clearance tests at 3 m wide and high with 5 m turns | Engine resolves audit and signs the architecture conditional on product constraints |
+| [Gameplay 909ffb0](https://github.com/tobiasbernting/varldstradet/tree/909ffb05ce7f32caf61ea5cfd0cd4dd761feea7d/docs/v3/gameplay) | Accept six adventure patterns, shortest-path XP model, class trials, equivalent route rewards and recovery matrix. Armour carries modest mitigation | Align authoring with Engine, show pending choices with Sol and test protective participation |
+| [Sol 76e11d4](https://github.com/tobiasbernting/varldstradet/tree/76e11d47518a516787b67a4ae2084edcebce0cca/docs/v3/art) | Approve one shared rig, axe, broken aqueduct, muted hazard comparison and painted journal direction. Visual prototype shares A | Engine reviews importer, rig and reachable device budgets. Sol records per-kit labour and rights |
+| [DevOps bb1236f](https://github.com/tobiasbernting/varldstradet/tree/bb1236f5d1b199d1a79375567a38655789cde60b/docs/v3/infrastructure) | Accept isolation, synthetic restore, reversible rollout and retained v2 history. One preview, one region proposed | Verify actual host, backups, network path, distribution, CI and cost per party-hour. No cleanup authority |
+| [Opus 86e766e](https://github.com/tobiasbernting/varldstradet/tree/86e766e6d3679d6a9c2d7fe7c2b1abaa3cce71ef/docs/v3/audit) | Accept independent challenge to estimate coverage and portability. Preserve rule fixtures, portraits and narrative sources for evaluation. Flat coordinates cannot establish elevation | Re-review the revised Engine decision and identify unresolved cost or recovery risks |
+
+## Close the ten audit questions
+
+| Audit | Disposition before gate 0 exits |
+|---|---|
+| C1–3 · Distribution and port | Tobias sets install requirement and floor. Engine compares native Godot 4/headless proposal with Babylon.js/TypeScript browser alternative. Include rules parity, Swedish accessibility, input harness, provisioning and recurring release work. DevOps prices signing. Review earlier browser pivot before assuming native access |
+| C4 · Transport | Opus reports a tunnel constraint. DevOps verifies actual reachability. Engine compares secure WebSocket first with reachable UDP alternatives and defines fallback. Do not expose a live service for this decision |
+| C5–6 · Voice and party | Recommend private invited parties across households, no voice dependency. Tobias decides whether existing voice must carry forward. Preserve mute and safety controls if included. The host chooses the scene, each household keeps its own records |
+| C7–8 · Latency | Engine defines remote-motion tolerance, target validation and decision thresholds. Include lost snapshots and strafing melee in A. A visible hit that repeatedly fails needs review even when frame rate passes |
+| C9 · Persistence | Keep receipt and ownership protections. Compare low-cost isolated options against the ceiling. Require separate credentials and no live writes. Check interrupted choice, stale anchors, restored rewards and support-aware credit |
+| C10 · Authoring | Gameplay owns verbs and adventure data, Director owns narrative and outcomes. Engine selects one validated source and export path. Require a stale-content check and mappings for retired landing IDs |
+
+## Coordination
+
+[Engine #176](https://github.com/tobiasbernting/varldstradet/issues/176) tracks architecture. [Gameplay #177](https://github.com/tobiasbernting/varldstradet/issues/177) tracks outcomes. [Director #178](https://github.com/tobiasbernting/varldstradet/issues/178) is the consolidation thread. [Inventory #179](https://github.com/tobiasbernting/varldstradet/issues/179) concerns retention only. Search existing issues first. Record owner, evidence commit, decision, next review and blocker. GitHub returned one Project membership for #178 but denied its name and status. DevOps owns [Project](https://github.com/tobiasbernting/varldstradet/projects) verification. Leave legacy labels intact. No workflow or ownership label changes assumed.
