@@ -108,11 +108,11 @@ describe('the gate', () => {
     // approved: the guest sees only their own characters and may create one
     expect(await (await get('/api/players', guest)).json()).toEqual([]);
     expect(await (await get('/api/me', guest)).json()).toMatchObject({ gate: 'ok', canCreate: true });
-    const created = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: guest, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Anna' }) });
+    const created = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: guest, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ cls: 'krigare', name: 'Anna' }) });
     expect(created.status).toBe(201);
     const anna = (await created.json()) as { id: string };
     expect(((await (await get('/api/players', guest)).json()) as { id: string }[]).map((p) => p.id)).toEqual([anna.id]);
-    const second = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: guest, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Anna 2' }) });
+    const second = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: guest, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ cls: 'krigare', name: 'Anna 2' }) });
     expect(second.status).toBe(403);
 
     // sockets: wrong origin refused; someone else's character closes the socket
@@ -154,7 +154,7 @@ describe('the gate', () => {
     expect((await post('/admin/access/max-players', { max: String(count) }, parent)).status).toBe(303);
     expect(access.maxPlayers()).toBe(count);
     expect(await (await get('/api/me', device)).json()).toMatchObject({ canCreate: false });
-    const refused = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: device, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Extra' }) });
+    const refused = await fetch(`${base}/api/players`, { method: 'POST', headers: { cookie: device, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ cls: 'krigare', name: 'Extra' }) });
     expect(refused.status).toBe(409);
 
     // nonsense is refused and the old limit stays; then back to 20
@@ -168,7 +168,7 @@ describe('the gate', () => {
 
 describe('the characters on the parent page', () => {
   const create = (cookie: string, name: string) =>
-    fetch(`${base}/api/players`, { method: 'POST', headers: { cookie, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ name }) }).then((r) => r.json() as Promise<{ id: string }>);
+    fetch(`${base}/api/players`, { method: 'POST', headers: { cookie, origin: base, 'content-type': 'application/json' }, body: JSON.stringify({ cls: 'krigare', name }) }).then((r) => r.json() as Promise<{ id: string }>);
 
   it('needs the parent session and our own origin for every character control', async () => {
     const parent = cookieFrom(await post('/admin/login', { password: PW }));

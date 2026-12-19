@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
+import { chooseClass, DEFAULT_MAX_PLAYERS, DUNGEONS, DUNGEON_IDS, RUN_MAX_MS, RUN_NUDGE_MS, RUN_T, TILE, HOLME_BIFROST_TOP, archFrontOf, enterHolme, fardportOf, getArea, holmeKey, runOf, sagaKey, shootOf, type Change, type ServerMsg } from '../../shared/src/index.ts';
 import { Game, devUnlockAllAllowed, type Link } from './game.ts';
 import { MemoryStore } from './db/store.ts';
 
@@ -20,6 +20,27 @@ const fakeLink = (): Link & { msgs: ServerMsg[]; closed: boolean; closeCode?: nu
 };
 
 describe('Game', () => {
+  it('v2: makes a hero with a permanent class, once per request, with a free name', async () => {
+    const game = new Game(new MemoryStore(), { autoStart: false });
+    await game.start();
+    const look = { skin: '#f1c9a5', hair: '#5a3a1e', hairStyle: 'short' };
+    const a = game.createHero('Astrid', look, undefined, 'vaktare', 'req-1');
+    if (typeof a === 'string') throw new Error(a);
+    expect(a.cls).toBe('vaktare');
+    expect(a.level).toBe(1);
+    // the same request twice (a double tap, a retry) is the same hero
+    expect(game.createHero('Astrid', look, undefined, 'vaktare', 'req-1')).toEqual(a);
+    expect(game.playerSummaries()).toHaveLength(1);
+    // another hero needs another name; the same class is fine
+    expect(game.createHero(' astrid ', look, undefined, 'magiker', 'req-2')).toBe('name');
+    const b = game.createHero('Signe', look, undefined, 'vaktare', 'req-3');
+    expect(typeof b).toBe('object');
+    // a forged class change is refused, and the hero keeps theirs
+    const p = game.world.players[a.id]!;
+    chooseClass(game.world, a.id, 'magiker');
+    expect(p.saga?.cls).toBe('vaktare');
+  });
+
   it('lists a hero with how they looked going into their last run (display data only)', async () => {
     const game = new Game(new MemoryStore(), { autoStart: false });
     await game.start();
@@ -29,7 +50,7 @@ describe('Game', () => {
     p.lastRun = { cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } };
     const s = game.playerSummaries()[0]!;
     expect(s.preview).toEqual({ cls: 'magiker', outfit: { hat: 'hat_runhatt', shirt: 'shirt_runmantel' }, gear: { weapon: 'ekstav' } });
-    expect(Object.keys(s).sort()).toEqual(['appearance', 'id', 'name', 'outfit', 'preview']);
+    expect(Object.keys(s).sort()).toEqual(['appearance', 'id', 'level', 'name', 'outfit', 'place', 'preview', 'xpPart']);
   });
 
   it('creates players, welcomes them, runs actions and broadcasts', async () => {

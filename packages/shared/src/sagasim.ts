@@ -344,13 +344,15 @@ function warp(h: Here | string, p: PlayerState, tx: number, ty: number, out: Cha
 // Out in the world: the arches, Kämpastenen, Völvan and the villagers
 // ---------------------------------------------------------------------------
 
-/** Kämpastenen: picks (or changes) a class. The class's clothes go to the wardrobe and are put on. */
+/** A hero's class, given once (when the hero is made; v2 never changes it). The class's clothes go to the wardrobe and are put on. */
 export function chooseClass(world: WorldState, playerId: string, cls: string): Change[] {
   const farm = farmOf(world);
   const p = farm.players[playerId];
   if (!p || !isClassId(cls)) return [];
-  if (isSagaKey(p.area)) return [toast(p.id, T.sagaClassChange)];
   const prog = progressOf(p);
+  // v2: one hero, one class. The class is set when the hero is made and never changes (a new class is a new hero).
+  if (prog.cls) return prog.cls === cls ? [] : [toast(p.id, T.sagaClassFixed)];
+  if (isSagaKey(p.area)) return [toast(p.id, T.sagaClassChange)];
   const first = !prog.cls;
   prog.cls = cls;
   ensureGear(p);

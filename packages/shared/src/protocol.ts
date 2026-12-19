@@ -257,4 +257,15 @@ export interface PlayerSummary {
   outfit: Outfit;
   /** How they looked going into their last run (class, clothes, gear): the picker draws this. None before a first run. */
   preview?: LastRunLook;
+  /** v2: the hero's permanent class and level (every hero is made with a class). */
+  cls?: string;
+  level?: number;
+  /** v2: their mark, where they are, how far into the level (0–1), and the unfinished goal they left (for "Här slutade du"). */
+  emblem?: string;
+  place?: string;
+  xpPart?: number;
+  goal?: { text: string; n?: number; of?: number };
 }
+
+/** v2: the marks a hero can wear by their name (Astra's: Asken, Korpen, Stjärnan, Kristallen). */
+export const HERO_EMBLEMS = ['asken', 'korpen', 'stjarnan', 'kristallen'] as const;

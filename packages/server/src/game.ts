@@ -96,6 +96,13 @@ import {
   type WorldState,
   type IceServer,
   type VoicePolicy,
+  type ClassId,
+  type PlayerState,
+  HERO_EMBLEMS,
+  XP_LEVELS,
+  SAGA_QUESTS,
+  heroLevel,
+  areaName,
 } from '../../shared/src/index.ts';
 import type { Store } from './db/store.ts';
 import { Voice } from './voice.ts';
@@ -332,7 +339,7 @@ export class Game {
   playerSummaries(): PlayerSummary[] {
     return Object.values(this.world.players)
       .filter((p) => !p.bot)
-      .map((p) => ({ id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit, ...(p.lastRun ? { preview: p.lastRun } : {}) }));
+      .map((p) => this.summaryOf(p));
   }
 
   /** How many characters the server holds. */
@@ -345,12 +352,61 @@ export class Game {
     return Object.values(this.world.players).filter((p) => !p.bot).length >= this.maxPlayers();
   }
 
-  createPlayer(name: string, appearance: Appearance, shirt?: string): PlayerSummary | null {
+  /** The heroes made per creation request: the same request again (a double tap, a retry after a timeout) gets the same hero. */
+  private made = new Map<string, PlayerSummary>();
+
+  /** Whether a (non-bot) hero already has this name (case and spaces ignored). */
+  nameTaken(name: string): boolean {
+    const key = name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('sv');
+    return Object.values(this.world.players).some((p) => !p.bot && p.name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('sv') === key);
+  }
+
+  /**
+   * v2: a new hero, made in one step with their permanent class (a level-one hero of that class, nothing else changed).
+   * `request` (from the client) makes it safe to send twice: the second time answers with the first hero.
+   */
+  createHero(name: string, appearance: Appearance, shirt: string | undefined, cls: ClassId, request?: string, emblem?: string): PlayerSummary | 'full' | 'name' {
+    const again = request ? this.made.get(request) : undefined;
+    if (again) return again;
+    if (this.nameTaken(name)) return 'name';
+    const made = this.createPlayer(name, appearance, shirt, cls);
+    if (!made) return 'full';
+    if (emblem && (HERO_EMBLEMS as readonly string[]).includes(emblem)) {
+      const p = this.world.players[made.id]!;
+      p.emblem = emblem;
+      made.emblem = emblem;
+    }
+    if (request) {
+      this.made.set(request, made);
+      if (this.made.size > 500) this.made.delete(this.made.keys().next().value!);
+    }
+    return made;
+  }
+
+  /** A new character (`cls`: with that class from the start; tests make classless ones). Null when the server is full. */
+  createPlayer(name: string, appearance: Appearance, shirt?: string, cls?: ClassId): PlayerSummary | null {
     if (this.full()) return null;
     const p = createPlayer(this.world, name, appearance, shirt);
+    if (cls) chooseClass(this.world, p.id, cls);
     this.pending.push({ t: 'player', id: p.id, player: p });
     this.dispatchPending();
-    return { id: p.id, name: p.name, appearance: p.appearance, outfit: p.outfit };
+    return this.summaryOf(p);
+  }
+
+  private summaryOf(p: PlayerState): PlayerSummary {
+    return {
+      id: p.id,
+      name: p.name,
+      appearance: p.appearance,
+      outfit: p.outfit,
+      ...(p.lastRun ? { preview: p.lastRun } : {}),
+      ...(p.saga?.cls ? { cls: p.saga.cls } : {}),
+      level: heroLevel(p.saga),
+      ...(p.emblem ? { emblem: p.emblem } : {}),
+      place: areaName(p.area ?? 'farm', this.world),
+      xpPart: xpPart(p.saga?.xp ?? 0),
+      ...(goalOf(p) ? { goal: goalOf(p)! } : {}),
+    };
   }
 
   /** The parent page's list of characters. */
@@ -636,4 +692,28 @@ export class Game {
       this.dispatchPending();
     }
   }
+}
+
+/** How far a hero is into their level (0–1), from the XP table. */
+function xpPart(xp: number): number {
+  let i = 0;
+  while (i + 1 < XP_LEVELS.length && xp >= XP_LEVELS[i + 1]!) i++;
+  const from = XP_LEVELS[i] ?? 0,
+    to = XP_LEVELS[i + 1];
+  return to === undefined ? 1 : Math.max(0, Math.min(1, (xp - from) / (to - from)));
+}
+
+/** The goal a hero left unfinished: a quest under way (with its count), one ready to hand in, or Ylva's first. */
+function goalOf(p: PlayerState): { text: string; n?: number; of?: number } | undefined {
+  const prog = p.saga;
+  if (!prog) return;
+  for (const [id, n] of Object.entries(prog.quests ?? {})) {
+    const q = SAGA_QUESTS.find((x) => x.id === id);
+    if (!q) continue;
+    if (n >= q.count) return { text: `${q.title} · Återvänd till ${NPCS[q.npc]?.name ?? 'byn'}` };
+    return { text: q.title, n, of: q.count };
+  }
+  const next = SAGA_QUESTS.find((q) => q.zone && !prog.done.includes(q.id));
+  const giver = next && NPCS[next.npc];
+  return next && giver ? { text: `Prata med ${giver.name}` } : undefined;
 }

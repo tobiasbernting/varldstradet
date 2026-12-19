@@ -221,6 +221,7 @@ export const T = {
   lobbyName: 'Tinget vid Asken',
   sagaNeedClass: 'Du behöver välja en väg först. Prata med Völvan Sigrun på Völvans holme i byn!',
   sagaClassChange: 'Du kan bara byta väg utanför fängelsehålorna.',
+  sagaClassFixed: 'Klassen är permanent. Vill du spela en annan klass skapar du en ny hjälte.',
   sagaClassChosen: 'Du är nu {cls}! Du slår av dig själv. Dina 4 besvärjelser ligger på knapparna 1–4.',
   sagaAllDone: 'Sagan är slut, och Världsträdet är räddat. Tack, hjälte!',
   sagaChapter: 'Kapitel {n}: {title}',

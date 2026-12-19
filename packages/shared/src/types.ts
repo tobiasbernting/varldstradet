@@ -233,6 +233,8 @@ export interface LastRunLook {
 export interface PlayerState {
   id: string;
   name: string;
+  /** v2: the hero's mark, shown by their name (one of HERO_EMBLEMS). */
+  emblem?: string;
   /** Grinden on their holme: 'invite' lets only those they invite visit (left out: open to everyone). */
   holmeGate?: 'invite';
   appearance: Appearance;

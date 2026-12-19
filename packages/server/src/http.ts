@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { MAX_PLAYERS_LIMIT, T, type ClientMsg, type ServerMsg } from '../../shared/src/index.ts';
+import { MAX_PLAYERS_LIMIT, T, isClassId, type ClientMsg, type ServerMsg } from '../../shared/src/index.ts';
 import { CLOSE_NO_ACCESS, type Game, type Link } from './game.ts';
 import { adminPage, charactersSection } from './admin.ts';
 import { DEVICE_COOKIE, PARENT_COOKIE, type Access, type AccessMode, type Device } from './access.ts';
@@ -435,17 +435,25 @@ export function createServers(game: Game, opts: ServerOptions): { server: http.S
       }
       if (p === '/api/players' && req.method === 'POST') {
         if (device && access && !access.mayCreate(device)) return json(res, 403, { error: 'create' });
-        const body = JSON.parse((await readBody(req)) || '{}') as { name?: string; appearance?: { skin?: string; hair?: string; hairStyle?: string }; shirt?: string };
-        const name = String(body.name ?? '').trim().slice(0, 16);
+        const body = JSON.parse((await readBody(req)) || '{}') as { name?: string; appearance?: { skin?: string; hair?: string; hairStyle?: string }; shirt?: string; cls?: string; request?: string; emblem?: string };
+        const name = String(body.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16);
         if (!name) return json(res, 400, { error: 'name' });
+        // v2: every hero is made with their permanent class
+        const cls = String(body.cls ?? '');
+        if (!isClassId(cls)) return json(res, 400, { error: 'class' });
+        const request = typeof body.request === 'string' ? body.request.slice(0, 64) : undefined;
         const color = (v: unknown, fallback: string) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback);
         const style = typeof body.appearance?.hairStyle === 'string' ? body.appearance.hairStyle.slice(0, 16) : 'short';
-        const created = game.createPlayer(
+        const created = game.createHero(
           name,
           { skin: color(body.appearance?.skin, '#f1c9a5'), hair: color(body.appearance?.hair, '#5a3a1e'), hairStyle: style },
           typeof body.shirt === 'string' ? body.shirt : undefined,
+          cls,
+          request,
+          typeof body.emblem === 'string' ? body.emblem : undefined,
         );
-        if (!created) return json(res, 409, { error: 'full' });
+        if (created === 'full') return json(res, 409, { error: 'full' });
+        if (created === 'name') return json(res, 409, { error: 'name-taken' });
         if (device && access) await access.created(device, created.id, created.name, ip);
         return json(res, 201, created);
       }
