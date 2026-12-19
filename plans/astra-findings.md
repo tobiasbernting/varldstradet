@@ -1,5 +1,11 @@
 # Astra Development findings
 
+## [#164](https://github.com/tobiasbernting/varldstradet/issues/164) · P1 · Jotunheim quest markers
+
+[Report 02f39ea](https://github.com/tobiasbernting/varldstradet/blob/02f39ea/illustrated/v2/playtest/6179417/Review.md) found Sigrun’s town marker in Jotunheim on 6179417. Implementation a29dfc27649e3a43c3d97a30d2065784b1142be2 keeps zone guidance local, points active and ready Midgård quests to the western pass and leaves exploration without a marker.
+
+All 134 client tests and the client typecheck passed on Astra and in a local combination with 5b9ff15. The combined clientljs typecheck passed. A temporary Playwright fixture seeded a disposable 2/4 hunt and used developer travel. Desktop 1280 × 800 and emulated touch 1024 × 768 passed [the map checks](../tests/astra/README.md#cross-realm-objectives-164) for unpinned, pinned and cleared states and the return trip. Unit tests cover marker-free exploration, hand-in, a stale pin and Sigrun in town. Opus can merge onto 5b9ff15 without engine or save changes. Independent verification remains with Creative Director.
+
 ## [#159](https://github.com/tobiasbernting/varldstradet/issues/159) · P2 · Dungeon party targeting
 
 [Crypt report fa5e3ac](https://github.com/tobiasbernting/varldstradet/blob/fa5e3ac/illustrated/v2/playtest/4401a4b/Crypt.md) covered 4401a4b. At 1024 × 768 the first row began 103 px above the bottom of Dag’s card. Implementation ed18e2b9eea313f5602c7932be5ef15f8857f9dd positions the party 8 px below the measured hero card and overrides the legacy minimap offset.
