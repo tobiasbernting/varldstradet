@@ -59,6 +59,7 @@ import {
   fmt,
   heroLevel,
   isSagaKey,
+  isZoneKey,
   LOOK_T,
   LOOK_SETS,
   PET_LOOK_SETS,
@@ -1081,7 +1082,10 @@ export class SagaUi {
 
   private renderParty(): void {
     const snap = sagaSnap();
-    const ids = snap ? Object.keys(snap.f) : [];
+    // out in an open realm everyone there is a fighter, but they are not your party: only you (open-world groups
+    // will list their members here once they exist)
+    const realm = isZoneKey(myPlayer()?.area);
+    const ids = snap ? Object.keys(snap.f).filter((id) => !realm || id === client.me) : [];
     this.party.hidden = ids.length === 0;
     const name = (id: string): string => client.world?.players[id]?.name ?? '';
     ids.sort((a, b) => (a === client.me ? -1 : b === client.me ? 1 : name(a).localeCompare(name(b))));

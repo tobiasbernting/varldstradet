@@ -92,6 +92,7 @@ import {
   sagaItem,
   sagaKey,
   sagaQuest,
+  RARITY_ORDER,
   STARTER_WEAPON,
   type ClassId,
   type DungeonId,
@@ -2476,6 +2477,17 @@ export function sagaSnapshot(farm: WorldState, now: number): Record<string, Saga
  * Saves from before gear: the gear record is made and the best weapon in the bag is put on. And a hero with a class
  * and no weapon at all (none on, none in the bag) gets their class's starter weapon on. True if it changed.
  */
+function bestBagWeapon(p: PlayerState): string | undefined {
+  let best: { id: string; rank: number } | undefined;
+  for (const sl of p.inventory) {
+    const d = sl ? sagaItem(sl.item) : undefined;
+    if (d?.kind !== 'weapon') continue;
+    const rank = RARITY_ORDER.indexOf(d.rarity);
+    if (!best || rank > best.rank) best = { id: d.id, rank };
+  }
+  return best?.id;
+}
+
 export function ensureGear(p: PlayerState): boolean {
   const prog = p.saga;
   if (!prog) return false;
@@ -2486,8 +2498,12 @@ export function ensureGear(p: PlayerState): boolean {
     if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
     changed = true;
   }
-  if (prog.cls && !prog.gear.weapon && !p.inventory.some((s) => s && sagaItem(s.item)?.kind === 'weapon')) {
-    prog.gear.weapon = STARTER_WEAPON[prog.cls];
+  // a hero always has a weapon in hand: the best one in the bag (it leaves the bag), else the class's starter (made
+  // once: from then on it is equipped, so this never hands out a second one)
+  if (prog.cls && !prog.gear.weapon) {
+    const best = bestBagWeapon(p);
+    if (best && removeItem(p.inventory, best, 1)) prog.gear.weapon = best;
+    else prog.gear.weapon = STARTER_WEAPON[prog.cls];
     changed = true;
   }
   return changed;
@@ -2518,6 +2534,8 @@ export function equipGear(world: WorldState, playerId: string, slot: string, ite
   const out: Change[] = [];
   if (itemId === null) {
     if (!old) return [];
+    // the weapon is swapped, never taken off: a hero is never left empty-handed
+    if (slot === 'weapon' && prog.cls) return [toast(p.id, T.sagaWeaponKeep)];
     if (addItem(p.inventory, old, 1) > 0) return [toast(p.id, T.sagaEquipBagFull)];
     delete gear[slot];
     out.push(toast(p.id, fmt(T.sagaUnequipped, { item: itemName(old) })));

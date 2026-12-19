@@ -100,6 +100,37 @@ if (skin) {
 const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
 if (skin) {
+  // The landing waits for its paintings (Astra's playtest: no grid of marked gaps on a normal entry): a veil over the
+  // world while the area's sheets are cut, lifted when they are in, or after 25 s so a failed load still gives the game.
+  const veil = document.createElement('div');
+  veil.className = 'paint-veil';
+  veil.setAttribute('role', 'status');
+  veil.style.cssText = 'position:fixed;inset:0;z-index:80;display:none;place-items:center;background:radial-gradient(#173a3d,#061419 75%);color:#fff4d8;font:600 20px Georgia,serif;transition:opacity .4s';
+  veil.innerHTML = '<div style="text-align:center;display:grid;gap:14px"><span>Världen målas fram …</span><span style="display:block;width:260px;height:8px;border-radius:4px;background:#041318;box-shadow:0 0 0 1px #e4d1aa55;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(#f9da8d,#b87824)"></i></span></div>';
+  document.body.append(veil);
+  const bar = veil.querySelector('i')!;
+  let veiledFor = '';
+  let veilSince = 0;
+  window.setInterval(() => {
+    const area = skin.drawnArea;
+    if (!area || !client.world) return;
+    if (area !== veiledFor) {
+      veiledFor = area;
+      if (!skin.areaReady()) {
+        veilSince = performance.now();
+        veil.style.display = 'grid';
+        veil.style.opacity = '1';
+      }
+    }
+    if (veil.style.display === 'none') return;
+    const [n, of] = skin.areaProgress();
+    bar.style.width = `${of ? Math.round((100 * n) / of) : 100}%`;
+    if (skin.areaReady() || performance.now() - veilSince > 25_000) {
+      veil.style.opacity = '0';
+      window.setTimeout(() => (veil.style.display = 'none'), 400);
+      veilSince = Infinity;
+    }
+  }, 200);
   // Ylva's net is mended for the hero who helped her (each hero sees their own village): drawn again when that changes
   const mended = (): boolean => !!myPlayer()?.saga?.done.includes('mg_natet');
   skin.netMended = mended;

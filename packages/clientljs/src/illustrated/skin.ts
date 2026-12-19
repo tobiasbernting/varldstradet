@@ -9,7 +9,6 @@ import {
   DUNGEON_IDS,
   dungeonSpecies,
   rootDoorSpot,
-  STARTER_WEAPON,
   hashInts,
   isHolmeKey,
   isZoneKey,
@@ -343,6 +342,15 @@ export class IllustratedSkin {
   /** Whether every painting the current area needs is in (tests and the preview wait on it). */
   areaReady(): boolean {
     return this.cast.ready(this.want);
+  }
+  /** How many of the current area's paintings are in, of how many (the loading veil's bar). */
+  areaProgress(): [number, number] {
+    const ids = this.want;
+    return [ids.filter((id) => this.cast.ready([id])).length, ids.length];
+  }
+  /** The area the skin last drew. */
+  get drawnArea(): string {
+    return this.areaKey;
   }
 
   load(world: WorldState, area: string) {
@@ -805,8 +813,9 @@ export class IllustratedSkin {
     }
     return resized(this.sprites.get(key)!, key.endsWith('Strike') ? 26 : 29);
   }
-  /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The class's own
-   * starting weapon and hat are already painted in, so only other ones are layered. */
+  /** An equipped weapon and hat on a painted hero, at the sockets of the painting shown this frame. The heroes are
+   * painted empty-handed, so every weapon is layered, the class's starter too (Astra: Krigo had empty fists); the
+   * class's own hat is painted in, so only other hats are. */
   gear(q: DrawQueue, p: PlayerState, a: Motion, x: number, foot: number, depth: number, flip: number) {
     const cls = p.saga?.cls;
     const weapon = p.saga?.gear?.weapon;
@@ -821,7 +830,7 @@ export class IllustratedSkin {
       q.push(depth + layerDepth(l, p.facing, long), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
     }
     const items: string[] = [];
-    if (weapon && (!cls || weapon !== STARTER_WEAPON[cls]) && !wears(looks, 'weapon')) items.push(weapon);
+    if (weapon && !wears(looks, 'weapon')) items.push(weapon);
     if (hat && (!cls || hat !== CLASSES[cls].outfit.hat) && !wears(looks, 'hat')) items.push(hat);
     for (const item of items) {
       const g = this.cast.gear(a, item, flip);
