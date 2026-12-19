@@ -14,10 +14,11 @@ import {
   chapterDone,
   fmt,
   isZoneKey,
-  questCount,
+  sagaQuest,
   questState,
   readProgress,
   zoneKey,
+  zoneName,
   type PlayerState,
   type WorldState,
 } from '@varldstradet/shared';
@@ -57,15 +58,11 @@ export function currentObjective(me: PlayerState | undefined, world?: WorldState
       const at = world?.npcs?.[id] ?? (n ? tileCentre(n.x, n.y) : undefined);
       return n && at ? { x: at.x, y: at.y, name: n.name } : undefined;
     };
-    if (me.area === 'zone:jotunheim' && pinned(me.id)) {
-      const pass = Object.values(world?.objects ?? {}).find((o) => o.kind === 'zone_pass');
-      if (pass) return { icon: '🎯', text: 'Följ passet västerut till Midgård', kind: 'quest', target: { ...tileCentre(pass.x, pass.y), name: 'Midgård' } };
-    }
-    const pin = here.find((q) => q.id === pinned(me.id));
+    const pin = sagaQuest(pinned(me.id));
     if (pin) {
       const state = questState(me, pin);
-      if (state === 'active' || state === 'ready') return destination(me, pin);
       if (state === 'done') track(me.id);
+      if (here.includes(pin) && (state === 'active' || state === 'ready')) return destination(me, pin);
     }
     const ready = here.find((q) => questState(me, q) === 'ready');
     if (ready) return { icon: '❗', text: fmt(GARDEN_T.objHandIn, { npc: NPCS[ready.npc]?.name ?? ready.npc }), kind: 'quest', target: giver(ready.npc) };
@@ -75,8 +72,22 @@ export function currentObjective(me: PlayerState | undefined, world?: WorldState
       const { x, y } = DRAUGKRYPTAN_DOOR;
       return { icon: '🎯', text: 'Följ stigen mot Draugkryptan i nordväst', kind: 'quest', target: { ...tileCentre(x, y), name: 'Draugkryptan' } };
     }
+    // A Midgård quest can be the default objective even without a local pin.
+    if (me.area === 'zone:jotunheim') {
+      const across = SAGA_QUESTS.some((q) => {
+        if (q.zone !== 'midgard') return false;
+        const state = questState(me, q);
+        return state === 'active' || state === 'ready';
+      });
+      if (across) {
+        const pass = Object.values(world?.objects ?? {}).find((o) => o.kind === 'zone_pass');
+        return { icon: '🎯', text: 'Följ passet västerut till Midgård', kind: 'quest', target: pass && { ...tileCentre(pass.x, pass.y), name: 'Midgård' } };
+      }
+    }
     const offer = here.find((q) => questState(me, q) === 'offer');
     if (offer) return { icon: '❗', text: fmt(GARDEN_T.objTalkTo, { npc: NPCS[offer.npc]?.name ?? offer.npc }), kind: 'quest', target: giver(offer.npc) };
+    // Never project town landmarks onto a realm map.
+    return { icon: '📖', text: `Utforska ${zoneName(me.area!) ?? 'området'}`, kind: 'none' };
   }
   const prog = readProgress(me);
   const ch = SAGA_CHAPTERS[prog.chapter];

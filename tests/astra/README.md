@@ -28,3 +28,9 @@ For a separate swap check, use a disposable Krigare with a Runsvärd, Dvärgskö
 Run `npm test -- party.spec.mjs` in this directory. On a combined build with the realm filter from 3a74052, run `ASTRA_INTEGRATED=1 npm test -- party.spec.mjs` to also require zero remote rows in Midgård while Eira is online. The source branch alone lacks that filter.
 
 The party test uses a fresh local server. Only that fixture enables developer positioning for dungeon entry. Dag plays through Chromium. Eira, Liv and Tor join through the local player API and WebSockets. The test checks two and four heroes in Draugkryptan, then enables left-handed controls and a large HUD and rotates touch viewports. It measures the gap below Dag’s card, checks names and HP, selects and clears allies with real clicks or taps and checks tracker and menu reachability. Review `duo.png`, `four.png` and `mirrored.png` under each project's test results.
+
+### Cross-realm objectives (#164)
+
+Use a disposable hero with an unheard chapter and Krabbor i näten at 2/4. Clear any pin in Uppdrag. With developer travel enabled on the isolated server, enter Jotunheim at (5, 64). Check the tracker, north-up minimap and Karta (M on desktop). All three should guide the hero west to Midgård. The marker belongs at tile (3, 64). In Uppdrag, choose Följ uppdrag, repeat the checks, then choose Sluta följa and repeat again.
+
+Return to Midgård and check that Karta marks the hunt at (62, 13) with 2/4 intact. With no active or ready quest, Jotunheim should show Utforska Jotunheim without a goal marker. Check that an unheard chapter still points to Völvan Sigrun in town.
