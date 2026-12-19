@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#173](https://github.com/tobiasbernting/varldstradet/issues/173) · P1 · Fixed crypt navigation
+
+Report `5697cb9` on `5b9ff15`. `3e94092` reuses map_draug only on the fixed layout and adds a reachable portal action and help. Client and clientljs typechecks passed. Tested procedural and size exclusions. Desktop and touch Chromium passed the fresh quest, far-stone resume, minimap toggle, walk-away and portal return checks. Integrate after `6d18395`. No server or art dependency.
+
 ## [#167](https://github.com/tobiasbernting/varldstradet/issues/167) · P1 · Fixed crypt quest tracking
 
 Reopened by `5697cb9` on `5b9ff15`. `6d18395` uses the current quest in the fixed crypt and routes ready hand-ins to the portal. Client typecheck and trail tests passed for 1/5, switching pins, no pin, 5/5, Midgård and town. Chromium desktop and touch tablet verified the 5/5 tracker, farewell, roster return, far checkpoint and both ways out with disposable saves. Integrate before #173. Opus to supply the published SHA.
