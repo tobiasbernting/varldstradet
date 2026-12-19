@@ -134,6 +134,16 @@ export class IllustratedSkin {
       console.info(`[art] missing ${kind}: ${key}`);
     }
   }
+  /** Astra's meadow wildlife (cast.sparrow, cast.butterfly, right view; left is mirrored by the caller). */
+  readonly wildlife = {
+    // sparrow frames: 0 idle, 1 peck, 6 hop, 2 7 3 4 in flight (Art-delivery.md)
+    bird: (state: 'idle' | 'peck' | 'hop' | 'fly', t: number): Sprite | undefined =>
+      this.cast.pictureAt('sparrow', 'right', state === 'fly' ? [2, 7, 3, 4][Math.floor(t * 14) % 4]! : state === 'peck' ? 1 : state === 'hop' ? 6 : 0),
+    fly: (colour: number, open: boolean): Sprite | undefined => {
+      const pair = this.cast.colours('butterfly', 'right')?.[colour % 4] ?? [0, 1];
+      return this.cast.pictureAt('butterfly', 'right', open ? pair[0]! : pair[1]!);
+    },
+  };
   /** Lists a missing painting that is simply left out (too small for a marked gap), such as the fields' sparrows. */
   note(kind: string, id: string): void {
     this.flag(kind, id);
@@ -302,6 +312,7 @@ export class IllustratedSkin {
   /** Set by the view: draw the current area again (its art just arrived). */
   onArt?: () => void;
   private streaming = false;
+  private retries = 0;
   private lastArt = 0;
   /** Cut the sheets the current area (and anything drawn that is not cut yet) needs, in the background, one at a time. */
   private stream(): void {
@@ -336,7 +347,12 @@ export class IllustratedSkin {
         await new Promise((r) => setTimeout(r, 30));
       }
     })()
-      .catch((error) => console.warn('Painted art stopped loading', error))
+      .catch((error) => {
+        // a sheet that failed to arrive (a dropped connection): try again in a moment, the loading veil stays up meanwhile
+        console.warn('Painted art stopped loading, retrying', error);
+        this.retries++;
+        if (this.retries <= 5) window.setTimeout(() => this.stream(), 2000 * this.retries);
+      })
       .finally(() => (this.streaming = false));
   }
   /** Whether every painting the current area needs is in (tests and the preview wait on it). */
@@ -365,6 +381,9 @@ export class IllustratedSkin {
     for (const t of new Set(world.terrain)) want.add(t);
     want.add('saga_wall');
     for (const o of Object.values(world.objects)) want.add(this.artOf(o.kind));
+    // the fields' small life, wherever there is grass
+    if (world.terrain.includes('grass')) for (const id of ['sparrow', 'butterfly']) want.add(id);
+    if (world.terrain.includes('bifrost')) want.add('ground:bifrost');
     if (isZoneKey(area)) {
       for (const t of new Set(world.terrain)) {
         const m = groundMat(t, biomeOf(area), false);
@@ -481,6 +500,25 @@ export class IllustratedSkin {
         // The 27 x 16 plaza is centred at (32, 22) in generateTown.
         if (area === 'farm' && t === 'path_stone')
           this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
+      });
+    }
+    // Bifröst's rainbow deck (town and the home islands): lanes across, rows along, one variant per row
+    if (world.terrain.includes('bifrost')) {
+      const lanes = new Map<number, number>();
+      world.terrain.forEach((t, i) => {
+        if (t !== 'bifrost' || this.tiles.has(i)) return;
+        const x = i % width,
+          y = Math.floor(i / width);
+        // the lane counts from the deck's left edge in this row (in town that is x = 31)
+        let left = lanes.get(y);
+        if (left === undefined) {
+          left = x;
+          while (left > 0 && world.terrain[y * width + left - 1] === 'bifrost') left--;
+          lanes.set(y, left);
+        }
+        const v = hashInts(0, y, 31) % 4;
+        const s = this.cast.world(`bifrost:${v}:${((y % 4) + 4) % 4}:${(x - left) % 3}`);
+        if (s) this.tiles.set(i, s);
       });
     }
     this.fillGaps(world, area);

@@ -1777,6 +1777,9 @@ export interface SagaQuest {
   zone?: string;
   /** v2: offered only once this quest is handed in (a chain: the first rescue, then the hunt). */
   after?: string;
+  /** v2: a kill counts only inside this circle (tiles), e.g. the crab in Ylva's net; `away`: only outside it. */
+  at?: { x: number; y: number; r: number };
+  away?: { x: number; y: number; r: number };
   /** XP when handed in (default SAGA_XP.quest). */
   xp?: number;
 }
@@ -2275,6 +2278,8 @@ export interface SagaInstance {
   /** v2's open world (zones.ts): each pack's camp (who stands where), and when a wiped-out camp comes back. */
   camps?: { species: string; x: number; y: number }[][];
   campBackAt?: Record<number, number>;
+  /** v2: how long each camp stays empty after it is beaten (ms; CAMP_BACK_MS when left out). */
+  campBackMs?: number[];
 }
 
 /**

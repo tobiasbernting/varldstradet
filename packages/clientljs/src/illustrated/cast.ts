@@ -88,7 +88,7 @@ export interface CreatureAttack {
 }
 /** Where a clip's first frame ends: the hit of an `action` clip with no named event (its wind-up is the first frame). */
 /** v2's small animals, in world units (a hero is 29). */
-const CRITTER_H: Record<string, number> = { hare: 8, radjur: 20, fiskmas: 7, ekorre: 6, lax: 6 };
+const CRITTER_H: Record<string, number> = { hare: 8, radjur: 20, fiskmas: 7, ekorre: 6, lax: 6, sparrow: 10, butterfly: 6 };
 /** v2's world paintings are made at 6 px per world unit (96 px a tile): drawn at that size, not fitted to a footprint. */
 const PAINT = 6;
 /** Kinds drawn at their painted size. */
@@ -238,6 +238,13 @@ export class Cast {
           put(`ground:${mat}`, `shore:${mat}:${i}:${k}`, { sheet: b.sheet, x: b.x + k * cell, y: b.y, w: Math.min(cell, b.w - k * cell), h: b.h, px: cell / 2, py: b.h }, PX / PAINT);
       });
     }
+    // Bifröst's deck (Astra: the centre 288 px of each variant, three 96 px lanes at 48, 144 and 240, a row per tile):
+    // `bifrost:<variant>:<row>:<lane>`, cut with the bifrost ground
+    (w.grounds?.bifrost?.base ?? []).forEach((b, v) => {
+      for (let row = 0; row < 4; row++)
+        for (let lane = 0; lane < 3; lane++)
+          put('ground:bifrost', `bifrost:${v}:${row}:${lane}`, { sheet: b.sheet, x: b.x + 48 + lane * cell, y: b.y + row * cell, w: cell, h: cell, px: cell / 2, py: cell }, (PX * TILE) / cell);
+    });
     for (const [set, c] of Object.entries(w.cliffs ?? {}))
       for (const [piece, list] of Object.entries(c.pieces)) list.forEach((f, i) => put(`cliff:${set}`, `cliff:${set}:${piece}:${i}`, f, PX / PAINT));
     for (const [id, p] of Object.entries(w.passes ?? {})) {
@@ -276,7 +283,13 @@ export class Cast {
     if (!url) return;
     const img = new Image();
     img.src = url;
-    await img.decode();
+    try {
+      await img.decode();
+    } catch (error) {
+      // not cut after all: a later try (skin.ts stream's retry) fetches it again
+      this.cutSheets.delete(sheet);
+      throw error;
+    }
     for (const { key, f, s } of this.bySheet.get(sheet) ?? []) {
       const half = Math.max(f.px, f.w - f.px);
       const c = document.createElement('canvas');
@@ -639,6 +652,20 @@ export class Cast {
     for (const [key] of want) if (this.lookAnchors.has(key)) this.lookBusy.delete(key);
     // (the wardrobe sheets are let go of once nothing more is being cut from them)
     if (!this.lookWant.size) this.lookSheets.clear();
+  }
+
+  /** One painting of an actor by its view and frame index (the fields' sparrows and butterflies pick their own frames). */
+  pictureAt(id: string, dir: string, i: number): Sprite | undefined {
+    const sprite = this.sprites.get(`${id}:${dir}:${i}`);
+    if (!sprite && !this.asked.has(id) && !this.ready([id])) {
+      this.asked.add(id);
+      this.onWant?.();
+    }
+    return sprite;
+  }
+  /** The view's colour pairs (butterfly: [open, folded] per colour slot). */
+  colours(id: string, dir: string): number[][] | undefined {
+    return (index.cast[id]?.views[dir as Facing] as { colours?: number[][] } | undefined)?.colours;
   }
 
   /** The painting for a clip at `ms` into it, or undefined when the actor lacks it. */

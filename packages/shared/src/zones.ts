@@ -257,7 +257,7 @@ function generateJotunheim(): WorldState {
 // ---- monsters: camps that come back ----
 
 /** Monster camps per zone: who, and roughly where (tiles). Each camp is a pack; it comes back CAMP_BACK_MS after it is beaten. */
-const CAMPS: Record<ZoneId, { at: [number, number]; who: string[] }[]> = {
+const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; back?: number }[]> = {
   midgard: [
     // wolves in the woods
     { at: [72, 92], who: ['ulv', 'ulv'] },
@@ -265,7 +265,8 @@ const CAMPS: Record<ZoneId, { at: [number, number]; who: string[] }[]> = {
     { at: [122, 96], who: ['ulv', 'ulv'] },
     { at: [130, 40], who: ['ulv', 'ulv', 'ulv'] },
     // the crab caught in Ylva's net, the first fight (it stays by the net, just west of it)
-    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'] },
+    // (back soon, so the next hero who arrives does not wait two minutes for their first fight)
+    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'], back: 20_000 },
     // crabs on the beach
     { at: [62, 13], who: ['jattekrabba'] },
     { at: [92, 13], who: ['jattekrabba'] },
@@ -330,6 +331,7 @@ function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number 
     mobHeals: 0,
     camps: [],
     campBackAt: {},
+    campBackMs: CAMPS[id].map((c) => c.back ?? CAMP_BACK_MS),
   };
   world.saga = inst;
   for (const camp of CAMPS[id]) {
@@ -358,7 +360,7 @@ export function tickCamps(area: WorldState, key: string, now: number, out: Chang
   inst.packs.forEach((pack, i) => {
     if (!pack.dead) return;
     if (back[i] === undefined) {
-      back[i] = now + CAMP_BACK_MS;
+      back[i] = now + (inst.campBackMs?.[i] ?? CAMP_BACK_MS);
       return;
     }
     if (now < back[i]!) return;

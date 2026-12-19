@@ -33,6 +33,10 @@ const TERRAIN = [...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]!);
 const ids = new Set([...Object.keys(CLASSES), ...Object.keys(ANIMALS), ...NPCS, ...VILLAGE, ...TERRAIN, ...Object.keys(OBJECTS), ...Object.keys(ITEMS), ...Object.keys(KITS)]);
 // The survivor is placed by the story engine, not by ANIMALS.
 ids.add('bunden_vandrare');
+// v2's open world (illustrated/v2/astra-brief-v2.md): people, wildlife, decals and props the realms place or the skin maps
+// (clientljs illustrated/skin.ts PEOPLE_ART, wildlife, artOf), and the raid boss and the travel raven to come
+for (const id of ['ylva_havsdotter', 'byaldste', 'smed', 'jagare', 'natlagare', 'vedhuggare', 'sopare', 'byvakt', 'hare', 'radjur', 'fiskmas', 'ekorre', 'lax', 'sparrow', 'butterfly', 'fence', 'fence_side', 'signpost', 'inn_sign', 'boat', 'fisknat_trasigt', 'fisknat_lagat', 'kryptrot', 'benrester', 'brandflack', 'hjulspar', 'hostlov', 'stridsspar', 'vattenpol', 'flight_raven', 'utgardaloke'])
+  ids.add(id);
 
 describe('the painted cast (illustrated/cast/sheets/index.json)', () => {
   it('every id, sheet, crop, pivot, clip frame and timing point is valid', () => {

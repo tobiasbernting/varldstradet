@@ -18,6 +18,8 @@ const village: SagaQuest[] = [
     kind: 'kill',
     target: 'jattekrabba',
     count: 1,
+    // (Opus: only the crab at the net counts, zones.ts YLVA_NET (50,51); a beach crab does not mend this net)
+    at: { x: 50, y: 51, r: 7 },
     reward: { stars: 0, item: 'svart_rotflisa', count: 1 },
     xp: 40,
   },
@@ -37,6 +39,8 @@ const village: SagaQuest[] = [
     kind: 'kill',
     target: 'jattekrabba',
     count: 4,
+    // (Opus: the hunt is on the beach; the crab in Ylva's net does not count)
+    away: { x: 50, y: 51, r: 7 },
     reward: { stars: 1 },
     xp: 40,
   },

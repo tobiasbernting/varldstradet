@@ -14,7 +14,7 @@ import { addObject, inBounds, mapH, mapW, objectAt, removeObject, tileIndex } fr
 import type { Change } from './protocol.ts';
 
 import { DUNGEON_DOORS } from './zones.ts';
-import { zoneKey } from './homekeys.ts';
+import { isZoneKey, zoneKey } from './homekeys.ts';
 import {
   CALM_MS,
   CLASSES,
@@ -1412,11 +1412,13 @@ function mobDown(h: Here, m: SagaMob, ctx: SimCtx, out: Change[]): void {
     freeFrom(h, m, out);
     return;
   }
-  const party = partyOf(h);
+  // out in an open realm everyone there fights in one record: only those who fought this one (on its threat list)
+  // or stood close by when it fell share the kill, never someone across the map
+  const party = isZoneKey(h.key) ? partyOf(h).filter((p) => (m.threat[p.id] ?? 0) > 0 || Math.hypot(p.x - at.x, p.y - at.y) <= 10 * TILE) : partyOf(h);
   const xp = m.kind === 'boss' ? SAGA_XP.boss : m.kind === 'mini' ? SAGA_XP.mini : m.kind === 'add' ? SAGA_XP.add : SAGA_XP.mob;
   for (const p of party) {
     if (h.inst.fighters[p.id]?.target === m.id) delete h.inst.fighters[p.id]!.target;
-    questCredit(h.area, p, m.species, ctx, out, true);
+    questCredit(h.area, p, m.species, ctx, out, true, { x: at.x / TILE, y: at.y / TILE });
     bump(p, 'sagaMobs', 1, out);
     giveXp(p, xp, out, h);
   }
@@ -1536,11 +1538,13 @@ export function devHeroLevel(world: WorldState, playerId: string, level: number)
 export const CLEARED_STAT: Record<DungeonId, string> = { draug: 'sagaDraug', frost: 'sagaFrost', surt: 'sagaSurt', hel: 'sagaHel', dvarg: 'sagaDvarg', orm: 'sagaOrm', alv: 'sagaAlv', fenrir: 'sagaFenrir', loke: 'sagaLoke' };
 
 /** Kill quests count the monster; collect quests may find what the villager wants on it (in a dungeon). */
-function questCredit(area: WorldState, p: PlayerState, species: string, ctx: SimCtx, out: Change[], collect: boolean): void {
+function questCredit(area: WorldState, p: PlayerState, species: string, ctx: SimCtx, out: Change[], collect: boolean, where?: { x: number; y: number }): void {
   const prog = p.saga;
   if (!prog) return;
+  const inside = (c: { x: number; y: number; r: number }) => !!where && Math.hypot(where.x - c.x, where.y - c.y) <= c.r;
   for (const q of SAGA_QUESTS) {
     if (prog.quests[q.id] === undefined) continue;
+    if ((q.at && !inside(q.at)) || (q.away && inside(q.away))) continue;
     // (a stat-mate counts for its original: "8 skelettkrigare" is filled by a Rostdraug too)
     if (q.kind === 'kill' && q.target === mobBase(species) && prog.quests[q.id]! < q.count) {
       prog.quests[q.id]!++;

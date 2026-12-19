@@ -4,17 +4,17 @@ v2 never draws pixel art. When something has no painting, the game draws a marke
 (a dark plate with a dashed gold edge and a "?") and lists it here.
 In the browser console, `varldstradetArt.missing()` gives the live list.
 
-## Found by the scan (2026-12-19: town, Midgård, Jotunheim)
+## Found by the scan (2026-12-19: town, Midgård, Jotunheim; re-run after #157: nothing missing in Midgård's village and meadows)
 
 | Kind | Id | Where | Note |
 |---|---|---|---|
-| ground | `bifrost` | town (farm) | the rainbow bridge cells on Tinget |
-| critter | `sparrow` | meadows | small birds that hop and peck in the grass and fly off when someone comes close (left out until painted) |
-| critter | `butterfly` | by flowers | butterflies resting on flowers on warm days (left out until painted) |
+| ~~ground~~ | ~~`bifrost`~~ | town (farm) | **done**: grounds.bifrost wired as three lanes from the centre 288 px |
+| ~~critter~~ | ~~`sparrow`~~ | meadows | **done**: cast.sparrow wired 2026-12-19 (frames 0 idle, 1 peck, 6 hop, 2 7 3 4 flight) |
+| ~~critter~~ | ~~`butterfly`~~ | by flowers | **done**: cast.butterfly wired with its four colour pairs |
 
 ## Known gaps not drawn in the world yet
 
-- **Riders**: a hero on a mount shows a gap (mounts come at level 20 in v2).
+- **Riders**: your riders.webp exists; wiring it to the mounts' saddle sockets is engine work for Opus, after the PoC (mounts come at level 20). Until then a rider shows a gap.
 - **Map in town and dungeons**: Karta shows your painted `maps.midgard` / `maps.jotunheim` out in the realms.
   The town (Tinget) and the dungeons have no painted map, so Karta says so there; a small room map for dungeons
   (09-crypt) needs a painting per dungeon.
@@ -30,8 +30,7 @@ In the browser console, `varldstradetArt.missing()` gives the live list.
 
 - `cast.fisknat_trasigt` / `cast.fisknat_lagat`: object `fisknat` on the plaza at (50,51), beside Ylva; it is drawn
   mended for a hero once they have handed in *Krabban i nätet* (each hero sees their own net).
-- `icons.ylva_portratt`: Ylva's talk sheet. Hallvard, Ulfhild and Ragnar have no dialogue bust yet, so their
-  walking painting stands in (portraits wanted: `byaldste`, `jagare`, `smed`).
+- `icons.ylva_portratt`, `byaldste_portratt`, `jagare_portratt`, `smed_portratt`: the talk sheet (all four done).
 - `icons.svart_rotflisa`: the item the first quest gives (in the reward sheet and the bag).
 - `icons.rott_flote`: by the hero's name at the hearth ("Ylvas flöte").
 - Not wired yet: the blue vein echo at the crypt door, and the first equipment action (needs a starter piece to give).

@@ -1,6 +1,7 @@
 // Small life in the fields: butterflies dancing between the flowers on warm days, and sparrows hopping and pecking
 // in the grass that take off when someone comes close.
 import { TILE, mapH, mapW, tileIndex, type WorldObject } from '@varldstradet/shared';
+import type { Sprite } from './atlas.ts';
 import { on } from './features.ts';
 import { alpha, type DrawQueue } from './gfx.ts';
 import { inView, type Scene } from './scene.ts';
@@ -39,6 +40,11 @@ interface Bird {
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
 export class Critters {
+  /** With painted art: Astra's sparrows and butterflies (skin.ts wildlife); a frame not cut yet is simply not drawn. */
+  painted?: {
+    bird(state: 'idle' | 'peck' | 'hop' | 'fly', t: number): Sprite | undefined;
+    fly(colour: number, open: boolean): Sprite | undefined;
+  };
   private flies: Butterfly[] = [];
   private birds: Bird[] = [];
   /** Seconds until a new flock may land. */
@@ -169,9 +175,9 @@ export class Critters {
     const shadow = sc.art.fx.shadow?.[0];
     for (const b of this.flies) {
       if (!inView(sc, b.x, b.y - b.h)) continue;
-      const frames = ex.butterflies[b.colour]!;
       const flap = b.rest > 0 ? Math.sin(sc.t * 4 + b.phase) > 0.6 : Math.sin(sc.t * 40 + b.phase) > 0;
-      const s = frames[flap ? 1 : 0]!;
+      const s = this.painted ? this.painted.fly(b.colour, !flap) : ex.butterflies[b.colour]![flap ? 1 : 0]!;
+      if (!s) continue;
       if (shadow) q.push(b.y - 1, shadow, b.x, b.y, 5, 2, 0, alpha(0.25));
       q.push(b.y + 1, s, b.x, b.y - b.h, s.w * (b.vx < 0 ? -1 : 1), s.h);
     }
@@ -180,7 +186,8 @@ export class Critters {
       let f = 0;
       if (b.flying) f = Math.sin(sc.t * 30 + b.phase) > 0 ? 2 : 3;
       else if (b.peck > 0) f = 1;
-      const s = ex.bird[f]!;
+      const s = this.painted ? this.painted.bird(b.flying ? 'fly' : b.peck > 0 ? 'peck' : b.hop > 0 ? 'hop' : 'idle', sc.t + b.phase) : ex.bird[f]!;
+      if (!s) continue;
       if (shadow && b.h < 30) q.push(b.y - 1, shadow, b.x, b.y + 2, 6 * (1 - b.h / 40), 2 * (1 - b.h / 40), 0, alpha(0.3));
       q.push(b.flying ? 9500 : b.y + 2, s, b.x, b.y - b.h - s.h / 2 + 2, s.w * b.face, s.h);
     }

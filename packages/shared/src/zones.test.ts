@@ -14,6 +14,7 @@ import {
   tick,
   DRAUGKRYPTAN_DOOR,
   MIDGARD_ARRIVAL,
+  YLVA_NET,
   MIDGARD_VILLAGE,
   TILE,
   TOWN_ROOST,
@@ -179,6 +180,71 @@ describe('fighting in the open world', () => {
     const back = tick(farm, 50, c());
     expect(inst.packs[camp]!.dead).toBe(false);
     expect(back.some((ch) => ch.t === 'animal' && ch.animal?.species === 'ulv')).toBe(true);
+  });
+});
+
+describe('credit in the open world', () => {
+  it("only the crab in Ylva's net counts for her rescue, only those near or fighting share a kill, and the net's crab is back soon", () => {
+    const farm = generateWorld();
+    const mk = (name: string) => {
+      const p = createPlayer(farm, name, look);
+      setOnline(farm, p.id, true);
+      p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: { mg_natet: 0 }, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+      devZone(farm, p.id, 'midgard');
+      return p;
+    };
+    const p = mk('Krigo');
+    const far = mk('Långt');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    far.x = MIDGARD_ARRIVAL.x * TILE;
+    far.y = MIDGARD_ARRIVAL.y * TILE;
+    let now = 3_000_000;
+    const c = (): SimCtx => ({ season: 'none', rnd: mulberry32(now), now });
+    const beat = (camp: number) => {
+      for (let i = 0; i < 2400 && !inst.packs[camp]!.dead; i++) {
+        now += 50;
+        tick(farm, 50, c());
+        const target = inst.packs[camp]!.members.find((id) => inst.mobs[id]);
+        if (target !== undefined) {
+          const m = mid.animals[target]!;
+          p.x = m.x + TILE;
+          p.y = m.y;
+          castSpell(mid, p.id, 'yxhugg', target, c());
+          castSpell(mid, p.id, 'jattehugg', target, c());
+        }
+        for (const id of [p.id, far.id]) {
+          const f = inst.fighters[id];
+          if (f) f.hp = f.max;
+        }
+        far.x = MIDGARD_ARRIVAL.x * TILE;
+        far.y = MIDGARD_ARRIVAL.y * TILE;
+      }
+      expect(inst.packs[camp]!.dead).toBe(true);
+    };
+    const crabCamp = (near: boolean) =>
+      inst.packs.findIndex((pk) => {
+        const a = mid.animals[pk.members[0]!];
+        return a?.species === 'jattekrabba' && (Math.hypot(a.x / TILE - YLVA_NET.x, a.y / TILE - YLVA_NET.y) < 7) === near;
+      });
+    // a crab on the beach: no credit for the rescue
+    beat(crabCamp(false));
+    expect(p.saga!.quests.mg_natet).toBe(0);
+    // the crab in the net: credit for Krigo, none for the hero by the raven's landing
+    const net = crabCamp(true);
+    const farXp = far.saga!.xp ?? 0;
+    beat(net);
+    expect(p.saga!.quests.mg_natet).toBe(1);
+    expect(far.saga!.quests.mg_natet).toBe(0);
+    expect(far.saga!.xp ?? 0).toBe(farXp);
+    // the net's crab comes back in seconds, not minutes (once nobody stands on its spot)
+    p.x = MIDGARD_ARRIVAL.x * TILE;
+    p.y = MIDGARD_ARRIVAL.y * TILE;
+    now += 1000;
+    tick(farm, 50, c());
+    now += 21_000;
+    tick(farm, 50, c());
+    expect(inst.packs[net]!.dead).toBe(false);
   });
 });
 
