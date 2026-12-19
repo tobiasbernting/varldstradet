@@ -69,8 +69,14 @@ const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdal
 const PEOPLE_ART: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
 /** v2: which painted pass stands for an object in a zone. */
 const PASS_ART: Record<string, [string, string]> = { zone_pass: ['mountain_pass', 'open'], zone_roost: ['raven_roost', 'base'], saga_gate: ['cave_mouth', 'open'] };
-/** How far (radians) a long weapon seen from the side leans back over the shoulder from its grip, clear of the face. */
-const LONG_TILT = 0.62;
+/** Side-view staff rotation in radians about the grip, mirrored with the hero. */
+function staffAngle(handX: number, flip: number, swing: number): number {
+  // Follow the painted hand, including the recovery frames. A backward lean
+  // crosses the eyes on extension and on the mage’s half-retracted frame.
+  const reach = handX * flip;
+  if (swing <= 0 || reach < 4) return -0.62 * flip;
+  return (0.2 + Math.max(0, 6 - reach) * 0.25) * flip;
+}
 /**
  * Where a held item's centre goes (relative to the hero's anchor) so its grip stays on the hand socket when it is turned
  * by `angle` (clockwise, about its centre, y down): the grip's offset from the centre turns with it.
@@ -1001,7 +1007,7 @@ export class IllustratedSkin {
       const g = this.cast.look(a, l, p.facing, flip);
       if (!g) continue;
       const long = l.slot === 'weapon' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
-      const at = held(g, long ? -LONG_TILT * flip : 0);
+      const at = held(g, long ? staffAngle(g.x, flip, a.swing) : 0);
       q.push(depth + layerDepth(l, p.facing, false), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
     const items: string[] = [];
@@ -1016,7 +1022,7 @@ export class IllustratedSkin {
       // hand socket, the crown covered the face)
       const long = g.socket === 'hand' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
       const behind = g.socket === 'hand' && p.facing === 'up';
-      const at = held(g, long ? -LONG_TILT * flip : 0);
+      const at = held(g, long ? staffAngle(g.x, flip, a.swing) : 0);
       q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
   }
