@@ -64,6 +64,8 @@ import {
   fightStats,
   isGearSlot,
   xpLevel,
+  mobXp,
+  mobSight,
   XP_LEVELS,
   MAX_LEVEL,
   SAGA_BOSSES,
@@ -148,6 +150,8 @@ const MOB_HALF = 5;
 
 /** A player's saga, created the first time something needs it. */
 export const progressOf = (p: PlayerState): SagaProgress => (p.saga ??= newSagaProgress());
+/** A hero's level, from their XP. */
+const heroLevel = (p: PlayerState): number => xpLevel(p.saga?.xp ?? 0);
 const EMPTY: SagaProgress = newSagaProgress();
 /** A player's saga for reading (clients): never changes the player. */
 export const readProgress = (p: PlayerState | undefined): SagaProgress => p?.saga ?? EMPTY;
@@ -1420,7 +1424,7 @@ function mobDown(h: Here, m: SagaMob, ctx: SimCtx, out: Change[]): void {
     if (h.inst.fighters[p.id]?.target === m.id) delete h.inst.fighters[p.id]!.target;
     questCredit(h.area, p, m.species, ctx, out, true, { x: at.x / TILE, y: at.y / TILE });
     bump(p, 'sagaMobs', 1, out);
-    giveXp(p, xp, out, h);
+    giveXp(p, mobXp(xp, m.level, heroLevel(p)), out, h);
   }
   if (m.pack >= 0) {
     const pack = h.inst.packs[m.pack]!;
@@ -1722,7 +1726,9 @@ function tickMob(h: Here, m: SagaMob, dtMs: number, ctx: SimCtx, fields: Map<str
     if (m.passive) return;
     const sight = (boss ? 5 : (def?.aggro ?? 4)) * (h.inst.run?.sight ?? 1);
     for (const p of partyOf(h)) {
-      if (!upright(h, p) || dist(p, a) > sight || !lineOfSight(h.area, a.x, a.y, p.x, p.y)) continue;
+      // (an open-world monster sees further a hero below its level, nearer one above it, and a grey one not at all)
+      const see = mobSight(sight, m.level, heroLevel(p));
+      if (!see || !upright(h, p) || dist(p, a) > see || !lineOfSight(h.area, a.x, a.y, p.x, p.y)) continue;
       pull(h, m, p.id, now, out);
       break;
     }

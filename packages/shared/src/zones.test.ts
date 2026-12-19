@@ -34,6 +34,9 @@ import {
   setOnline,
   tileIndex,
   zoneKey,
+  mobXp,
+  mobSight,
+  XP_LEVELS,
   type SimCtx,
   type WorldState,
 } from './index.ts';
@@ -333,5 +336,44 @@ describe("Draugkryptan's door in Midgård", () => {
     leaveSaga(farm, p);
     expect(p.area).toBe(zoneKey('midgard'));
     expect(Math.floor(p.y / TILE)).toBe(DRAUGKRYPTAN_DOOR.y + 2);
+  });
+});
+
+describe('monster levels in the open world', () => {
+  it('XP and sight follow the level difference; a grey monster gives nothing and leaves the hero alone', () => {
+    expect(mobXp(5, undefined, 9)).toBe(5);
+    expect(mobXp(5, 3, 3)).toBe(5);
+    expect(mobXp(5, 5, 3)).toBe(6);
+    expect(mobXp(5, 9, 1)).toBe(8);
+    expect(mobXp(5, 1, 4)).toBe(4);
+    expect(mobXp(5, 1, 6)).toBe(0);
+    expect(mobSight(4, 3, 3)).toBe(4);
+    expect(mobSight(4, 7, 3)).toBe(6);
+    expect(mobSight(4, 1, 5)).toBe(2);
+    expect(mobSight(4, 1, 6)).toBe(0);
+  });
+
+  it("every realm camp has a level, and Midgård's beach crab leaves a level-6 hero beside it alone", () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Tor', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare', xp: XP_LEVELS[5] } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    for (const m of Object.values(inst.mobs)) {
+      expect(m.level).toBeGreaterThanOrEqual(1);
+      expect(mid.animals[m.id]!.level).toBe(m.level);
+    }
+    const crab = Object.values(inst.mobs).find((m) => m.species === 'jattekrabba' && !m.passive && m.level === 1)!;
+    const a = mid.animals[crab.id]!;
+    p.x = a.x + TILE * 2;
+    p.y = a.y;
+    let now = 7_000_000;
+    for (let i = 0; i < 100; i++) {
+      now += 50;
+      tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    }
+    expect(inst.mobs[crab.id]!.state).toBe('idle');
   });
 });
