@@ -1,5 +1,7 @@
 # Midgård • Runa returns to the village
 
+[Dag and Eira · crypt gaps, party rows and targeting](Crypt.md) · [Offline report](Crypt.html)
+
 [Targeted follow-up · tablet controls, all classes, splinter, portraits and Bifröst](Retest.md) · [Offline follow-up](Retest.html)
 
 [Integrated build 4401a4b7473a1b966d8a041121e7cb3c80a4aeae](https://github.com/tobiasbernting/varldstradet/commit/4401a4b7473a1b966d8a041121e7cb3c80a4aeae) · after 954ec30 · Chromium, local pnpm illustrated, disposable server memory. Art baseline 4cee0ef. All captures are game only. The main journey used actual controls. Developer teleport was enabled for separate fixtures.
