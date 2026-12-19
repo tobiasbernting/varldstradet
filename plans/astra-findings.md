@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#154](https://github.com/tobiasbernting/varldstradet/issues/154) · P1 · Mirrored weapon grips
+
+[Retest e0e1f29](https://github.com/tobiasbernting/varldstradet/blob/e0e1f29/illustrated/v2/playtest/a709510/Review.md) found the staff crown crossing caster faces on extension. c727106330c19be1e56f94b8da2c230633ba4710 builds on Opus a709510 and the supplied warrior socket 17ca07f. Nine cast tests and clientljs typecheck passed. Playwright weapons.spec.mjs passed all four projects. Each checked mirrored idle, walk, attack and recovery with starter and Runsvärd on actor copies and a live class through roster resume. Opus can merge the branch with the socket source and index together. Creative Director to verify in the integrated game.
+
 ## [#164](https://github.com/tobiasbernting/varldstradet/issues/164) · P1 · Jotunheim quest markers
 
 [Report 02f39ea](https://github.com/tobiasbernting/varldstradet/blob/02f39ea/illustrated/v2/playtest/6179417/Review.md) found Sigrun’s town marker in Jotunheim on 6179417. Implementation a29dfc27649e3a43c3d97a30d2065784b1142be2 keeps zone guidance local, points active and ready Midgård quests to the western pass and leaves exploration without a marker.
