@@ -7,8 +7,8 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 
 | Branch | SHA | When |
 | --- | --- | --- |
-| astra/ui-content | bbc09c1 | 2026-12-19 (run 2) |
-| art/v2-world | fa5e3ac | 2026-12-19 (run 2) |
+| astra/ui-content | 875058e | 2026-12-19 (run 2) |
+| art/v2-world | f667a39 | 2026-12-19 (run 2) |
 
 ## Run 2 · 2026-12-19 (playtest 4401a4b)
 
@@ -18,6 +18,7 @@ Checked hourly by a scheduled task (the environment's minimum; 15 min was asked)
 | #155 | integration | ready-for-test (follow-up) | the net's crab is passive (tangled): it never pulls a hero by sight, so idling by Ylva earns nothing; a blow wakes it |
 | #151 #152 #162–#168 | astra-dev | ready-for-test | a164c7b merged (2a1d350 class dialogue / net reveal / family guidance, 83971e2 campaign test, e613c05 browser suite) |
 | #160 | astra-dev | ready-for-test | 402e4e9 merged: Utrustning hides Ta av for a classed hero's weapon; journeys wait for the veil |
+| #159 | astra-dev | ready-for-test | ed18e2b merged: dungeon party rows sit below the hero card; party.spec passes in all 4 layouts (and with ASTRA_INTEGRATED=1) |
 | #169 | integration | ready-for-test | Draugkryptan bedrock (d21e2dc): rock cells get ground:draug_rock, one variant per 4 x 4 block by the stop's seed, under the resolver's walls; collision untouched |
 | #158 | integration | blocked | design decision |
 
