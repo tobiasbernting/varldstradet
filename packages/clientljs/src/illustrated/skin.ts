@@ -69,6 +69,18 @@ const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdal
 const PEOPLE_ART: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
 /** v2: which painted pass stands for an object in a zone. */
 const PASS_ART: Record<string, [string, string]> = { zone_pass: ['mountain_pass', 'open'], zone_roost: ['raven_roost', 'base'], saga_gate: ['cave_mouth', 'open'] };
+/** How far (radians) a long weapon seen from the side leans back over the shoulder from its grip, clear of the face. */
+const LONG_TILT = 0.62;
+/**
+ * Where a held item's centre goes (relative to the hero's anchor) so its grip stays on the hand socket when it is turned
+ * by `angle` (clockwise, about its centre, y down): the grip's offset from the centre turns with it.
+ */
+function held(g: { x: number; y: number; ax: number; ay: number }, angle: number): { x: number; y: number; angle: number } {
+  if (!angle) return { x: g.x - g.ax, y: g.y - g.ay, angle: 0 };
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  return { x: g.x - (g.ax * c - g.ay * s), y: g.y - (g.ax * s + g.ay * c), angle };
+}
 /** Which ground lies over which where two meet (the higher one's soft edge is laid over the lower). */
 // (a dirt road wears into the grass beside it; the grass grows in over the plaza's stones)
 const GROUND_RANK: Record<string, number> = { water: 0, frozen_water: 0, road_stone: 1, ice: 2, sand: 3, frozen_rock: 3, meadow: 5, snow: 5, forest_floor: 6, road_dirt: 7 };
@@ -989,8 +1001,8 @@ export class IllustratedSkin {
       const g = this.cast.look(a, l, p.facing, flip);
       if (!g) continue;
       const long = l.slot === 'weapon' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
-      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
-      q.push(depth + layerDepth(l, p.facing, long), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+      const at = held(g, long ? -LONG_TILT * flip : 0);
+      q.push(depth + layerDepth(l, p.facing, false), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
     const items: string[] = [];
     if (weapon && !wears(looks, 'weapon')) items.push(weapon);
@@ -998,12 +1010,14 @@ export class IllustratedSkin {
     for (const item of items) {
       const g = this.cast.gear(a, item, flip);
       if (!g) continue;
-      // a hand item goes behind the body seen from behind, and so does a long staff or spear seen from the side
-      // (in front it would cross the face), held out past the back so it still shows
+      // a hand item goes behind the body seen from behind. A long staff or spear seen from the side stays in the hand,
+      // in front of the body, leant back about its grip over the shoulder so its head clears the face (Astra's 4401a4b
+      // weapons playtest: drawn behind, the shaft hid behind the hood and the hand looked empty; leant forward from the
+      // hand socket, the crown covered the face)
       const long = g.socket === 'hand' && p.facing !== 'down' && p.facing !== 'up' && g.s.h >= 15;
-      const behind = long || (g.socket === 'hand' && p.facing === 'up');
-      const back = long ? (p.facing === 'left' ? 4 : -4) : 0;
-      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + g.x - g.ax + back, foot + g.y - g.ay, g.s.w * flip, g.s.h);
+      const behind = g.socket === 'hand' && p.facing === 'up';
+      const at = held(g, long ? -LONG_TILT * flip : 0);
+      q.push(depth + (behind ? -0.5 : g.socket === 'head' ? 0.6 : 0.4), g.s, x + at.x, foot + at.y, g.s.w * flip, g.s.h, at.angle);
     }
   }
   headgear(p: PlayerState) {
