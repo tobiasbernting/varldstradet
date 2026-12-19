@@ -73,3 +73,15 @@ Astra UI can extend PORTRAITS in hearthhud.ts with hallvard → byaldste_portrat
 - Opus can anchor cast.kryptrot to the left jamb of the Draugkryptan entrance when the splinter story is active. Draw as a non-interactive overlay, roughly two tiles high. Keep the entrance, collision and other cave mouths unchanged.
 - Proposed icons.amulet_ylva is a class-neutral first equip lesson, **Ylvas halsband**. Offer once after helping with the nets, with Ta på and Lägg i packningen. Preserve the quest splinter, existing weapon and any equipped heirloom. Keep the hearth float as the memory of the rescue. Opus owns the item and grant, Astra UI owns the choice. This proposal has no live item yet.
 - Keep the existing art catalogue. The rebuild recovery patch was tested against the isolated legacy builder. Integrate the sheets and index together.
+
+## 4401a4b · Draugkryptan bedrock
+
+[Observed entrance](playtest/4401a4b/Crypt.md) · tested engine 4401a4b7473a1b966d8a041121e7cb3c80a4aeae. Runtime reported ground rock in saga:draug after all requested sheets were ready. The existing cast.rock is a prop. Wall caps are transparent. Neither fills the surrounding mass.
+
+![Four quiet slate variants](../cast/sheets/draug_rock.webp)
+
+**Integration owner** — preload ground:draug_rock for Draugkryptan. In the draug branch of illustrated/skin.ts, assign rock cells a backing before resolveCrypt overlays and fillGaps. Use grounds.draug_rock.base and the existing world cutter. Select one stable variant v in 0…3 per four-by-four block using the dungeon seed and floor(x/4), floor(y/4). Read cast.world with key `ground:draug_rock:<v>:<cell>`, where cell = (y & 3) * 4 + (x & 3). Leave collision, walkable floors, moss and walls intact. Scope this alias to the crypt.
+
+**Art verification** — four opaque 384 × 384 crops, 96 px per tile, 4 px wrapped gutters on the 784 × 784 lossless WebP. Upper-left light. All 16 ordered variant pairs matched pixel-for-pixel horizontally and vertically after decoding. Removing only the new entry restored the source index byte for byte. The isolated legacy update plus playtest/rebuild.patch reproduced the delivered index exactly. Keep the published terrain.webp, as the legacy tool also re-encodes it.
+
+**Pending** — verify after engine integration. Walk both sides of the entrance, room edges and a generated stop. Require no repeated markers, no rock diagnostic on a fresh client, and no newly traversable cells.

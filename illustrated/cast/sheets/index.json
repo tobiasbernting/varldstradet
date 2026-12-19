@@ -41989,6 +41989,39 @@
           "h": 384
         }
       ]
+    },
+    "draug_rock": {
+      "biome": "draug",
+      "base": [
+        {
+          "sheet": "draug_rock.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "draug_rock.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ]
     }
   },
   "cliffs": {

@@ -6953,7 +6953,7 @@
 +              "px": 87,
 +              "py": 263
 +            },
-             {
++            {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 1261,
 +              "y": 299,
@@ -6980,7 +6980,7 @@
 +              "px": 86,
 +              "py": 266
 +            },
-+            {
+             {
 +              "sheet": "midgard_bybor.webp",
                "x": 342,
 -              "y": 39,
@@ -9773,7 +9773,7 @@
      }
    },
    "equipment": {
-@@ -40571,5 +41567,3781 @@
+@@ -40571,5 +41567,3814 @@
        "sheet": "petgear.webp",
        "socket": "head"
      }
@@ -10195,6 +10195,39 @@
 +          "sheet": "bifrost.webp",
 +          "x": 408,
 +          "y": 408,
++          "w": 384,
++          "h": 384
++        }
++      ]
++    },
++    "draug_rock": {
++      "biome": "draug",
++      "base": [
++        {
++          "sheet": "draug_rock.webp",
++          "x": 4,
++          "y": 4,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "draug_rock.webp",
++          "x": 396,
++          "y": 4,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "draug_rock.webp",
++          "x": 4,
++          "y": 396,
++          "w": 384,
++          "h": 384
++        },
++        {
++          "sheet": "draug_rock.webp",
++          "x": 396,
++          "y": 396,
 +          "w": 384,
 +          "h": 384
 +        }
