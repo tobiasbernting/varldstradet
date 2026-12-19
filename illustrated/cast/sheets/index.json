@@ -21282,6 +21282,374 @@
         1
       ]
     },
+    "door_out": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 293,
+          "frames": [
+            {
+              "x": 26,
+              "y": 14,
+              "w": 284,
+              "h": 293,
+              "px": 142,
+              "py": 292
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "street_lamp": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 303,
+          "frames": [
+            {
+              "x": 428,
+              "y": 10,
+              "w": 149,
+              "h": 303,
+              "px": 75,
+              "py": 302
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "banner_pole": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 295,
+          "frames": [
+            {
+              "x": 724,
+              "y": 13,
+              "w": 237,
+              "h": 295,
+              "px": 119,
+              "py": 294
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "barrel_stack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 1016,
+              "y": 47,
+              "w": 254,
+              "h": 255,
+              "px": 127,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "runestone": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 298,
+          "frames": [
+            {
+              "x": 41,
+              "y": 377,
+              "w": 241,
+              "h": 298,
+              "px": 121,
+              "py": 297
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "hay_cart": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 251,
+          "frames": [
+            {
+              "x": 335,
+              "y": 409,
+              "w": 298,
+              "h": 251,
+              "px": 149,
+              "py": 250
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "saga_gate": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 288,
+          "frames": [
+            {
+              "x": 672,
+              "y": 378,
+              "w": 295,
+              "h": 288,
+              "px": 148,
+              "py": 287
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_torch": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 307,
+          "frames": [
+            {
+              "x": 1103,
+              "y": 372,
+              "w": 88,
+              "h": 307,
+              "px": 44,
+              "py": 306
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_exit": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 276,
+          "frames": [
+            {
+              "x": 18,
+              "y": 751,
+              "w": 290,
+              "h": 276,
+              "px": 145,
+              "py": 275
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_rest": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 295,
+          "frames": [
+            {
+              "x": 356,
+              "y": 746,
+              "w": 258,
+              "h": 295,
+              "px": 129,
+              "py": 294
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_chest": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 212,
+          "frames": [
+            {
+              "x": 668,
+              "y": 795,
+              "w": 284,
+              "h": 212,
+              "px": 142,
+              "py": 211
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_stone": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 293,
+          "frames": [
+            {
+              "x": 1022,
+              "y": 748,
+              "w": 247,
+              "h": 293,
+              "px": 124,
+              "py": 292
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "fardport": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 287,
+          "frames": [
+            {
+              "x": 15,
+              "y": 1117,
+              "w": 307,
+              "h": 287,
+              "px": 154,
+              "py": 286
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    "run_exit": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 288,
+          "frames": [
+            {
+              "x": 350,
+              "y": 1117,
+              "w": 276,
+              "h": 288,
+              "px": 138,
+              "py": 287
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_coffin": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 201,
+          "frames": [
+            {
+              "x": 655,
+              "y": 1169,
+              "w": 319,
+              "h": 201,
+              "px": 160,
+              "py": 200
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_bones": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 181,
+          "frames": [
+            {
+              "x": 1006,
+              "y": 1191,
+              "w": 276,
+              "h": 181,
+              "px": 138,
+              "py": 180
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
     "saga_candles": {
       "kind": "prop",
       "views": {
@@ -22384,6 +22752,374 @@
       "footprint": [
         1,
         1
+      ]
+    },
+    "prop_barricade_fenrir": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 14,
+              "y": 31,
+              "w": 296,
+              "h": 255,
+              "px": 148,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "prop_wreck_fenrir": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 220,
+          "frames": [
+            {
+              "x": 340,
+              "y": 55,
+              "w": 293,
+              "h": 220,
+              "px": 147,
+              "py": 219
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "prop_fire_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 287,
+          "frames": [
+            {
+              "x": 719,
+              "y": 18,
+              "w": 187,
+              "h": 287,
+              "px": 94,
+              "py": 286
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "prop_barricade_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 264,
+          "frames": [
+            {
+              "x": 991,
+              "y": 22,
+              "w": 298,
+              "h": 264,
+              "px": 149,
+              "py": 263
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "prop_wreck_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 229,
+          "frames": [
+            {
+              "x": 14,
+              "y": 416,
+              "w": 297,
+              "h": 229,
+              "px": 149,
+              "py": 228
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "yggdrasil": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 314,
+          "frames": [
+            {
+              "x": 334,
+              "y": 376,
+              "w": 309,
+              "h": 314,
+              "px": 155,
+              "py": 313
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "hearth": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 205,
+          "frames": [
+            {
+              "x": 659,
+              "y": 429,
+              "w": 306,
+              "h": 205,
+              "px": 153,
+              "py": 204
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    "viking_shield": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 263,
+          "frames": [
+            {
+              "x": 1009,
+              "y": 394,
+              "w": 259,
+              "h": 263,
+              "px": 130,
+              "py": 262
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "weapon_rack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 280,
+          "frames": [
+            {
+              "x": 17,
+              "y": 747,
+              "w": 291,
+              "h": 280,
+              "px": 146,
+              "py": 279
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "viking_banner": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 289,
+          "frames": [
+            {
+              "x": 351,
+              "y": 757,
+              "w": 271,
+              "h": 289,
+              "px": 136,
+              "py": 288
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "bear_rug": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 657,
+              "y": 767,
+              "w": 310,
+              "h": 255,
+              "px": 155,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "mead_barrel": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 283,
+          "frames": [
+            {
+              "x": 1014,
+              "y": 754,
+              "w": 245,
+              "h": 283,
+              "px": 123,
+              "py": 282
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "candle_stick": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 286,
+          "frames": [
+            {
+              "x": 90,
+              "y": 1115,
+              "w": 143,
+              "h": 286,
+              "px": 72,
+              "py": 285
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "yggdrasil_sapling": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 291,
+          "frames": [
+            {
+              "x": 367,
+              "y": 1117,
+              "w": 238,
+              "h": 291,
+              "px": 119,
+              "py": 290
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "raven_perch": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 282,
+          "frames": [
+            {
+              "x": 692,
+              "y": 1121,
+              "w": 209,
+              "h": 282,
+              "px": 105,
+              "py": 281
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "house": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 280,
+          "frames": [
+            {
+              "x": 972,
+              "y": 1117,
+              "w": 320,
+              "h": 280,
+              "px": 160,
+              "py": 279
+            }
+          ]
+        }
+      },
+      "footprint": [
+        5,
+        4
       ]
     },
     "longhouse": {
@@ -24947,6 +25683,15 @@
       "px": 135,
       "py": 303
     },
+    "yggdrasil": {
+      "sheet": "world7.webp",
+      "x": 334,
+      "y": 376,
+      "w": 309,
+      "h": 314,
+      "px": 155,
+      "py": 313
+    },
     "hels_lykta": {
       "sheet": "keepsakes.webp",
       "x": 680,
@@ -25010,6 +25755,15 @@
       "px": 104,
       "py": 305
     },
+    "viking_shield": {
+      "sheet": "world7.webp",
+      "x": 1009,
+      "y": 394,
+      "w": 259,
+      "h": 263,
+      "px": 130,
+      "py": 262
+    },
     "rune_stone": {
       "sheet": "gates.webp",
       "x": 667,
@@ -25019,6 +25773,15 @@
       "px": 146,
       "py": 297
     },
+    "weapon_rack": {
+      "sheet": "world7.webp",
+      "x": 17,
+      "y": 747,
+      "w": 291,
+      "h": 280,
+      "px": 146,
+      "py": 279
+    },
     "drinking_horn": {
       "sheet": "rainbow.webp",
       "x": 674,
@@ -25027,6 +25790,60 @@
       "h": 266,
       "px": 143,
       "py": 265
+    },
+    "viking_banner": {
+      "sheet": "world7.webp",
+      "x": 351,
+      "y": 757,
+      "w": 271,
+      "h": 289,
+      "px": 136,
+      "py": 288
+    },
+    "bear_rug": {
+      "sheet": "world7.webp",
+      "x": 657,
+      "y": 767,
+      "w": 310,
+      "h": 255,
+      "px": 155,
+      "py": 254
+    },
+    "mead_barrel": {
+      "sheet": "world7.webp",
+      "x": 1014,
+      "y": 754,
+      "w": 245,
+      "h": 283,
+      "px": 123,
+      "py": 282
+    },
+    "candle_stick": {
+      "sheet": "world7.webp",
+      "x": 90,
+      "y": 1115,
+      "w": 143,
+      "h": 286,
+      "px": 72,
+      "py": 285
+    },
+    "yggdrasil_sapling": {
+      "sheet": "world7.webp",
+      "x": 367,
+      "y": 1117,
+      "w": 238,
+      "h": 291,
+      "px": 119,
+      "py": 290
+    },
+    "raven_perch": {
+      "sheet": "world7.webp",
+      "x": 692,
+      "y": 1121,
+      "w": 209,
+      "h": 282,
+      "px": 105,
+      "py": 281
     },
     "trophy_draugkung": {
       "sheet": "keepsakes.webp",
