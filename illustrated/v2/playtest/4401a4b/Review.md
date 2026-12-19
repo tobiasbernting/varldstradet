@@ -1,5 +1,7 @@
 # Midgård • Runa returns to the village
 
+[Starter weapons and grip alignment](Weapons.md) · [Offline report](Weapons.html)
+
 [Dag and Eira · crypt gaps, party rows and targeting](Crypt.md) · [Offline report](Crypt.html)
 
 [Targeted follow-up · tablet controls, all classes, splinter, portraits and Bifröst](Retest.md) · [Offline follow-up](Retest.html)
