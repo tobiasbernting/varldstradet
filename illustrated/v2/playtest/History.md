@@ -1,5 +1,6 @@
 # Playtest history
 
+- [5b9ff15 · Torun · First 30 minutes from the beach to Hrolf](5b9ff15/README.md)
 - [a709510 · Starter weapons and side attacks](a709510/README.md)
 - [52c8930 · Generated crypt water and bridges](52c8930/README.md)
 - [79aa7f6 · Björn · Monster levels and beach visibility](79aa7f6/README.md)
