@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#158](https://github.com/tobiasbernting/varldstradet/issues/158) · P2 · Ylva’s gift
+
+Report `4cee0ef` on `954ec30`, art `1a3db4d`. `d313d22` adds a personal root after the rescue and a one-time choice at Ylva. Three shared tests and four package typechecks passed. Disposable heroes deferred and returned, wore the pendant on desktop or packed it on touch tablet, then rested and resumed with gear, float and splinter preserved. Deploy shared, server and clients together. Independent review remains.
+
 ## [#170](https://github.com/tobiasbernting/varldstradet/issues/170) · P2 · Beach camp level boundaries
 
 Report `7d4aa99` on `79aa7f6` clarified the five-level rule. `7086e84` covers pull, combat XP and hunt credit at each camp. All 14 zone tests passed. Desktop level 6 gained 0 then 3 XP against levels 1 and 2. Tablet level 7 gained 0 against level 2. Both reached 2/4. Opus can keep the shipped simulation unchanged and integrate the tests.
