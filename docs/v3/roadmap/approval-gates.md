@@ -1,6 +1,6 @@
 # Approval gates
 
-**Current verdict — hold at 0.** The player experience is defined for planning. Technical selection, comparable costs, capacity and production permission remain open.
+**Current verdict — hold at 0.** The player experience is defined for planning. Engine approved the browser-first architecture for planning milestones 1–2. Cross-checks, hosting evidence and production permission remain open.
 
 ## Product decisions from Tobias · 19 December 2026
 
@@ -17,7 +17,7 @@ These product answers do not authorise production or spending. Director recommen
 ## Required record
 
 - [x] Director has published a design baseline, blind acceptance criteria and an initial consolidation against five verified packets.
-- [ ] Engine resolves [audit dependencies](dependencies.md) and approves an architecture with common cost categories, fallback and measurable stop conditions.
+- [x] [Engine decision 02](https://github.com/tobiasbernting/varldstradet/blob/17cb8636ac067bf5cb003f5877683037953ab18b/docs/v3/technical/architecture-verdict.md) records the architecture, alternatives, estimates and stop conditions for planning. Separate review of later evidence remains required.
 - [ ] Engine independently checks distribution, capacity and recovery using available evidence, including DevOps input. Gameplay and Sol verify the proposal against their requirements and confirm workload boundaries. Director checks the combined costs. No Opus response is required.
 - [ ] Director publishes the revised estimate, remaining dissent and exact requested scope against a commit.
 - [ ] Tobias explicitly approves that consolidated revision, funded milestones and constraints. Link the decision on #178. Silence, a merged document or a passing test does not grant permission.
