@@ -400,6 +400,214 @@
         "ms": 360,
         "loop": true
       }
+    },
+    "villager": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "talk": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": [
+          480,
+          340
+        ],
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "work": {
+        "frames": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          8,
+          7,
+          6
+        ],
+        "ms": [
+          460,
+          190,
+          170,
+          125,
+          380,
+          115,
+          130,
+          140
+        ],
+        "loop": true
+      },
+      "gesture": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": 350,
+        "loop": false
+      }
+    },
+    "guard": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "salute": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": [
+          150,
+          680,
+          200
+        ],
+        "loop": false
+      },
+      "tell": {
+        "frames": [
+          0,
+          5
+        ],
+        "ms": [
+          120,
+          400
+        ],
+        "loop": false
+      },
+      "strike": {
+        "frames": [
+          5,
+          6,
+          7,
+          0
+        ],
+        "ms": [
+          160,
+          110,
+          110,
+          140
+        ],
+        "loop": false,
+        "events": {
+          "hit": 1
+        }
+      },
+      "action": {
+        "frames": [
+          5,
+          6,
+          7,
+          0
+        ],
+        "ms": 140,
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          8,
+          0
+        ],
+        "ms": 160,
+        "loop": false
+      },
+      "fall": {
+        "frames": [
+          8,
+          9
+        ],
+        "ms": [
+          150,
+          650
+        ],
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          8,
+          9
+        ],
+        "ms": [
+          150,
+          650
+        ],
+        "loop": false
+      }
+    },
+    "critter": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": [
+          1400,
+          450,
+          700
+        ],
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "ms": 155,
+        "loop": true
+      },
+      "flee": {
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "ms": 85,
+        "loop": true
+      }
     }
   },
   "cast": {
@@ -23778,6 +23986,2630 @@
         3,
         1
       ]
+    },
+    "ylva_havsdotter": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 10,
+              "w": 118,
+              "h": 257,
+              "px": 59,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 330,
+              "y": 10,
+              "w": 163,
+              "h": 255,
+              "px": 82,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 513,
+              "y": 10,
+              "w": 169,
+              "h": 256,
+              "px": 85,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 330,
+              "y": 10,
+              "w": 163,
+              "h": 255,
+              "px": 82,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 330,
+              "y": 10,
+              "w": 163,
+              "h": 255,
+              "px": 82,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 513,
+              "y": 10,
+              "w": 169,
+              "h": 256,
+              "px": 85,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        }
+      }
+    },
+    "byaldste": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 589,
+              "y": 299,
+              "w": 166,
+              "h": 266,
+              "px": 83,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 998,
+              "y": 299,
+              "w": 188,
+              "h": 262,
+              "px": 94,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1206,
+              "y": 299,
+              "w": 173,
+              "h": 260,
+              "px": 87,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 998,
+              "y": 299,
+              "w": 188,
+              "h": 262,
+              "px": 94,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 998,
+              "y": 299,
+              "w": 188,
+              "h": 262,
+              "px": 94,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1206,
+              "y": 299,
+              "w": 173,
+              "h": 260,
+              "px": 87,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        }
+      }
+    },
+    "smed": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 10,
+              "w": 164,
+              "h": 265,
+              "px": 82,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 431,
+              "y": 10,
+              "w": 185,
+              "h": 263,
+              "px": 93,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 636,
+              "y": 10,
+              "w": 179,
+              "h": 262,
+              "px": 90,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 431,
+              "y": 10,
+              "w": 185,
+              "h": 263,
+              "px": 93,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 431,
+              "y": 10,
+              "w": 185,
+              "h": 263,
+              "px": 93,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 636,
+              "y": 10,
+              "w": 179,
+              "h": 262,
+              "px": 90,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        }
+      }
+    },
+    "jagare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 612,
+              "y": 295,
+              "w": 139,
+              "h": 264,
+              "px": 70,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 966,
+              "y": 295,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1151,
+              "y": 295,
+              "w": 179,
+              "h": 263,
+              "px": 90,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 966,
+              "y": 295,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 966,
+              "y": 295,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1151,
+              "y": 295,
+              "w": 179,
+              "h": 263,
+              "px": 90,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        }
+      }
+    },
+    "natlagare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 331,
+              "y": 10,
+              "w": 165,
+              "h": 268,
+              "px": 83,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 516,
+              "y": 10,
+              "w": 168,
+              "h": 269,
+              "px": 84,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 331,
+              "y": 10,
+              "w": 165,
+              "h": 268,
+              "px": 83,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 331,
+              "y": 10,
+              "w": 165,
+              "h": 268,
+              "px": 83,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 516,
+              "y": 10,
+              "w": 168,
+              "h": 269,
+              "px": 84,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        }
+      }
+    },
+    "vedhuggare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 719,
+              "y": 299,
+              "w": 122,
+              "h": 268,
+              "px": 61,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1068,
+              "y": 299,
+              "w": 173,
+              "h": 264,
+              "px": 87,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1261,
+              "y": 299,
+              "w": 177,
+              "h": 264,
+              "px": 89,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1068,
+              "y": 299,
+              "w": 173,
+              "h": 264,
+              "px": 87,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1068,
+              "y": 299,
+              "w": 173,
+              "h": 264,
+              "px": 87,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1261,
+              "y": 299,
+              "w": 177,
+              "h": 264,
+              "px": 89,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        }
+      }
+    },
+    "sopare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 10,
+              "w": 112,
+              "h": 258,
+              "px": 56,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 306,
+              "y": 10,
+              "w": 150,
+              "h": 255,
+              "px": 75,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 10,
+              "w": 152,
+              "h": 258,
+              "px": 76,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 306,
+              "y": 10,
+              "w": 150,
+              "h": 255,
+              "px": 75,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 306,
+              "y": 10,
+              "w": 150,
+              "h": 255,
+              "px": 75,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 10,
+              "w": 152,
+              "h": 258,
+              "px": 76,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        }
+      }
+    },
+    "byvakt": {
+      "kind": "guard",
+      "views": {
+        "down": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 397,
+              "y": 288,
+              "w": 163,
+              "h": 259,
+              "px": 82,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 768,
+              "y": 288,
+              "w": 194,
+              "h": 255,
+              "px": 97,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 982,
+              "y": 288,
+              "w": 197,
+              "h": 257,
+              "px": 99,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 768,
+              "y": 288,
+              "w": 194,
+              "h": 255,
+              "px": 97,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 768,
+              "y": 288,
+              "w": 194,
+              "h": 255,
+              "px": 97,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 982,
+              "y": 288,
+              "w": 197,
+              "h": 257,
+              "px": 99,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        }
+      }
+    },
+    "hare": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 210,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 10,
+              "w": 144,
+              "h": 210,
+              "px": 72,
+              "py": 209
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 174,
+              "y": 10,
+              "w": 170,
+              "h": 114,
+              "px": 85,
+              "py": 113
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 364,
+              "y": 10,
+              "w": 208,
+              "h": 141,
+              "px": 104,
+              "py": 140
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 592,
+              "y": 10,
+              "w": 228,
+              "h": 173,
+              "px": 114,
+              "py": 172
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 840,
+              "y": 10,
+              "w": 183,
+              "h": 152,
+              "px": 92,
+              "py": 151
+            }
+          ]
+        }
+      }
+    },
+    "radjur": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 223,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1043,
+              "y": 10,
+              "w": 176,
+              "h": 223,
+              "px": 88,
+              "py": 222
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 253,
+              "w": 177,
+              "h": 140,
+              "px": 89,
+              "py": 139
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 207,
+              "y": 253,
+              "w": 215,
+              "h": 199,
+              "px": 108,
+              "py": 198
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 442,
+              "y": 253,
+              "w": 237,
+              "h": 195,
+              "px": 119,
+              "py": 194
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 699,
+              "y": 253,
+              "w": 194,
+              "h": 183,
+              "px": 97,
+              "py": 182
+            }
+          ]
+        }
+      }
+    },
+    "fiskmas": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 161,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 913,
+              "y": 253,
+              "w": 172,
+              "h": 161,
+              "px": 86,
+              "py": 160
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1105,
+              "y": 253,
+              "w": 201,
+              "h": 157,
+              "px": 101,
+              "py": 156
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 472,
+              "w": 199,
+              "h": 208,
+              "px": 100,
+              "py": 207
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 229,
+              "y": 472,
+              "w": 223,
+              "h": 186,
+              "px": 112,
+              "py": 185
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 472,
+              "y": 472,
+              "w": 200,
+              "h": 146,
+              "px": 100,
+              "py": 145
+            }
+          ]
+        }
+      }
+    },
+    "ekorre": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 160,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 692,
+              "y": 472,
+              "w": 161,
+              "h": 160,
+              "px": 81,
+              "py": 159
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 873,
+              "y": 472,
+              "w": 191,
+              "h": 139,
+              "px": 96,
+              "py": 138
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1084,
+              "y": 472,
+              "w": 230,
+              "h": 154,
+              "px": 115,
+              "py": 153
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 700,
+              "w": 249,
+              "h": 129,
+              "px": 125,
+              "py": 128
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 279,
+              "y": 700,
+              "w": 200,
+              "h": 139,
+              "px": 100,
+              "py": 138
+            }
+          ]
+        }
+      }
+    },
+    "lax": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 76,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 499,
+              "y": 700,
+              "w": 208,
+              "h": 76,
+              "px": 104,
+              "py": 75
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 727,
+              "y": 700,
+              "w": 204,
+              "h": 102,
+              "px": 102,
+              "py": 101
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 951,
+              "y": 700,
+              "w": 216,
+              "h": 150,
+              "px": 108,
+              "py": 149
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 870,
+              "w": 224,
+              "h": 154,
+              "px": 112,
+              "py": 153
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 254,
+              "y": 870,
+              "w": 225,
+              "h": 110,
+              "px": 113,
+              "py": 109
+            }
+          ]
+        }
+      }
     }
   },
   "kits": {
