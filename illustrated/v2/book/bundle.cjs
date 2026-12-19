@@ -1,0 +1,5 @@
+const fs=require('node:fs')
+const data=f=>'data:image/webp;base64,'+fs.readFileSync(f).toString('base64')
+const pics=Object.fromEntries('village beach tree map_midgard quest_hjalp quest_done quest_star hearth_rune crypt hearth hat_hornhjalm hero2 walk2'.split(' ').map(k=>[k,data('../ux/assets/'+k+'.webp')]))
+const html=fs.readFileSync('book.html','utf8').replace("n=>'../ux/assets/'+n+'.webp'",'n=>('+JSON.stringify(pics)+')[n]').replace('../ux/assets/village.webp',pics.village).replace('../../cast/sheets/ylva_portratt.webp',data('../../cast/sheets/ylva_portratt.webp')).replaceAll('axe.webp',data('axe.webp'))
+fs.writeFileSync('Aventyrsbok.html',html)
