@@ -27246,6 +27246,203 @@
           39
         ]
       }
+    },
+    "draug": {
+      "floor": "crypt",
+      "bossFloor": "floor_stone",
+      "wall": 0,
+      "decor": [
+        "saga_coffin",
+        "saga_bones",
+        "saga_candles",
+        "saga_urn"
+      ],
+      "landmarks": [
+        "landmark_draug_throne",
+        "landmark_draug_guardian"
+      ],
+      "terrainOptions": [
+        "draug-sovande",
+        "draug-oversvamma",
+        "draug-rasade"
+      ],
+      "pieces": {
+        "wall": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 10,
+            "y": 10,
+            "w": 288,
+            "h": 192,
+            "px": 144,
+            "py": 191
+          },
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1166,
+            "y": 294,
+            "w": 288,
+            "h": 192,
+            "px": 144,
+            "py": 191
+          }
+        ],
+        "wall_corner": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 318,
+            "y": 10,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          },
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1474,
+            "y": 294,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          }
+        ],
+        "arch": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 626,
+            "y": 109,
+            "w": 288,
+            "h": 165,
+            "px": 144,
+            "py": 164,
+            "top": {
+              "sheet": "draug_pieces.webp",
+              "x": 626,
+              "y": 10,
+              "w": 288,
+              "h": 99,
+              "px": 144,
+              "py": 98
+            }
+          }
+        ],
+        "stairs": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 934,
+            "y": 10,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          }
+        ],
+        "gate": {
+          "closed": {
+            "sheet": "draug_pieces.webp",
+            "x": 1242,
+            "y": 10,
+            "w": 288,
+            "h": 264,
+            "px": 144,
+            "py": 263
+          },
+          "open": {
+            "sheet": "draug_pieces.webp",
+            "x": 10,
+            "y": 294,
+            "w": 288,
+            "h": 264,
+            "px": 144,
+            "py": 263
+          }
+        },
+        "lever": {
+          "off": {
+            "sheet": "draug_pieces.webp",
+            "x": 318,
+            "y": 294,
+            "w": 96,
+            "h": 96,
+            "px": 48,
+            "py": 95
+          },
+          "on": {
+            "sheet": "draug_pieces.webp",
+            "x": 434,
+            "y": 294,
+            "w": 96,
+            "h": 96,
+            "px": 48,
+            "py": 95
+          }
+        },
+        "secret_wall": {
+          "closed": {
+            "sheet": "draug_pieces.webp",
+            "x": 550,
+            "y": 294,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231
+          },
+          "open": {
+            "sheet": "draug_pieces.webp",
+            "x": 858,
+            "y": 294,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231
+          }
+        },
+        "setpiece": {
+          "rasbro": {
+            "states": {
+              "intact": {
+                "sheet": "draug_pieces.webp",
+                "x": 10,
+                "y": 578,
+                "w": 384,
+                "h": 196,
+                "px": 192,
+                "py": 195
+              },
+              "falling": {
+                "sheet": "draug_pieces.webp",
+                "x": 414,
+                "y": 578,
+                "w": 384,
+                "h": 252,
+                "px": 192,
+                "py": 195
+              },
+              "broken": {
+                "sheet": "draug_pieces.webp",
+                "x": 818,
+                "y": 578,
+                "w": 384,
+                "h": 196,
+                "px": 192,
+                "py": 195
+              }
+            }
+          }
+        },
+        "torch": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1222,
+            "y": 578,
+            "w": 96,
+            "h": 284,
+            "px": 48,
+            "py": 283
+          }
+        ]
+      }
     }
   },
   "town": {
