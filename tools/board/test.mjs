@@ -22,7 +22,7 @@ assert.equal(apply(rows),count)
 assert.equal(apply(rows),0)
 for(const row of rows.filter(status)){
   for(const [key,name] of columns){
-    const sample={...row,state:'open',labels:labels('opus',key)}
+    const sample={...row,state:'open',labels:labels('integration',key)}
     apply([sample])
     assert.equal(db.get(row.node_id).fieldValueByName.name,name)
     apply([{...sample,state:'closed'}])
@@ -32,6 +32,6 @@ for(const row of rows.filter(status)){
   assert.equal(db.get(row.node_id).fieldValueByName.name,'Needs triage')
 }
 assert.equal(status({labels:labels('ready')}),null)
-assert.equal(status({pull_request:{},labels:labels('opus','ready')}),null)
+assert.equal(status({pull_request:{},labels:labels('integration','ready')}),null)
 assert.equal(db.size,count)
 console.log('Passed with '+count+' simulated cards')
