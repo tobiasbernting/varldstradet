@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#172](https://github.com/tobiasbernting/varldstradet/issues/172) · P1 · Earned wardrobe rewards
+
+Report `5697cb9` on `5b9ff15`. `ce95fcc` shows earned cloaks and mail under Mantel and Rustning with direct reward links and the existing shirt equip command. Client and shared typechecks, 135 client tests, 78 saga and looks tests, and desktop and touch Chromium passed. The browser used seeded mail and a simulated loot event. The separate chest test verified the Gravväktaren drop, exit, gear, stats and hero isolation. #175 tracks missing painted layers. Opus to record the integrated SHA.
+
 ## [#171](https://github.com/tobiasbernting/varldstradet/issues/171) · P2 · Beach canopy visibility
 
 Report `7d4aa99` on `79aa7f6`. `6b48a2b` fades overlapping foreground crowns at the northern beach for the hero and crabs. Clientljs typecheck and Chromium desktop and 1024 × 768 touch tests passed. Selected the visible shell in shadow and again on tablet after respawn in daylight. No collision, terrain or server changes. Opus can integrate the client change for independent visual review.
