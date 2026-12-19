@@ -2,12 +2,14 @@
 // they are at the top, ☰ Meny at the upper right, one tracked goal on the right, Packning and Uppdrag at the lower left,
 // Karta and Lag at the lower right, and one contextual action in the middle ("Prata med Ylva ›") when it is near.
 // The centre stays clear. The game's own spell bar, party frames and fight windows are unchanged.
-import { CALM_MS, CLASSES, NPCS, TILE, XP_LEVELS, ZONES, areaName, heroLevel, readProgress } from '@varldstradet/shared';
+import { CALM_MS, CLASSES, NPCS, SAGA_QUESTS, itemName, questCount, questState, sagaQuest, type SagaQuest, TILE, XP_LEVELS, ZONES, areaName, heroLevel, readProgress } from '@varldstradet/shared';
 import { client, myPlayer } from '../state.js';
 import { net } from '../net.js';
 import { currentObjective } from './objective.ts';
 import { bus, serverNow } from '../state.js';
 import { UX } from './picker.ts';
+import { paintedArt } from './painted.ts';
+import { iconHtml } from './v2icons.ts';
 
 const assetUrls = import.meta.glob('../../../../illustrated/v2/ux/assets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const art = (name: string): string => assetUrls[`../../../../illustrated/v2/ux/assets/${name}.webp`] ?? '';
@@ -16,6 +18,10 @@ const mapUrls = import.meta.glob('../../../../illustrated/cast/sheets/map_*.webp
 const mapOf = (zone: string): string => mapUrls[`../../../../illustrated/cast/sheets/map_${zone}.webp`] ?? '';
 const ORDER = ['vaktare', 'helare', 'krigare', 'magiker'];
 const MARK_ICON: Record<string, string> = { asken: 'hearth_rune', korpen: 'flight', stjarnan: 'quest_star', kristallen: 'rare' };
+/** Painted dialogue portraits (index.json icons), and the walking paintings that stand in until one is painted. */
+const PORTRAITS: Record<string, string> = { ylva: 'ylva_portratt' };
+const PEOPLE: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
+const ROLES: Record<string, string> = { ylva: 'Fiskare', hallvard: 'Byäldste', ragna: 'Smed', ulf: 'Jägare' };
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export class HearthHud {
@@ -28,7 +34,13 @@ export class HearthHud {
 
   // Meny ("Vid härden") and the rest sheet ("Avsluta för i dag"), in the front door's look
   private readonly sheet: HTMLElement;
-  private sheetKind: '' | 'menu' | 'rest' | 'busy' = '';
+  private sheetKind: '' | 'menu' | 'rest' | 'busy' | 'talk' | 'reward' = '';
+  /** The person talked to (talk) or the quest just handed in (reward). */
+  private talkNpc = '';
+  private rewardQuest = '';
+  private rewardFrom = { level: 1, xp: 0 };
+  /** A quest handed in, waiting for the server to say so (then the reward sheet shows). */
+  private handing = '';
   private save: 'saving' | 'saved' | 'failed' | 'offline' = 'saving';
   private saveTimer = 0;
   private afterSave: (() => void) | null = null;
@@ -51,6 +63,19 @@ export class HearthHud {
       } else if (a === 'more') {
         this.closeSheet();
         document.dispatchEvent(new Event('vt:menu'));
+      } else if (a?.startsWith('take:')) {
+        // taking a quest tracks it and gives the hero back at once
+        net.send({ t: 'saga', a: 'quest', id: a.slice(5) });
+        this.closeSheet();
+      } else if (a?.startsWith('hand:')) {
+        const me = myPlayer();
+        const prog = readProgress(me);
+        this.rewardFrom = { level: heroLevel(prog), xp: prog.xp ?? 0 };
+        this.handing = a.slice(5);
+        net.send({ t: 'saga', a: 'quest', id: this.handing });
+      } else if (a === 'showmap') {
+        this.closeSheet();
+        this.toggleMap(true);
       }
     });
     document.addEventListener(
@@ -64,6 +89,21 @@ export class HearthHud {
       },
       true,
     );
+    // health, XP and the "Prata med" action follow the hero as they walk, not only when their record changes
+    // (render() rebuilds nothing when nothing it shows has changed)
+    window.setInterval(() => this.render(), 250);
+    // v2: the people out in the realms talk in Astra's sheet (menus.ts sends them here)
+    document.addEventListener('vt:talk', (e) => {
+      this.talkNpc = (e as CustomEvent<string>).detail;
+      this.openSheet('talk');
+    });
+    bus.on('state', () => {
+      if (!this.handing) return;
+      if (!readProgress(myPlayer()).done.includes(this.handing)) return;
+      this.rewardQuest = this.handing;
+      this.handing = '';
+      this.openSheet('reward');
+    });
     bus.on('saved', (ok) => {
       if (this.save !== 'saving') return;
       clearTimeout(this.saveTimer);
@@ -100,9 +140,9 @@ export class HearthHud {
       else if (a === 'book') document.dispatchEvent(new Event('vt:journal'));
       else if (a === 'map') this.toggleMap();
       else if (a === 'party') document.dispatchEvent(new Event('vt:family'));
-      else if (a.startsWith('act:')) {
-        const [, x, y] = a.split(':');
-        net.send({ t: 'act', tx: Number(x), ty: Number(y) });
+      else if (a.startsWith('talk:')) {
+        this.talkNpc = a.slice(5);
+        this.openSheet('talk');
       }
     });
   }
@@ -114,7 +154,7 @@ export class HearthHud {
     return !!f && f.fightAt > 0 && serverNow() - f.fightAt < CALM_MS;
   }
 
-  openSheet(kind: 'menu' | 'rest' | 'busy'): void {
+  openSheet(kind: 'menu' | 'rest' | 'busy' | 'talk' | 'reward'): void {
     if (!this.sheet.isConnected) this.el.after(this.sheet);
     this.sheetKind = kind;
     this.sheet.hidden = false;
@@ -181,6 +221,16 @@ export class HearthHud {
     if (this.sheetKind === 'menu') {
       title = 'Vid härden';
       content = `${img('hearth', 'innview')}<div class="vh-row">${port(n)}<div class="grow break">${e(me.name)} · ${cls}<br><small>Nivå ${level} · ${e(place)}</small></div></div>${btn('close', 'Fortsätt spela', 'gold')}${btn('roster', 'Byt hjälte')}${btn('rest', 'Avsluta för i dag')}${btn('settings', 'Inställningar')}${btn('more', 'Fler val')}`;
+    } else if (this.sheetKind === 'talk') {
+      ({ title, content } = this.talkSheet(me));
+    } else if (this.sheetKind === 'reward') {
+      const q = sagaQuest(this.rewardQuest);
+      const leveled = level > this.rewardFrom.level;
+      title = leveled ? 'Ny nivå!' : 'Uppdrag klart';
+      const gain = q ? this.rewardLine(q) : '';
+      const item = q?.reward.item;
+      const next = this.rewardQuest === 'mg_natet' ? 'Ylva lagar sitt nät. Rotflisan kommer från Draugkryptan, västerut längs stigen.' : '';
+      content = `<div class="vh-row">${iconHtml('quest_star', 64)}<div><h3>${e(q?.title ?? '')}</h3><strong>${gain}</strong></div></div>${item ? `<div class="vh-row">${iconHtml(item, 72)}<div><b>${e(itemName(item))}</b><br><small>Ligger i din packning.</small></div></div>` : ''}<p>${e(me.name)} · Nivå ${level}</p>${meter(part)}${next ? `<p>${next}</p>` : ''}${btn('close', 'Fortsätt', 'gold')}${next ? btn('showmap', 'Visa kartan') : ''}`;
     } else if (this.sheetKind === 'busy') {
       title = 'Mitt i en strid';
       content = `<p>Du kan avsluta när striden är över och ingen fiende jagar dig. Dina nivåer och ditt uppdrag är kvar.</p>${btn('close', 'Fortsätt striden', 'gold')}`;
@@ -196,6 +246,45 @@ export class HearthHud {
       content = `${img('hearth', 'innview')}${eye('Nästa gång · ' + e(place))}<h3>${e(goal.text)}</h3>${meter(part)}<p>${cls} · Nivå ${level}</p>${status}${btn('roster', 'Till mina hjältar', 'gold')}`;
     }
     this.sheet.innerHTML = `<div class="overlay"><section role="dialog" aria-modal="true" aria-labelledby="vhh-sheet" class="vh-panel sheet stack"><div class="vh-bar"><h2 id="vhh-sheet">${title}</h2><button type="button" class="close" aria-label="Stäng" data-a="close">×</button></div>${content}</section></div>`;
+  }
+
+  /** What a quest pays, as it will be paid: XP, stars and the item. */
+  private rewardLine(q: SagaQuest): string {
+    const parts = [`+${q.xp ?? 0} XP`];
+    if (q.reward.stars) parts.push(`+${q.reward.stars} stjärna${q.reward.stars > 1 ? 'or' : ''}`);
+    if (q.reward.item) parts.push(UX.esc(itemName(q.reward.item)));
+    return parts.join('　·　');
+  }
+
+  /** Astra's talk: the person's portrait, one quest at a time (ready first, then new, then in progress), one action. */
+  private talkSheet(me: NonNullable<ReturnType<typeof myPlayer>>): { title: string; content: string } {
+    const { esc: e, btn, eye, meter } = UX;
+    const npc = NPCS[this.talkNpc];
+    if (!npc) return { title: '', content: btn('close', 'Vi ses senare', 'gold') };
+    const mine = SAGA_QUESTS.filter((q) => q.npc === npc.id);
+    const pick = (st: string) => mine.find((q) => questState(me, q) === st);
+    const q = pick('ready') ?? pick('offer') ?? pick('active');
+    const st = q ? questState(me, q) : '';
+    const pic = PORTRAITS[npc.id] ? iconHtml(PORTRAITS[npc.id]!, 168, 'v2i portrait') : '';
+    const fallback = !pic && PEOPLE[npc.id] ? paintedArt()?.still(PEOPLE[npc.id]!, 168, 168) : undefined;
+    const face = pic || (fallback ? `<img alt="" class="portrait" src="${fallback}" style="width:168px;height:168px;object-fit:contain">` : '');
+    const role = `${ROLES[npc.id] ?? ''}${ROLES[npc.id] ? ' · ' : ''}${e(areaName(npc.area ?? 'farm'))}`;
+    const status = st === 'offer' ? 'Nytt uppdrag' : st === 'ready' ? 'Klart att lämna in' : st === 'active' ? 'Pågår' : '';
+    const head = `<div class="vh-row talk">${face}<div>${eye(role)}${q ? `<h3>${e(q.title)}</h3><small>${status}</small>` : ''}</div></div>`;
+    const greeting = npc.greeting[0] ?? '';
+    if (!q) return { title: e(npc.name), content: `${head}<p>${e(greeting)}</p>${btn('close', 'Vi ses senare', 'gold')}` };
+    if (st === 'offer')
+      return {
+        title: e(npc.name),
+        content: `${head}${q.tell.map((l) => `<p>${e(l)}</p>`).join('')}<p><b>${e(q.goal)}</b></p><p><strong>${this.rewardLine(q)}</strong></p>${btn('take:' + q.id, 'Jag hjälper dig', 'gold')}${btn('close', 'Vi ses senare')}`,
+      };
+    if (st === 'ready')
+      return {
+        title: e(npc.name),
+        content: `${head}${q.done.map((l) => `<p>${e(l)}</p>`).join('')}<p><strong>${this.rewardLine(q)}</strong></p>${btn('hand:' + q.id, 'Lämna in', 'gold')}${btn('close', 'Vi ses senare')}`,
+      };
+    const n = Math.min(q.count, questCount(me, q));
+    return { title: e(npc.name), content: `${head}<p>${e(q.goal)}</p>${meter((n / q.count) * 100)}<small>${n} / ${q.count}</small>${btn('close', 'Vi ses senare', 'gold')}` };
   }
 
   /** The painted realm the hero stands in, or null (town, dungeons: no painted map). */
@@ -249,9 +338,10 @@ export class HearthHud {
     // the contextual action: talk to the one the goal points at, once they are close
     let action = '';
     const t = goal.target;
-    if (t && Math.hypot(t.x - me.x, t.y - me.y) < 5 * TILE) {
+    // (within the server's reach for talking about quests, 4 tiles)
+    if (t && Math.hypot(t.x - me.x, t.y - me.y) < 3.8 * TILE) {
       const npc = Object.values(NPCS).find((v) => v.name === t.name);
-      if (npc) action = `<button type="button" class="gold" data-a="act:${Math.floor(t.x / TILE)}:${Math.floor(t.y / TILE)}">Prata med ${esc(npc.name.split(' ')[0]!)}　›</button>`;
+      if (npc) action = `<button type="button" class="gold" data-a="talk:${npc.id}">Prata med ${esc(npc.name.split(' ')[0]!)}　›</button>`;
     }
     const mark = me.emblem && MARK_ICON[me.emblem] ? `<img alt="" class="ic" src="${art(MARK_ICON[me.emblem]!)}">` : '';
     const html = `<div class="plate player"><span class="por p${n}"><img alt="" src="${art('hero' + n)}"></span><div class="who"><div class="nm"><b>${esc(me.name)}</b>${mark}</div><div class="meter life"><i style="width:${Math.round(hp * 100)}%"></i></div><small>${cls ? CLASSES[cls].name : ''} · Nivå ${level}</small><div class="meter xp"><i style="width:${Math.round(xpPart * 100)}%"></i></div></div></div>

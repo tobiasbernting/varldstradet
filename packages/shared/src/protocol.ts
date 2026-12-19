@@ -269,6 +269,8 @@ export interface PlayerSummary {
   place?: string;
   xpPart?: number;
   goal?: { text: string; n?: number; of?: number };
+  /** v2: keepsakes the hero has earned, shown by their name at the hearth (Astra: 'rott_flote', Ylva's red float). */
+  tokens?: string[];
 }
 
 /** v2: the marks a hero can wear by their name (Astra's: Asken, Korpen, Stjärnan, Kristallen). */

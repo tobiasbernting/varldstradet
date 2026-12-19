@@ -154,7 +154,7 @@ export class IllustratedSkin {
   /** An object's gap, over its footprint (or undefined for things that are never drawn, such as a dungeon's markers). */
   gapObject(o: WorldObject) {
     const def = objectDef(o.kind);
-    if (!this.cast.has(o.kind) && !PASS_ART[o.kind] && !props[o.kind]) this.flag('object', o.kind, this.areaKey);
+    if (!this.cast.has(this.artOf(o.kind)) && !PASS_ART[o.kind] && !props[o.kind]) this.flag('object', o.kind, this.areaKey);
     const sprite = this.gapSprite(def.w * TILE, def.h * TILE);
     return { sprite, ox: 0, oy: 0 };
   }
@@ -303,6 +303,7 @@ export class IllustratedSkin {
   /** Set by the view: draw the current area again (its art just arrived). */
   onArt?: () => void;
   private streaming = false;
+  private lastArt = 0;
   /** Cut the sheets the current area (and anything drawn that is not cut yet) needs, in the background, one at a time. */
   private stream(): void {
     if (this.streaming) return;
@@ -324,6 +325,12 @@ export class IllustratedSkin {
         atlas.flush();
         if (this.wantMissing && this.cast.ready(this.want)) {
           this.wantMissing = false;
+          this.lastArt = performance.now();
+          this.onArt?.();
+        } else if (this.wantMissing && sheet && performance.now() - this.lastArt > 1500) {
+          // a long area (a whole realm entered straight from the roster) is drawn again as its paintings come, not
+          // left as marked gaps until the very last sheet
+          this.lastArt = performance.now();
           this.onArt?.();
         }
         // (a breath between sheets, so walking around stays smooth)
@@ -349,7 +356,7 @@ export class IllustratedSkin {
     }
     for (const t of new Set(world.terrain)) want.add(t);
     want.add('saga_wall');
-    for (const o of Object.values(world.objects)) want.add(o.kind);
+    for (const o of Object.values(world.objects)) want.add(this.artOf(o.kind));
     if (isZoneKey(area)) {
       for (const t of new Set(world.terrain)) {
         const m = groundMat(t, biomeOf(area), false);
@@ -360,7 +367,9 @@ export class IllustratedSkin {
       for (const o of Object.values(world.objects)) if (PASS_ART[o.kind]) want.add(`pass:${PASS_ART[o.kind]![0]}`);
       for (const id of Object.values(PEOPLE_ART)) want.add(id);
     }
-    this.want = [...want].filter((id) => this.cast.has(id) || this.cast.known(id));
+    // the ground and the trees first: they fill the screen, the rest stands on them
+    const first = (id: string) => (id.startsWith('ground:') || id.startsWith('cliff:') ? 0 : id.startsWith('tree') || id.startsWith('pass:') ? 1 : 2);
+    this.want = [...want].filter((id) => this.cast.has(id) || this.cast.known(id)).sort((a, b) => first(a) - first(b));
     // a stop with bridges wants their paintings
     for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
@@ -677,7 +686,16 @@ export class IllustratedSkin {
   hasNight(kind: string): boolean {
     return this.cast.kindOf(kind) === 'prop' && this.cast.count(kind) >= 4;
   }
-  object(o: WorldObject, area: string, winter = false, night = false) {
+  /** Set by the client: whether this hero has handed in Ylva's first quest (her net is drawn mended then, for them only). */
+  netMended?: () => boolean;
+  /** The cast id an object is painted as: most are their kind; a few change with the hero's own progress. */
+  private artOf(kind: string): string {
+    if (kind === 'fisknat') return this.netMended?.() ? 'fisknat_lagat' : 'fisknat_trasigt';
+    return kind;
+  }
+
+  object(obj: WorldObject, area: string, winter = false, night = false) {
+    const o = { ...obj, kind: this.artOf(obj.kind) };
     let sprite = this.objects.get(o.id);
     // a painted prop from the cast: its paintings are day, then snow, then (the hall, the trunk) night and snowy night
     // v2: a prop or building painted for this realm, at its painted size (one of its paintings, by the object)
@@ -686,7 +704,7 @@ export class IllustratedSkin {
       if (!list.length && this.cast.kindOf(o.kind) === 'building') list.push(0);
       if (list.length) sprite = this.cast.still(o.kind, list[hashInts(o.x, o.y, 79) % list.length]!);
       if (sprite) {
-        const def = objectDef(o.kind);
+        const def = objectDef(obj.kind);
         return { sprite, ox: (def.w * TILE - sprite.w) / 2, oy: def.h * TILE - sprite.h };
       }
     }
@@ -694,14 +712,14 @@ export class IllustratedSkin {
       const n = this.cast.count(o.kind);
       const still = this.cast.still(o.kind, (winter && n >= 2 ? 1 : 0) + (night && n >= 4 ? 2 : 0));
       if (still) {
-        const across = objectDef(o.kind).w * TILE;
+        const across = objectDef(obj.kind).w * TILE;
         sprite = resized(still, (across * still.h) / still.w, across);
       }
     }
     const spec = props[o.kind];
     if (!sprite && spec && (area === 'farm' || isHolmeKey(area))) sprite = resized(this.sprites.get(spec[0])!, spec[1]);
     if (!sprite) return;
-    const def = objectDef(o.kind);
+    const def = objectDef(obj.kind);
     return { sprite, ox: (def.w * TILE - sprite.w) / 2, oy: def.h * TILE - sprite.h };
   }
   npc(id: string) {

@@ -194,7 +194,8 @@ describe('quests in Midgård', () => {
     expect(here.length).toBeGreaterThanOrEqual(6);
     for (const q of here) {
       expect(NPCS[q.npc]?.area).toBe(zoneKey('midgard'));
-      expect(questState(p, q)).toBe('offer');
+      // a chained quest waits for the one before it (Ylva's hunt after the first crab in her net)
+      expect(questState(p, q)).toBe(q.after ? 'locked' : 'offer');
     }
     // tap Ylva: her window opens
     const st = npcState(mid, 'ylva');
@@ -203,7 +204,15 @@ describe('quests in Midgård', () => {
     delete p.moveLock;
     const opened = performAction(mid, p.id, Math.floor(st.x / TILE), Math.floor(st.y / TILE), ctx());
     expect(opened.some((c) => c.t === 'open' && c.ui === 'npc' && c.npc === 'ylva')).toBe(true);
-    // take the crab quest, "beat" four crabs, hand it in
+    // the first win: the crab in her net, once; the reward (the root splinter) is paid once, and opens the hunt
+    sagaQuestAct(mid, p.id, 'mg_natet');
+    p.saga!.quests.mg_natet = 1;
+    sagaQuestAct(mid, p.id, 'mg_natet');
+    expect(questState(p, sagaQuest('mg_natet')!)).toBe('done');
+    sagaQuestAct(mid, p.id, 'mg_natet');
+    expect(p.inventory.filter((s) => s?.item === 'svart_rotflisa').reduce((n, s) => n + (s?.count ?? 0), 0)).toBe(1);
+    expect(questState(p, sagaQuest('mg_krabbor')!)).toBe('offer');
+    // take the crab hunt, "beat" four crabs, hand it in
     sagaQuestAct(mid, p.id, 'mg_krabbor');
     expect(questState(p, sagaQuest('mg_krabbor')!)).toBe('active');
     p.saga!.quests.mg_krabbor = 4;

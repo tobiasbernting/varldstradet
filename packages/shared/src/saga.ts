@@ -1423,6 +1423,7 @@ export const SAGA_ITEMS: SagaItemDef[] = [
   // Act II: what the villagers ask for
   { id: 'glimmersten', name: 'Glimmersten', rarity: 'common', kind: 'quest', text: 'En sten som glittrar som guld. Smed-Stina vill ha den.' },
   { id: 'alvdagg', name: 'Alvdagg', rarity: 'common', kind: 'quest', text: 'Dagg från Alvernas lund som lyser i mörkret. Fru Lind vill ha den.' },
+  { id: 'svart_rotflisa', name: 'Svart rotflisa', rarity: 'common', kind: 'quest', text: 'En svart flisa av en rot, med en blå åder som lyser svagt. Den satt i Ylvas nät. Sådana växer vid Draugkryptan.' },
   { id: 'krabbklo', name: 'Krabbklo', rarity: 'common', kind: 'quest', text: 'En stor krabbklo. Pizza-Pino vill ha den.' },
   { id: 'ulvtand', name: 'Ulvtand', rarity: 'common', kind: 'quest', text: 'En tand från en ulv. Fiskar-Sven gör fiskekrokar av dem.' },
   { id: 'bifrostskarva', name: 'Bifrostskärva', rarity: 'common', kind: 'quest', text: 'En glittrande skärva av regnbågsbron. Lilla Elsa samlar på dem.' },
@@ -1773,21 +1774,40 @@ export interface SagaQuest {
   reward: { stars: number; item?: string; count?: number };
   /** v2: a quest out in an open-world zone (zones.ts), offered from the start (no saga chapter needed). */
   zone?: string;
+  /** v2: offered only once this quest is handed in (a chain: the first rescue, then the hunt). */
+  after?: string;
   /** XP when handed in (default SAGA_XP.quest). */
   xp?: number;
 }
 
 /** v2's quests in Midgård (the givers are in data.ts NPCS: ylva, hallvard, ulf, ragna). */
 const MIDGARD_QUESTS: SagaQuest[] = [
+  // the first win (Astra's playtest): one crab in Ylva's net, in sight of her; handing in mends the net and frees the root splinter
+  {
+    id: 'mg_natet',
+    npc: 'ylva',
+    dungeon: 'draug',
+    zone: 'midgard',
+    title: 'Krabban i nätet',
+    tell: ['Mina nät är trasiga igen. Det är krabborna.', 'En av dem sitter fast i nätet bredvid mig. Kan du driva bort den?'],
+    done: ['Tack! Nu kan jag laga nätet. Men titta, vad är det här? En svart rotflisa satt fast i maskorna.', 'Sådana växer bara vid Draugkryptan, västerut. Något är fel där.'],
+    goal: 'Driv bort krabban vid Ylvas nät',
+    kind: 'kill',
+    target: 'jattekrabba',
+    count: 1,
+    reward: { stars: 0, item: 'svart_rotflisa', count: 1 },
+    xp: 40,
+  },
   {
     id: 'mg_krabbor',
+    after: 'mg_natet',
     npc: 'ylva',
     dungeon: 'draug',
     zone: 'midgard',
     title: 'Krabbor i näten',
-    tell: ['Jättekrabborna har flyttat in på stranden norr om byn. De klipper sönder mina nät varje natt.', 'Driv bort fyra av dem, så kan jag fiska igen.'],
+    tell: ['Fler jättekrabbor har flyttat in på stranden norr om byn. De klipper sönder mina nät varje natt.', 'Driv bort fyra av dem, så kan jag fiska igen.'],
     done: ['Fyra krabbor! Nu kan näten sova i fred. Ta det här, du har förtjänat det.'],
-    goal: 'Besegra 4 jättekrabbor på stranden',
+    goal: 'Besegra 4 jättekrabbor på stranden norr om byn',
     kind: 'kill',
     target: 'jattekrabba',
     count: 4,
@@ -1797,6 +1817,7 @@ const MIDGARD_QUESTS: SagaQuest[] = [
   {
     id: 'mg_klor',
     npc: 'ylva',
+    after: 'mg_natet',
     dungeon: 'draug',
     zone: 'midgard',
     title: 'Klor till krokar',

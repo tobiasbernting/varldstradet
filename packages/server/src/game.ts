@@ -67,6 +67,7 @@ import {
   getArea,
   isZoneKey,
   devZone,
+  MIDGARD_FIRST,
   TILE,
   ZONE_VIEW_TILES,
   isSeason,
@@ -387,10 +388,10 @@ export class Game {
   createPlayer(name: string, appearance: Appearance, shirt?: string, cls?: ClassId): PlayerSummary | null {
     if (this.full()) return null;
     const p = createPlayer(this.world, name, appearance, shirt);
-    // v2: a new hero wakes at the raven landing in Midgård (Astra's 05-world), not in the town
+    // v2: a new hero wakes in Midgård's village with Ylva and her torn net in view (Astra's playtest), not in the town
     if (cls) {
       chooseClass(this.world, p.id, cls);
-      devZone(this.world, p.id, 'midgard');
+      devZone(this.world, p.id, 'midgard', MIDGARD_FIRST.x, MIDGARD_FIRST.y);
     }
     this.pending.push({ t: 'player', id: p.id, player: p });
     this.dispatchPending();
@@ -410,6 +411,8 @@ export class Game {
       place: areaName(p.area ?? 'farm', this.world),
       xpPart: xpPart(p.saga?.xp ?? 0),
       ...(goalOf(p) ? { goal: goalOf(p)! } : {}),
+      // Ylva's red float hangs by the hero who freed her net
+      ...(p.saga?.done.includes('mg_natet') ? { tokens: ['rott_flote'] } : {}),
     };
   }
 
