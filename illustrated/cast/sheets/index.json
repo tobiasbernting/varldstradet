@@ -374,6 +374,32 @@
         "ms": 900,
         "loop": true
       }
+    },
+    "building": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      }
+    },
+    "boat": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": 360,
+        "loop": true
+      }
     }
   },
   "cast": {
@@ -23415,6 +23441,343 @@
         1,
         1
       ]
+    },
+    "hut": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 301,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 10,
+              "w": 384,
+              "h": 301,
+              "px": 192,
+              "py": 300
+            }
+          ]
+        }
+      },
+      "footprint": [
+        4,
+        3
+      ],
+      "door": [
+        253,
+        279
+      ]
+    },
+    "inn": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 553,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 414,
+              "y": 10,
+              "w": 576,
+              "h": 553,
+              "px": 288,
+              "py": 552
+            }
+          ]
+        }
+      },
+      "footprint": [
+        6,
+        4
+      ],
+      "door": [
+        322,
+        513
+      ]
+    },
+    "fisher_shed": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 298,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1010,
+              "y": 10,
+              "w": 384,
+              "h": 298,
+              "px": 192,
+              "py": 297
+            }
+          ]
+        }
+      },
+      "footprint": [
+        4,
+        3
+      ],
+      "door": [
+        199,
+        276
+      ]
+    },
+    "guard_tower": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 540,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 583,
+              "w": 393,
+              "h": 540,
+              "px": 197,
+              "py": 539
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        3
+      ],
+      "door": [
+        204,
+        501
+      ]
+    },
+    "well": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 241,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 423,
+              "y": 583,
+              "w": 200,
+              "h": 241,
+              "px": 100,
+              "py": 240
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "drying_rack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 242,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 643,
+              "y": 583,
+              "w": 260,
+              "h": 242,
+              "px": 130,
+              "py": 241
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    "fence": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 113,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 923,
+              "y": 583,
+              "w": 192,
+              "h": 113,
+              "px": 96,
+              "py": 112
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "fence_side": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 170,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1135,
+              "y": 583,
+              "w": 192,
+              "h": 170,
+              "px": 96,
+              "py": 169
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        2
+      ]
+    },
+    "quest_board": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 203,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1347,
+              "y": 583,
+              "w": 190,
+              "h": 203,
+              "px": 95,
+              "py": 202
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "signpost": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 183,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1557,
+              "y": 583,
+              "w": 165,
+              "h": 183,
+              "px": 83,
+              "py": 182
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "rune_shrine": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 227,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 1143,
+              "w": 230,
+              "h": 227,
+              "px": 115,
+              "py": 226
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "inn_sign": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 182,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 260,
+              "y": 1143,
+              "w": 150,
+              "h": 182,
+              "px": 75,
+              "py": 181
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "boat": {
+      "kind": "boat",
+      "views": {
+        "right": {
+          "sheet": "midgard_village.webp",
+          "height": 188,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 829,
+              "y": 1143,
+              "w": 280,
+              "h": 188,
+              "px": 140,
+              "py": 187
+            },
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1129,
+              "y": 1143,
+              "w": 280,
+              "h": 188,
+              "px": 140,
+              "py": 187
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
     }
   },
   "kits": {
@@ -37357,6 +37720,62 @@
           }
         ]
       }
+    }
+  },
+  "passes": {
+    "dock": {
+      "sheet": "midgard_village.webp",
+      "x": 430,
+      "y": 1143,
+      "w": 192,
+      "h": 288,
+      "px": 96,
+      "py": 287,
+      "footprint": [
+        2,
+        3
+      ],
+      "path": [
+        [
+          96,
+          11
+        ],
+        [
+          96,
+          144
+        ],
+        [
+          96,
+          253
+        ]
+      ]
+    },
+    "raven_roost": {
+      "sheet": "midgard_village.webp",
+      "x": 642,
+      "y": 1143,
+      "w": 167,
+      "h": 260,
+      "px": 84,
+      "py": 259,
+      "footprint": [
+        2,
+        1
+      ],
+      "path": [
+        [
+          83,
+          256
+        ],
+        [
+          83,
+          223
+        ],
+        [
+          80,
+          85
+        ]
+      ]
     }
   }
 }
