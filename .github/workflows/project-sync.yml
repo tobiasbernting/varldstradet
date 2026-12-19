@@ -1,0 +1,26 @@
+name: Sync Världsträdet board
+on:
+  issues:
+    types: [opened, labeled, unlabeled, closed, reopened, transferred]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: varldstradet-board
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.repository == 'tobiasbernting/varldstradet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/board
+      - run: node tools/board/test.mjs
+      - run: node tools/board/sync.mjs --sync
+        env:
+          GH_TOKEN: ${{ secrets.VARLDSTRADET_PROJECT_TOKEN }}
