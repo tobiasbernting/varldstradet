@@ -1,5 +1,7 @@
 # Opus · The first journey
 
+[Playtest history and implementation briefs](History.md)
+
 [Read the playtest with 14 screenshots](Review.md) · [Offline edition](Playtest.html) · [Character and save contract](../ux/Claude-UX.md) · [Prototype](../ux/)
 
 Reviewed v2/wow-lite at 22ddb5d. Recheck each observation against your current build. The sequence below takes priority over conflicting examples in the prototype. Use its layout, character rules and Swedish copy where compatible.
