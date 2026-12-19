@@ -29,4 +29,10 @@ Tobias confirmed the following planning constraints after the initial review. Th
 | P04 | Defer built-in voice until after the family test | Sol and Gameplay keep all cues and cooperation usable without it |
 | P05 | Use Tobias’s hardware, preferring the v2 host if capacity permits | DevOps #181 documents headroom, isolation and fallback requirements. No spending or host changes |
 
-Opus reviews the resulting evidence in #183. Director consolidates in #178 for a separate decision by Tobias.
+Director consolidates in #178 for a separate decision by Tobias.
+
+## P06 · Review ownership · 19 December 2026
+
+Tobias assigned critical work to Astra and Sol. The Director, Engine, Gameplay, Sol and DevOps planning tasks check GitHub every 15 minutes. DevOps supplies infrastructure evidence for Engine to verify. Gameplay checks the proposed architecture against player outcomes and Sol checks it against visual and interface requirements. Director verifies the cost comparison, reconciles conflicts and requires Engine approval before submitting a specific revision to Tobias.
+
+The external Opus integration has an hourly limit. #184 requests confirmation of that schedule. #183 is an optional comparison of fixed historical estimates. It replaces the prior request for mandatory re-review. No work or approval depends on either issue. Astra or Sol must reproduce any finding before relying on it. All tasks remain in pre-production.

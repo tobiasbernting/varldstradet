@@ -10,7 +10,7 @@ The game succeeds when a child can guide a parent to a place that changed becaus
 
 ## Work sequence
 
-1. **Now.** Resolve the independent audit findings, apply the confirmed product decisions, have Engine sign the conditional architecture and DevOps verify operating and recovery requirements. Director issues a costed revision for Tobias. Keep work to documents and decisions.
+1. **Now.** Resolve the independent audit findings, apply the confirmed product decisions, have Engine verify operating and recovery assumptions and sign the conditional architecture after Gameplay and Sol cross-checks. Director issues a costed revision for Tobias. Keep work to documents and decisions.
 2. **If approved, milestones 1–2.** Engine and DevOps establish an isolated two-client test. Gameplay tests targeting and interaction on stacked surfaces. Sol tests one rig, axe, arch and material family. Director reviews the same scene twice, first for control, then for visual communication.
 3. **Milestones 3–5.** Author the whole watershed in rough form, then both crypt paths. Finish only the quay district after orientation and recovery pass. Include one flood, one rescue, one meaningful gear change and the new ferry. Record where a family voluntarily goes next.
 4. **Milestone 6.** Complete Midgård and Jotunheim together with Raid I. Re-estimate a second kit, two settlements in trade, an authored crossing and a raid. Compare reuse against actual time spent repairing variation.
@@ -28,7 +28,7 @@ The game succeeds when a child can guide a parent to a place that changed becaus
 
 Treat the visual review as a separate stop within A’s estimate. Reprice if it requires another scene. Gameplay adds 5–9 person-weeks for the pass and Raid I proof alone. These independent ranges overlap in integration and assume working interfaces. They omit full writing, independent QA, directing, procurement and portions of operations. Calendar dates require named capacity, dependency waits and a reconciled work breakdown. No total game budget follows from multiplying by nine.
 
-**Independent challenge.** Opus estimates 28–51 technical person-weeks for the native candidate and 24–44 for the browser candidate through D, with roughly ±40% uncertainty. These are alternative estimates with overlapping scope. Do not add them to the table. The ranges overlap too much to select an engine by headline cost. Require comparable rules, accessible Swedish UI, signing, test harness and voice rows from Engine and DevOps before approval.
+**Historical estimates awaiting independent verification.** Opus estimates 28–51 technical person-weeks for the native candidate and 24–44 for the browser candidate through D, with roughly ±40% uncertainty. These are alternative estimates with overlapping scope. Do not add them to the table. The ranges overlap too much to select an engine by headline cost. Require comparable rules, accessible Swedish UI, signing, test harness and voice rows from Engine and DevOps before approval.
 
 **Hosting revision.** Prefer the existing v2 host only if it can safely accommodate four players without affecting the playable game. Hosted estimates in DevOps bb1236f are historical comparisons only. DevOps should identify isolation, backup, recovery and incremental costs. If headroom is unknown, record the missing evidence and minimum hardware requirements. No spending authorised. Exclude built-in voice from the first family test. Re-estimate against the [confirmed product decisions](approval-gates.md).
 

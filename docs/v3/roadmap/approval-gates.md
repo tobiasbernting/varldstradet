@@ -18,7 +18,7 @@ These product answers do not authorise production or spending. Director recommen
 
 - [x] Director has published a design baseline, blind acceptance criteria and an initial consolidation against five verified packets.
 - [ ] Engine resolves [audit dependencies](dependencies.md) and approves an architecture with common cost categories, fallback and measurable stop conditions.
-- [ ] DevOps confirms feasible distribution, operating assumptions and recovery plan. Sol and Gameplay confirm revised workload boundaries. Opus independently rechecks.
+- [ ] Engine independently checks distribution, capacity and recovery using available evidence, including DevOps input. Gameplay and Sol verify the proposal against their requirements and confirm workload boundaries. Director checks the combined costs. No Opus response is required.
 - [ ] Director publishes the revised estimate, remaining dissent and exact requested scope against a commit.
 - [ ] Tobias explicitly approves that consolidated revision, funded milestones and constraints. Link the decision on #178. Silence, a merged document or a passing test does not grant permission.
 
