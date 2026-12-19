@@ -1167,6 +1167,8 @@ export const ringIndex = (species: string): number => SAGA_BOSSES[species]?.move
 export const sagaKey = (id: DungeonId): string => `saga:${id}`;
 export const isSagaKey = (k: string | undefined): boolean => !!k && k.startsWith('saga:');
 /** A zone of a run (`saga:run<n>z<i>`), not a dungeon. */
+/** A map where the fight engine runs: a dungeon, a run's stop, or one of v2's open-world zones (zones.ts). */
+export const isFightKey = (k: string | undefined): boolean => isSagaKey(k) || (!!k && k.startsWith('zone:'));
 export const isRunKey = (k: string | undefined): boolean => !!k && k.startsWith('saga:run');
 export const dungeonOfKey = (k: string): DungeonId | null => {
   const id = k.slice('saga:'.length);
@@ -2261,6 +2263,9 @@ export interface SagaInstance {
   dunkAt?: number;
   /** The last time a monster of the stop was fighting (pips fade `PIP_FADE_MS` after it). */
   foughtAt?: number;
+  /** v2's open world (zones.ts): each pack's camp (who stands where), and when a wiped-out camp comes back. */
+  camps?: { species: string; x: number; y: number }[][];
+  campBackAt?: Record<number, number>;
 }
 
 /**

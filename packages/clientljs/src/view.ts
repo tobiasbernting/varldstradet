@@ -25,6 +25,8 @@ import {
   HOUSE_ROOM,
   isMount,
   isSagaKey,
+  isFightKey,
+  isZoneKey,
   isHomeKey,
   objectAt,
   ITEMS,
@@ -407,8 +409,9 @@ export class View implements HudTarget {
     this.world = world;
     this.area = myArea();
     // a stop of a run (saga:run<n>z<i>) has the look of the chapter's dungeon, which its map carries
-    this.saga = isSagaKey(this.area) ? (dungeonOfKey(this.area) ?? world.saga?.id ?? null) : null;
-    this.cave = this.saga !== null;
+    this.saga = isFightKey(this.area) ? (dungeonOfKey(this.area) ?? world.saga?.id ?? null) : null;
+    // (v2's open-world zones fight like a dungeon but lie under the open sky)
+    this.cave = this.saga !== null && !isZoneKey(this.area);
     // a player's house: the longhouse room, lit inside, a little closer than the rest
     this.inside = isHomeKey(this.area);
     this.snowGround = this.wantSnowGround();
@@ -1310,7 +1313,7 @@ export class View implements HudTarget {
 
     // lamps (a lantern only outdoors after dark, or in the cave; the one in bed glows softly; in a saga dungeon as
     // bright as its floor allows). Indoors, the haze of lamps outside the room would show over the dark around it.
-    const lit = this.lampsOn * (this.saga ? dungeonLamps(this.saga) * this.atmo.lampReachScale : 1);
+    const lit = this.lampsOn * (this.saga && this.cave ? dungeonLamps(this.saga) * this.atmo.lampReachScale : 1);
     const room = this.inside ? HOUSE_ROOM : null;
     const inRoom = (l: Lamp) => !room || (l.x >= room.x * TILE && l.x < (room.x + room.w) * TILE && l.y >= room.y * TILE && l.y < (room.y + room.h) * TILE);
     for (const ov of this.objects.values()) ov.lamp?.update(lit, this.t, inRoom(ov.lamp));

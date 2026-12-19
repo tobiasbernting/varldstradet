@@ -81,6 +81,7 @@ import {
   dungeonOfKey,
   isClassId,
   isSagaKey,
+  isFightKey,
   mobDmgScale,
   mobHpScale,
   newSagaProgress,
@@ -155,7 +156,7 @@ export interface Here {
 }
 
 function hereOf(world: WorldState, p: PlayerState): Here | null {
-  if (!isSagaKey(p.area)) return null;
+  if (!isFightKey(p.area)) return null;
   const farm = farmOf(world);
   const area = farm.areas?.[p.area];
   return area?.saga ? { farm, area, inst: area.saga, key: p.area } : null;
@@ -2606,7 +2607,7 @@ export function ensureLevelRewards(p: PlayerState, out?: Change[]): boolean {
 export const shownHeld = (p: PlayerState): string | null => {
   const weapon = p.saga?.gear?.weapon;
   if (weapon) return weapon;
-  if (!isSagaKey(p.area)) return null;
+  if (!isFightKey(p.area)) return null;
   const item = p.inventory[p.selected]?.item;
   return item && (sagaItem(item)?.kind === 'weapon' || ITEMS[item]?.category === 'tool') ? item : null;
 };

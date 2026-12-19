@@ -28,6 +28,7 @@ import {
   isHostile,
   isHomeKey,
   isSagaKey,
+  isFightKey,
   questState,
   readProgress,
   type AnimalState,
@@ -44,24 +45,24 @@ import { activeWorld, bus, client, myPlayer, serverNow } from './state.ts';
 /** The fighter flags in a snapshot. */
 export const FLAG = { down: 1, wall: 2, rage: 4, hot: 8, slow: 16, frozen: 32, shield: 64 } as const;
 
-export const inSaga = (): boolean => isSagaKey(myPlayer()?.area);
+export const inSaga = (): boolean => isFightKey(myPlayer()?.area);
 
 /** Is hero mode on (a class, and walking the world as it)? */
 export const heroOn = (p: PlayerState | undefined = myPlayer()): boolean => !!p?.saga?.hero && !!p.saga.cls;
 
 /** Out in the world (not the old dungeon, a saga dungeon or the bath house)? */
-const outdoors = (area: string | undefined): boolean => !!area && area !== 'dungeon' && !isSagaKey(area) && !isHomeKey(area);
+const outdoors = (area: string | undefined): boolean => !!area && area !== 'dungeon' && !isFightKey(area) && !isHomeKey(area);
 
 /** Fighting with spells: always in a saga dungeon, and out in the world while hero mode is on. */
 export const fightMode = (): boolean => {
   const me = myPlayer();
-  return isSagaKey(me?.area) || (heroOn(me) && outdoors(me?.area));
+  return isFightKey(me?.area) || (heroOn(me) && outdoors(me?.area));
 };
 
 /** The snapshot of the dungeon you are in (null outside, or before the first one). */
 export function sagaSnap(): SagaSnap | null {
   const me = myPlayer();
-  return me && isSagaKey(me.area) ? (client.saga[me.area] ?? null) : null;
+  return me && isFightKey(me.area) ? (client.saga[me.area] ?? null) : null;
 }
 
 /** A player's health, max and flags in the dungeon you are in. */

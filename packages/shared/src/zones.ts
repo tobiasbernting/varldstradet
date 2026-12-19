@@ -4,7 +4,11 @@
 import { addObject, emptyWorld, inBounds, objectAt, tileIndex } from './map.ts';
 import { mulberry32 } from './rng.ts';
 import { isZoneKey, zoneKey, zoneOfKey } from './homekeys.ts';
-import type { Facing, Terrain, WorldState } from './types.ts';
+import { spawnSagaMob } from './sagamap.ts';
+import { isSolidForAnimal } from './sim.ts';
+import { TILE, type Facing, type Terrain, type WorldState } from './types.ts';
+import type { Change } from './protocol.ts';
+import type { DungeonId, SagaInstance } from './saga.ts';
 
 export type ZoneId = 'midgard' | 'jotunheim';
 
@@ -229,10 +233,127 @@ function generateJotunheim(): WorldState {
   return world;
 }
 
+// ---- monsters: camps that come back ----
+
+/** Monster camps per zone: who, and roughly where (tiles). Each camp is a pack; it comes back CAMP_BACK_MS after it is beaten. */
+const CAMPS: Record<ZoneId, { at: [number, number]; who: string[] }[]> = {
+  midgard: [
+    // wolves in the woods
+    { at: [72, 92], who: ['ulv', 'ulv'] },
+    { at: [86, 38], who: ['ulv'] },
+    { at: [122, 96], who: ['ulv', 'ulv'] },
+    { at: [130, 40], who: ['ulv', 'ulv', 'ulv'] },
+    // crabs on the beach
+    { at: [62, 13], who: ['jattekrabba'] },
+    { at: [92, 13], who: ['jattekrabba'] },
+    { at: [132, 12], who: ['jattekrabba', 'jattekrabba'] },
+    // the dead stir round Draugkryptan
+    { at: [30, 24], who: ['gravrotta', 'gravrotta'] },
+    { at: [14, 36], who: ['gravrotta', 'skelett'] },
+    { at: [34, 38], who: ['skelett', 'draugbage'] },
+  ],
+  jotunheim: [
+    { at: [40, 50], who: ['isvarg', 'isvarg'] },
+    { at: [60, 92], who: ['isvarg', 'isvarg', 'isvarg'] },
+    { at: [92, 40], who: ['isvarg', 'isande'] },
+    { at: [80, 58], who: ['frosttroll'] },
+    { at: [56, 30], who: ['isande', 'isande'] },
+    { at: [104, 74], who: ['rimtroll', 'frosttroll'] },
+    { at: [116, 90], who: ['bergsjatte'] },
+  ],
+};
+/** How long a beaten camp stays empty. */
+export const CAMP_BACK_MS = 2 * 60 * 1000;
+/** Which dungeon's rules (names, looks) a zone's fights use. */
+const FIGHT_RULES: Record<ZoneId, DungeonId> = { midgard: 'draug', jotunheim: 'frost' };
+
+/** The nearest tile to (x,y) a monster can stand on and nothing stands on. */
+function standable(world: WorldState, x: number, y: number): { x: number; y: number } {
+  for (let r = 0; r < 12; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const tx = x + dx;
+        const ty = y + dy;
+        if (inBounds(world, tx, ty) && !isSolidForAnimal(world, tx, ty) && !objectAt(world, tx, ty)) return { x: tx, y: ty };
+      }
+  return { x, y };
+}
+
+/** A zone's fight record (the dungeon engine's, sagasim.ts), with its camps placed and the rest spots where the fallen get up. */
+function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number }[]): void {
+  const inst: SagaInstance = {
+    id: FIGHT_RULES[id],
+    start: rests[0]!,
+    exit: rests[0]!,
+    rests,
+    checkpoint: 0,
+    gate: [],
+    gateOpen: true,
+    packs: [],
+    mobs: {},
+    fighters: {},
+    zones: [],
+    mini: 0,
+    boss: 0,
+    miniDown: false,
+    bossDown: false,
+    looted: {},
+    plates: [],
+    puzzleGate: [],
+    puzzleOpen: true,
+    seq: 1,
+    markHits: 0,
+    mobHeals: 0,
+    camps: [],
+    campBackAt: {},
+  };
+  world.saga = inst;
+  for (const camp of CAMPS[id]) {
+    const members = camp.who.map((species, i) => {
+      const a = (i / camp.who.length) * Math.PI * 2;
+      const t = standable(world, Math.round(camp.at[0] + Math.cos(a) * 1.5), Math.round(camp.at[1] + Math.sin(a) * 1.5));
+      return { species, x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 };
+    });
+    inst.camps!.push(members);
+    spawnCamp(world, inst, inst.camps!.length - 1);
+  }
+}
+
+/** Puts camp `i`'s monsters (back) at their spots, as pack `i`. Returns the new animals. */
+function spawnCamp(world: WorldState, inst: SagaInstance, i: number) {
+  const made = inst.camps![i]!.map((m) => spawnSagaMob(world, inst, m.species, m.x, m.y, 'mob', i));
+  inst.packs[i] = { members: made.map((a) => a.id), dead: false };
+  return made;
+}
+
+/** Beaten camps come back after CAMP_BACK_MS (and not while a hero stands right on the spot). */
+export function tickCamps(area: WorldState, key: string, now: number, out: Change[]): void {
+  const inst = area.saga;
+  if (!inst?.camps) return;
+  const back = (inst.campBackAt ??= {});
+  inst.packs.forEach((pack, i) => {
+    if (!pack.dead) return;
+    if (back[i] === undefined) {
+      back[i] = now + CAMP_BACK_MS;
+      return;
+    }
+    if (now < back[i]!) return;
+    const spot = inst.camps![i]![0]!;
+    const crowded = Object.values(area.players).some((p) => p.online && Math.hypot(p.x - spot.x, p.y - spot.y) < 4 * TILE);
+    if (crowded) return;
+    delete back[i];
+    for (const a of spawnCamp(area, inst, i)) out.push({ t: 'animal', id: a.id, animal: a, area: key });
+  });
+}
+
 /** Builds a zone's map. Deterministic: every server lays the same world. */
 export function generateZone(id: ZoneId): WorldState {
   const world = id === 'midgard' ? generateMidgard() : generateJotunheim();
   world.area = zoneKey(id);
+  world.players = {};
+  // the fallen get up at the raven's landing or in the village (Midgård), or inside the pass (Jotunheim)
+  addFights(world, id, id === 'midgard' ? [MIDGARD_ARRIVAL, { x: MIDGARD_VILLAGE.x, y: MIDGARD_VILLAGE.y + 2 }, MIDGARD_FROM_PASS] : [JOTUN_FROM_PASS]);
   return world;
 }
 
