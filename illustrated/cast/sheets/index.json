@@ -627,6 +627,87 @@
         "ms": 145,
         "loop": true
       }
+    },
+    "utgardaloke": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "tell": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": [
+          140,
+          650
+        ],
+        "loop": false
+      },
+      "strike": {
+        "frames": [
+          1,
+          2,
+          0
+        ],
+        "ms": [
+          160,
+          280,
+          230
+        ],
+        "loop": false,
+        "events": {
+          "hit": 1
+        }
+      },
+      "shield_up": {
+        "frames": [
+          3,
+          4
+        ],
+        "ms": [
+          240,
+          650
+        ],
+        "loop": false
+      },
+      "shield_down": {
+        "frames": [
+          4,
+          5,
+          0
+        ],
+        "ms": [
+          140,
+          220,
+          180
+        ],
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          6,
+          0
+        ],
+        "ms": 180,
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          6,
+          7,
+          8
+        ],
+        "ms": [
+          300,
+          560,
+          1500
+        ],
+        "loop": false
+      }
     }
   },
   "cast": {
@@ -26812,6 +26893,102 @@
         144,
         82
       ]
+    },
+    "utgardaloke": {
+      "kind": "utgardaloke",
+      "views": {
+        "right": {
+          "sheet": "utgardaloke.webp",
+          "height": 399,
+          "frames": [
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 10,
+              "w": 323,
+              "h": 399,
+              "px": 162,
+              "py": 398
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 353,
+              "y": 10,
+              "w": 369,
+              "h": 407,
+              "px": 185,
+              "py": 406
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 742,
+              "y": 10,
+              "w": 387,
+              "h": 335,
+              "px": 194,
+              "py": 334
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 437,
+              "w": 360,
+              "h": 383,
+              "px": 180,
+              "py": 382
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 390,
+              "y": 437,
+              "w": 359,
+              "h": 374,
+              "px": 180,
+              "py": 373
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 769,
+              "y": 437,
+              "w": 342,
+              "h": 373,
+              "px": 171,
+              "py": 372
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 840,
+              "w": 380,
+              "h": 397,
+              "px": 190,
+              "py": 396
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 410,
+              "y": 840,
+              "w": 416,
+              "h": 303,
+              "px": 208,
+              "py": 302
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 846,
+              "y": 840,
+              "w": 426,
+              "h": 202,
+              "px": 213,
+              "py": 201
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        3
+      ]
     }
   },
   "kits": {
@@ -27520,6 +27697,123 @@
             "py": 283
           }
         ]
+      }
+    },
+    "utgard": {
+      "floor": {
+        "sheet": "utgard_floor.webp",
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 768
+      },
+      "bossFloor": {
+        "sheet": "utgard_floor.webp",
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 768
+      },
+      "pieces": {
+        "pillar": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 10,
+            "y": 10,
+            "w": 358,
+            "h": 624,
+            "px": 179,
+            "py": 623
+          },
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 388,
+            "y": 10,
+            "w": 362,
+            "h": 624,
+            "px": 181,
+            "py": 623
+          }
+        ],
+        "throne": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 770,
+            "y": 10,
+            "w": 480,
+            "h": 549,
+            "px": 240,
+            "py": 548
+          }
+        ],
+        "brazier": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 10,
+            "y": 654,
+            "w": 200,
+            "h": 224,
+            "px": 100,
+            "py": 223
+          }
+        ],
+        "banner": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 686,
+            "y": 654,
+            "w": 180,
+            "h": 211,
+            "px": 90,
+            "py": 210
+          }
+        ],
+        "setpiece": {
+          "solsten": {
+            "states": {
+              "idle": {
+                "sheet": "utgard_borg.webp",
+                "x": 1270,
+                "y": 10,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              },
+              "held": {
+                "sheet": "utgard_borg.webp",
+                "x": 1498,
+                "y": 10,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              }
+            }
+          },
+          "mansten": {
+            "states": {
+              "idle": {
+                "sheet": "utgard_borg.webp",
+                "x": 230,
+                "y": 654,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              },
+              "held": {
+                "sheet": "utgard_borg.webp",
+                "x": 458,
+                "y": 654,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              }
+            }
+          }
+        }
       }
     }
   },
