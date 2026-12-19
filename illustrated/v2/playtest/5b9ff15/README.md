@@ -1,5 +1,7 @@
 # Torun · Would I come back?
 
+**[World vision · Third-person campaign, realms and crypts (18-page PDF)](Varldstradet-World-Vision.pdf)** supersedes the earlier camera and campaign concept. These are proposed designs, separate from the tested build.
+
 [First 30 minutes and evidence](Review.md) · [Offline edition](Playtest.html) · [Tested build](https://github.com/tobiasbernting/varldstradet/commit/5b9ff155822a93b3143467af2597810b5f45dc5d)
 
 Yes, for a rematch with Hrolf alongside another player. The first boss earned four attempts. Finding my rewards and getting out cost the game momentum.
