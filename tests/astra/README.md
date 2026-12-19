@@ -34,3 +34,11 @@ The party test uses a fresh local server. Only that fixture enables developer po
 Use a disposable hero with an unheard chapter and Krabbor i näten at 2/4. Clear any pin in Uppdrag. With developer travel enabled on the isolated server, enter Jotunheim at (5, 64). Check the tracker, north-up minimap and Karta (M on desktop). All three should guide the hero west to Midgård. The marker belongs at tile (3, 64). In Uppdrag, choose Följ uppdrag, repeat the checks, then choose Sluta följa and repeat again.
 
 Return to Midgård and check that Karta marks the hunt at (62, 13) with 2/4 intact. With no active or ready quest, Jotunheim should show Utforska Jotunheim without a goal marker. Check that an unheard chapter still points to Völvan Sigrun in town.
+
+### First beach camp (#171)
+
+Use the illustrated client at normal play zoom with a disposable hero on desktop and a 1024 × 768 touch viewport. Accept Krabbor i näten. Use a level-six hero so the first crab stays still until attacked. Walk in from the east or use developer travel on a disposable server to reach (64.5, 12.5) in Midgård.
+
+1. Find the shell immediately left of the hero at (63.5, 12.5) by sight. Check both the shell and hero in daylight and shadow. Crowns in front should fade together. Trees away from the pair should remain opaque.
+2. Click or tap the shell without Tab or a projected position. Check that the target frame says Jättekrabba. Defeat it, check that the hero remains visible and the hunt advances by one with no combat XP.
+3. Leave the camp, wait for the crab to respawn and return. Select it again by sight. Check that the same shore tiles are walkable and the water boundary is unchanged.
