@@ -883,7 +883,11 @@ export class RunUi {
     pick('dungeon', RUN_UI.pickDungeon, DUNGEON_ICON[this.dungeon], dungeonName(this.dungeon));
     pick('level', RUN_UI.pickLevel, lvl.icon, lvl.name);
     const c = cls ? CLASSES[cls] : null;
-    pick('class', RUN_UI.pickClass, c?.emoji ?? '🎭', c?.name ?? RUN_UI.fpNone);
+    // v2: the hero's class is fixed when the hero is made: the gate shows it (and the job it does), it is not picked here
+    if (c) {
+      const me2 = client.world?.players[client.me ?? ''];
+      picks.append(h('div', { class: 'fp-pick fp-hero', role: 'note' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, c.emoji), h('span', { class: 'lb' }, me2?.name ?? c.name), h('span', { class: 'vl' }, `${c.name} · ${c.roleName}`)));
+    } else pick('class', RUN_UI.pickClass, '🎭', RUN_UI.fpNone);
     pick('pet', RUN_UI.pickPet, pet?.emoji ?? '🐾', pet ? petName : RUN_UI.fpNone);
     if (runClient.dishes.length) {
       const d = dishDef(this.chosenDish(me));

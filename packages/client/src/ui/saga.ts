@@ -1529,9 +1529,10 @@ export class SagaUi {
       const sp = SPELLS[id]!;
       spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, spellPicture(sp.id) ?? sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
     });
-    const choose = h('button', { class: 'pick', disabled: pick === mine }, pick === mine ? `✓ ${T.sagaMine}` : `${T.sagaPick}: ${c.emoji} ${c.name}`);
+    // v2: a hero's class is permanent (chosen when the hero is made): the stone only shows the classes
+    const choose = h('button', { class: 'pick', disabled: !!mine }, pick === mine ? `✓ ${T.sagaMine}` : mine ? T.sagaClassFixed : `${T.sagaPick}: ${c.emoji} ${c.name}`);
     onTap(choose, () => {
-      if (pick === mine) return;
+      if (mine) return;
       const intro = this.introChoice;
       if (intro && !readProgress(myPlayer()).heard) net.send({ t: 'saga', a: 'chapter' });
       net.send({ t: 'saga', a: 'class', cls: pick });
@@ -1626,7 +1627,8 @@ export class SagaUi {
       this.open('class');
       this.introChoice = intro;
     });
-    if (this.line >= lines.length - 1) act.append(way);
+    // (v2: no changing class; only a hero from before v2 without one can choose)
+    if (this.line >= lines.length - 1 && !prog.cls) act.append(way);
     body.append(act);
   }
 

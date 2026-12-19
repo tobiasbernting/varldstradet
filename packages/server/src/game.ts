@@ -387,7 +387,11 @@ export class Game {
   createPlayer(name: string, appearance: Appearance, shirt?: string, cls?: ClassId): PlayerSummary | null {
     if (this.full()) return null;
     const p = createPlayer(this.world, name, appearance, shirt);
-    if (cls) chooseClass(this.world, p.id, cls);
+    // v2: a new hero wakes at the raven landing in Midgård (Astra's 05-world), not in the town
+    if (cls) {
+      chooseClass(this.world, p.id, cls);
+      devZone(this.world, p.id, 'midgard');
+    }
     this.pending.push({ t: 'player', id: p.id, player: p });
     this.dispatchPending();
     return this.summaryOf(p);
