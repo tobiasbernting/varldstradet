@@ -1,5 +1,6 @@
 // HUD: the objective chip and the little icons at the top left, the two round buttons at the top right, hotbar, toasts, touch controls.
 import { A11Y_T, GARDEN_T, HOLME_T, HOTBAR_SIZE, HOUSE_T, holmeKey, MAX_HEARTS, MENU_T, RUN_UI, SPELLS, T, areaName, fmt, houseTitle, isHolmeKey, isHomeKey, isSagaKey, itemText, ownerOfHome, stackName, type ItemStack } from '@varldstradet/shared';
+import {iconHtml} from './v2icons.ts'
 import { Minimap } from './minimap.ts';
 import { HearthHud } from './hearthhud.ts';
 import './hearth.css';
@@ -29,7 +30,9 @@ export function slotEl(stack: ItemStack | null, opts: { selected?: boolean; pick
   const el = h('div', { class: `slot${opts.selected ? ' selected' : ''}${opts.picked ? ' picked' : ''}${opts.dim ? ' dim' : ''}` });
   if (opts.key) el.append(h('span', { class: 'key' }, opts.key));
   if (stack) {
-    el.append(icon(stackIconUrl(stack), stackName(stack)));
+    const clue = stack.item==='svart_rotflisa' ? iconHtml(stack.item,40) : '';
+    if(clue) el.insertAdjacentHTML('beforeend',clue);
+    else el.append(icon(stackIconUrl(stack), stackName(stack)));
     el.dataset.infoName = stackName(stack);
     el.dataset.infoText = itemText(stack.item);
     el.setAttribute('aria-label', stackName(stack));
@@ -57,7 +60,7 @@ export class Hud {
   constructor(
     private ui: HTMLElement,
     private scene: () => HudTarget | null,
-    private openMenu: (ui: 'inventory') => void,
+    private openMenu: (ui: 'inventory' | 'help') => void,
   ) {
     this.root = h('div', { class: 'hud' });
     // the top left out of a run (plan 5.4): ONE objective chip (the saga puts it in `.hud-obj`), then small passive icons (the time of day,
