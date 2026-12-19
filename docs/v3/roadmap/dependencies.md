@@ -6,8 +6,8 @@
 
 | Owner and revision | Director check | Next handoff |
 |---|---|---|
-| [Gameplay 6196df6](https://github.com/tobiasbernting/varldstradet/tree/6196df6e0317793dd58a754e3664aa040b8dc35d/docs/v3/gameplay) | Household admission, host suspension, contribution and consent cases published | #177 checks the newer Engine verdict |
-| [Sol 6cd68d2](https://github.com/tobiasbernting/varldstradet/tree/6cd68d202b7ac4cb2aeedb63c6587baa3b3e48ba/docs/v3/art) | Common work and platform-specific UI reconcile. Inventory supplied to #179 | #182 checks accessibility and scope against the newer Engine contract |
+| [Gameplay c432e89](https://github.com/tobiasbernting/varldstradet/tree/c432e89e650b3951cabb9196b8af123e71df9a14/docs/v3/gameplay) | Household admission, host suspension, contribution and consent cases published | Reviewed 17cb863 in #177. Preserve lost-host, moving-target and individual consent cases for future tests |
+| [Sol 2d5ecea](https://github.com/tobiasbernting/varldstradet/tree/2d5eceab717e86d6da7eced1241c69edeea5ebb2/docs/v3/art) | Common work and platform-specific UI reconcile. Inventory supplied to #179 | Reviewed 17cb863 for #182. Retain the five rough comparison views and accessibility checks |
 | [Engine 17cb863](https://github.com/tobiasbernting/varldstradet/tree/17cb8636ac067bf5cb003f5877683037953ab18b/docs/v3/technical) | Browser-first verdict for planning milestones 1–2. Estimates supersede the original comparison | #176 checks later hosting evidence and resolves any review findings |
 | [DevOps 93fcdcb](https://github.com/tobiasbernting/varldstradet/tree/93fcdcb22d37e8cb1107b1335767e15d008c3cc4/docs/v3/infrastructure) | Delivery costs separated from runtime work. Project fields inaccessible. Hardware capacity and recovery unverified | #181 records assumptions for Engine review. #179 retains existing assets pending evidence |
 

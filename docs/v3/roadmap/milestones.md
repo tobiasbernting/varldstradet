@@ -15,3 +15,9 @@ Use the [blind protocol](../design/18-playtesting-and-acceptance.md) wherever ne
 | 8 · Endgame | Director, Tobias for expansion | Demonstrate a ten-minute visit, an archive expedition, optional challenge and a fresh hero. Record voluntary returns and reasons after one, three and six months. Review added district cost before approving expansion |
 
 **Provisional performance interpretation from Engine.** Physical desktop 60 fps and tablet 30 fps. Presented p95/p99 intervals at most 17/25 ms and 34/50 ms respectively. Three cold launches and three 30-minute warm loops per device with build, settings, thermal behaviour and network conditions recorded. Apply the full Engine budget alongside these checks. Averages alone cannot pass. Record regressions at every gate.
+
+## Director acceptance of the first comparison
+
+Use Edge on Windows and Safari on Mac first, then physical iPad Safari with VoiceOver and Android Chrome with TalkBack. At milestone 2 the five comparison views use rough fixtures in one scene. A court lantern can demonstrate the muted lure before a full crypt exists. Show a single confirmed outcome after reconnect and keep an unconfirmed choice open for a fresh decision. Never reveal the household roster to a rejected invite.
+
+A repeated loss of input, inaccessible interaction, unreadable hazard or blocked retreat fails review even at target frame rate. After one bounded browser tuning pass, require a platform-specific failure in at least two of three matched runs on the affected device or repeated failure of the four-in-five recognition criterion before recommending an installed comparison. Stop immediately for safety or state loss. Tobias must separately authorise any comparison or distribution change.
