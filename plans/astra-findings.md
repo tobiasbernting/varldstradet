@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#171](https://github.com/tobiasbernting/varldstradet/issues/171) · P2 · Beach canopy visibility
+
+Report `7d4aa99` on `79aa7f6`. `6b48a2b` fades overlapping foreground crowns at the northern beach for the hero and crabs. Clientljs typecheck and Chromium desktop and 1024 × 768 touch tests passed. Selected the visible shell in shadow and again on tablet after respawn in daylight. No collision, terrain or server changes. Opus can integrate the client change for independent visual review.
+
 ## [#158](https://github.com/tobiasbernting/varldstradet/issues/158) · P2 · Ylva’s gift
 
 Report `4cee0ef` on `954ec30`, art `1a3db4d`. `d313d22` adds a personal root after the rescue and a one-time choice at Ylva. Three shared tests and four package typechecks passed. Disposable heroes deferred and returned, wore the pendant on desktop or packed it on touch tablet, then rested and resumed with gear, float and splinter preserved. Deploy shared, server and clients together. Independent review remains.
