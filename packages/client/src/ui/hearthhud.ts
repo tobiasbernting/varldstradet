@@ -23,6 +23,7 @@ import {
   heroLevel,
   readProgress,
 } from '@varldstradet/shared';
+import { fixedCrypt, nearbyExit } from './astra/crypt.ts';
 import { Mini } from './astra/mini.ts';
 import { villageStory, destination, lesson, miniOn, toggleMini } from './astra/trail.ts';
 import { markHelpSeen } from '../state.ts';
@@ -38,6 +39,7 @@ const assetUrls = import.meta.glob('../../../../illustrated/v2/ux/assets/*.webp'
 const art = (name: string): string => assetUrls[`../../../../illustrated/v2/ux/assets/${name}.webp`] ?? '';
 // Astra's painted realm maps (index.json maps: one picture per realm, bounds in tiles)
 const mapUrls = import.meta.glob('../../../../illustrated/cast/sheets/map_*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const maps = { ...ZONES, draug: { w: 64, h: 64, name: 'Draugkryptan' } };
 const mapOf = (zone: string): string => mapUrls[`../../../../illustrated/cast/sheets/map_${zone}.webp`] ?? '';
 const ORDER = ['vaktare', 'helare', 'krigare', 'magiker'];
 const MARK_ICON: Record<string, string> = { asken: 'hearth_rune', korpen: 'flight', stjarnan: 'quest_star', kristallen: 'rare' };
@@ -214,7 +216,7 @@ export class HearthHud {
       const zone = this.zone();
       if (!img || !zone || !el.closest('.paper')) return;
       const r = img.getBoundingClientRect();
-      const z = ZONES[zone as keyof typeof ZONES];
+      const z = maps[zone];
       this.waypoint = { zone, x: ((e.clientX - r.left) / r.width) * z.w, y: ((e.clientY - r.top) / r.height) * z.h };
       this.drawMap();
     });
@@ -232,6 +234,11 @@ export class HearthHud {
       else if (a === 'bag') this.openMenu('inventory');
       else if (a === 'book') document.dispatchEvent(new Event('vt:journal'));
       else if (a === 'map') this.toggleMap();
+      else if (a === 'exit') {
+        const me = myPlayer();
+        const exit = me && nearbyExit(me, activeWorld());
+        if (exit) net.send({ t: 'act', tx: exit.x, ty: exit.y });
+      }
       else if (a === 'party') document.dispatchEvent(new Event('vt:family'));
       else if (a.startsWith('talk:')) {
         this.talkNpc = a.slice(5);
@@ -408,11 +415,12 @@ export class HearthHud {
     };
   }
 
-  /** The painted realm the hero stands in, or null (town, dungeons: no painted map). */
-  private zone(): string | null {
+  /** The painted realm the hero stands in, or null (town and procedural stops have no painted map). */
+  private zone(): keyof typeof maps | null {
+    if (fixedCrypt(myPlayer(), activeWorld()) && mapOf('draug')) return 'draug';
     const area = myPlayer()?.area ?? '';
     const id = area.startsWith('zone:') ? area.slice(5) : '';
-    return id && id in ZONES && mapOf(id) ? id : null;
+    return id && id in ZONES && mapOf(id) ? id as keyof typeof ZONES : null;
   }
 
   toggleMap(open = !this.mapOpen): void {
@@ -439,12 +447,19 @@ export class HearthHud {
       this.map.innerHTML = `<div class="sheet"><div class="head"><b>${esc(areaName(me.area ?? 'farm'))}</b><button type="button" data-a="close">Stäng</button></div><p class="none">Här finns ingen målad karta än. Kartan visar riken ute i världen.</p></div>`;
       return;
     }
-    const z = ZONES[zone as keyof typeof ZONES];
+    const z = maps[zone];
     const pin = (x: number, y: number, cls: string, label: string) =>
       `<span class="pin ${cls}" style="left:${(x / z.w) * 100}%;top:${(y / z.h) * 100}%"><i></i><em>${esc(label)}</em></span>`;
     const goal = this.preview?.zone === zone ? destination(me, this.preview) : currentObjective(me, activeWorld() ?? undefined);
     let pins = pin(me.x / TILE, me.y / TILE, 'me', me.name);
-    if (goal.target) pins += pin(goal.target.x / TILE, goal.target.y / TILE, 'goal', goal.text);
+    const world = activeWorld();
+    const crypt = fixedCrypt(me, world);
+    if (crypt) {
+      pins += pin(crypt.exit.x + 0.5, crypt.exit.y + 0.5, 'goal exit', 'Ut till Midgård');
+      // Rest stone variants are broadcast immediately, even between area snapshots.
+      const lit = crypt.rests.filter((r, i) => i === crypt.checkpoint || Object.values(world!.objects).some(o => o.kind === 'saga_rest' && o.variant === 1 && o.x === r.x && o.y === r.y)).pop();
+      if (lit) pins += pin(lit.x + 0.5, lit.y + 0.5, 'rest', 'Vilosten');
+    } else if (goal.target) pins += pin(goal.target.x / TILE, goal.target.y / TILE, 'goal', goal.text);
     const w = this.waypoint?.zone === zone ? this.waypoint : null;
     if (w) pins += pin(w.x, w.y, 'way', 'Ditt mål');
     const paper = this.map.querySelector('.paper');
@@ -484,8 +499,8 @@ export class HearthHud {
       else if (attack.kind === 'bolt' && !lineOfSight(area, me.x, me.y, pos.x, pos.y)) cue = 'Gå runt nätet för att få fri sikt.';
       else cue = 'Tryck på krabban för att anfalla.';
     }
-    const zone = this.zone() as keyof typeof ZONES | null;
-    this.mini.update(me, zone, mapOf(zone ?? ''), goal.target);
+    const zone = this.zone();
+    this.mini.update(me, zone ? maps[zone] : null, mapOf(zone ?? ''), goal.target);
     // the contextual action: talk to the one the goal points at, once they are close
     let action = '';
     const t = goal.target;
@@ -494,6 +509,7 @@ export class HearthHud {
       const npc = Object.values(NPCS).find((v) => v.name === t.name);
       if (npc) action = `<button type="button" class="gold" data-a="talk:${npc.id}">Prata med ${esc(npc.name.split(' ')[0]!)}　›</button>`;
     }
+    if (nearbyExit(me, area)) action = '<button type="button" class="gold" data-a="exit">Gå ut till Midgård</button>';
     if (!action && zone) {
       const near = Object.values(NPCS)
         .filter((n) => n.area === me.area)

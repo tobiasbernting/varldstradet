@@ -283,3 +283,7 @@ body.v2hud .saga-member.me{display:none!important}
 .vh.vh-float .vh-row.talk{align-items:flex-end;gap:1em}
 .vh.vh-float .vh-row.talk .portrait{border-bottom:1px solid #a87c40}
 .vh .vh-row.token{gap:.5em;align-items:center}
+.vhh-map .paper[data-zone="draug"] .pin.exit em{left:0;transform:none}
+.vhh-map .pin.rest i{background:#82dcff;border-radius:3px}
+.vhh-map .pin.rest em{top:auto;bottom:20px}
+.vhh-map .paper[data-zone="draug"] .pin.me{z-index:1}

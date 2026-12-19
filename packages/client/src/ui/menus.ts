@@ -1,3 +1,4 @@
+import { fixedCrypt } from './astra/crypt.ts';
 import { runClient } from '../run.ts';
 import { castIdOf, heroPortraitUrl, npcPortraitUrl, paintedArt, paintedGear } from './painted.ts';
 import { replayTips } from './hugin.ts';
@@ -833,6 +834,9 @@ export class Menus {
     tabs.append(logBtn);
     panel.insertBefore(tabs, body);
     const topic = topics.find((t) => t.id === this.helpTopic) ?? topics[0]!;
+    if (fixedCrypt(myPlayer(), activeWorld())) {
+      body.append(h('p', { class: 'help-intro' }, 'Draugkryptan har en fast karta. Öppna Karta för att se var du är, utgången och din senaste vilosten. Gå tillbaka till den blå portalen i sydväst. Välj Gå ut till Midgård eller tryck E intill portalen.'));
+    }
     if (topic.id === 'lobby')
       body.append(
         h('p', { class: 'help-intro' }, 'Börja i Midgård. Öppna Uppdrag med J. Välj ett uppdrag och tryck på Följ uppdrag. Under Meny kan du vila eller byta hjälte.'),

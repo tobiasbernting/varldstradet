@@ -6,7 +6,8 @@ import { HearthHud } from './hearthhud.ts';
 import './hearth.css';
 import { stackIconUrl } from '@art/stackicon.ts';
 import { net } from '../net.js';
-import { bus, client, furnish, canFurnish, myPlayer, serverNow } from '../state.js';
+import { nearbyExit } from './astra/crypt.ts';
+import { activeWorld, bus, client, furnish, canFurnish, myPlayer, serverNow } from '../state.js';
 import { clear, h, icon, onTap } from './dom.js';
 import { cards } from './info.ts';
 import { centerColumn, classifyToast, say } from './lane.ts';
@@ -89,6 +90,16 @@ export class Hud {
     );
     cards.info(act, '✋', `${A11Y_T.hit} / ${A11Y_T.use}`, A11Y_T.hitText);
     cards.press(act, () => this.scene()?.act());
+    const hitLabel = act.querySelector<HTMLElement>('.lb.hit')!;
+    let leaving = false;
+    bus.on('state', () => {
+      const me = myPlayer();
+      const near = !!(me && nearbyExit(me, activeWorld()));
+      if (near === leaving) return;
+      leaving = near;
+      hitLabel.textContent = near ? 'Gå ut' : A11Y_T.hit;
+      act.setAttribute('aria-label', near ? 'Gå ut till Midgård' : A11Y_T.hit + ' / ' + A11Y_T.use);
+    });
     const run = h('button', { class: 'run-btn', type: 'button', 'aria-label': A11Y_T.run }, h('span', { class: 'ic' }, '🏃'), h('span', { class: 'lb' }, A11Y_T.run));
     const setRun = (v: boolean) => {
       const s = this.scene();

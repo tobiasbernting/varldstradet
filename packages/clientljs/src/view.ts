@@ -64,6 +64,7 @@ import { CHAR_H, dirOf, frameIndex, HEADROOM } from '@art/characters.ts';
 import { SAGA_LOOKS, SAGA_STEPPED } from '@art/saga.ts';
 import { EMOTE_GLYPH, PAINT_COLORS } from '@art/world.ts';
 import { net } from '@v1/net.ts';
+import { nearbyExit } from '@v1/ui/astra/crypt.ts';
 import { underHud } from '@v1/ui/lane.ts';
 import { SFX } from '@v1/sound.ts';
 import { activeWorld, bus, client, furnish, canFurnish, myArea, myPlayer, serverNow } from '@v1/state.ts';
@@ -920,6 +921,8 @@ export class View implements HudTarget {
     if (this.uiOpen) return;
     const me = myPlayer();
     if (!me) return;
+    const exit = nearbyExit(me, this.world);
+    if (exit) return this.actAt(exit.x, exit.y, false);
     const f = facingTile(me);
     this.actAt(f.tx, f.ty, false);
   }

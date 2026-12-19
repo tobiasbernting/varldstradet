@@ -1,4 +1,4 @@
-import { TILE, ZONES, type PlayerState, type ZoneId } from '@varldstradet/shared';
+import { TILE, type PlayerState } from '@varldstradet/shared';
 import { h } from '../dom.ts';
 import { miniOn } from './trail.ts';
 import type { Objective } from '../objective.ts';
@@ -9,11 +9,11 @@ export class Mini {
   private goal = h('b');
   private picture = h('img', { alt: '' });
   readonly el = h('div', { class: 'north-map', 'aria-hidden': 'true' }, this.picture, this.hero, this.goal, h('span', null, 'N'));
-  update(me: PlayerState, zone: ZoneId | null, url: string, target: Objective['target']) {
+  update(me: PlayerState, zone: { w: number; h: number } | null, url: string, target: Objective['target']) {
     this.el.hidden = !zone || !miniOn();
     if (!zone || this.el.hidden) return;
     if (this.picture.getAttribute('src') !== url) this.picture.src = url;
-    const { w, h } = ZONES[zone],
+    const { w, h } = zone,
       span = 40;
     const x = me.x / TILE,
       y = me.y / TILE;
