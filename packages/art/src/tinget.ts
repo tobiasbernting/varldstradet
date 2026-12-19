@@ -362,6 +362,7 @@ export function drawTinget(set: SetArt): void {
     ['saga_hall', n(2, sagaHall), -16, -64],
     ['party_board', n(2, partyBoard), -16, -32],
     ['yard_gate', n(2, yardGate), -16, -32],
+    ['zone_pass', n(2, yardGate), -16, -32], // v2: a zone's gate (zones.ts), until Astra paints the passes
     ['sea_chest', n(2, seaChest), 0, -8],
     ['hound_hut', n(2, houndHut), 0, -16],
   ];

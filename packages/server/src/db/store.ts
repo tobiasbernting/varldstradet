@@ -5,7 +5,7 @@ import { inArray, sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, hideNpcs, relayLobby, syncMemorials, isSagaKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
+import { MAX_HEARTS, TILE, ensureGear, ensureLevelRewards, generateWorld, generateHolme, hideNpcs, relayLobby, syncMemorials, isSagaKey, isZoneKey, archFrontOf, ensureRunPlaces, newRunSave, rebuildOccupancy, type Change, type WorldState } from '../../../shared/src/index.ts';
 import * as s from './schema.ts';
 import { PgAccessStore } from './accessStore.ts';
 
@@ -130,7 +130,7 @@ export class PgStore implements Store {
     world.areas = {};
     for (const row of await this.db.select().from(s.areas)) {
       // dungeons start over
-      if (isSagaKey(row.key)) continue;
+      if (isSagaKey(row.key) || isZoneKey(row.key)) continue;
       const a = row.data;
       a.players = {};
       a.area = row.key;
@@ -228,7 +228,8 @@ export class PgStore implements Store {
       players: [...this.gone.players],
     };
     const worldDirty = this.worldDirty;
-    const areasToSave = [...this.dirtyAreas].filter((k) => !isSagaKey(k));
+    // (the dungeons and v2's zones are built anew from code: only what players own is saved)
+    const areasToSave = [...this.dirtyAreas].filter((k) => !isSagaKey(k) && !isZoneKey(k));
     this.dirtyAreas.clear();
     this.objects.clear();
     this.animals.clear();

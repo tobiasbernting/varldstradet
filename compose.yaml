@@ -4,10 +4,10 @@ services:
     environment:
       POSTGRES_USER: varldstradet
       POSTGRES_PASSWORD: varldstradet
-      POSTGRES_DB: varldstradet
+      POSTGRES_DB: varldstradet_v2
     ports:
-      - "5435:5432"
+      - "5436:5432"
     volumes:
-      - varldstradet_pg:/var/lib/postgresql/data
+      - varldstradet_v2_pg:/var/lib/postgresql/data
 volumes:
-  varldstradet_pg:
+  varldstradet_v2_pg:

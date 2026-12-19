@@ -10,6 +10,7 @@ export * from './tinget.ts';
 export * from './protocol.ts';
 export * from './sim.ts';
 export * from './homekeys.ts';
+export * from './zones.ts';
 export * from './house.ts';
 export * from './holme.ts';
 export * from './rooms.ts';
