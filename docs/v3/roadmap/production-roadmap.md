@@ -1,6 +1,6 @@
 # Consolidated production roadmap · Director review draft
 
-**Status — milestone 0 only.** No production authority. [Dependencies](dependencies.md) records the revisions actually reviewed. [Gates](approval-gates.md) distinguishes approval to test a proposal from proof that it works.
+**Status — milestone 0 only.** [Decision requested for milestones 1–2](approval-request.md). No production authority. [Dependencies](dependencies.md) records the revisions actually reviewed. [Gates](approval-gates.md) distinguishes approval to test a proposal from proof that it works.
 
 ## Recommendation to Tobias
 
@@ -32,7 +32,7 @@ All units are person-effort. Sol’s common days include 30–51 art days and 8�
 
 Treat the visual review as a separate stop within A’s estimate. Reprice if it requires another scene. Gameplay adds 5–9 person-weeks for the pass and Raid I proof alone. These independent ranges overlap in integration and assume working interfaces. They omit full writing, independent QA, directing, procurement and portions of operations. Calendar dates require named capacity, dependency waits and a reconciled work breakdown. No total game budget follows from multiplying by nine.
 
-**Hosting and review status.** Existing v2 host capacity and restore readiness remain unproven. Engine must check DevOps’s revised reservation and distribution assumptions against the four-player budget. No live checks, spending or deployment are authorised. Keep milestone 0 open pending the [remaining reviews](dependencies.md) and Tobias’s separate approval.
+**Hosting and review status.** Existing v2 host capacity and restore readiness remain unproven. Engine accepted the assumptions for planning in Decision 03. Setup plus four releases totals 3–6 browser or 8–16 installed operator days, replacing earlier allowances. No live checks, spending or deployment are authorised. Keep milestone 0 open pending Tobias’s explicit decision.
 
 **Cut order.** Drop dynamic reflections, elaborate cloth, crowds, wide appearance sliders, challenge variants, market systems and additional distribution paths first. Preserve camera control, two genuinely different routes, solo access, mixed family play, meaningful rewards, real tablet checks and recovery. If those no longer fit, pause for a scope decision.
 

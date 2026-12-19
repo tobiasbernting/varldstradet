@@ -6,7 +6,7 @@ A dead courier brings back a thirty-year-old letter. Follow her beneath the road
 
 **Producer update · 19 December 2026.** Browser preferred, installation allowed for quality. Windows and Mac first, iPad and Android tablets before family testing. One household with 1–4 online players. Defer voice until after the family playtest. Use the existing v2 host only if capacity permits. These decisions supersede prior assumptions in discipline proposals.
 
-**For Tobias** — [Production roadmap](roadmap/production-roadmap.md) · [Decisions and approval](roadmap/approval-gates.md) · [Acceptance tests](design/18-playtesting-and-acceptance.md)
+**For Tobias** — [Decision on milestones 1–2](roadmap/approval-request.md) · [Production roadmap](roadmap/production-roadmap.md) · [Decisions and approval](roadmap/approval-gates.md) · [Acceptance tests](design/18-playtesting-and-acceptance.md)
 
 **For the team** — [Milestones](roadmap/milestones.md) · [Dependencies and reviewed commits](roadmap/dependencies.md) · [Risks](roadmap/risks.md) · [Decision log](decisions/decision-log.md) · [Coordination issue](https://github.com/tobiasbernting/varldstradet/issues/178) · [Projects](https://github.com/tobiasbernting/varldstradet/projects)
 

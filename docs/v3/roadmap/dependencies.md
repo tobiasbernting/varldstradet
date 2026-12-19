@@ -4,12 +4,14 @@
 
 ## Current review evidence
 
+[Engine Decision 03](https://github.com/tobiasbernting/varldstradet/blob/3a6b2d39ae44f21818be59bca6458d184cac326f/docs/v3/technical/infrastructure-review.md) completes the independent #181 planning check. The [approval request](approval-request.md) excludes the live host and any paid commitments. Unverified capacity and restore evidence block host use. They do not require a live operation during planning.
+
 | Owner and revision | Director check | Next handoff |
 |---|---|---|
 | [Gameplay c432e89](https://github.com/tobiasbernting/varldstradet/tree/c432e89e650b3951cabb9196b8af123e71df9a14/docs/v3/gameplay) | Household admission, host suspension, contribution and consent cases published | Reviewed 17cb863 in #177. Preserve lost-host, moving-target and individual consent cases for future tests |
 | [Sol 2d5ecea](https://github.com/tobiasbernting/varldstradet/tree/2d5eceab717e86d6da7eced1241c69edeea5ebb2/docs/v3/art) | Common work and platform-specific UI reconcile. Inventory supplied to #179 | Reviewed 17cb863 for #182. Retain the five rough comparison views and accessibility checks |
-| [Engine 17cb863](https://github.com/tobiasbernting/varldstradet/tree/17cb8636ac067bf5cb003f5877683037953ab18b/docs/v3/technical) | Browser-first verdict for planning milestones 1–2. Estimates supersede the original comparison | #176 checks later hosting evidence and resolves any review findings |
-| [DevOps 93fcdcb](https://github.com/tobiasbernting/varldstradet/tree/93fcdcb22d37e8cb1107b1335767e15d008c3cc4/docs/v3/infrastructure) | Delivery costs separated from runtime work. Project fields inaccessible. Hardware capacity and recovery unverified | #181 records assumptions for Engine review. #179 retains existing assets pending evidence |
+| [Engine 17cb863](https://github.com/tobiasbernting/varldstradet/tree/17cb8636ac067bf5cb003f5877683037953ab18b/docs/v3/technical) | Browser-first verdict for planning milestones 1–2. Estimates supersede the original comparison | Decision 03 confirms this selection. Physical proof remains outstanding |
+| [DevOps 93fcdcb](https://github.com/tobiasbernting/varldstradet/tree/93fcdcb22d37e8cb1107b1335767e15d008c3cc4/docs/v3/infrastructure) | Delivery costs separated from runtime work. Project fields inaccessible. Hardware capacity and recovery unverified | Engine accepted #181 assumptions for planning only. #179 retains existing assets pending evidence |
 
 Director consolidates in #178. Keep review requests on open issues and check for comments added after closure. A review of a prior revision cannot approve a later change.
 
