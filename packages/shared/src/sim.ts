@@ -8,11 +8,11 @@ import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
 import { holmeKey, isHolmeKey, isHomeKey, isZoneKey, ownerOfHolme, ownerOfHome, zoneKey, zoneOfKey } from './homekeys.ts';
-import { MIDGARD_ARRIVAL, generateZone, isZoneId, passTarget, tickCamps, zoneName } from './zones.ts';
+import { MIDGARD_ARRIVAL, dungeonDoorAt, generateZone, isZoneId, passTarget, tickCamps, zoneName } from './zones.ts';
 import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
 import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
-import { idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
+import { enterDungeon, idleSaga, sagaAct, sagaRooted, tickSaga } from './sagasim.ts';
 import { addItem, makeInventory, moveStack, removeItem, sortInventory, takeFromSlot } from './inventory.ts';
 import { SPAWN, addObject, inBounds, isHouseDoor, mapH, mapW, objectAt, tileIndex } from './map.ts';
 
@@ -449,6 +449,9 @@ function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx:
     usePass(world, p, obj, out);
     return out;
   }
+  // a dungeon's door (Draugkryptan in Midgård)
+  const dungeon = obj ? dungeonDoorAt(world.area ?? '', obj.x, obj.y) : undefined;
+  if (dungeon) return enterDungeon(world, p, dungeon);
   // the zone's people: their window, with their quests
   const npc = npcAt(world, tx, ty);
   if (npc) {

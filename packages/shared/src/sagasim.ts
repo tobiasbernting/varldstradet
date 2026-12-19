@@ -13,6 +13,8 @@ import { addItem, countItem, removeItem } from './inventory.ts';
 import { addObject, inBounds, mapH, mapW, objectAt, removeObject, tileIndex } from './map.ts';
 import type { Change } from './protocol.ts';
 
+import { DUNGEON_DOORS } from './zones.ts';
+import { zoneKey } from './homekeys.ts';
 import {
   CALM_MS,
   CLASSES,
@@ -82,6 +84,7 @@ import {
   isClassId,
   isSagaKey,
   isFightKey,
+  isRunKey,
   mobDmgScale,
   mobHpScale,
   newSagaProgress,
@@ -241,7 +244,12 @@ function goInto(farm: WorldState, p: PlayerState, id: DungeonId, at: { x: number
   return out;
 }
 
-/** Leaves a dungeon by its way out: back in front of the arch. */
+/** v2: in through a dungeon's door out in a zone (zones.ts DUNGEON_DOORS). */
+export function enterDungeon(world: WorldState, p: PlayerState, id: DungeonId): Change[] {
+  return goInto(farmOf(world), p, id, null);
+}
+
+/** Leaves a dungeon by its way out: back in front of the arch, or (v2) out of its door in the zone it stands in. */
 export function leaveSaga(world: WorldState, p: PlayerState): Change[] {
   const id = dungeonOfKey(p.area);
   if (!id) return [];
@@ -249,6 +257,11 @@ export function leaveSaga(world: WorldState, p: PlayerState): Change[] {
   const h = hereOf(world, p);
   if (h) forget(h, p.id);
   const out: Change[] = [];
+  const door = DUNGEON_DOORS[id];
+  if (door && !isRunKey(p.area)) {
+    placeIn(farm, p, zoneKey(door.zone), door.out.x, door.out.y, door.out.facing, out);
+    return out;
+  }
   const front = archFront(farm);
   placeIn(farm, p, 'farm', front.x, front.y, 'down', out);
   return out;

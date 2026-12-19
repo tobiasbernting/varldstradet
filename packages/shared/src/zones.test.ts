@@ -9,6 +9,7 @@ import {
   sagaQuestAct,
   CAMP_BACK_MS,
   castSpell,
+  leaveSaga,
   devZone,
   tick,
   DRAUGKRYPTAN_DOOR,
@@ -204,5 +205,22 @@ describe('quests in Midgård', () => {
     sagaQuestAct(mid, p.id, 'mg_krabbor');
     expect(questState(p, sagaQuest('mg_krabbor')!)).toBe('done');
     expect((p.saga!.xp ?? 0) - xp).toBe(40);
+  });
+});
+
+describe("Draugkryptan's door in Midgård", () => {
+  it('leads into the dungeon, and its way out leads back to the door', () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Saga', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'vaktare' } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard', DRAUGKRYPTAN_DOOR.x, DRAUGKRYPTAN_DOOR.y + 1);
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    delete p.moveLock;
+    performAction(mid, p.id, DRAUGKRYPTAN_DOOR.x, DRAUGKRYPTAN_DOOR.y, ctx());
+    expect(p.area).toBe('saga:draug');
+    leaveSaga(farm, p);
+    expect(p.area).toBe(zoneKey('midgard'));
+    expect(Math.floor(p.y / TILE)).toBe(DRAUGKRYPTAN_DOOR.y + 2);
   });
 });

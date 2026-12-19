@@ -54,6 +54,17 @@ const TOWN_FROM_ROOST: Spot = { x: 42, y: 21, facing: 'down' };
 export const MIDGARD_VILLAGE = { x: 52, y: 48 };
 export const DRAUGKRYPTAN_DOOR = { x: 22, y: 30 };
 
+/** v2: dungeons whose door stands out in a zone: the door's tile, and where you come out when you leave the dungeon. */
+export const DUNGEON_DOORS: Partial<Record<DungeonId, { zone: ZoneId; door: { x: number; y: number }; out: Spot }>> = {
+  draug: { zone: 'midgard', door: DRAUGKRYPTAN_DOOR, out: { x: DRAUGKRYPTAN_DOOR.x, y: DRAUGKRYPTAN_DOOR.y + 2, facing: 'down' } },
+};
+/** The dungeon whose door is at tile (x,y) of a zone, if any. */
+export const dungeonDoorAt = (areaKey: string, x: number, y: number): DungeonId | undefined =>
+  (Object.keys(DUNGEON_DOORS) as DungeonId[]).find((id) => {
+    const d = DUNGEON_DOORS[id]!;
+    return zoneKey(d.zone) === areaKey && d.door.x === x && d.door.y === y;
+  });
+
 /** Where a pass object (zone_pass / zone_roost) in a map takes you: the map's key and the spot, or nothing. */
 export function passTarget(areaKey: string, kind: string): { key: string; spot: Spot } | undefined {
   const zone = isZoneKey(areaKey) ? zoneOfKey(areaKey) : undefined;
