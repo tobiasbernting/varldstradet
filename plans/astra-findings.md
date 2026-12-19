@@ -1,5 +1,9 @@
 # Astra Development findings
 
+## [#170](https://github.com/tobiasbernting/varldstradet/issues/170) · P2 · Beach camp level boundaries
+
+Report `7d4aa99` on `79aa7f6` clarified the five-level rule. `7086e84` covers pull, combat XP and hunt credit at each camp. All 14 zone tests passed. Desktop level 6 gained 0 then 3 XP against levels 1 and 2. Tablet level 7 gained 0 against level 2. Both reached 2/4. Opus can keep the shipped simulation unchanged and integrate the tests.
+
 ## [#154](https://github.com/tobiasbernting/varldstradet/issues/154) · P1 · Mirrored weapon grips
 
 [Retest e0e1f29](https://github.com/tobiasbernting/varldstradet/blob/e0e1f29/illustrated/v2/playtest/a709510/Review.md) found the staff crown crossing caster faces on extension. c727106330c19be1e56f94b8da2c230633ba4710 builds on Opus a709510 and the supplied warrior socket 17ca07f. Nine cast tests and clientljs typecheck passed. Playwright weapons.spec.mjs passed all four projects. Each checked mirrored idle, walk, attack and recovery with starter and Runsvärd on actor copies and a live class through roster resume. Opus can merge the branch with the socket source and index together. Creative Director to verify in the integrated game.
