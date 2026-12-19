@@ -20560,6 +20560,40 @@
               "h": 307,
               "px": 167,
               "py": 306
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 10,
+              "y": 10,
+              "w": 198,
+              "h": 480,
+              "px": 99,
+              "py": 479,
+              "biome": "midgard",
+              "id": "bjork",
+              "occlude": [
+                0,
+                0,
+                198,
+                374
+              ]
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 250,
+              "y": 10,
+              "w": 371,
+              "h": 480,
+              "px": 186,
+              "py": 479,
+              "biome": "midgard",
+              "id": "ask",
+              "occlude": [
+                0,
+                0,
+                371,
+                374
+              ]
             }
           ]
         }
@@ -20567,6 +20601,13 @@
       "footprint": [
         1,
         1
+      ],
+      "sway": true,
+      "occlude": [
+        0,
+        0,
+        198,
+        240
       ]
     },
     "tree_pine": {
@@ -20583,6 +20624,23 @@
               "h": 307,
               "px": 119,
               "py": 306
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 705,
+              "y": 10,
+              "w": 236,
+              "h": 528,
+              "px": 118,
+              "py": 527,
+              "biome": "midgard",
+              "id": "gran",
+              "occlude": [
+                0,
+                0,
+                236,
+                412
+              ]
             }
           ]
         }
@@ -20590,6 +20648,13 @@
       "footprint": [
         1,
         1
+      ],
+      "sway": true,
+      "occlude": [
+        0,
+        0,
+        236,
+        240
       ]
     },
     "tree_apple": {
@@ -20629,6 +20694,17 @@
               "h": 213,
               "px": 142,
               "py": 212
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1340,
+              "y": 200,
+              "w": 152,
+              "h": 106,
+              "px": 76,
+              "py": 105,
+              "biome": "midgard",
+              "id": "stubbe"
             }
           ]
         }
@@ -20652,6 +20728,17 @@
               "h": 241,
               "px": 151,
               "py": 240
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 990,
+              "y": 200,
+              "w": 210,
+              "h": 165,
+              "px": 105,
+              "py": 164,
+              "biome": "midgard",
+              "id": "mossblock"
             }
           ]
         }
@@ -20675,6 +20762,17 @@
               "h": 111,
               "px": 82,
               "py": 110
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1220,
+              "y": 200,
+              "w": 94,
+              "h": 74,
+              "px": 47,
+              "py": 73,
+              "biome": "midgard",
+              "id": "sten"
             }
           ]
         }
@@ -20698,6 +20796,17 @@
               "h": 224,
               "px": 135,
               "py": 223
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1340,
+              "y": 12,
+              "w": 154,
+              "h": 130,
+              "px": 77,
+              "py": 129,
+              "biome": "midgard",
+              "id": "vass"
             }
           ]
         }
@@ -20705,7 +20814,8 @@
       "footprint": [
         1,
         1
-      ]
+      ],
+      "sway": true
     },
     "bush": {
       "kind": "prop",
@@ -20721,6 +20831,28 @@
               "h": 229,
               "px": 158,
               "py": 228
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 990,
+              "y": 12,
+              "w": 152,
+              "h": 117,
+              "px": 76,
+              "py": 116,
+              "biome": "midgard",
+              "id": "blabar"
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1160,
+              "y": 12,
+              "w": 136,
+              "h": 104,
+              "px": 68,
+              "py": 103,
+              "biome": "midgard",
+              "id": "lingon"
             }
           ]
         }
@@ -20728,7 +20860,8 @@
       "footprint": [
         1,
         1
-      ]
+      ],
+      "sway": true
     },
     "flower": {
       "kind": "prop",
@@ -36917,6 +37050,313 @@
       "py": 263,
       "sheet": "petgear.webp",
       "socket": "head"
+    }
+  },
+  "grounds": {
+    "meadow": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "forest_floor": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "sand": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "road_dirt": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "water": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        }
+      ],
+      "anim": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ms": 220
+      },
+      "shore": [
+        {
+          "sheet": "midgard_land.webp",
+          "x": 636,
+          "y": 855,
+          "w": 384,
+          "h": 55
+        },
+        {
+          "sheet": "midgard_land.webp",
+          "x": 1040,
+          "y": 855,
+          "w": 384,
+          "h": 52
+        }
+      ]
+    }
+  },
+  "cliffs": {
+    "midgard_rock": {
+      "rise": 2,
+      "pieces": {
+        "straight": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 12,
+            "y": 570,
+            "w": 96,
+            "h": 232,
+            "px": 48,
+            "py": 231,
+            "footprint": [
+              1,
+              1
+            ],
+            "topY": 39
+          },
+          {
+            "sheet": "midgard_land.webp",
+            "x": 128,
+            "y": 570,
+            "w": 192,
+            "h": 232,
+            "px": 96,
+            "py": 231,
+            "footprint": [
+              2,
+              1
+            ],
+            "topY": 39
+          },
+          {
+            "sheet": "midgard_land.webp",
+            "x": 340,
+            "y": 570,
+            "w": 384,
+            "h": 232,
+            "px": 192,
+            "py": 231,
+            "footprint": [
+              4,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "outer": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 740,
+            "y": 570,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "inner": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 1044,
+            "y": 570,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "end": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 12,
+            "y": 838,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "ramp": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 322,
+            "y": 838,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              2
+            ],
+            "topY": 39
+          }
+        ]
+      }
     }
   }
 }
