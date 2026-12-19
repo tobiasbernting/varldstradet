@@ -257,7 +257,7 @@ function generateJotunheim(): WorldState {
 // ---- monsters: camps that come back ----
 
 /** Monster camps per zone: who, and roughly where (tiles). Each camp is a pack; it comes back CAMP_BACK_MS after it is beaten. */
-const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; back?: number }[]> = {
+const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; back?: number; passive?: boolean }[]> = {
   midgard: [
     // wolves in the woods
     { at: [72, 92], who: ['ulv', 'ulv'] },
@@ -266,7 +266,8 @@ const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; back?: number
     { at: [130, 40], who: ['ulv', 'ulv', 'ulv'] },
     // the crab caught in Ylva's net, the first fight (it stays by the net, just west of it)
     // (back soon, so the next hero who arrives does not wait two minutes for their first fight)
-    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'], back: 20_000 },
+    // (tangled, it never comes for anyone: a hero idling by Ylva is not drawn into fights, Astra's 4401a4b playtest)
+    { at: [YLVA_NET.x - 2, YLVA_NET.y + 1], who: ['jattekrabba'], back: 20_000, passive: true },
     // crabs on the beach
     { at: [62, 13], who: ['jattekrabba'] },
     { at: [92, 13], who: ['jattekrabba'] },
@@ -286,6 +287,10 @@ const CAMPS: Record<ZoneId, { at: [number, number]; who: string[]; back?: number
     { at: [116, 90], who: ['bergsjatte'] },
   ],
 };
+/** A realm's monster camps (where they stand, who they are): the client cuts their paintings with the realm's. */
+export function zoneCamps(id: string): { x: number; y: number; who: string[] }[] {
+  return (CAMPS[id as ZoneId] ?? []).map((c) => ({ x: c.at[0], y: c.at[1], who: c.who }));
+}
 /** How long a beaten camp stays empty. */
 export const CAMP_BACK_MS = 2 * 60 * 1000;
 /** Which dungeon's rules (names, looks) a zone's fights use. */
@@ -332,6 +337,7 @@ function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number 
     camps: [],
     campBackAt: {},
     campBackMs: CAMPS[id].map((c) => c.back ?? CAMP_BACK_MS),
+    campPassive: CAMPS[id].map((c) => !!c.passive),
   };
   world.saga = inst;
   for (const camp of CAMPS[id]) {
@@ -348,6 +354,7 @@ function addFights(world: WorldState, id: ZoneId, rests: { x: number; y: number 
 /** Puts camp `i`'s monsters (back) at their spots, as pack `i`. Returns the new animals. */
 function spawnCamp(world: WorldState, inst: SagaInstance, i: number) {
   const made = inst.camps![i]!.map((m) => spawnSagaMob(world, inst, m.species, m.x, m.y, 'mob', i));
+  if (inst.campPassive?.[i]) for (const a of made) inst.mobs[a.id]!.passive = true;
   inst.packs[i] = { members: made.map((a) => a.id), dead: false };
   return made;
 }

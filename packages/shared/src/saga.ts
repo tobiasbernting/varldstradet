@@ -2097,6 +2097,8 @@ export interface SagaMob {
   id: number;
   species: string;
   kind: 'mob' | 'mini' | 'boss' | 'add' | 'ice';
+  /** Never pulls a hero by sight: it fights only once struck (a realm camp such as the net's crab). */
+  passive?: boolean;
   hp: number;
   max: number;
   /** Where it stands until someone comes near (px). */
@@ -2280,6 +2282,8 @@ export interface SagaInstance {
   campBackAt?: Record<number, number>;
   /** v2: how long each camp stays empty after it is beaten (ms; CAMP_BACK_MS when left out). */
   campBackMs?: number[];
+  /** Per camp: its monsters never notice a passer-by (they fight only when struck), such as the crab caught in Ylva's net. */
+  campPassive?: boolean[];
 }
 
 /**

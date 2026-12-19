@@ -1719,6 +1719,7 @@ function tickMob(h: Here, m: SagaMob, dtMs: number, ctx: SimCtx, fields: Map<str
   if (!stats) return;
   if (m.state === 'idle') {
     a.moving = false;
+    if (m.passive) return;
     const sight = (boss ? 5 : (def?.aggro ?? 4)) * (h.inst.run?.sight ?? 1);
     for (const p of partyOf(h)) {
       if (!upright(h, p) || dist(p, a) > sight || !lineOfSight(h.area, a.x, a.y, p.x, p.y)) continue;

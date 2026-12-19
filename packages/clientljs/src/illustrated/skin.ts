@@ -20,6 +20,7 @@ import {
   type WorldState,
   type WorldObject,
   type PlayerState,
+  zoneCamps,
 } from '@varldstradet/shared';
 import { atlas, type Sprite, type Picture } from '../atlas.ts';
 import { drawSprite, type DrawQueue } from '../gfx.ts';
@@ -333,7 +334,11 @@ export class IllustratedSkin {
         for (const key of cast.keys()) this.cast.adopt(key, packed[j++]!);
         cast.clear();
         atlas.flush();
-        if (this.wantMissing && this.cast.ready(this.want)) {
+        if (this.wantMissing && !this.nearDrawn && this.near.length && this.cast.ready(this.near)) {
+          // the hero's surroundings are complete: draw them now, before the far parts of the realm
+          this.lastArt = performance.now();
+          this.onArt?.();
+        } else if (this.wantMissing && this.cast.ready(this.want)) {
           this.wantMissing = false;
           this.lastArt = performance.now();
           this.onArt?.();
@@ -355,13 +360,90 @@ export class IllustratedSkin {
       })
       .finally(() => (this.streaming = false));
   }
+  /** Where the hero stands (in tiles, not world units), so the paintings around them are cut first; set by the game. */
+  focus?: () => { x: number; y: number } | undefined;
+  /** The ids around the hero when the area was entered (a subset of `want`, at its front). */
+  private near: string[] = [];
+  private nearDrawn = false;
+  /** In a realm, a prop's own realm paintings (`<id>@<biome>`) when it has some, else the prop. */
+  private realmArt(id: string, area: string): string {
+    if (!isZoneKey(area)) return id;
+    const scoped = `${id}@${biomeOf(area)}`;
+    return this.cast.known(scoped) ? scoped : id;
+  }
+  /** The ids a screen around the hero shows: its ground, cliffs, passes, props and creatures (undefined: no hero). */
+  private nearIds(world: WorldState, area: string): Set<string> | undefined {
+    const f = this.focus?.();
+    if (!f) return undefined;
+    // (a tablet landscape screen shows about 20 x 13 tiles around the hero: a few steps more on each side)
+    const rx = 16, ry = 11;
+    const zone = isZoneKey(area);
+    // (a realm is painted from its grounds; the old tiles and the dungeon wall are not drawn there)
+    const near = new Set<string>(zone ? [] : ['saga_wall']);
+    const width = mapW(world), height = mapH(world);
+    for (let y = Math.max(0, Math.floor(f.y - ry)); y < Math.min(height, f.y + ry); y++) {
+      for (let x = Math.max(0, Math.floor(f.x - rx)); x < Math.min(width, f.x + rx); x++) {
+        const t = world.terrain[y * width + x]!;
+        if (!zone) near.add(t);
+        else {
+          const m = groundMat(t, biomeOf(area), false);
+          if (m) near.add(`ground:${m}`);
+        }
+        if (t === 'grass') for (const id of ['sparrow', 'butterfly']) near.add(id);
+        if (t === 'bifrost') near.add('ground:bifrost');
+      }
+    }
+    const close = (o: { x: number; y: number }) => Math.abs(o.x - f.x) < rx + 4 && Math.abs(o.y - f.y) < ry + 4;
+    for (const o of Object.values(world.objects)) {
+      if (!close(o)) continue;
+      near.add(this.realmArt(this.artOf(o.kind), area));
+      if (zone && PASS_ART[o.kind]) near.add(`pass:${PASS_ART[o.kind]![0]}`);
+    }
+    // (monsters stand in world units; the realm's camps are known before their monsters arrive from the server)
+    for (const a of Object.values(world.animals)) if (close({ x: a.x / TILE, y: a.y / TILE })) near.add(a.species);
+    if (zone) for (const c of zoneCamps(zoneOfKey(area))) if (close(c)) for (const id of c.who) near.add(id);
+    if (zone) {
+      near.add('ground:forest_floor');
+      near.add(`cliff:${biomeOf(area)}_rock`);
+      for (const id of Object.values(PEOPLE_ART)) near.add(id);
+    }
+    return near;
+  }
+  /** Whether the paintings around the hero are in: the rest of the realm streams in behind them. */
+  nearReady(): boolean {
+    return this.cast.ready(this.near.length ? this.near : this.want);
+  }
+  /** Set by the game: an area was drawn; `complete` when the paintings around the hero were all in for it. */
+  onLoad?: (complete: boolean) => void;
+  /** Whether the paintings stopped arriving (every retry failed): the veil offers to try again. */
+  get artFailed(): boolean {
+    return this.retries > 5;
+  }
+  /** Try the paintings that did not arrive again (the veil's "Försök igen"). */
+  retryArt(): void {
+    this.retries = 0;
+    this.stream();
+  }
+  private redrawAsked = 0;
+  /**
+   * Whether the area on screen was drawn with the paintings around the hero (the loading veil lifts on this). When they
+   * are in but the area was drawn before (its redraw was skipped mid-load), it is drawn again, at most once a second.
+   */
+  nearShown(): boolean {
+    if (this.nearDrawn) return true;
+    if (this.nearReady() && performance.now() - this.redrawAsked > 1000) {
+      this.redrawAsked = performance.now();
+      this.onArt?.();
+    }
+    return this.nearDrawn;
+  }
   /** Whether every painting the current area needs is in (tests and the preview wait on it). */
   areaReady(): boolean {
     return this.cast.ready(this.want);
   }
   /** How many of the current area's paintings are in, of how many (the loading veil's bar). */
   areaProgress(): [number, number] {
-    const ids = this.want;
+    const ids = this.near.length ? this.near : this.want;
     return [ids.filter((id) => this.cast.ready([id])).length, ids.length];
   }
   /** The area the skin last drew. */
@@ -373,14 +455,17 @@ export class IllustratedSkin {
     this.areaKey = area;
     const want = new Set<string>();
     for (const a of Object.values(world.animals)) want.add(a.species);
+    if (isZoneKey(area)) for (const c of zoneCamps(zoneOfKey(area))) for (const id of c.who) want.add(id);
     const d = world.saga?.id;
     if (d && DUNGEONS[d]) {
       for (const sp of dungeonSpecies(d)) want.add(sp);
       want.add(DUNGEONS[d].boss);
     }
-    for (const t of new Set(world.terrain)) want.add(t);
-    want.add('saga_wall');
-    for (const o of Object.values(world.objects)) want.add(this.artOf(o.kind));
+    if (!isZoneKey(area)) {
+      for (const t of new Set(world.terrain)) want.add(t);
+      want.add('saga_wall');
+    }
+    for (const o of Object.values(world.objects)) want.add(this.realmArt(this.artOf(o.kind), area));
     // the fields' small life, wherever there is grass
     if (world.terrain.includes('grass')) for (const id of ['sparrow', 'butterfly']) want.add(id);
     if (world.terrain.includes('bifrost')) want.add('ground:bifrost');
@@ -396,11 +481,20 @@ export class IllustratedSkin {
     }
     // the ground and the trees first: they fill the screen, the rest stands on them
     const first = (id: string) => (id.startsWith('ground:') || id.startsWith('cliff:') ? 0 : id.startsWith('tree') || id.startsWith('pass:') ? 1 : 2);
-    this.want = [...want].filter((id) => this.cast.has(id) || this.cast.known(id)).sort((a, b) => first(a) - first(b));
+    const usable = (id: string) => this.cast.has(id) || this.cast.known(id);
+    // what the hero sees on arrival comes before the rest of the realm (the veil lifts on it: #153)
+    const near = this.nearIds(world, area);
+    const byFirst = (a: string, b: string) => first(a) - first(b);
+    this.near = near ? [...near].filter(usable).sort(byFirst) : [];
+    this.want = [...this.near, ...[...want].filter((id) => usable(id) && !near?.has(id)).sort(byFirst)];
     // a stop with bridges wants their paintings
     for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
     this.wantMissing = !this.cast.ready(this.want);
+    // (an area without a hero in it is "near" in full)
+    this.nearDrawn = this.cast.ready(this.near.length ? this.near : this.want);
+    // (told at once, before the next frame: the loading veil goes up over a fresh area that would show gaps)
+    this.onLoad?.(this.nearDrawn);
     if (this.wantMissing) this.stream();
     this.tiles.clear();
     this.objects.clear();

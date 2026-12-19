@@ -193,6 +193,8 @@ export class Cast {
     if (this.bySheet.size) return;
     for (const [id, actor] of Object.entries(index.cast)) {
       const mine = new Set<string>();
+      // (a v2 prop painted per realm: `<id>@<biome>` names only that realm's sheets, so a realm doesn't wait on another's)
+      const byBiome = new Map<string, Set<string>>();
       for (const [dir, view] of Object.entries(actor.views)) {
         if (!view) continue;
         const h = standingHeight(id, actor.kind);
@@ -205,9 +207,16 @@ export class Cast {
           if (!list) this.bySheet.set(sheet, (list = []));
           list.push({ key: `${id}:${dir}:${i}`, f, s });
           mine.add(sheet);
+          const biome = (f as Crop).biome;
+          if (biome !== undefined) {
+            let set = byBiome.get(biome);
+            if (!set) byBiome.set(biome, (set = new Set()));
+            set.add(sheet);
+          }
         });
       }
       this.sheetsOfId.set(id, mine);
+      for (const [biome, set] of byBiome) this.sheetsOfId.set(`${id}@${biome}`, set);
     }
     // the bridge paintings (index `crossings`), cut like a prop about three tiles tall: `crossing:<look>`
     for (const [key, f] of Object.entries((castIndex as unknown as { crossings?: Record<string, CastFrame & { sheet: string }> }).crossings ?? {})) {

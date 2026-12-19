@@ -246,6 +246,36 @@ describe('credit in the open world', () => {
     tick(farm, 50, c());
     expect(inst.packs[net]!.dead).toBe(false);
   });
+
+  it("the crab tangled in Ylva's net never comes for a hero idling beside it (no XP without a blow)", () => {
+    const farm = generateWorld();
+    const p = createPlayer(farm, 'Runa', look);
+    setOnline(farm, p.id, true);
+    p.saga = { chapter: 0, heard: true, cleared: [], titles: [], quests: {}, done: [], found: [], cls: 'krigare' } as unknown as typeof p.saga;
+    devZone(farm, p.id, 'midgard');
+    const mid = getArea(farm, zoneKey('midgard'))!;
+    const inst = mid.saga!;
+    const net = inst.packs.findIndex((pk) => {
+      const a = mid.animals[pk.members[0]!];
+      return a?.species === 'jattekrabba' && Math.hypot(a.x / TILE - YLVA_NET.x, a.y / TILE - YLVA_NET.y) < 7;
+    });
+    const crab = mid.animals[inst.packs[net]!.members[0]!]!;
+    // right beside it, in plain sight, for a minute
+    p.x = crab.x + TILE * 1.5;
+    p.y = crab.y;
+    let now = 5_000_000;
+    for (let i = 0; i < 1200; i++) {
+      now += 50;
+      tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    }
+    expect(inst.mobs[crab.id]!.state).toBe('idle');
+    expect(p.saga!.xp ?? 0).toBe(0);
+    // a blow wakes it
+    castSpell(mid, p.id, 'yxhugg', crab.id, { season: 'none', rnd: mulberry32(now), now });
+    now += 50;
+    tick(farm, 50, { season: 'none', rnd: mulberry32(now), now });
+    expect(inst.mobs[crab.id]!.state).toBe('fight');
+  });
 });
 
 describe('quests in Midgård', () => {
