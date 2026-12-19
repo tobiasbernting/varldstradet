@@ -1,5 +1,6 @@
 # Playtest history
 
+- [52c8930 · Generated crypt water and bridges](52c8930/README.md)
 - [79aa7f6 · Björn · Monster levels and beach visibility](79aa7f6/README.md)
 - [6179417 · Party targeting, equipment and quest handoff](6179417/README.md)
 - [b259958 · Tyra · Crypt bedrock, generated water and required axe](b259958/README.md)
