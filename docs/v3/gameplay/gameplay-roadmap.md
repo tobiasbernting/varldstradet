@@ -1,6 +1,6 @@
 # Gameplay implementation roadmap | Världsträdet v3
 
-**Pre-production only · Astra Gameplay · planning/v3-gameplay.** Tobias must approve the consolidated production plan before any implementation. No dates, engine choice, budget, migration or content changes are approved here.
+**Planning documents only · Astra Gameplay · planning/v3-gameplay.** See [P07 scope](#p07-scope) for the limited approval and outstanding readiness checks.
 
 **First outcome to prove.** A new player points to the pass, walks there, goes underneath the road and comes home by a route they opened. On another evening they can explain what changed and guide someone else.
 
@@ -64,4 +64,10 @@ Checked [Director's campaign table at 67f75d1](https://github.com/tobiasbernting
 
 **Workload assumption.** Keep A at 2–4 gameplay person-weeks shared across milestones 1 and 2, counted once. Retain 15–26 through D and 20–35 through the Raid I proof for one selected runtime. Include gameplay scenario design, eligibility rules, authoring examples and recovery expectations. Replace generic party checks with the bounded household cases. Exclude parallel runtime implementations, identity services, transport, device lab execution, UI and tooling infrastructure. Engine must separately identify porting and validation effort without charging gameplay rules twice. Re-estimate if two implementations or new bespoke authoring tools are required.
 
-**Decision status.** Director approved the six examples and trial pairs for planning in [#177](https://github.com/tobiasbernting/varldstradet/issues/177#issuecomment-7869712226). Blind enjoyment and return checks remain separate from functional evidence. Director owns consolidation. No external review is required. Hold at milestone 0 until Tobias authorises a specific revision.
+**Decision status.** Director approved the six examples and trial pairs for planning in [#177](https://github.com/tobiasbernting/varldstradet/issues/177#issuecomment-7869712226). Blind enjoyment and return checks remain separate from functional evidence. Director owns consolidation. No external review is required. P07 supersedes the original milestone 0 hold.
+
+## P07 scope
+
+**Confirmed decision.** [Director recorded P07](https://github.com/tobiasbernting/varldstradet/blob/d04c18093ffee5808be12439387115cd8f12cddd/docs/v3/decisions/decision-log.md#p07--private-browser-prototype--19-december-2026) against revision 01253e1. Milestone 0 is complete. Only the private browser crossing and visual review of that same crossing fall within milestones 1–2. Treat the first two cells, stacked surfaces and short return as the boundary of Gate A. The crypt and raid examples describe later goals. The 2–4 gameplay person-weeks cover both reviews together.
+
+**Readiness remains separate.** [DevOps evidence](https://github.com/tobiasbernting/varldstradet/blob/dd5d1e0/docs/v3/infrastructure/hosting-and-distribution-evidence.md#existing-resource-check-for-the-isolated-proof--188) and [Engine #185](https://github.com/tobiasbernting/varldstradet/issues/185) leave isolation, trusted access, recovery and desktop coverage unverified. The interface outline alone cannot release [Gameplay #186](https://github.com/tobiasbernting/varldstradet/issues/186). Keep the implementation handoff blocked pending Engine confirmation. Scenario delivery and private evidence belong in the separately authorised environment. This planning review establishes no runtime result. No provisioning, spending, live v2 access, public release, native comparison or work beyond milestone 2 is authorised by P07.
