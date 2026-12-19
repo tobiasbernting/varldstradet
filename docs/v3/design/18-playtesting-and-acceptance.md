@@ -4,7 +4,7 @@
 
 ## Protocol
 
-For formative gates recruit five fresh sessions per input family, including at least three child-led family pairs aged 9+ per input and two solo sessions. Use real tablets and computers. Counterbalance routes in separate directed checks. For blind sessions allow free choices and count each family once. Screen for prior knowledge. Obtain guardian permission and child assent, allow stopping at any time and keep notes anonymous. No identifiable recordings by default.
+Start with computer checks by the team. Verify physical tablet controls and sustained performance before any family playtest. Each participating household plays in its own isolated party. For formative gates recruit five fresh sessions per input family, including at least three child-led family pairs aged 9+ per input and two solo sessions. Use real tablets and computers. Counterbalance routes in separate directed checks. For blind sessions allow free choices and count each family once. Screen for prior knowledge. Obtain guardian permission and child assent, allow stopping at any time and keep notes anonymous. No identifiable recordings by default.
 
 Begin with “Show me what you would do here.” Keep the developer silent. Record the first thing noticed, route drawn, spontaneous detour, person leading, failed attempts, hints, pauses, discomfort, chosen stopping point and exact remembered outcome. Separate spontaneous discovery from assisted completion. After an hour ask what changed, who benefited and where they would take a friend. Offer a genuine stop with no reward for continuing. Invite a second evening 24–72 hours later without a recap from the facilitator.
 

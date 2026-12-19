@@ -4,6 +4,8 @@
 
 A dead courier brings back a thirty-year-old letter. Follow her beneath the road, open a crossing and come home to a village that now has visitors. The first test of the game is whether a child can guide a parent back by a different route.
 
+**Producer update · 19 December 2026.** Browser preferred, installation allowed for quality. Windows and Mac first, iPad and Android tablets before family testing. One household with 1–4 online players. Defer voice until after the family playtest. Use the existing v2 host only if capacity permits. These decisions supersede prior assumptions in discipline proposals.
+
 **For Tobias** — [Production roadmap](roadmap/production-roadmap.md) · [Decisions and approval](roadmap/approval-gates.md) · [Acceptance tests](design/18-playtesting-and-acceptance.md)
 
 **For the team** — [Milestones](roadmap/milestones.md) · [Dependencies and reviewed commits](roadmap/dependencies.md) · [Risks](roadmap/risks.md) · [Decision log](decisions/decision-log.md) · [Coordination issue](https://github.com/tobiasbernting/varldstradet/issues/178) · [Projects](https://github.com/tobiasbernting/varldstradet/projects)

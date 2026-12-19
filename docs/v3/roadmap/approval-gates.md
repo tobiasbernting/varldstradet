@@ -2,14 +2,17 @@
 
 **Current verdict — hold at 0.** The player experience is defined for planning. Technical selection, comparable costs, capacity and production permission remain open.
 
-## Major product choices for Tobias
+## Product decisions from Tobias · 19 December 2026
 
-| Decision | Director recommendation | Consequence |
+| Decision | Confirmed direction | Planning consequence |
 |---|---|---|
-| Must friends play from a link without installation? | Preserve low-friction invitations. Permit installs for the proof only if invited families can realistically participate | A strict browser requirement changes Engine’s preferred path. Do not fund two full clients |
-| Which computers and tablets must work? | Test Engine’s representative M1 iPad Air, Snapdragon 8 Gen 2 tablet, M1 MacBook Air and Iris Xe Windows laptop before promising support | Device availability, certification and test load affect cost. These are candidate tiers |
-| Who plays together and how? | Plan for 1–4 online heroes, approved friends across households, solo without another person, private pings. Share appearances and chronicle within a household only. Defer voice in the first proof. Confirm voice requirement for family alpha | Offline guarantees, voice, cross-household permissions or a higher cap change architecture and safety review |
-| What can we spend and commit to? | Cap the initial authorisation at milestones 1–2. Review staffing, devices, distribution and monthly operations separately. Price expansion from the slice | No implied release date, subscription, vendor purchase or full campaign funding |
+| Distribution | Prefer browser play. Installation is acceptable when needed for quality | Engine compares the same route, responsiveness, readability and delivery cost. Explain any recommendation to require installation |
+| Sequence | Windows and Mac first. iPad and Android tablets must work before the family playtest | Start technical checks on computers. Complete physical tablet checks before inviting families |
+| Party | One to four online players within a single household | Keep solo play and private pings. Test that an outside household cannot join. No offline promise |
+| Voice | Defer built-in voice until after the family playtest | Exclude it from initial delivery and estimates. Revisit only after family feedback |
+| Hosting | Use the existing v2 host if it has spare capacity. Otherwise return a hardware requirement to Tobias | Estimate local capacity, isolation, recovery and incremental costs. No paid infrastructure assumed |
+
+These product answers do not authorise production or spending. Director recommends limiting any first production approval to milestones 1–2.
 
 ## Required record
 

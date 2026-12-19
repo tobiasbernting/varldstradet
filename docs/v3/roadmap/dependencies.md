@@ -14,11 +14,11 @@
 
 | Audit | Disposition before gate 0 exits |
 |---|---|
-| C1–3 · Distribution and port | Tobias sets install requirement and floor. Engine compares native Godot 4/headless proposal with Babylon.js/TypeScript browser alternative. Include rules parity, Swedish accessibility, input harness, provisioning and recurring release work. DevOps prices signing. Review earlier browser pivot before assuming native access |
+| C1–3 · Distribution and port | Browser preferred, installation permitted for quality. Computers precede tablets, both required before family testing. Engine compares native Godot 4/headless proposal with Babylon.js/TypeScript browser alternative. Include rules parity, Swedish accessibility, input harness, provisioning and recurring release work. DevOps prices signing. Review earlier browser pivot before assuming native access |
 | C4 · Transport | Opus reports a tunnel constraint. DevOps verifies actual reachability. Engine compares secure WebSocket first with reachable UDP alternatives and defines fallback. Do not expose a live service for this decision |
-| C5–6 · Voice and party | Recommend private invited parties across households, no voice dependency. Tobias decides whether existing voice must carry forward. Preserve mute and safety controls if included. The host chooses the scene, each household keeps its own records |
+| C5–6 · Voice and party | One household, 1–4 online, no built-in voice through family testing. The host chooses the scene. Deny cross-household joins |
 | C7–8 · Latency | Engine defines remote-motion tolerance, target validation and decision thresholds. Include lost snapshots and strafing melee in A. A visible hit that repeatedly fails needs review even when frame rate passes |
-| C9 · Persistence | Keep receipt and ownership protections. Compare low-cost isolated options against the ceiling. Require separate credentials and no live writes. Check interrupted choice, stale anchors, restored rewards and support-aware credit |
+| C9 · Persistence | Keep receipt and ownership protections. Check the existing v2 host for spare capacity. Sharing hardware must preserve isolation. Require separate credentials and no live writes. Check interrupted choice, stale anchors, restored rewards and support-aware credit |
 | C10 · Authoring | Gameplay owns verbs and adventure data, Director owns narrative and outcomes. Engine selects one validated source and export path. Require a stale-content check and mappings for retired landing IDs |
 
 ## Coordination

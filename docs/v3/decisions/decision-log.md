@@ -16,3 +16,17 @@ These decisions govern pre-production. Record a superseding entry with evidence 
 | D10 | Enjoyment has its own veto. Functional checks missed the small-world experience | Require voluntary exploration, changed-world recall and actual return in fresh cohorts |
 
 Platform, family boundaries, voice, funding and authorisation belong to Tobias. Architecture belongs to Engine. See [approval gates](../roadmap/approval-gates.md) and [review register](../roadmap/dependencies.md). Director answers are recorded in [#176](https://github.com/tobiasbernting/varldstradet/issues/176), [#177](https://github.com/tobiasbernting/varldstradet/issues/177) and [#178](https://github.com/tobiasbernting/varldstradet/issues/178).
+
+## Producer decisions · 19 December 2026
+
+Tobias confirmed the following planning constraints after the initial review. These supersede the cross-household recommendation on #176 and earlier platform and hosting assumptions. Production remains on hold.
+
+| ID | Confirmed decision | Owner and next check |
+|---|---|---|
+| P01 | Prefer browser delivery. Allow installation when needed for quality | Engine #176 compares a common scene and explains any quality gap |
+| P02 | Windows and Mac first. iPad and Android tablets before family testing | Sol #182 and Engine check controls and budgets for all four |
+| P03 | One household, 1–4 online | Gameplay #177 covers solo, guests, host loss and refusal of outside invitations |
+| P04 | Defer built-in voice until after the family test | Sol and Gameplay keep all cues and cooperation usable without it |
+| P05 | Use Tobias’s hardware, preferring the v2 host if capacity permits | DevOps #181 documents headroom, isolation and fallback requirements. No spending or host changes |
+
+Opus reviews the resulting evidence in #183. Director consolidates in #178 for a separate decision by Tobias.

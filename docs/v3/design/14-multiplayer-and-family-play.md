@@ -2,7 +2,7 @@
 
 **Director decisions.** Private invitation, clear host identity and an explicit chapter preview. Default to the least advanced compatible story when recommending a host. Show each hero’s credit before travel. Offer simple contextual pings for wait, look here, help and ready. The game must work without voice. No public matchmaking or free-text stranger contact in the proposed scope.
 
-**Assumption for costing.** One to four heroes, separate screens, two clients in the first proof. Tobias decides party cap, connectivity and household boundaries. Solo describes play without another human. Offline support remains open.
+**Confirmed product scope.** One to four online players from a single household. Solo means one online hero. Defer built-in voice until after the family playtest. Plan two clients for the first proof and four for the capacity test.
 
 | Situation | Shared experience | What goes home |
 |---|---|---|
@@ -12,7 +12,7 @@
 | Different previous decisions | Host scene prevails during visit. Show personal conflict privately | Preserve earlier choices. Require separate confirmation for each new exclusive outcome |
 | Join after resolution | Meet at safe landing, see the active route | No retroactive reward for proximity. Offer next eligible action |
 
-Plan around the active invited party, including approved friends from separate households. Keep family records separate. If the connection drops before individual confirmation, leave that choice unset. If it drops after confirmation, honour the existing receipt.
+Restrict invitations to household members. Verify that a forwarded invite cannot grant another household access to the party or its records. If the connection drops before individual confirmation, leave that choice unset. If it drops after confirmation, honour the existing receipt.
 
 Participation includes distracting a threat and holding a crossing. Never require a final hit. Preserve earned participation during a temporary disconnect. Confirm pending credit once on return. If the host leaves, suspend at the last confirmed safe point and explain how to resume. Avoid silently moving the group into another player’s story. Engine owns the recovery design.
 
