@@ -1,5 +1,7 @@
 # Sagan om Världsträdet
 
+**Illustrated experiment** · [Local setup, screenshots and art workflow](illustrated/README.md)
+
 A co-op Norse-mythology roguelike for a family, played in the browser. Kids (the youngest is 7) and their friends play on
 tablets, adults on computers. The UI is in Swedish and the pixel art is drawn in code. Up to four heroes go through a
 dungeon together (the Hirdmannen fills in for a missing healer or tank when the party is small), take personal runor
@@ -69,6 +71,7 @@ Set in the server's environment (`.env.example` shows the local ones).
 | `CLIENT_DIST` | Folder with the built client; if unset the server looks for `packages/clientljs/dist`. The image sets `/app/client`. |
 | `MIGRATIONS_DIR` | Folder with the Drizzle migrations; found automatically in a checkout, set to `/app/drizzle` in the image. |
 | `GIT_COMMIT` | Shown in the status box on the parent page; default is `git rev-parse HEAD` of the checkout. |
+| `DEV_UNLOCK_ALL` | `1` (local dev only; ignored unless `ACCESS=open` and `NODE_ENV` is not `production`) gives every character that connects a class, all dungeons open, all looks and max hero level, for checking art. |
 | `DEV_TELEPORT` | `1` enables the dev messages below. Never on a server people reach over the internet. |
 
 ## Access control and the parent page

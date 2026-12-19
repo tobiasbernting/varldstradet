@@ -180,6 +180,14 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/art-illustrated:
+    devDependencies:
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@24.19.2)(terser@5.51.2)(tsx@4.23.15)
+
+  packages/art-pipeline: {}
+
   packages/client:
     dependencies:
       '@varldstradet/shared':

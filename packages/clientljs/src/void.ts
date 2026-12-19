@@ -146,7 +146,7 @@ const WOOD_L = rgba(0.62, 0.46, 0.28, 1);
  * Rails along the bridges, on every side that faces the void: low wooden posts with a rope rail on the plank bridges, and
  * small glowing crystal posts on Bifrost. Drawn on the ground (they are only a few pixels tall), only in maps with void.
  */
-export function drawBridgeRails(sc: Scene): void {
+export function drawBridgeRails(sc: Scene, illustratedWood = false): void {
   const w = sc.world;
   if (!hasVoid.get(w.terrain)) return;
   const white = sc.art.white;
@@ -158,7 +158,7 @@ export function drawBridgeRails(sc: Scene): void {
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const t = at(x, y);
-      if (t !== 'floor_wood' && t !== 'bifrost') continue;
+      if (t !== 'bifrost' && (t !== 'floor_wood' || illustratedWood)) continue;
       const bx = x * TILE;
       const by = y * TILE;
       const sides: [number, number, boolean][] = [];

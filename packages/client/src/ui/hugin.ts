@@ -1,3 +1,5 @@
+import { PRIMER } from '../fight.ts';
+import { spellPicture } from './spellpicture.ts';
 // Hugin, the raven who teaches. The first time something new happens he flies in from the edge of the screen, lands beside the
 // hero (in the world, where the view says there is room: never on the hero, never in a telegraph; on a small screen beside the
 // party's frames), caws once, and says ONE thing: a picture and a short sentence in a speech bubble. He stays until he is
@@ -84,6 +86,10 @@ function caw(): void {
   (globalThis as { __sfxLog?: string[] }).__sfxLog?.push('caw');
 }
 
+const spellPictureForCombo = (pic: string) => {
+  const cls = myClass();
+  return (cls && spellPicture(PRIMER[cls.id])) ?? tipPic(pic);
+};
 export const tipPic = (pic: string): HTMLElement =>
   pic.startsWith('role:') ? roleMarker(pic.slice(5) as 'shield') : pic === 'skull' ? skullMark() : pic === 'star' ? starBadge('lone') : pic === 'bolt' ? boltBadge() : h('span', { class: 'em' }, pic);
 
@@ -101,6 +107,7 @@ class Hugin {
   private bubble = h('div', { class: 'hugin-bubble', role: 'status' });
   private phase: Phase = 'idle';
   private since = 0;
+  birdArt?: (pose: HuginPose) => HTMLCanvasElement;
   private pose: HuginPose | '' = '';
   /** Where he lands: a spot of the world, or (docked) a place on the screen; and the edge he comes from. */
   private spot: { wx: number; wy: number } | null = null;
@@ -225,7 +232,7 @@ class Hugin {
     const at = this.spot && me ? this.spot.wx < me.x : true;
     this.fromLeft = at;
     this.bubble.replaceChildren(
-      h('span', { class: 'pic', 'aria-hidden': 'true' }, tipPic(tip.pic)),
+      h('span', { class: 'pic', 'aria-hidden': 'true' }, tip.id === 'combo' ? spellPictureForCombo(tip.pic) : tipPic(tip.pic)),
       h('span', { class: 'tx' }, h('b', { class: 'who' }, HUGIN_T.name), h('span', null, tip.text)),
       h('button', { class: 'x', type: 'button', 'aria-label': HUGIN_T.close }, '✕'),
     );
@@ -252,7 +259,7 @@ class Hugin {
   private setPose(p: HuginPose): void {
     if (p === this.pose) return;
     this.pose = p;
-    const c = huginCanvas(p);
+    const c = this.birdArt?.(p) ?? huginCanvas(p);
     const copy = document.createElement('canvas');
     copy.width = c.width;
     copy.height = c.height;
@@ -266,14 +273,16 @@ class Hugin {
     const vh = window.innerHeight;
     let tx: number;
     let ty: number;
+    // Members can extend beyond the flex column (especially the dish button).
+    const party = document.querySelector<HTMLElement>('.saga-party:not([hidden])')?.getBoundingClientRect();
+    const right = Math.max(party?.right ?? 0, document.querySelector('.saga-party .me')?.getBoundingClientRect().right ?? 0);
     if (this.spot && view) {
       const s = view.screen(this.spot.wx, this.spot.wy);
       tx = Math.max(40, Math.min(vw - 40, s.x));
       ty = Math.max(110, Math.min(vh - 150, s.y));
     } else {
       // docked: beside the party's frames (under the top of the HUD when there are none)
-      const party = document.querySelector<HTMLElement>('.saga-party:not([hidden])')?.getBoundingClientRect();
-      tx = party && party.width > 0 ? party.right + 36 : 44;
+      tx = right ? right + 44 : 44;
       ty = party && party.width > 0 ? party.top + 44 : Math.min(vh - 120, 118);
     }
     let x = tx;
@@ -320,6 +329,12 @@ class Hugin {
     }
     bx = Math.max(8, Math.min(vw - bw - 8, bx));
     by = Math.max(64, Math.min(vh - bh - 8, by));
+    if (party && right && bx < right + 8 && by < party.bottom + 8 && by + bh > party.top - 8) {
+      // Prefer moving sideways so a tip never hides the party's health or food.
+      if (right + bw + 16 <= vw) bx = right + 8;
+      else if (party.bottom + bh + 16 <= vh) by = party.bottom + 8;
+      else by = Math.max(8, party.top - bh - 8);
+    }
     this.bubble.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
     this.bubble.classList.toggle('left', this.fromLeft && !!this.spot);
   }

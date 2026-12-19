@@ -1,0 +1,198 @@
+{
+ "kits": {
+  "draug": {
+   "floor": "crypt",
+   "bossFloor": "floor_stone",
+   "wall": 0,
+   "decor": [
+    "saga_coffin",
+    "saga_bones",
+    "saga_candles",
+    "saga_urn"
+   ],
+   "landmarks": [
+    "landmark_draug_throne",
+    "landmark_draug_guardian"
+   ],
+   "terrainOptions": [
+    "draug-sovande",
+    "draug-oversvamma",
+    "draug-rasade"
+   ]
+  },
+  "frost": {
+   "floor": "snow",
+   "bossFloor": "ice",
+   "wall": 1,
+   "decor": [
+    "saga_icecrystal",
+    "saga_frozenpillar",
+    "saga_snowdrift"
+   ],
+   "landmarks": [
+    "landmark_frost_giant",
+    "landmark_frost_heart"
+   ],
+   "terrainOptions": [
+    "frost-snodrivor",
+    "frost-blankisen",
+    "frost-isgrottorna"
+   ]
+  },
+  "surt": {
+   "floor": "ash",
+   "bossFloor": "forge",
+   "wall": 2,
+   "decor": [
+    "saga_anvil",
+    "saga_brazier",
+    "saga_lavacrack"
+   ],
+   "landmarks": [
+    "landmark_surt_forge",
+    "landmark_surt_giant"
+   ],
+   "terrainOptions": [
+    "surt-assjan",
+    "surt-kallnade",
+    "surt-gjuteriet"
+   ]
+  },
+  "hel": {
+   "floor": "mud",
+   "bossFloor": "crypt",
+   "wall": 3,
+   "decor": [
+    "saga_gravestone",
+    "saga_skullpile",
+    "saga_ghostlight",
+    "saga_deadtree"
+   ],
+   "landmarks": [
+    "landmark_hel_stones",
+    "landmark_hel_tree"
+   ],
+   "terrainOptions": [
+    "hel-gjoll",
+    "hel-klyftstigen",
+    "hel-bengarden"
+   ]
+  },
+  "dvarg": {
+   "floor": "gravel",
+   "bossFloor": "floor_stone",
+   "wall": 4,
+   "decor": [
+    "saga_minecart",
+    "saga_goldpile",
+    "saga_dwarfstatue",
+    "saga_minelamp"
+   ],
+   "landmarks": [
+    "landmark_dvarg_king",
+    "landmark_dvarg_vein"
+   ],
+   "terrainOptions": [
+    "dvarg-guldadern",
+    "dvarg-oversvamma",
+    "dvarg-rasgruvan"
+   ]
+  },
+  "orm": {
+   "floor": "sand",
+   "bossFloor": "floor_stone",
+   "wall": 5,
+   "decor": [
+    "saga_coral",
+    "saga_anchor",
+    "saga_seaweed",
+    "saga_pearl"
+   ],
+   "landmarks": [
+    "landmark_orm_skull",
+    "landmark_orm_shrine"
+   ],
+   "terrainOptions": [
+    "orm-hogvatten",
+    "orm-lagvatten",
+    "orm-korallen"
+   ]
+  },
+  "alv": {
+   "floor": "moss",
+   "bossFloor": "grass",
+   "wall": 6,
+   "decor": [
+    "saga_glowshroom",
+    "saga_fairylight",
+    "saga_cobweb",
+    "saga_elfstatue"
+   ],
+   "landmarks": [
+    "landmark_alv_mother",
+    "landmark_alv_ring"
+   ],
+   "terrainOptions": [
+    "alv-fullmanen",
+    "alv-spindelnatet",
+    "alv-rotvirket"
+   ]
+  },
+  "fenrir": {
+   "floor": "snow",
+   "bossFloor": "stone",
+   "wall": 7,
+   "decor": [
+    "saga_chain",
+    "saga_icefang",
+    "saga_wolfstatue",
+    "saga_bonepile"
+   ],
+   "landmarks": [
+    "landmark_fenrir_wolf",
+    "landmark_fenrir_anchor"
+   ],
+   "terrainOptions": [
+    "fenrir-storm",
+    "fenrir-frusna",
+    "fenrir-rasbranter"
+   ]
+  },
+  "loke": {
+   "floor": "bifrost",
+   "bossFloor": "bifrost",
+   "wall": 8,
+   "decor": [
+    "saga_rainbowshard",
+    "saga_mirror",
+    "saga_starlamp",
+    "saga_runepillar"
+   ],
+   "landmarks": [
+    "landmark_loke_pillars",
+    "landmark_loke_prism"
+   ],
+   "terrainOptions": [
+    "loke-regnbagen",
+    "loke-spegelsalen",
+    "loke-stjarnfallet"
+   ]
+  }
+ },
+ "creatures_missing": [
+  "bunden_vandrare"
+ ],
+ "town_objects_without_painting": [
+  "trophy_draugkung",
+  "trophy_rimturs",
+  "trophy_surt",
+  "trophy_hel",
+  "trophy_fafner",
+  "trophy_jormungand",
+  "trophy_nattmara",
+  "trophy_fenrisulven",
+  "trophy_loke",
+  "drinking_horn",
+  "gear_stand"
+ ]
+}

@@ -1,4 +1,5 @@
 import { runClient } from '../run.ts';
+import { castIdOf, heroPortraitUrl, npcPortraitUrl, paintedArt, paintedGear } from './painted.ts';
 import { replayTips } from './hugin.ts';
 import { HUGIN_T } from '@varldstradet/shared';
 // All in-game menus as HTML overlays: ryggsäck, kista, gårdsbutik, sälj, snickra, garderob, emotes, namn.
@@ -396,7 +397,7 @@ export class Menus {
     const me = myPlayer()!;
     const cards = h('div', { class: 'cards' });
     const card = (id: string, label: string, p: typeof me, own: boolean) => {
-      const c = h('div', { class: `card${own ? ' last' : ''}`, title: label }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, `${own ? '🏠 ' : ''}${label}`));
+      const c = h('div', { class: `card${own ? ' last' : ''}`, title: label }, h('img', { class: 'portrait', src: heroPortraitUrl(p, 4) }), h('div', { class: 'nm' }, `${own ? '🏠 ' : ''}${label}`));
       onTap(c, () => {
         net.send({ t: 'house', a: 'enter', of: id });
         this.close();
@@ -415,7 +416,7 @@ export class Menus {
     const me = myPlayer()!;
     const cards = h('div', { class: 'cards' });
     const card = (id: string, label: string, p: typeof me, sub: string) => {
-      const c = h('div', { class: 'card', title: label }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, label), sub ? h('div', { class: 'sub' }, sub) : null);
+      const c = h('div', { class: 'card', title: label }, h('img', { class: 'portrait', src: heroPortraitUrl(p, 4) }), h('div', { class: 'nm' }, label), sub ? h('div', { class: 'sub' }, sub) : null);
       onTap(c, () => {
         net.send({ t: 'holme', a: 'visit', of: id });
         this.close();
@@ -436,7 +437,7 @@ export class Menus {
     const me = myPlayer()!;
     const p = this.heroId ? client.world?.players[this.heroId] : undefined;
     if (!p) return;
-    const face = h('div', { class: 'cards' }, h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name)));
+    const face = h('div', { class: 'cards' }, h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: heroPortraitUrl(p, 4) }), h('div', { class: 'nm' }, p.name)));
     const button = (label: string, alt: boolean, go: () => void) => {
       const b = h('button', { type: 'button', class: alt ? 'alt' : 'gold' }, label);
       onTap(b, () => {
@@ -474,7 +475,7 @@ export class Menus {
     const cards = h('div', { class: 'cards' });
     for (const p of beat) {
       const lv = TROPHY_LEVEL_NAMES[p.trophies![boss] ?? 0] ?? '';
-      const c = h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: portraitUrl(p.appearance, p.outfit, 4) }), h('div', { class: 'nm' }, p.name), h('div', { class: 'sub' }, `🏆 ${lv}`));
+      const c = h('div', { class: 'card', title: p.name }, h('img', { class: 'portrait', src: heroPortraitUrl(p, 4) }), h('div', { class: 'nm' }, p.name), h('div', { class: 'sub' }, `🏆 ${lv}`));
       if (p.id !== me.id && p.holmeGate !== 'invite')
         onTap(c, () => {
           net.send({ t: 'holme', a: 'visit', of: p.id });
@@ -494,7 +495,7 @@ export class Menus {
     const starter = inv ? world?.players[inv.starter] : undefined;
     if (inv && starter) {
       const sub = fmt(HOLME_T.boardReady, { n: inv.ready.length + 1, max: RUN_PARTY_MAX });
-      const c = h('div', { class: 'card' }, h('img', { class: 'portrait', src: portraitUrl(starter.appearance, starter.outfit, 4) }), h('div', { class: 'nm' }, fmt(HOLME_T.boardGathering, { name: starter.name, dungeon: DUNGEONS[inv.dungeon].name })), h('div', { class: 'sub' }, `${T.runLevelName[inv.level] ?? ''} · ${sub}`));
+      const c = h('div', { class: 'card' }, h('img', { class: 'portrait', src: heroPortraitUrl(starter, 4) }), h('div', { class: 'nm' }, fmt(HOLME_T.boardGathering, { name: starter.name, dungeon: DUNGEONS[inv.dungeon].name })), h('div', { class: 'sub' }, `${T.runLevelName[inv.level] ?? ''} · ${sub}`));
       if (inv.door && inv.starter !== client.me) {
         const go = h('button', { type: 'button', class: 'gold' }, `🚪 ${HOLME_T.boardGo}`);
         onTap(go, () => {
@@ -676,7 +677,7 @@ export class Menus {
       const el = slotEl({ item: id, count: 1 }, { selected: me.outfit[this.wardrobeTab] === id, onTap: () => net.send({ t: 'equip', slot: this.wardrobeTab, item: id }) });
       grid.append(el);
     }
-    const preview = h('img', { class: 'portrait', src: portraitUrl(me.appearance, me.outfit, 4) });
+    const preview = paintedArt()?.stage(castIdOf(me), 160, paintedGear(me, me.saga?.cls)) ?? h('img', { class: 'portrait', src: portraitUrl(me.appearance, me.outfit, 4) });
     body.append(h('div', { style: { display: 'flex', gap: '2em', alignItems: 'flex-start' } }, preview, grid));
   }
 
@@ -713,7 +714,7 @@ export class Menus {
       return;
     }
     const greeting = npc.greeting[(client.day + npc.name.length) % npc.greeting.length]!;
-    body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) }), h('div', { class: 'bubble-text' }, greeting)));
+    body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: npcPortraitUrl(npc, 4) }), h('div', { class: 'bubble-text' }, greeting)));
     const chat = h('button', { class: 'gold' }, '💬 Prata!');
     onTap(chat, () => this.say(npc.id, 'start', ''));
     const sets = npc.id === 'stina' ? h('button', { class: 'alt' }, `👕 ${LOOK_T.title}`) : null;
@@ -754,7 +755,7 @@ export class Menus {
     const body = h('div', { class: 'talk' });
     outer.append(body);
     if (this.said) body.append(h('div', { class: 'talk-said' }, `Du: ${this.said}`));
-    body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) }), h('div', { class: 'bubble-text' }, t.say)));
+    body.append(h('div', { class: 'npc-talk' }, h('img', { class: 'portrait', src: npcPortraitUrl(npc, 4) }), h('div', { class: 'bubble-text' }, t.say)));
     const opts = h('div', { class: 'talk-opts' });
     for (const o of t.options) {
       const b = h('button', { class: o.go === '' || o.go === 'bye' ? 'bye' : '' }, o.text);

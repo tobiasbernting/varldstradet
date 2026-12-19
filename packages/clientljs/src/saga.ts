@@ -16,6 +16,7 @@ import { SAGA_SFX, bossWindup } from '@v1/sagasfx.ts';
 import { activeWorld, bus, client, myPlayer, serverNow } from '@v1/state.ts';
 import { zoomPx } from '@v1/ui/hud.ts';
 import { calm, prefs } from '@v1/a11y.ts';
+import type { Sprite } from './atlas.ts';
 import type { Sprites } from './art.ts';
 import type { Effects } from './fx.ts';
 import { clamp01, DrawQueue, drawSprite, easeOutBack, easeOutCubic, lerp, rgba } from './gfx.ts';
@@ -198,6 +199,7 @@ export class SagaView {
     private labels: HTMLElement,
     private fx: Effects,
     private find: Find,
+    private frost?: { spear: Sprite; rune: Sprite; burst: Sprite; release: number },
   ) {
     bus.on('change', (c) => this.onChange(c));
   }
@@ -523,7 +525,26 @@ export class SagaView {
     const end0 = this.body(on, to);
     const dist = Math.hypot(end0.x - start.x, end0.y - start.y);
     const travel = Math.max(0.1, Math.min(0.6, dist / b.speed));
-    this.holdNumbers(on, travel);
+    const frost = id === 'isspjut' ? this.frost : undefined;
+    const windup = frost ? frost.release : 0;
+    this.holdNumbers(on, travel + windup);
+    if (frost) {
+      const still = calm();
+      const direction = Math.atan2(end0.y - start.y, end0.x - start.x);
+      const hand = { x: start.x + 8 * Math.cos(direction), y: start.y + 8 * Math.sin(direction) };
+      this.add(0.26, (layer, _f, k) => {
+        const d = still ? 18 : 12 + 13 * easeOutCubic(k);
+        const alpha = Math.min(1, (1 - k) * 2);
+        if (layer === 'bright') drawSprite(frost.rune, hand.x, hand.y, d, d, still ? 0 : k, rgba(1, 1, 1, alpha));
+        if (layer === 'light') drawSprite(this.art.glow, hand.x, hand.y, 48, 48, 0, light(0.35, 0.8, 1, alpha * 0.45));
+      }, hand);
+      this.add(0.46, (layer, f, k) => {
+        const at = this.body(f.on, end0);
+        const d = still ? 22 : 14 + 24 * easeOutCubic(k);
+        if (layer === 'bright') drawSprite(frost.burst, at.x, at.y, d, d, 0, rgba(1, 1, 1, 1 - k));
+        if (layer === 'light') drawSprite(this.art.glow, at.x, at.y, 60, 60, 0, light(0.4, 0.85, 1, 0.5 * (1 - k)));
+      }, end0, undefined, on, travel + windup);
+    }
     const [r, g, bl] = b.c;
     const ice = id === 'isspjut' || id === 'mob_isande';
     const fire = id === 'eldboll';
@@ -545,7 +566,10 @@ export class SagaView {
         const sz = b.size * (1 - age) * (fire ? 1.1 : 0.8);
         drawSprite(this.art.glow, p.x + (fire ? Math.sin(p.t * 40) * 1.2 : 0), p.y - (fire ? age * 4 : 0), sz, sz, 0, rgba(r, g * (fire ? 0.8 - age * 0.4 : 1), bl, 0.55 * (1 - age)));
       }
-      if (ice) {
+      if (frost) {
+        const length = Math.min(32, 12 + dist * 0.36);
+        drawSprite(frost.spear, x, y, length, length * frost.spear.h / frost.spear.w, ang);
+      } else if (ice) {
         // a long shard pointing where it flies
         drawSprite(this.art.glow, x, y, b.size * 2.2, b.size * 0.55, ang, rgba(r, g, bl, 0.9));
         drawSprite(this.art.glow, x + Math.cos(ang) * 3, y + Math.sin(ang) * 3, b.size * 1.1, b.size * 0.3, ang, rgba(1, 1, 1, 1));
@@ -553,7 +577,8 @@ export class SagaView {
         drawSprite(this.art.glow, x, y, b.size * 1.8, b.size * 1.8, 0, rgba(r, g, bl, 0.75));
         drawSprite(this.art.glow, x, y, b.size * 0.75, b.size * 0.75, 0, rgba(1, 1, 0.9, 1));
       }
-    }, from, to, on);
+    }, from, to, on, windup);
+    if (frost) return;
     // the burst where it lands
     if (fire) this.explode(end0, [1, 0.5, 0.12], 22, on, travel);
     else if (ice) this.shatter(end0, [0.6, 0.92, 1], on, travel);
@@ -2192,7 +2217,10 @@ export class SagaView {
           this.star(s.x + Math.cos(ang) * 6, top + Math.sin(ang) * 2, 2.2, col(1, 0.95, 0.4, 1));
         }
       }
-      if (fl & MOB_FLAG.slowed) drawSprite(this.art.glow, s.x, s.y + 2, s.w * 1.1, 8, 0, rgba(0.5, 0.8, 1, 0.5));
+      if (fl & MOB_FLAG.slowed && this.frost) {
+        const d = Math.max(19, s.w * 1.25);
+        drawSprite(this.frost.rune, s.x, s.y + 2, d, d * 0.42, 0, rgba(0.8, 0.97, 1, 0.85));
+      } else if (fl & MOB_FLAG.slowed) drawSprite(this.art.glow, s.x, s.y + 2, s.w * 1.1, 8, 0, rgba(0.5, 0.8, 1, 0.5));
       if (a.role === 'shield' && !(fl & MOB_FLAG.dazed)) domes.push({ id, s });
     }
     for (const d of domes) {

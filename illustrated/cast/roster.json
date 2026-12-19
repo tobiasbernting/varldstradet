@@ -1,0 +1,152 @@
+{
+  "wanderer": { "bunden_vandrare": "bound wanderer" },
+  "crypt": {
+    "skelett": "axe skeleton",
+    "draugbage": "teal undead archer",
+    "gravrotta": "giant grey rat",
+    "rostdraug": "rusty armored zombie",
+    "gravljus": "green ghost candle"
+  },
+  "ice": {
+    "frosttroll": "blue tusked troll",
+    "isvarg": "white ice wolf",
+    "isande": "icy floating spirit",
+    "frusen_van": "viking encased in crystal",
+    "isblock": "cracked ice cube"
+  },
+  "embers": {
+    "eldimp": "orange horned imp",
+    "lavagolem": "molten rock golem",
+    "eldhund": "flaming hound",
+    "eldsalamander": "orange salamander",
+    "sotnisse": "sooty gnome red hat",
+    "lavasnigel": "magma snail"
+  },
+  "helheim": {
+    "gengangare": "hooded ghost",
+    "helhund": "purple corpse hound",
+    "benspindel": "bone spider",
+    "ljusskalle": "purple floating skull",
+    "benkatt": "skeleton cat",
+    "kistgast": "haunted chest mimic"
+  },
+  "mine": {
+    "gruvtroll": "miner troll",
+    "guldbagge": "golden scarab",
+    "stengolem": "granite golem",
+    "gruvmullvad": "big digging mole",
+    "svartalf": "dark elf pickaxe",
+    "malmvagn": "ore cart"
+  },
+  "tides": {
+    "sjodraug": "drowned viking",
+    "jattekrabba": "red crab",
+    "manet": "glowing jellyfish",
+    "sjohast": "turquoise seahorse",
+    "marulk": "angler fish",
+    "jatteskoldpadda": "sea turtle"
+  },
+  "grove": {
+    "skuggalv": "shadow elf",
+    "jattespindel": "black spider",
+    "svampvakt": "mushroom guard",
+    "spottblomma": "toothed flower",
+    "nattfjaril": "violet moth",
+    "stubbgubbe": "walking tree stump"
+  },
+  "summit": {
+    "ulv": "grey wolf",
+    "rimtroll": "white fur troll",
+    "bergsjatte": "mountain giant",
+    "fjallbagge": "bighorn ram",
+    "ulvhedin": "wolfskin berserker",
+    "uroxe": "aurochs"
+  },
+  "winter": {
+    "snouggla": "snow owl",
+    "jatteunge": "young giant",
+    "snogubbe": "angry snowman",
+    "spindelnat": "spiderweb",
+    "fladdermoss": "swarm of three bats"
+  },
+  "kings": {
+    "gravvaktare": "massive axe tomb knight",
+    "draugkung": "crowned teal undead king",
+    "isbjorn": "armored polar bear",
+    "rimturs": "ice titan",
+    "smeden": "fiery hammer smith"
+  },
+  "doom": {
+    "surt": "flaming giant sword",
+    "garm": "chained hellhound",
+    "hel": "half skeletal queen",
+    "jarnvakten": "iron automaton",
+    "fafner": "golden dragon"
+  },
+  "deep": {
+    "blackis": "purple kraken",
+    "jormungand": "coiled sea serpent",
+    "spindeldrottning": "crowned spider",
+    "nattmara": "dark nightmare hag"
+  },
+  "eclipse": {
+    "skoll": "solar golden wolf",
+    "fenrisulven": "black wolf broken chains",
+    "lokesskugga": "smoky purple horned trickster",
+    "loke": "red haired trickster green cloak gold horns"
+  },
+  "friends": {
+    "dog": "brown farm dog",
+    "cat": "ginger cat",
+    "frog": "green frog",
+    "dino": "small green dinosaur",
+    "korp": "black raven",
+    "pet_korp": "blue black raven gold band"
+  },
+  "den": {
+    "pet_bear": "honey bear cub",
+    "pet_wolf": "silver wolf",
+    "pet_lynx": "lynx",
+    "pet_goat": "white goat",
+    "pet_fox": "red fox"
+  },
+  "young": {
+    "fenrisvalp": "black wolf cub",
+    "garmvalp": "red eyed hell pup",
+    "guldbagge_tam": "tame gold beetle",
+    "manet_tam": "pink jellyfish",
+    "alvljus_fe": "winged fairy",
+    "ulvvalp": "grey wolf puppy"
+  },
+  "steeds": {
+    "sleipner": "eight legged silver horse",
+    "gullinbursti": "golden boar",
+    "havshast": "teal sea horse with hooves",
+    "jattehjort": "giant stag",
+    "fenrisulv_ridbar": "giant dark wolf",
+    "lokeshast": "black horse green mane"
+  },
+  "roads": {
+    "vandrardraug": "wandering undead",
+    "mosspoke": "moss ghost",
+    "bergatroll": "stone troll",
+    "kustjatte": "coastal giant",
+    "angsvatte": "meadow sprite",
+    "trollunge": "baby troll"
+  },
+  "strange": {
+    "snotroll": "snow troll",
+    "sandande": "sand djinn",
+    "djungelimp": "jungle imp",
+    "benodla": "skeleton lizard",
+    "sockerspoke": "candy ghost",
+    "rymdkryp": "alien bug"
+  },
+  "legacy": {
+    "slime": "green slime",
+    "bat": "purple bat",
+    "troll": "green troll",
+    "boss": "huge horned ogre",
+    "ljushjort": "glowing white stag with saddle"
+  }
+}

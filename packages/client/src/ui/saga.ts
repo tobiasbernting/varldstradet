@@ -1,3 +1,4 @@
+import { spellPicture } from './spellpicture.ts';
 // Sagan om Världsträdet's windows and dungeon HUD, as HTML over the game. Out in the world: Kämpastenen's class
 // cards, Völvan Sigrun's story and the saga's journal, the villagers' saga quests, a quest tracker, the family list
 // to jump to someone. Inside a dungeon: the spell bar (keys 1–4 and a potion on 5) instead of the hotbar, your
@@ -5,6 +6,7 @@
 // banners (with fireworks for a beaten boss), the loot window, and what happens while you are fallen or frozen.
 // Out in the world with hero mode on, the spell bar and your frame (hearts for health) and your target's come along,
 // and the gear window puts a weapon, an offhand and an amulet on the hero.
+import { heroPortraitUrl, npcPortraitUrl, paintedArt } from './painted.ts';
 import {
   RUN_T,
   LOG_T,
@@ -91,7 +93,7 @@ import {
   RUN_LEVELS,
   HOLME_T,
 } from '@varldstradet/shared';
-import { getArt, portraitUrl } from '@art/textures.ts';
+import { getArt } from '@art/textures.ts';
 import { drawAnimal } from '@art/animals.ts';
 import { net } from '../net.ts';
 import {
@@ -298,8 +300,15 @@ function hasIcon(id: string): boolean {
   }
   return ok;
 }
+/** A class's face on Kämpastenen's buttons: its painting when the painted art is on, else its emoji. */
+function clsFace(id: string, emoji: string): HTMLElement {
+  const url = paintedArt()?.still(id, 64, 88);
+  return url ? h('img', { class: 'em painted', src: url, alt: '', draggable: 'false' }) : h('span', { class: 'em' }, emoji);
+}
 /** An item's picture for the HTML windows (an emoji while it has none yet). */
 export const itemIcon = (id: string, fallback?: string): HTMLElement => {
+  const painted = paintedArt()?.item(id);
+  if (painted) return h('img', { class: 'painted', src: painted, alt: '', draggable: 'false' });
   const url = getArt().iconUrl[id];
   return url && hasIcon(id) ? h('img', { src: url, alt: '', draggable: 'false' }) : h('span', { class: 'em' }, fallback ?? KIND_EMOJI[sagaItem(id)?.kind ?? ''] ?? '🎁');
 };
@@ -423,6 +432,8 @@ export class SagaUi {
   private line = 0;
   private lineKey = '';
   private volvaTab: 'story' | 'journal' = 'story';
+  /** Return to Sigrun for the reward after choosing the first class through her story. */
+  private introChoice = false;
   /** Kämpastenen: the class looked at. */
   private pickCls: ClassId | null = null;
   private loots: LootChange[] = [];
@@ -769,7 +780,7 @@ export class SagaUi {
       // slot 1 is the spender (its card tells the combo too); the reactions say that they never wait
       const spender = i === 0;
       const text = spender ? `${sp.text} ${COMBO_TEXT[cls.id]}` : isReaction(id) ? `${sp.text} ${FIGHT_UI.reactionText}` : sp.text;
-      add(id, SPELL_ART[id] ? itemIcon(SPELL_ART[id]!, sp.icon) : h('span', { class: 'em' }, sp.icon), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
+      add(id, spellPicture(id) ?? (SPELL_ART[id] ? itemIcon(SPELL_ART[id]!, sp.icon) : h('span', { class: 'em' }, sp.icon)), String(i + 1), pad[i]!, SPELL_LABEL[id] ?? sp.name, sp.name, `${text} ${this.numbers(sp)}`, () => castSlot(i), `${spender ? ' spender' : ''}${isReaction(id) ? ' react' : ''}`);
       const s = this.slots[this.slots.length - 1]!;
       if (spender) {
         s.pips = pipRow(cls.id, 'on-btn');
@@ -786,7 +797,7 @@ export class SagaUi {
       actBtn.append(this.actPips, this.actStar);
       actBtn.dataset.infoPic = cls.id;
     }
-    add('potion', itemIcon(SPELL_ART.potion!, '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
+    add('potion', spellPicture('healing_potion') ?? itemIcon(SPELL_ART.potion!, '🧪'), '5', pad[4]!, A11Y_T.potion, T.sagaPotionKey, sagaItem('healing_potion')?.text ?? '', drinkPotion, ' potion');
     // the sixth slot: the next monster (key 6 or Tab; touch screens have no keys, so it is a button)
     add('aim', h('span', { class: 'em' }, '🎯'), '6', '◀ ▶', A11Y_T.aim, T.sagaAimName, T.sagaAimText, cycleTarget, ' aim');
     this.explainBtn.setAttribute('aria-pressed', String(cards.mode));
@@ -1409,6 +1420,7 @@ export class SagaUi {
     if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
     this.close(true);
     this.win = win;
+    this.introChoice = false;
     if (win === 'volva') this.volvaTab = 'story';
     if (win === 'class') this.pickCls = readProgress(myPlayer()).cls ?? null;
     this.modal = h('div', { class: 'modal saga-modal' });
@@ -1486,6 +1498,12 @@ export class SagaUi {
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);
     this.modal.append(panel);
+    // Each line and class preview replaces the focused button along with the panel.
+    if (this.win === 'volva' || this.win === 'class') {
+      const action = panel.querySelector<HTMLElement>('.q-act button:not(:disabled)');
+      const fallback = panel.querySelector<HTMLElement>('.cls.on, .tabs .on');
+      (action ?? fallback)?.focus({ preventScroll: true });
+    }
   }
 
   // Kämpastenen: the four classes, one looked at closely, and the one you have
@@ -1496,7 +1514,7 @@ export class SagaUi {
     const tabs = h('div', { class: 'saga-classes' });
     for (const id of CLASS_IDS) {
       const c = CLASSES[id];
-      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}`, 'aria-pressed': String(id === pick) }, h('span', { class: 'em' }, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
+      const b = vars(h('button', { class: `cls${id === pick ? ' on' : ''}`, 'aria-pressed': String(id === pick) }, clsFace(id, c.emoji), h('span', { class: 'nm' }, c.name), h('span', { class: 'role' }, c.roleName), id === mine ? h('span', { class: 'mine' }, `✓ ${T.sagaMine}`) : null), { '--c': c.color });
       onTap(b, () => {
         this.pickCls = id;
         SFX.talk();
@@ -1509,17 +1527,26 @@ export class SagaUi {
     const spells = h('div', { class: 'saga-spells' });
     c.spells.forEach((id, i) => {
       const sp = SPELLS[id]!;
-      spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
+      spells.append(h('div', { class: 'sp' }, h('span', { class: 'ic' }, spellPicture(sp.id) ?? sp.icon), h('div', null, h('b', null, `${sp.name} `, h('span', { class: 'k' }, String(i + 1))), h('div', { class: 'tx' }, sp.text))));
     });
     const choose = h('button', { class: 'pick', disabled: pick === mine }, pick === mine ? `✓ ${T.sagaMine}` : `${T.sagaPick}: ${c.emoji} ${c.name}`);
     onTap(choose, () => {
       if (pick === mine) return;
+      const intro = this.introChoice;
+      if (intro && !readProgress(myPlayer()).heard) net.send({ t: 'saga', a: 'chapter' });
       net.send({ t: 'saga', a: 'class', cls: pick });
       SAGA_SFX.spell('lakekrets');
-      setTimeout(() => this.close(), 350);
+      if (intro) this.open('volva');
+      else {
+        const modal = this.modal;
+        setTimeout(() => { if (this.modal === modal) this.close(); }, 350);
+      }
     });
     const top = h('div', { class: 'top' }, h('span', { class: 'em' }, c.emoji), h('div', null, h('b', null, c.name), h('div', { class: 'tags' }, h('span', { class: 'role' }, c.roleName), h('span', null, `❤️ ${fmt(T.sagaHealth, { hp: c.hp })}`))));
-    const card = h('div', { class: 'saga-classcard' }, top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells);
+    // with the painted art the class stands beside its card, alive (tap to turn it)
+    const live = paintedArt()?.stage(pick, 220, [], c.name);
+    const text = [top, h('p', { class: 'blurb' }, c.blurb), fightExplain(pick), h('div', { class: 'saga-head' }, T.sagaSpellsTitle), spells];
+    const card = live ? h('div', { class: 'saga-classcard with-hero' }, h('div', { class: 'cc-hero' }, live), h('div', { class: 'cc-text' }, ...text)) : h('div', { class: 'saga-classcard' }, ...text);
     panel.append(h('div', { class: 'q-act' }, choose));
     body.append(vars(card, { '--c': c.color }));
   }
@@ -1553,7 +1580,7 @@ export class SagaUi {
     const prog = readProgress(me);
     const npc = NPCS[VOLVA_ID]!;
     const ch = SAGA_CHAPTERS[prog.chapter];
-    const portrait = h('img', { class: 'portrait', src: portraitUrl(npc.appearance, npc.outfit, 4) });
+    const portrait = h('img', { class: 'portrait', src: npcPortraitUrl(npc, 4) });
     if (!ch) {
       body.append(h('div', { class: 'npc-talk' }, portrait, h('div', { class: 'bubble-text' }, T.sagaAllDone)));
       return;
@@ -1569,6 +1596,7 @@ export class SagaUi {
     const said = h('div', { class: 'saga-lines' });
     lines.slice(0, this.line + 1).forEach((l, i) => said.append(h('p', { class: i === this.line ? 'now' : '' }, l)));
     body.append(h('div', { class: 'saga-chapter' }, `📜 ${heading}`), h('div', { class: 'npc-talk' }, portrait, said));
+    const intro = prog.chapter === 0 && !prog.cls;
     const act = h('div', { class: 'q-act' });
     if (this.line < lines.length - 1) {
       const more = h('button', null, T.sagaMore);
@@ -1582,7 +1610,7 @@ export class SagaUi {
       body.append(h('div', { class: 'saga-goal' }, h('b', null, `🎯 ${T.sagaGoal}: `), ch.goal), h('div', { class: 'q-reward' }, fmt(T.sagaReward, { reward: rewardText(ch.reward) })));
       const yes = h('button', null, T.sagaPromise);
       onTap(yes, () => net.send({ t: 'saga', a: 'chapter' }));
-      act.append(yes);
+      if (!intro) act.append(yes);
     } else if (mode === 'done') {
       body.append(h('div', { class: 'q-reward big' }, fmt(T.sagaReward, { reward: rewardText(ch.reward) })));
       const take = h('button', { class: 'gold' }, `🎁 ${T.sagaTakeReward}`);
@@ -1593,7 +1621,11 @@ export class SagaUi {
     }
     // the four classes are picked (and changed between runs) with Völvan
     const way = h('button', { class: prog.cls ? 'alt' : '' }, prog.cls ? `🔄 ${T.sagaChangeWay}` : T.sagaChooseWay);
-    onTap(way, () => this.open('class'));
+    if (intro && !prog.heard) way.textContent = T.sagaPromise + ' ' + T.sagaChooseWay;
+    onTap(way, () => {
+      this.open('class');
+      this.introChoice = intro;
+    });
     if (this.line >= lines.length - 1) act.append(way);
     body.append(act);
   }
@@ -1671,12 +1703,13 @@ export class SagaUi {
         const mobs = h('div', { class: 'mobs' });
         for (const sp of dungeonSpecies(id)) {
           const px = drawAnimal(sp, 0, false, false, mobVariant(0, !!d.illusions));
+          const paintedMob = paintedArt()?.still(sp, px.w * 2, px.h * 2, 'right');
           const kind = MOB_ARCHETYPE[sp];
           mobs.append(
             h(
               'div',
               { class: 'mob' },
-              h('span', { class: 'pic' }, h('img', { src: px.dataUrl(), alt: '', draggable: 'false', style: { width: `${px.w * 2}px`, height: `${px.h * 2}px` } })),
+              h('span', { class: 'pic' }, h('img', { class: paintedMob ? 'painted' : '', src: paintedMob ?? px.dataUrl(), alt: '', draggable: 'false', style: { width: `${px.w * 2}px`, height: `${px.h * 2}px` } })),
               h('span', { class: 'what' }, h('b', null, SPECIES_NAMES[sp] ?? sp), kind ? h('span', { class: 'kind' }, ` · ${MOB_T.archetype[kind]}`) : null, h('br'), MOB_TEXT[sp] ?? ''),
             ),
           );
@@ -1769,7 +1802,7 @@ export class SagaUi {
       const row = h(
         'div',
         { class: `row${p.online ? '' : ' off'}` },
-        h('img', { class: 'face', src: portraitUrl(p.appearance, p.outfit, 2) }),
+        h('img', { class: 'face', src: heroPortraitUrl(p, 2) }),
         h('span', { class: 'name' }, `${c ? `${c.emoji} ` : ''}${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`, title ? h('span', { class: 'ttl' }, ` <${title}>`) : null, h('br'), h('span', { class: 'need' }, where)),
       );
       rows.append(row);

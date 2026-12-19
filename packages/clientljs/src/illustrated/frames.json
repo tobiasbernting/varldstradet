@@ -1,0 +1,1108 @@
+{
+  "magiker": {
+    "sheet": "actors",
+    "x": 28,
+    "y": 7,
+    "w": 250,
+    "h": 305
+  },
+  "vaktare": {
+    "sheet": "actors",
+    "x": 336,
+    "y": 6,
+    "w": 274,
+    "h": 305
+  },
+  "krigare": {
+    "sheet": "actors",
+    "x": 639,
+    "y": 3,
+    "w": 275,
+    "h": 308
+  },
+  "helare": {
+    "sheet": "actors",
+    "x": 970,
+    "y": 8,
+    "w": 245,
+    "h": 304
+  },
+  "sigrun": {
+    "sheet": "actors",
+    "x": 22,
+    "y": 314,
+    "w": 258,
+    "h": 310
+  },
+  "stina": {
+    "sheet": "actors",
+    "x": 351,
+    "y": 324,
+    "w": 255,
+    "h": 302
+  },
+  "heimdall": {
+    "sheet": "actors",
+    "x": 630,
+    "y": 316,
+    "w": 279,
+    "h": 311
+  },
+  "hird": {
+    "sheet": "actors",
+    "x": 950,
+    "y": 322,
+    "w": 261,
+    "h": 304
+  },
+  "sjodraug": {
+    "sheet": "actors",
+    "x": 17,
+    "y": 632,
+    "w": 278,
+    "h": 306
+  },
+  "draugbage": {
+    "sheet": "actors",
+    "x": 342,
+    "y": 633,
+    "w": 250,
+    "h": 305
+  },
+  "draugkung": {
+    "sheet": "actors",
+    "x": 628,
+    "y": 627,
+    "w": 295,
+    "h": 311
+  },
+  "rat": {
+    "sheet": "actors",
+    "x": 950,
+    "y": 701,
+    "w": 292,
+    "h": 222
+  },
+  "hund": {
+    "sheet": "actors",
+    "x": 18,
+    "y": 946,
+    "w": 271,
+    "h": 296
+  },
+  "katt": {
+    "sheet": "actors",
+    "x": 353,
+    "y": 964,
+    "w": 240,
+    "h": 272
+  },
+  "korp": {
+    "sheet": "actors",
+    "x": 630,
+    "y": 979,
+    "w": 277,
+    "h": 255
+  },
+  "varg": {
+    "sheet": "actors",
+    "x": 943,
+    "y": 952,
+    "w": 305,
+    "h": 289
+  },
+  "portal": {
+    "sheet": "props",
+    "x": 9,
+    "y": 8,
+    "w": 297,
+    "h": 297
+  },
+  "tree": {
+    "sheet": "props",
+    "x": 322,
+    "y": 7,
+    "w": 297,
+    "h": 298
+  },
+  "board": {
+    "sheet": "props",
+    "x": 638,
+    "y": 13,
+    "w": 290,
+    "h": 291
+  },
+  "flag": {
+    "sheet": "props",
+    "x": 1009,
+    "y": 0,
+    "w": 245,
+    "h": 305
+  },
+  "stone": {
+    "sheet": "props",
+    "x": 25,
+    "y": 320,
+    "w": 260,
+    "h": 307
+  },
+  "lamp": {
+    "sheet": "props",
+    "x": 402,
+    "y": 319,
+    "w": 151,
+    "h": 301
+  },
+  "fire": {
+    "sheet": "props",
+    "x": 687,
+    "y": 321,
+    "w": 195,
+    "h": 297
+  },
+  "anvil": {
+    "sheet": "props",
+    "x": 951,
+    "y": 348,
+    "w": 303,
+    "h": 279
+  },
+  "chest": {
+    "sheet": "props",
+    "x": 9,
+    "y": 658,
+    "w": 290,
+    "h": 249
+  },
+  "hut": {
+    "sheet": "props",
+    "x": 321,
+    "y": 634,
+    "w": 295,
+    "h": 297
+  },
+  "gate": {
+    "sheet": "props",
+    "x": 641,
+    "y": 639,
+    "w": 289,
+    "h": 282
+  },
+  "bench": {
+    "sheet": "props",
+    "x": 950,
+    "y": 627,
+    "w": 304,
+    "h": 249
+  },
+  "pine": {
+    "sheet": "props",
+    "x": 0,
+    "y": 940,
+    "w": 289,
+    "h": 307
+  },
+  "rock": {
+    "sheet": "props",
+    "x": 321,
+    "y": 981,
+    "w": 296,
+    "h": 252
+  },
+  "barrels": {
+    "sheet": "props",
+    "x": 652,
+    "y": 955,
+    "w": 263,
+    "h": 288
+  },
+  "rack": {
+    "sheet": "props",
+    "x": 951,
+    "y": 940,
+    "w": 303,
+    "h": 314
+  },
+  "tent": {
+    "sheet": "village",
+    "x": 34,
+    "y": 7,
+    "w": 593,
+    "h": 594
+  },
+  "smithy": {
+    "sheet": "village",
+    "x": 627,
+    "y": 1,
+    "w": 597,
+    "h": 598
+  },
+  "mill": {
+    "sheet": "village",
+    "x": 23,
+    "y": 634,
+    "w": 571,
+    "h": 594
+  },
+  "market": {
+    "sheet": "village",
+    "x": 639,
+    "y": 637,
+    "w": 590,
+    "h": 558
+  },
+  "farmer": {
+    "sheet": "locals",
+    "x": 79,
+    "y": 13,
+    "w": 244,
+    "h": 456
+  },
+  "bard": {
+    "sheet": "locals",
+    "x": 447,
+    "y": 10,
+    "w": 377,
+    "h": 458
+  },
+  "boy": {
+    "sheet": "locals",
+    "x": 951,
+    "y": 13,
+    "w": 220,
+    "h": 446
+  },
+  "sheep": {
+    "sheet": "locals",
+    "x": 42,
+    "y": 497,
+    "w": 326,
+    "h": 321
+  },
+  "hen": {
+    "sheet": "locals",
+    "x": 457,
+    "y": 517,
+    "w": 311,
+    "h": 287
+  },
+  "goat": {
+    "sheet": "locals",
+    "x": 895,
+    "y": 478,
+    "w": 309,
+    "h": 345
+  },
+  "garden": {
+    "sheet": "locals",
+    "x": 15,
+    "y": 897,
+    "w": 385,
+    "h": 331
+  },
+  "fence": {
+    "sheet": "locals",
+    "x": 432,
+    "y": 886,
+    "w": 387,
+    "h": 311
+  },
+  "well": {
+    "sheet": "locals",
+    "x": 865,
+    "y": 846,
+    "w": 358,
+    "h": 397
+  },
+  "home": {
+    "sheet": "houses",
+    "x": 3,
+    "y": 5,
+    "w": 613,
+    "h": 552
+  },
+  "hall": {
+    "sheet": "houses",
+    "x": 632,
+    "y": 18,
+    "w": 620,
+    "h": 556
+  },
+  "ash": {
+    "sheet": "houses",
+    "x": 3,
+    "y": 589,
+    "w": 623,
+    "h": 655
+  },
+  "cryptgate": {
+    "sheet": "houses",
+    "x": 629,
+    "y": 611,
+    "w": 623,
+    "h": 594
+  },
+  "staff": {
+    "sheet": "gear",
+    "x": 203,
+    "y": 5,
+    "w": 182,
+    "h": 500
+  },
+  "axe": {
+    "sheet": "gear",
+    "x": 673,
+    "y": 5,
+    "w": 255,
+    "h": 498
+  },
+  "sword": {
+    "sheet": "gear",
+    "x": 1154,
+    "y": 6,
+    "w": 202,
+    "h": 497
+  },
+  "helm": {
+    "sheet": "gear",
+    "x": 61,
+    "y": 523,
+    "w": 390,
+    "h": 465
+  },
+  "crown": {
+    "sheet": "gear",
+    "x": 572,
+    "y": 609,
+    "w": 395,
+    "h": 307
+  },
+  "leaf": {
+    "sheet": "gear",
+    "x": 1158,
+    "y": 518,
+    "w": 206,
+    "h": 495
+  },
+  "stride": {
+    "sheet": "mage",
+    "x": 69,
+    "y": 36,
+    "w": 395,
+    "h": 450
+  },
+  "pass": {
+    "sheet": "mage",
+    "x": 585,
+    "y": 23,
+    "w": 318,
+    "h": 463
+  },
+  "run": {
+    "sheet": "mage",
+    "x": 1067,
+    "y": 32,
+    "w": 399,
+    "h": 453
+  },
+  "cast": {
+    "sheet": "mage",
+    "x": 54,
+    "y": 536,
+    "w": 397,
+    "h": 454
+  },
+  "hurt": {
+    "sheet": "mage",
+    "x": 568,
+    "y": 545,
+    "w": 362,
+    "h": 444
+  },
+  "down": {
+    "sheet": "mage",
+    "x": 1056,
+    "y": 636,
+    "w": 406,
+    "h": 353
+  },
+  "mageFront0": {
+    "sheet": "mageFront",
+    "x": 75,
+    "y": 14,
+    "w": 172,
+    "h": 290
+  },
+  "mageFront1": {
+    "sheet": "mageFront",
+    "x": 385,
+    "y": 14,
+    "w": 175,
+    "h": 289
+  },
+  "mageFront2": {
+    "sheet": "mageFront",
+    "x": 690,
+    "y": 14,
+    "w": 167,
+    "h": 290
+  },
+  "mageFront3": {
+    "sheet": "mageFront",
+    "x": 1004,
+    "y": 14,
+    "w": 174,
+    "h": 290
+  },
+  "mageFront4": {
+    "sheet": "mageFront",
+    "x": 39,
+    "y": 327,
+    "w": 219,
+    "h": 286
+  },
+  "mageFront5": {
+    "sheet": "mageFront",
+    "x": 347,
+    "y": 326,
+    "w": 216,
+    "h": 282
+  },
+  "mageFront6": {
+    "sheet": "mageFront",
+    "x": 659,
+    "y": 330,
+    "w": 213,
+    "h": 285
+  },
+  "mageFront7": {
+    "sheet": "mageFront",
+    "x": 974,
+    "y": 329,
+    "w": 225,
+    "h": 275
+  },
+  "mageFront8": {
+    "sheet": "mageFront",
+    "x": 78,
+    "y": 639,
+    "w": 176,
+    "h": 286
+  },
+  "mageFront9": {
+    "sheet": "mageFront",
+    "x": 359,
+    "y": 638,
+    "w": 219,
+    "h": 287
+  },
+  "mageFront10": {
+    "sheet": "mageFront",
+    "x": 664,
+    "y": 640,
+    "w": 227,
+    "h": 288
+  },
+  "mageFront11": {
+    "sheet": "mageFront",
+    "x": 994,
+    "y": 637,
+    "w": 204,
+    "h": 289
+  },
+  "mageFront12": {
+    "sheet": "mageFront",
+    "x": 65,
+    "y": 951,
+    "w": 194,
+    "h": 288
+  },
+  "mageFront13": {
+    "sheet": "mageFront",
+    "x": 359,
+    "y": 951,
+    "w": 206,
+    "h": 288
+  },
+  "mageFront14": {
+    "sheet": "mageFront",
+    "x": 672,
+    "y": 959,
+    "w": 210,
+    "h": 280
+  },
+  "mageFront15": {
+    "sheet": "mageFront",
+    "x": 965,
+    "y": 1011,
+    "w": 248,
+    "h": 226
+  },
+  "mageSide0": {
+    "sheet": "mageSide",
+    "x": 42,
+    "y": 15,
+    "w": 226,
+    "h": 286
+  },
+  "mageSide1": {
+    "sheet": "mageSide",
+    "x": 363,
+    "y": 15,
+    "w": 197,
+    "h": 287
+  },
+  "mageSide2": {
+    "sheet": "mageSide",
+    "x": 675,
+    "y": 15,
+    "w": 211,
+    "h": 286
+  },
+  "mageSide3": {
+    "sheet": "mageSide",
+    "x": 999,
+    "y": 16,
+    "w": 174,
+    "h": 286
+  },
+  "mageSide4": {
+    "sheet": "mageSide",
+    "x": 40,
+    "y": 334,
+    "w": 256,
+    "h": 276
+  },
+  "mageSide5": {
+    "sheet": "mageSide",
+    "x": 360,
+    "y": 331,
+    "w": 210,
+    "h": 282
+  },
+  "mageSide6": {
+    "sheet": "mageSide",
+    "x": 660,
+    "y": 334,
+    "w": 263,
+    "h": 269
+  },
+  "mageSide7": {
+    "sheet": "mageSide",
+    "x": 987,
+    "y": 331,
+    "w": 213,
+    "h": 282
+  },
+  "mageSide8": {
+    "sheet": "mageSide",
+    "x": 52,
+    "y": 644,
+    "w": 205,
+    "h": 281
+  },
+  "mageSide9": {
+    "sheet": "mageSide",
+    "x": 361,
+    "y": 643,
+    "w": 216,
+    "h": 283
+  },
+  "mageSide10": {
+    "sheet": "mageSide",
+    "x": 655,
+    "y": 646,
+    "w": 245,
+    "h": 279
+  },
+  "mageSide11": {
+    "sheet": "mageSide",
+    "x": 979,
+    "y": 643,
+    "w": 214,
+    "h": 283
+  },
+  "mageSide12": {
+    "sheet": "mageSide",
+    "x": 69,
+    "y": 956,
+    "w": 166,
+    "h": 286
+  },
+  "mageSide13": {
+    "sheet": "mageSide",
+    "x": 377,
+    "y": 955,
+    "w": 165,
+    "h": 287
+  },
+  "mageSide14": {
+    "sheet": "mageSide",
+    "x": 674,
+    "y": 963,
+    "w": 205,
+    "h": 278
+  },
+  "mageSide15": {
+    "sheet": "mageSide",
+    "x": 953,
+    "y": 1015,
+    "w": 258,
+    "h": 224
+  },
+  "mageBack0": {
+    "sheet": "mageBack",
+    "x": 56,
+    "y": 7,
+    "w": 187,
+    "h": 292
+  },
+  "mageBack1": {
+    "sheet": "mageBack",
+    "x": 378,
+    "y": 7,
+    "w": 169,
+    "h": 287
+  },
+  "mageBack2": {
+    "sheet": "mageBack",
+    "x": 685,
+    "y": 9,
+    "w": 184,
+    "h": 290
+  },
+  "mageBack3": {
+    "sheet": "mageBack",
+    "x": 1012,
+    "y": 10,
+    "w": 160,
+    "h": 289
+  },
+  "mageBack4": {
+    "sheet": "mageBack",
+    "x": 27,
+    "y": 329,
+    "w": 256,
+    "h": 283
+  },
+  "mageBack5": {
+    "sheet": "mageBack",
+    "x": 352,
+    "y": 323,
+    "w": 215,
+    "h": 293
+  },
+  "mageBack6": {
+    "sheet": "mageBack",
+    "x": 659,
+    "y": 327,
+    "w": 240,
+    "h": 285
+  },
+  "mageBack7": {
+    "sheet": "mageBack",
+    "x": 985,
+    "y": 329,
+    "w": 222,
+    "h": 282
+  },
+  "mageBack8": {
+    "sheet": "mageBack",
+    "x": 54,
+    "y": 637,
+    "w": 175,
+    "h": 287
+  },
+  "mageBack9": {
+    "sheet": "mageBack",
+    "x": 363,
+    "y": 636,
+    "w": 204,
+    "h": 287
+  },
+  "mageBack10": {
+    "sheet": "mageBack",
+    "x": 669,
+    "y": 639,
+    "w": 229,
+    "h": 284
+  },
+  "mageBack11": {
+    "sheet": "mageBack",
+    "x": 999,
+    "y": 638,
+    "w": 195,
+    "h": 285
+  },
+  "mageBack12": {
+    "sheet": "mageBack",
+    "x": 73,
+    "y": 951,
+    "w": 159,
+    "h": 287
+  },
+  "mageBack13": {
+    "sheet": "mageBack",
+    "x": 381,
+    "y": 947,
+    "w": 167,
+    "h": 291
+  },
+  "mageBack14": {
+    "sheet": "mageBack",
+    "x": 661,
+    "y": 957,
+    "w": 214,
+    "h": 281
+  },
+  "mageBack15": {
+    "sheet": "mageBack",
+    "x": 965,
+    "y": 1022,
+    "w": 230,
+    "h": 216
+  },
+  "iceIcon": {
+    "sheet": "frost",
+    "x": 64,
+    "y": 26,
+    "w": 531,
+    "h": 531
+  },
+  "iceSpear": {
+    "sheet": "frost",
+    "x": 656,
+    "y": 224,
+    "w": 563,
+    "h": 125
+  },
+  "iceRune": {
+    "sheet": "frost",
+    "x": 17,
+    "y": 610,
+    "w": 595,
+    "h": 588
+  },
+  "iceBurst": {
+    "sheet": "frost",
+    "x": 645,
+    "y": 619,
+    "w": 589,
+    "h": 543
+  },
+  "footbridge": {
+    "sheet": "crossing",
+    "x": 19,
+    "y": 54,
+    "w": 582,
+    "h": 490
+  },
+  "cliff": {
+    "sheet": "crossing",
+    "x": 631,
+    "y": 177,
+    "w": 616,
+    "h": 361
+  },
+  "gravel": {
+    "sheet": "crossing",
+    "x": 16,
+    "y": 652,
+    "w": 582,
+    "h": 564
+  },
+  "verge": {
+    "sheet": "crossing",
+    "x": 635,
+    "y": 808,
+    "w": 605,
+    "h": 239
+  },
+  "mushrooms": {
+    "sheet": "island",
+    "x": 75,
+    "y": 73,
+    "w": 315,
+    "h": 306
+  },
+  "plate": {
+    "sheet": "island",
+    "x": 457,
+    "y": 67,
+    "w": 336,
+    "h": 314
+  },
+  "clover": {
+    "sheet": "island",
+    "x": 857,
+    "y": 88,
+    "w": 345,
+    "h": 277
+  },
+  "pavingA": {
+    "sheet": "island",
+    "x": 58,
+    "y": 463,
+    "w": 329,
+    "h": 286
+  },
+  "pavingB": {
+    "sheet": "island",
+    "x": 441,
+    "y": 457,
+    "w": 354,
+    "h": 298
+  },
+  "pavingC": {
+    "sheet": "island",
+    "x": 846,
+    "y": 449,
+    "w": 348,
+    "h": 303
+  },
+  "grove": {
+    "sheet": "island",
+    "x": 46,
+    "y": 799,
+    "w": 336,
+    "h": 396
+  },
+  "reeds": {
+    "sheet": "island",
+    "x": 430,
+    "y": 822,
+    "w": 361,
+    "h": 367
+  },
+  "fern": {
+    "sheet": "island",
+    "x": 833,
+    "y": 835,
+    "w": 375,
+    "h": 355
+  },
+  "magikerBack": {
+    "sheet": "heroes",
+    "x": 87,
+    "y": 34,
+    "w": 149,
+    "h": 265
+  },
+  "magikerAway": {
+    "sheet": "heroes",
+    "x": 364,
+    "y": 31,
+    "w": 188,
+    "h": 266
+  },
+  "magikerStep": {
+    "sheet": "heroes",
+    "x": 653,
+    "y": 38,
+    "w": 240,
+    "h": 254
+  },
+  "magikerStrike": {
+    "sheet": "heroes",
+    "x": 955,
+    "y": 53,
+    "w": 269,
+    "h": 244
+  },
+  "vaktareBack": {
+    "sheet": "heroes",
+    "x": 80,
+    "y": 336,
+    "w": 168,
+    "h": 275
+  },
+  "vaktareAway": {
+    "sheet": "heroes",
+    "x": 344,
+    "y": 337,
+    "w": 230,
+    "h": 272
+  },
+  "vaktareStep": {
+    "sheet": "heroes",
+    "x": 643,
+    "y": 344,
+    "w": 253,
+    "h": 263
+  },
+  "vaktareStrike": {
+    "sheet": "heroes",
+    "x": 948,
+    "y": 357,
+    "w": 282,
+    "h": 251
+  },
+  "krigareBack": {
+    "sheet": "heroes",
+    "x": 62,
+    "y": 645,
+    "w": 203,
+    "h": 275
+  },
+  "krigareAway": {
+    "sheet": "heroes",
+    "x": 337,
+    "y": 643,
+    "w": 232,
+    "h": 273
+  },
+  "krigareStep": {
+    "sheet": "heroes",
+    "x": 637,
+    "y": 649,
+    "w": 269,
+    "h": 269
+  },
+  "krigareStrike": {
+    "sheet": "heroes",
+    "x": 942,
+    "y": 664,
+    "w": 288,
+    "h": 254
+  },
+  "helareBack": {
+    "sheet": "heroes",
+    "x": 83,
+    "y": 956,
+    "w": 155,
+    "h": 278
+  },
+  "helareAway": {
+    "sheet": "heroes",
+    "x": 357,
+    "y": 955,
+    "w": 196,
+    "h": 274
+  },
+  "helareStep": {
+    "sheet": "heroes",
+    "x": 640,
+    "y": 967,
+    "w": 247,
+    "h": 263
+  },
+  "helareStrike": {
+    "sheet": "heroes",
+    "x": 943,
+    "y": 973,
+    "w": 288,
+    "h": 261
+  },
+  "skeleton": {
+    "sheet": "creatures",
+    "x": 40,
+    "y": 8,
+    "w": 241,
+    "h": 293
+  },
+  "skeletonStep": {
+    "sheet": "creatures",
+    "x": 349,
+    "y": 52,
+    "w": 232,
+    "h": 242
+  },
+  "wisp": {
+    "sheet": "creatures",
+    "x": 686,
+    "y": 26,
+    "w": 181,
+    "h": 260
+  },
+  "wispStep": {
+    "sheet": "creatures",
+    "x": 954,
+    "y": 67,
+    "w": 248,
+    "h": 192
+  },
+  "bat": {
+    "sheet": "creatures",
+    "x": 16,
+    "y": 341,
+    "w": 270,
+    "h": 232
+  },
+  "batStep": {
+    "sheet": "creatures",
+    "x": 337,
+    "y": 406,
+    "w": 261,
+    "h": 183
+  },
+  "rust": {
+    "sheet": "creatures",
+    "x": 653,
+    "y": 333,
+    "w": 261,
+    "h": 278
+  },
+  "rustStep": {
+    "sheet": "creatures",
+    "x": 976,
+    "y": 316,
+    "w": 245,
+    "h": 294
+  },
+  "keeper": {
+    "sheet": "creatures",
+    "x": 23,
+    "y": 635,
+    "w": 273,
+    "h": 293
+  },
+  "keeperStep": {
+    "sheet": "creatures",
+    "x": 332,
+    "y": 629,
+    "w": 270,
+    "h": 298
+  },
+  "raven": {
+    "sheet": "creatures",
+    "x": 656,
+    "y": 704,
+    "w": 240,
+    "h": 203
+  },
+  "ravenStep": {
+    "sheet": "creatures",
+    "x": 964,
+    "y": 639,
+    "w": 257,
+    "h": 259
+  },
+  "rest": {
+    "sheet": "creatures",
+    "x": 34,
+    "y": 952,
+    "w": 249,
+    "h": 283
+  },
+  "shield": {
+    "sheet": "creatures",
+    "x": 344,
+    "y": 968,
+    "w": 250,
+    "h": 262
+  },
+  "tuft": {
+    "sheet": "creatures",
+    "x": 665,
+    "y": 1014,
+    "w": 232,
+    "h": 171
+  },
+  "bloom": {
+    "sheet": "creatures",
+    "x": 982,
+    "y": 997,
+    "w": 229,
+    "h": 188
+  }
+}

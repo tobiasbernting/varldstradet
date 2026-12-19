@@ -654,6 +654,21 @@ input[type='text'] {
   gap: calc(4 * var(--u));
   align-items: flex-start;
 }
+.creator-portraits {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  width: clamp(96px, 23vw, 154px);
+  gap: 6px;
+}
+.creator-portraits canvas {
+  width: min(100%, 130px);
+  image-rendering: auto;
+}
+.creator-portraits .portrait {
+  max-height: 100px;
+  max-width: 50px;
+}
 .creator .opts {
   display: flex;
   flex-direction: column;
@@ -1281,4 +1296,19 @@ body.touch .round.pet-btn i {
 }
 .hall-row.none span {
   opacity: 0.5;
+}
+
+/* Painted pictures (illustrated art, ui/painted.ts) are smooth paintings, not pixel art */
+img.painted,
+img[src^='data:image/webp'],
+.painted-stage canvas {
+  image-rendering: auto !important;
+}
+.painted-stage {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
 }

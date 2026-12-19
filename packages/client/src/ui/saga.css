@@ -2542,10 +2542,14 @@ body.dev-pad .saga-explain .key.p {
   }
 }
 
-/* a short screen (640×360, largest text): the own frame has to show the whole name and "163 / 163" next to the dish button: wider, tighter */
-@media (max-height: 480px) {
+/* The HP text is positioned absolutely, so it cannot size the flex row itself. */
+html body.in-run .saga-party > .saga-member.me {
+  min-width: max(210px, calc(70 * var(--u)), calc(7 * var(--fs) + 108px));
+}
+/* Match the compact party breakpoint in run.css. Reserve room beside the dish for 163 / 163. */
+@media (max-height: 560px) {
   html body.in-run .saga-party > .saga-member.me {
-    width: min(210px, 38vw);
+    width: 210px;
   }
   html body .saga-member.me {
     min-width: 0;
@@ -2555,5 +2559,37 @@ body.dev-pad .saga-explain .key.p {
   html body .saga-party .saga-member.me .hp span {
     white-space: nowrap;
     letter-spacing: -0.02em;
+  }
+}
+
+img.spell-illustration { width: 1em; height: 1em; vertical-align: middle; }
+
+/* Painted art (ui/painted.ts): the class's painting on its button and standing beside its card */
+.saga-classes .cls img.em {
+  height: calc(14 * var(--u));
+  width: auto;
+  image-rendering: auto;
+}
+.saga-classcard.with-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(3 * var(--u));
+  align-items: start;
+}
+.saga-classcard .cc-hero {
+  position: sticky;
+  top: 0;
+  padding-top: calc(2 * var(--u));
+  background: radial-gradient(ellipse at 50% 92%, color-mix(in srgb, var(--c) 45%, transparent) 0 24%, transparent 46%);
+}
+.saga-classcard .cc-hero canvas {
+  height: calc(56 * var(--u)) !important;
+}
+@media (max-width: 560px) {
+  .saga-classcard.with-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .saga-classcard .cc-hero canvas {
+    height: calc(40 * var(--u)) !important;
   }
 }

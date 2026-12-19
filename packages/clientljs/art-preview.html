@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Astras förhandsvisning</title>
+    <style>
+      :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+      body { margin: 0; display: grid; grid-template-columns: 240px 1fr; height: 100vh; background: #12162a; color: #e8e6f0; }
+      aside { overflow: auto; border-right: 1px solid #2c3358; padding: 8px; }
+      aside input { width: 100%; box-sizing: border-box; padding: 6px; margin-bottom: 8px; background: #0b0e1d; color: inherit; border: 1px solid #3a4270; border-radius: 6px; }
+      aside h3 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; color: #9aa0c8; }
+      aside button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+      aside button.on { background: #3a4270; }
+      aside button.bad { color: #ff8a8a; }
+      main { overflow: auto; padding: 12px 16px; }
+      .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+      .bar select, .bar label { background: #0b0e1d; color: inherit; border: 1px solid #3a4270; border-radius: 6px; padding: 4px 6px; }
+      .problems { background: #3a1820; border: 1px solid #ff8a8a; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
+      .problems:empty { display: none; }
+      .ok { color: #8ae0a0; }
+      table { border-collapse: collapse; }
+      th { font-weight: 600; color: #9aa0c8; padding: 4px 8px; text-align: left; }
+      td { padding: 4px; vertical-align: bottom; }
+      td canvas { background: #1b2140; border-radius: 6px; display: block; }
+      td small { display: block; color: #9aa0c8; font-size: 11px; }
+      .gallery { display: flex; flex-wrap: wrap; gap: 6px; }
+      .gallery figure { margin: 0; text-align: center; font-size: 11px; color: #9aa0c8; }
+      .gallery canvas { background: #1b2140; border-radius: 6px; display: block; }
+    </style>
+  </head>
+  <body>
+    <aside><input id="find" placeholder="Sök id…" /><nav id="list"></nav></aside>
+    <main>
+      <div class="bar">
+        <b id="title"></b>
+        <label>Vapen <select id="weapon"></select></label>
+        <label>Hatt <select id="hat"></select></label>
+        <label><input type="checkbox" id="marks" checked /> Pivot och sockets</label>
+        <label>Storlek <select id="size"><option>120</option><option selected>180</option><option>260</option></select></label>
+      </div>
+      <div class="problems" id="problems"></div>
+      <div id="view"></div>
+    </main>
+    <script type="module" src="/src/illustrated/preview.ts"></script>
+  </body>
+</html>

@@ -22,6 +22,7 @@ export class Ground {
     /** 'dungeon': the farm's monster cave; 'cave': a cave out in the world; 'out': everywhere else. */
     private under: 'dungeon' | 'cave' | 'out',
     private tiles: Sprite[],
+    private illustrations?: ReadonlyMap<number, Sprite>,
   ) {
     this.W = mapW(world);
     this.H = mapH(world);
@@ -95,7 +96,8 @@ export class Ground {
     const idx = this.frames[waterFrame]!;
     for (let y = Math.max(0, y0); y <= Math.min(this.H - 1, y1); y++)
       for (let x = Math.max(0, x0); x <= Math.min(this.W - 1, x1); x++) {
-        const s = this.tiles[idx[y * this.W + x]!];
+        const cell = y * this.W + x;
+        const s = this.illustrations?.get(cell) ?? this.tiles[idx[cell]!];
         if (s) drawSprite(s, x * TILE + TILE / 2, y * TILE + TILE / 2, TILE, TILE);
       }
   }

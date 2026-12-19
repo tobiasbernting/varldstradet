@@ -1,0 +1,17 @@
+{
+  "moss": 0.18,
+  "rubble": 0.06,
+  "floor": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"],
+  "wall": ["knot", "split", "moss", "runes"],
+  "cap": ["plain", "split", "moss", "knot"],
+  "pillar": ["knot", "broken", "ice", "moss"],
+  "door": ["open", "bars", "wood", "portal"],
+  "tomb": ["knot", "split", "moss", "gold"],
+  "statue": ["king", "raven", "seer", "wolf"],
+  "lamp": ["torch", "fire", "ice", "candles"],
+  "prop": ["chest", "weapons", "barrels", "banner"],
+  "rubbleArt": ["slabs", "bricks", "pebbles", "masonry"],
+  "mossArt": ["fern", "gold", "fronds", "lichen"],
+  "relic": ["bones", "shield", "sword", "urn"],
+  "seal": ["sun", "knot", "wolf", "raven"]
+}

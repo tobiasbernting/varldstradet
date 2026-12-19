@@ -1,3 +1,5 @@
+import { spellPictures } from '@v1/ui/spellpicture.ts';
+import { setPaintedArt } from '@v1/ui/painted.ts';
 // Sagan om Världsträdet (LittleJS): the same server, HUD, menus, sounds and pixel art as the 2D game, with the world drawn by
 // LittleJS: light and shadow through the day, lamps at night, and things that sway, squash and pop.
 import './prefs.ts';
@@ -71,7 +73,28 @@ function computeZoom(): number {
 }
 const labels = h('div', { id: 'labels' });
 ui.append(labels);
-const view = new View(labels, gameEl);
+const mode = new URLSearchParams(location.search).get('art') ?? import.meta.env.MODE;
+async function loadSkin() {
+  if (mode !== 'illustrated') return;
+  try {
+    const { IllustratedSkin } = await import('./illustrated/skin.ts');
+    const skin = new IllustratedSkin();
+    await skin.preload();
+    return skin;
+  } catch (error) {
+    console.warn('Using default sprites because illustrated assets could not load', error);
+  }
+}
+const skin = await loadSkin();
+if (skin) {
+  for (const [id, url] of skin.icons) spellPictures.set(id, url);
+  skin.onIcons = (more) => {
+    for (const [id, url] of more) spellPictures.set(id, url);
+  };
+  spellPictures.set('isspjut', '/saga/isspjut.webp');
+  setPaintedArt(skin.ui);
+}
+const view = new View(labels, gameEl, skin);
 view.touch = isTouch;
 function applyZoom(): void {
   const zoom = computeZoom();
@@ -126,6 +149,7 @@ initGamepad({ ui, target: () => (started ? view : null), menus, windows: [hudMen
 initA11y();
 initHudFit();
 // Hugin, the raven who teaches: he watches for the first time of things and flies in with a tip
+if (skin) hugin.birdArt = (pose) => skin.bird(pose);
 hugin.start(ui);
 initAccess(ui);
 // a phone held upright is asked to turn, and may play anyway
@@ -186,8 +210,8 @@ let startedAt = 0;
 let speedChecked = false;
 setShowSplashScreen(false);
 setSoundEnable(false); // the game's own synthesised sounds play through sound.ts
-setTilesPixelated(true);
-setCanvasPixelated(true);
+setTilesPixelated(!skin);
+setCanvasPixelated(!skin);
 setCanvasClearColor(rgb(0.165, 0.239, 0.122));
 // the HUD and menus are HTML: leave their clicks, wheel scrolling and touches alone, the view reads its own taps
 setInputPreventDefault(false);
@@ -277,7 +301,7 @@ const picker = new Picker(ui, (id) => {
   rememberPlayer(id);
   picker.hide();
   net.connect(id);
-});
+}, skin?.startingHero);
 void picker.show();
 
 (window as unknown as { varldstradet: unknown }).varldstradet = {
