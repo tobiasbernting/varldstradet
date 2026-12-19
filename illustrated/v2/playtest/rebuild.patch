@@ -3623,7 +3623,7 @@
      },
      "flower": {
        "kind": "prop",
-@@ -25794,1070 +22695,4445 @@
+@@ -25794,1070 +22695,4469 @@
            "height": 297,
            "frames": [
              {
@@ -6953,7 +6953,7 @@
 +              "px": 87,
 +              "py": 263
 +            },
-+            {
+             {
 +              "sheet": "midgard_bybor.webp",
 +              "x": 1261,
 +              "y": 299,
@@ -6980,7 +6980,7 @@
 +              "px": 86,
 +              "py": 266
 +            },
-             {
++            {
 +              "sheet": "midgard_bybor.webp",
                "x": 342,
 -              "y": 39,
@@ -7997,22 +7997,6 @@
 -              "h": 229,
 -              "px": 149,
 -              "py": 228
--            }
--          ]
--        }
--      },
--      "footprint": [
--        1,
--        1
--      ]
--    },
--    "yggdrasil": {
--      "kind": "prop",
--      "views": {
--        "down": {
--          "sheet": "world7.webp",
--          "height": 314,
--          "frames": [
 +              "sheet": "midgard_vakt.webp",
 +              "x": 1199,
 +              "y": 288,
@@ -8021,13 +8005,7 @@
 +              "px": 74,
 +              "py": 258
 +            },
-             {
--              "x": 334,
--              "y": 376,
--              "w": 309,
--              "h": 314,
--              "px": 155,
--              "py": 313
++            {
 +              "sheet": "midgard_vakt.webp",
 +              "x": 580,
 +              "y": 288,
@@ -8117,25 +8095,25 @@
 -      ]
 +      }
      },
--    "hearth": {
+-    "yggdrasil": {
 -      "kind": "prop",
 +    "hare": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 205,
+-          "height": 314,
 +        "right": {
 +          "sheet": "midgard_djur.webp",
 +          "height": 210,
            "frames": [
              {
--              "x": 659,
--              "y": 429,
--              "w": 306,
--              "h": 205,
--              "px": 153,
--              "py": 204
+-              "x": 334,
+-              "y": 376,
+-              "w": 309,
+-              "h": 314,
+-              "px": 155,
+-              "py": 313
 +              "sheet": "midgard_djur.webp",
 +              "x": 10,
 +              "y": 10,
@@ -8184,30 +8162,30 @@
          }
 -      },
 -      "footprint": [
--        3,
+-        1,
 -        1
 -      ]
 +      }
      },
--    "viking_shield": {
+-    "hearth": {
 -      "kind": "prop",
 +    "radjur": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 263,
+-          "height": 205,
 +        "right": {
 +          "sheet": "midgard_djur.webp",
 +          "height": 223,
            "frames": [
              {
--              "x": 1009,
--              "y": 394,
--              "w": 259,
--              "h": 263,
--              "px": 130,
--              "py": 262
+-              "x": 659,
+-              "y": 429,
+-              "w": 306,
+-              "h": 205,
+-              "px": 153,
+-              "py": 204
 +              "sheet": "midgard_djur.webp",
 +              "x": 1043,
 +              "y": 10,
@@ -8256,30 +8234,30 @@
          }
 -      },
 -      "footprint": [
--        1,
+-        3,
 -        1
 -      ]
 +      }
      },
--    "weapon_rack": {
+-    "viking_shield": {
 -      "kind": "prop",
 +    "fiskmas": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 280,
+-          "height": 263,
 +        "right": {
 +          "sheet": "midgard_djur.webp",
 +          "height": 161,
            "frames": [
              {
--              "x": 17,
--              "y": 747,
--              "w": 291,
--              "h": 280,
--              "px": 146,
--              "py": 279
+-              "x": 1009,
+-              "y": 394,
+-              "w": 259,
+-              "h": 263,
+-              "px": 130,
+-              "py": 262
 +              "sheet": "midgard_djur.webp",
 +              "x": 913,
 +              "y": 253,
@@ -8333,25 +8311,25 @@
 -      ]
 +      }
      },
--    "viking_banner": {
+-    "weapon_rack": {
 -      "kind": "prop",
 +    "ekorre": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 289,
+-          "height": 280,
 +        "right": {
 +          "sheet": "midgard_djur.webp",
 +          "height": 160,
            "frames": [
              {
--              "x": 351,
--              "y": 757,
--              "w": 271,
--              "h": 289,
--              "px": 136,
--              "py": 288
+-              "x": 17,
+-              "y": 747,
+-              "w": 291,
+-              "h": 280,
+-              "px": 146,
+-              "py": 279
 +              "sheet": "midgard_djur.webp",
 +              "x": 692,
 +              "y": 472,
@@ -8405,25 +8383,25 @@
 -      ]
 +      }
      },
--    "bear_rug": {
+-    "viking_banner": {
 -      "kind": "prop",
 +    "lax": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 255,
+-          "height": 289,
 +        "right": {
 +          "sheet": "midgard_djur.webp",
 +          "height": 76,
            "frames": [
              {
--              "x": 657,
--              "y": 767,
--              "w": 310,
--              "h": 255,
--              "px": 155,
--              "py": 254
+-              "x": 351,
+-              "y": 757,
+-              "w": 271,
+-              "h": 289,
+-              "px": 136,
+-              "py": 288
 +              "sheet": "midgard_djur.webp",
 +              "x": 499,
 +              "y": 700,
@@ -8472,30 +8450,30 @@
          }
 -      },
 -      "footprint": [
--        2,
--        2
+-        1,
+-        1
 -      ]
 +      }
      },
--    "mead_barrel": {
+-    "bear_rug": {
 -      "kind": "prop",
 +    "flight_raven": {
 +      "kind": "flight_raven",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 283,
+-          "height": 255,
 +        "right": {
 +          "sheet": "midgard_pass.webp",
 +          "height": 257,
            "frames": [
              {
--              "x": 1014,
--              "y": 754,
--              "w": 245,
--              "h": 283,
--              "px": 123,
--              "py": 282
+-              "x": 657,
+-              "y": 767,
+-              "w": 310,
+-              "h": 255,
+-              "px": 155,
+-              "py": 254
 +              "sheet": "midgard_pass.webp",
 +              "x": 1010,
 +              "y": 358,
@@ -8590,32 +8568,32 @@
          }
        },
 -      "footprint": [
--        1,
--        1
+-        2,
+-        2
 +      "seat": [
 +        144,
 +        82
        ]
      },
--    "candle_stick": {
+-    "mead_barrel": {
 -      "kind": "prop",
 +    "utgardaloke": {
 +      "kind": "utgardaloke",
        "views": {
 -        "down": {
 -          "sheet": "world7.webp",
--          "height": 286,
+-          "height": 283,
 +        "right": {
 +          "sheet": "utgardaloke.webp",
 +          "height": 399,
            "frames": [
              {
--              "x": 90,
--              "y": 1115,
--              "w": 143,
--              "h": 286,
--              "px": 72,
--              "py": 285
+-              "x": 1014,
+-              "y": 754,
+-              "w": 245,
+-              "h": 283,
+-              "px": 123,
+-              "py": 282
 +              "sheet": "utgardaloke.webp",
 +              "x": 10,
 +              "y": 10,
@@ -8706,24 +8684,24 @@
 +        3
        ]
      },
--    "yggdrasil_sapling": {
+-    "candle_stick": {
 -      "kind": "prop",
 +    "hjulspar": {
 +      "kind": "decal",
        "views": {
          "down": {
 -          "sheet": "world7.webp",
--          "height": 291,
+-          "height": 286,
 +          "sheet": "world_decals.webp",
 +          "height": 279,
            "frames": [
              {
--              "x": 367,
--              "y": 1117,
--              "w": 238,
--              "h": 291,
--              "px": 119,
--              "py": 290
+-              "x": 90,
+-              "y": 1115,
+-              "w": 143,
+-              "h": 286,
+-              "px": 72,
+-              "py": 285
 +              "sheet": "world_decals.webp",
 +              "x": 10,
 +              "y": 10,
@@ -8741,24 +8719,24 @@
 -      ]
 +      }
      },
--    "raven_perch": {
+-    "yggdrasil_sapling": {
 -      "kind": "prop",
 +    "vattenpol": {
 +      "kind": "decal",
        "views": {
          "down": {
 -          "sheet": "world7.webp",
--          "height": 282,
+-          "height": 291,
 +          "sheet": "world_decals.webp",
 +          "height": 151,
            "frames": [
              {
--              "x": 692,
--              "y": 1121,
--              "w": 209,
--              "h": 282,
--              "px": 105,
--              "py": 281
+-              "x": 367,
+-              "y": 1117,
+-              "w": 238,
+-              "h": 291,
+-              "px": 119,
+-              "py": 290
 +              "sheet": "world_decals.webp",
 +              "x": 318,
 +              "y": 10,
@@ -8776,24 +8754,24 @@
 -      ]
 +      }
      },
--    "house": {
+-    "raven_perch": {
 -      "kind": "prop",
 +    "hostlov": {
 +      "kind": "decal",
        "views": {
          "down": {
 -          "sheet": "world7.webp",
--          "height": 280,
+-          "height": 282,
 +          "sheet": "world_decals.webp",
 +          "height": 139,
            "frames": [
              {
--              "x": 972,
--              "y": 1117,
--              "w": 320,
--              "h": 280,
--              "px": 160,
--              "py": 279
+-              "x": 692,
+-              "y": 1121,
+-              "w": 209,
+-              "h": 282,
+-              "px": 105,
+-              "py": 281
 +              "sheet": "world_decals.webp",
 +              "x": 536,
 +              "y": 10,
@@ -8806,30 +8784,31 @@
          }
 -      },
 -      "footprint": [
--        5,
--        4
+-        1,
+-        1
 -      ]
 +      }
      },
--    "longhouse": {
+-    "house": {
 -      "kind": "prop",
 +    "brandflack": {
 +      "kind": "decal",
        "views": {
          "down": {
--          "sheet": "world8.webp",
--          "height": 290,
+-          "sheet": "world7.webp",
+-          "height": 280,
 +          "sheet": "world_decals.webp",
 +          "height": 256,
            "frames": [
              {
-+              "sheet": "world_decals.webp",
-               "x": 10,
--              "y": 8,
--              "w": 319,
--              "h": 290,
+-              "x": 972,
+-              "y": 1117,
+-              "w": 320,
+-              "h": 280,
 -              "px": 160,
--              "py": 289
+-              "py": 279
++              "sheet": "world_decals.webp",
++              "x": 10,
 +              "y": 309,
 +              "w": 282,
 +              "h": 256,
@@ -8840,29 +8819,29 @@
          }
 -      },
 -      "footprint": [
--        6,
--        2
+-        5,
+-        4
 -      ]
 +      }
      },
--    "party_board": {
+-    "longhouse": {
 -      "kind": "prop",
 +    "stridsspar": {
 +      "kind": "decal",
        "views": {
          "down": {
 -          "sheet": "world8.webp",
--          "height": 283,
+-          "height": 290,
 +          "sheet": "world_decals.webp",
 +          "height": 186,
            "frames": [
              {
--              "x": 359,
--              "y": 19,
--              "w": 261,
--              "h": 283,
--              "px": 131,
--              "py": 282
+-              "x": 10,
+-              "y": 8,
+-              "w": 319,
+-              "h": 290,
+-              "px": 160,
+-              "py": 289
 +              "sheet": "world_decals.webp",
 +              "x": 312,
 +              "y": 309,
@@ -8875,29 +8854,29 @@
          }
 -      },
 -      "footprint": [
--        3,
--        1
+-        6,
+-        2
 -      ]
 +      }
      },
--    "yard_gate": {
+-    "party_board": {
 -      "kind": "prop",
 +    "benrester": {
 +      "kind": "decal",
        "views": {
          "down": {
 -          "sheet": "world8.webp",
--          "height": 234,
+-          "height": 283,
 +          "sheet": "world_decals.webp",
 +          "height": 129,
            "frames": [
              {
--              "x": 660,
--              "y": 38,
--              "w": 311,
--              "h": 234,
--              "px": 156,
--              "py": 233
+-              "x": 359,
+-              "y": 19,
+-              "w": 261,
+-              "h": 283,
+-              "px": 131,
+-              "py": 282
 +              "sheet": "world_decals.webp",
 +              "x": 524,
 +              "y": 309,
@@ -8910,13 +8889,47 @@
          }
 -      },
 -      "footprint": [
--        1,
+-        3,
 -        1
 -      ]
 +      }
      },
--    "sea_chest": {
+-    "yard_gate": {
 +    "fisknat_trasigt": {
+       "kind": "prop",
+       "views": {
+         "down": {
+-          "sheet": "world8.webp",
+-          "height": 234,
++          "sheet": "ylvas_nat.webp",
++          "height": 192,
+           "frames": [
+             {
+-              "x": 660,
+-              "y": 38,
+-              "w": 311,
+-              "h": 234,
+-              "px": 156,
+-              "py": 233
++              "sheet": "ylvas_nat.webp",
++              "x": 8,
++              "y": 8,
++              "w": 192,
++              "h": 192,
++              "px": 96,
++              "py": 181
+             }
+           ]
+         }
+       },
+       "footprint": [
+-        1,
++        2,
+         1
+       ]
+     },
+-    "sea_chest": {
++    "fisknat_lagat": {
        "kind": "prop",
        "views": {
          "down": {
@@ -8933,37 +8946,6 @@
 -              "px": 127,
 -              "py": 215
 +              "sheet": "ylvas_nat.webp",
-+              "x": 8,
-+              "y": 8,
-+              "w": 192,
-+              "h": 192,
-+              "px": 96,
-+              "py": 181
-             }
-           ]
-         }
-@@ -26867,20 +27143,21 @@
-         1
-       ]
-     },
--    "hound_hut": {
-+    "fisknat_lagat": {
-       "kind": "prop",
-       "views": {
-         "down": {
--          "sheet": "world8.webp",
--          "height": 279,
-+          "sheet": "ylvas_nat.webp",
-+          "height": 192,
-           "frames": [
-             {
--              "x": 32,
--              "y": 379,
--              "w": 278,
--              "h": 279,
--              "px": 139,
--              "py": 278
-+              "sheet": "ylvas_nat.webp",
 +              "x": 216,
 +              "y": 8,
 +              "w": 192,
@@ -8973,29 +8955,29 @@
              }
            ]
          }
-@@ -26890,51 +27167,225 @@
+@@ -26867,66 +27167,241 @@
          1
        ]
      },
--    "saga_lectern": {
+-    "hound_hut": {
 -      "kind": "prop",
 +    "sparrow": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world8.webp",
--          "height": 276,
+-          "height": 279,
 +        "right": {
 +          "sheet": "angsliv.webp",
 +          "height": 96,
            "frames": [
              {
--              "x": 377,
--              "y": 382,
--              "w": 217,
--              "h": 276,
--              "px": 109,
--              "py": 275
+-              "x": 32,
+-              "y": 379,
+-              "w": 278,
+-              "h": 279,
+-              "px": 139,
+-              "py": 278
 +              "sheet": "angsliv.webp",
 +              "x": 8,
 +              "y": 8,
@@ -9071,30 +9053,30 @@
          }
 -      },
 -      "footprint": [
--        1,
+-        2,
 -        1
 -      ]
 +      }
      },
--    "wardrobe": {
+-    "saga_lectern": {
 -      "kind": "prop",
 +    "butterfly": {
 +      "kind": "critter",
        "views": {
 -        "down": {
 -          "sheet": "world8.webp",
--          "height": 298,
+-          "height": 276,
 +        "right": {
 +          "sheet": "angsliv.webp",
 +          "height": 96,
            "frames": [
              {
--              "x": 700,
--              "y": 363,
--              "w": 226,
--              "h": 298,
--              "px": 113,
--              "py": 297
+-              "x": 377,
+-              "y": 382,
+-              "w": 217,
+-              "h": 276,
+-              "px": 109,
+-              "py": 275
 +              "sheet": "angsliv.webp",
 +              "x": 8,
 +              "y": 232,
@@ -9228,10 +9210,35 @@
 -        1
 -      ]
 +      }
-     }
-   },
-   "kits": {
-@@ -27447,6 +27898,320 @@
+     },
+-    "wardrobe": {
++    "kryptrot": {
+       "kind": "prop",
+       "views": {
+         "down": {
+-          "sheet": "world8.webp",
+-          "height": 298,
++          "sheet": "krypttrad.webp",
++          "height": 192,
+           "frames": [
+             {
+-              "x": 700,
+-              "y": 363,
+-              "w": 226,
+-              "h": 298,
+-              "px": 113,
+-              "py": 297
++              "sheet": "krypttrad.webp",
++              "x": 8,
++              "y": 8,
++              "w": 192,
++              "h": 192,
++              "px": 62,
++              "py": 178
+             }
+           ]
+         }
+@@ -27447,6 +27922,320 @@
            39
          ]
        }
@@ -9552,7 +9559,7 @@
      }
    },
    "town": {
-@@ -29578,6 +30343,177 @@
+@@ -29578,6 +30367,213 @@
        "h": 305,
        "px": 131,
        "py": 304
@@ -9727,10 +9734,46 @@
 +      "h": 384,
 +      "px": 192,
 +      "py": 383
++    },
++    "byaldste_portratt": {
++      "sheet": "byportratt.webp",
++      "x": 8,
++      "y": 8,
++      "w": 384,
++      "h": 384,
++      "px": 192,
++      "py": 383
++    },
++    "jagare_portratt": {
++      "sheet": "byportratt.webp",
++      "x": 408,
++      "y": 8,
++      "w": 384,
++      "h": 384,
++      "px": 192,
++      "py": 383
++    },
++    "smed_portratt": {
++      "sheet": "byportratt.webp",
++      "x": 808,
++      "y": 8,
++      "w": 384,
++      "h": 384,
++      "px": 192,
++      "py": 383
++    },
++    "amulet_ylva": {
++      "sheet": "krypttrad.webp",
++      "x": 216,
++      "y": 8,
++      "w": 192,
++      "h": 192,
++      "px": 96,
++      "py": 191
      }
    },
    "equipment": {
-@@ -40571,5 +41507,3781 @@
+@@ -40571,5 +41567,3781 @@
        "sheet": "petgear.webp",
        "socket": "head"
      }

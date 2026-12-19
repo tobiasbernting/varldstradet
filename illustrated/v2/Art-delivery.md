@@ -61,3 +61,15 @@ Read cast.butterfly.views.right.colours[colour][flap] as indices into that view�
 ![Additional butterfly pairs](../cast/sheets/fjarilar.webp)
 
 Open the [adventure book and minimap handoff](book/README.md) for Krigo's quest log, equipped axe, painted dialogue, map toggle and test plan.
+
+## 954ec30 · Village voices and the crypt clue
+
+![Hallvard, Ulfhild and Ragnar](../cast/sheets/byportratt.webp)
+
+Astra UI can extend PORTRAITS in hearthhud.ts with hallvard → byaldste_portratt, ulf → jagare_portratt and ragna → smed_portratt. Each crop is 384 square with Ylva’s alignment. Keep her existing portrait. Test the 168 px rendering with long names.
+
+![Door root and net float pendant](../cast/sheets/krypttrad.webp)
+
+- Opus can anchor cast.kryptrot to the left jamb of the Draugkryptan entrance when the splinter story is active. Draw as a non-interactive overlay, roughly two tiles high. Keep the entrance, collision and other cave mouths unchanged.
+- Proposed icons.amulet_ylva is a class-neutral first equip lesson, **Ylvas halsband**. Offer once after helping with the nets, with Ta på and Lägg i packningen. Preserve the quest splinter, existing weapon and any equipped heirloom. Keep the hearth float as the memory of the rescue. Opus owns the item and grant, Astra UI owns the choice. This proposal has no live item yet.
+- Keep the existing art catalogue. The rebuild recovery patch was tested against the isolated legacy builder. Integrate the sheets and index together.
