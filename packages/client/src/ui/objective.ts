@@ -23,6 +23,7 @@ import {
   type WorldState,
 } from '@varldstradet/shared';
 
+import { fixedCrypt } from './astra/crypt.ts';
 import { destination, pinned, track } from './astra/trail.ts';
 export interface Objective {
   /** ❗ something to do, 🎯 something being done, ✅ finished, 📖 nothing in particular. */
@@ -50,6 +51,25 @@ const arch = (world?: WorldState): Objective['target'] => {
 /** The next thing to do in the saga, in one line. `world` (the town as the client sees it) places Völvan and the arch where they are. */
 export function currentObjective(me: PlayerState | undefined, world?: WorldState): Objective {
   if (!me) return { icon: '📖', text: T.sagaJournalTab.replace(/^\S+\s/, ''), kind: 'none' };
+  const crypt = fixedCrypt(me, world);
+  if (crypt) {
+    const exit = { ...tileCentre(crypt.exit.x, crypt.exit.y), name: 'Ut till Midgård' };
+    const quests = SAGA_QUESTS.filter(q => q.zone === 'midgard');
+    const pin = sagaQuest(pinned(me.id));
+    if (pin && questState(me, pin) === 'done') track(me.id);
+    const q = pin && quests.includes(pin) && ['active', 'ready'].includes(questState(me, pin)) ? pin
+      : quests.find(q => questState(me, q) === 'ready')
+        ?? quests.find(q => q.id === 'mg_doda' && questState(me, q) === 'active')
+        ?? quests.find(q => questState(me, q) === 'active');
+    if (!q) return { icon: '📖', kind: 'none', text: 'Utforska Draugkryptan' };
+    const goal = destination(me, q);
+    if (questState(me, q) === 'ready') {
+      const name = NPCS[q.npc]?.name.split(' ')[0] ?? q.npc;
+      return { ...goal, text: 'Gå ut ur kryptan och prata med ' + name, target: exit };
+    }
+    // A hunt in the crypt has no single target. Never project a realm camp here.
+    return { ...goal, target: q.id === 'mg_doda' ? undefined : exit };
+  }
   // v2: out in a zone, its quests come first: one to hand in, else one being done, else someone who has one to give
   if (isZoneKey(me.area)) {
     const here = SAGA_QUESTS.filter((q) => q.zone && zoneKey(q.zone) === me.area);

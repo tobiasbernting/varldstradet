@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createPlayer, generateWorld, generateZone, progressOf, sagaQuest, TILE, NPCS } from '@varldstradet/shared';
+import { createPlayer, generateWorld, generateSaga, generateZone, progressOf, sagaQuest, TILE, NPCS } from '@varldstradet/shared';
 import { currentObjective } from '../objective.ts';
 import { destination, lastLine, lesson, miniOn, pinned, toggleMini, track } from './trail.ts';
 
@@ -64,4 +64,32 @@ it('keeps town markers out of Jotunheim and routes unfinished hunts through the 
   expect(pinned(hero.id)).toBe('');
   hero.area = 'farm';
   expect(currentObjective(hero, farm).target?.name).toBe('Völvan Sigrun');
+});
+
+it('keeps dungeon progress and directs hand-ins to the portal until the hero returns', () => {
+  const me = createPlayer(generateWorld(), 'Torun', { skin: '#f0c0a0', hair: '#553322', hairStyle: 'short' });
+  const crypt = generateSaga('draug');
+  me.area = 'saga:draug';
+  const p = progressOf(me);
+  p.quests = { mg_doda: 1, mg_krabbor: 2 };
+  track(me.id);
+  expect(currentObjective(me, crypt).text).toContain('1/5');
+  track(me.id, sagaQuest('mg_krabbor'));
+  expect(currentObjective(me, crypt).text).toContain('2/4');
+  track(me.id, sagaQuest('mg_doda'));
+  expect(currentObjective(me, crypt).target).toBeUndefined();
+  expect(lastLine(me.id)).toContain('1/5');
+  p.quests.mg_doda = 5;
+  const exit = crypt.saga!.exit;
+  expect(currentObjective(me, crypt)).toMatchObject({
+    text: 'Gå ut ur kryptan och prata med Hallvard',
+    target: { x: (exit.x + 0.5) * TILE, y: (exit.y + 0.5) * TILE },
+  });
+  expect(lastLine(me.id)).toContain('Hallvard');
+  track(me.id);
+  expect(currentObjective(me, crypt).target?.name).toBe('Ut till Midgård');
+  me.area = 'zone:midgard';
+  expect(currentObjective(me).target?.name).toContain('Hallvard');
+  me.area = 'farm';
+  expect(currentObjective(me).kind).toBe('volva');
 });
