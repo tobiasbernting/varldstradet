@@ -49,3 +49,13 @@ Summer daylight samples in Midgård showed moving butterfly positions, all four 
 ![Village wildlife](sunny2.jpg)
 
 Excluded physical hardware, production saves, full dungeon completion and combat balance.
+
+### Follow-up in daylight
+
+After returning from Draugkryptan, the live summer scene reached cloudy daylight. Six butterflies and two sparrows were active at the first sample. The two birds changed from grounded to flying on approach. All four butterfly pairs and the four sampled bird states returned painted sprites. The diagnostic list retained only the prior crypt rock entry. This completes #157 with the earlier Bifröst walk. [Bedrock delivery d21e2dc](https://github.com/tobiasbernting/varldstradet/commit/d21e2dc401af6b6ec8b128c15243f14407889a1e) remains to be integrated and tested in game.
+
+![Before approach](flock.jpg)
+
+![Approach](birds.jpg)
+
+![After approach](takeoff.jpg)
