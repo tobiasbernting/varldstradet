@@ -3,7 +3,7 @@ name: Server tests
 on:
   pull_request:
   push:
-    branches: [main, v2/wow-lite, poc/illustrated-2.5d]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -162,19 +162,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push commit tag
         run: docker push "$IMAGE:$GITHUB_SHA"
-      - name: Update deployment tag
+      - name: Update latest
+        if: github.ref == 'refs/heads/main'
         run: |
-          case "$GITHUB_REF" in
-            refs/heads/main) tag=latest ;;
-            refs/heads/v2/wow-lite) tag=wow-lite ;;
-            refs/heads/poc/illustrated-2.5d) tag=illustrated-2.5d ;;
-            *) exit 0 ;;
-          esac
-
-          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git fetch --no-tags --depth=1 origin main
           if bash .github/scripts/ci-inputs-unchanged.sh "$GITHUB_SHA" FETCH_HEAD; then
-            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$tag"
-            docker push "$IMAGE:$tag"
+            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
           else
-            echo "$GITHUB_REF_NAME has newer CI inputs. Published the commit tag only."
+            echo "main has newer CI inputs. Published the commit tag only."
           fi
