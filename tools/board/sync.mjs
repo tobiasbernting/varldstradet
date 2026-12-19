@@ -4,7 +4,7 @@ export const columns = new Map([
 ])
 export function status(issue) {
   const labels = issue.labels.map(l=>l.name)
-  if (issue.pull_request || !labels.some(l=>['astra-dev','astra-art','opus'].includes(l))) return null
+  if (issue.pull_request || !labels.some(l=>['astra-dev','astra-art','integration'].includes(l))) return null
   if (issue.state==='closed') return 'Done'
   const selected = labels.filter(l=>columns.has(l))
   return selected.length===1 ? columns.get(selected[0]) : 'Needs triage'
