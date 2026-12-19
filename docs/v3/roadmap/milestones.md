@@ -1,0 +1,17 @@
+# Milestones and acceptance
+
+Use the [blind protocol](../design/18-playtesting-and-acceptance.md) wherever new players are involved. Each row depends on the preceding acceptance and the approved funding boundary. Report the worst device separately.
+
+| Gate | Accountable lead and review | Required exit evidence |
+|---|---|---|
+| 0 · Pre-production | Director consolidates, Engine approves architecture, Tobias authorises | Pinned discipline plans, independent audit, architecture with fallback, platform and party assumptions settled, cost and capacity reviewed, explicit approval naming revision and scope. No prototype at this gate |
+| 1 · Technical prototype | Engine with DevOps and Gameplay | One hillside, two streamed cells, stacked bridge and tunnel. Two clients on separate networks. Safe sign-in, installation where applicable, touch and keyboard movement, disconnect and return. Zero cross-floor hits, missing floors or trapped cameras. Demonstrate a new way home |
+| 2 · Visual prototype | Sol, Director and Engine | Same crossing, shared rig, held axe, aqueduct and timber/stone comparison. Pass [five views](../design/16-art-direction.md) using a small passage for the crypt test. 4/5 recognise weapon, route and threat on each device. Repeat performance check with painted surfaces |
+| 3 · Open world | Director and Gameplay with Engine | Whole watershed rough. Ridge 12–18 minutes. Two approaches used without map, traversable woods, three linked routines, split party and reverse travel. Soak at approved party cap |
+| 4 · Dungeon | Gameplay with Engine and Director | Two entrances, three heights, two complete routes, 16 solo combinations per input, paired separation and reconnect, muted lure, safe reset, durable bridge, Hrolf rescue, new ferry. Blind median 30–45 minutes and completion threshold both pass |
+| 5 · Interconnected slice | Director with all disciplines | Finish one district. Start fresh, see a personal reward, explain flood and letter, return by ferry on a second evening. Repeat with a fresh cohort. Pass synthetic restore and compatible rollback. Publish labour, device and operating evidence |
+| 6 · Pass and Raid I | Director and Gameplay | Levels 1–10, both regions, all classes, giant gates and a changed quay. Solo and mixed family complete the weight puzzle. A child leads a phase. Confirm next two roads and revised capacity before expansion |
+| 7 · Remaining campaign | Director, reviewed at 45 and 60 | 7a both craft orders and Raid II restore the hammer. 7b both heat/mist orders reconcile names, open night ferry, finish Raid III and return to Ylva. All four combined orders without grind, lost progress or compulsory group. Repeat blind tests at each review |
+| 8 · Endgame | Director, Tobias for expansion | Demonstrate a ten-minute visit, an archive expedition, optional challenge and a fresh hero. Record voluntary returns and reasons after one, three and six months. Review added district cost before approving expansion |
+
+**Provisional performance interpretation from Engine.** Physical desktop 60 fps and tablet 30 fps. Presented p95/p99 intervals at most 17/25 ms and 34/50 ms respectively. Three cold launches and three 30-minute warm loops per device with build, settings, thermal behaviour and network conditions recorded. Apply the full Engine budget alongside these checks. Averages alone cannot pass. Record regressions at every gate.
