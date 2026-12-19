@@ -64,7 +64,8 @@ export const release = heroRelease(index);
 
 function standingHeight(id: string, kind: string): number {
   if (kind === 'hero') return HERO_H;
-  if (kind === 'npc') return NPC_H;
+  if (kind === 'npc' || kind === 'villager' || kind === 'guard') return NPC_H;
+  if (kind === 'critter') return CRITTER_H[id] ?? 10;
   // a ground tile is one cell; a prop is as wide as its footprint, as tall as its painting says
   if (kind === 'tile') return TILE;
   if (kind === 'prop') {
@@ -86,6 +87,56 @@ export interface CreatureAttack {
   tellUntil?: number;
 }
 /** Where a clip's first frame ends: the hit of an `action` clip with no named event (its wind-up is the first frame). */
+/** v2's small animals, in world units (a hero is 29). */
+const CRITTER_H: Record<string, number> = { hare: 8, radjur: 20, fiskmas: 7, ekorre: 6, lax: 6 };
+/** v2's world paintings are made at 6 px per world unit (96 px a tile): drawn at that size, not fitted to a footprint. */
+const PAINT = 6;
+/** Kinds drawn at their painted size. */
+const NATURAL = new Set(['building', 'decal', 'boat', 'utgardaloke']);
+type Crop = CastFrame & { sheet: string; footprint?: [number, number]; topY?: number; biome?: string };
+type WorldIndex = {
+  grounds?: Record<string, { biome?: string; base: Crop[]; shore?: Crop[] }>;
+  cliffs?: Record<string, { pieces: Record<string, Crop[]> }>;
+  passes?: Record<string, Crop & { states?: Record<string, Crop> }>;
+};
+
+/** The sides and corners a ground's soft edge can come from (`skin.ts` lays them over the lower neighbour). */
+export const EDGE_DIRS = ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw'] as const;
+export type EdgeDir = (typeof EDGE_DIRS)[number];
+/** A ground cell faded out away from one side (or corner): opaque at that border, gone by about half the cell, with a wavy, grainy line. */
+function soften(cell: HTMLCanvasElement, dir: EdgeDir, salt: number): HTMLCanvasElement {
+  const n = 48;
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cell, 0, 0, n, n);
+  const img = ctx.getImageData(0, 0, n, n);
+  let seed = salt * 7919 + dir.length * 104729 + dir.charCodeAt(0);
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const u = (x + 0.5) / n,
+        v = (y + 0.5) / n;
+      // distance from the side the ground comes from (0 there), and a wobble along it
+      let d: number, along: number;
+      if (dir.length === 1) {
+        d = dir === 'n' ? v : dir === 's' ? 1 - v : dir === 'w' ? u : 1 - u;
+        along = dir === 'n' || dir === 's' ? u : v;
+      } else {
+        const cx = dir.includes('e') ? 1 : 0,
+          cy = dir.includes('s') ? 1 : 0;
+        d = Math.hypot(u - cx, v - cy) * 0.9;
+        along = Math.atan2(v - cy, u - cx);
+      }
+      const edge = 0.36 + 0.07 * Math.sin(along * 9 + salt) + 0.04 * Math.sin(along * 23 + salt * 3) + (rnd() - 0.5) * 0.08;
+      const a = Math.max(0, Math.min(1, (edge - d) / 0.16));
+      img.data[(y * n + x) * 4 + 3] = Math.round(img.data[(y * n + x) * 4 + 3]! * a);
+    }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 const durations1 = (clip: { ms: number | number[] }) => (Array.isArray(clip.ms) ? clip.ms[0]! : clip.ms);
 
 /** The motion clocks the view keeps per actor (view.ts Actor). */
@@ -125,6 +176,11 @@ export class Cast {
   has(id: string): boolean {
     return !!index.cast[id];
   }
+  /** Whether an id (cast, or a world key such as `ground:meadow`) has sheets to cut. */
+  known(id: string): boolean {
+    this.plan();
+    return this.sheetsOfId.has(id);
+  }
 
   /** Per sheet, the frames cut from it (atlas key, crop, scale). */
   private bySheet = new Map<string, { key: string; f: CastFrame; s: number }[]>();
@@ -142,7 +198,9 @@ export class Cast {
         const h = standingHeight(id, actor.kind);
         view.frames.forEach((f, i) => {
           const sheet = f.sheet ?? view.sheet;
-          const s = (PX * h * (f.scale ?? 1)) / view.height;
+          // (a v2 frame for one realm, or a building, is drawn at its painted size)
+          const natural = (f as Crop).biome !== undefined || NATURAL.has(actor.kind);
+          const s = natural ? PX / PAINT : (PX * h * (f.scale ?? 1)) / view.height;
           let list = this.bySheet.get(sheet);
           if (!list) this.bySheet.set(sheet, (list = []));
           list.push({ key: `${id}:${dir}:${i}`, f, s });
@@ -152,12 +210,58 @@ export class Cast {
       this.sheetsOfId.set(id, mine);
     }
     // the bridge paintings (index `crossings`), cut like a prop about three tiles tall: `crossing:<look>`
-    for (const [key, f] of Object.entries((castIndex as { crossings?: Record<string, CastFrame & { sheet: string }> }).crossings ?? {})) {
+    for (const [key, f] of Object.entries((castIndex as unknown as { crossings?: Record<string, CastFrame & { sheet: string }> }).crossings ?? {})) {
       let list = this.bySheet.get(f.sheet);
       if (!list) this.bySheet.set(f.sheet, (list = []));
       list.push({ key: `crossing:${key}:down:0`, f, s: (PX * 3 * TILE) / f.h });
       this.sheetsOfId.set(`crossing:${key}`, new Set([f.sheet]));
     }
+    // v2's open world (index grounds, cliffs, passes). A ground base crop is 4 x 4 tiles: cut into its 16 cells,
+    // `ground:<mat>:<variant>:<cell>`; a water shore strip into tile-wide slices, `shore:<mat>:<i>:<slice>`
+    const w = castIndex as unknown as WorldIndex;
+    const put = (id: string, key: string, f: CastFrame & { sheet: string }, s: number) => {
+      let list = this.bySheet.get(f.sheet);
+      if (!list) this.bySheet.set(f.sheet, (list = []));
+      list.push({ key, f, s });
+      let mine = this.sheetsOfId.get(id);
+      if (!mine) this.sheetsOfId.set(id, (mine = new Set()));
+      mine.add(f.sheet);
+    };
+    const cell = PAINT * TILE;
+    for (const [mat, g] of Object.entries(w.grounds ?? {})) {
+      g.base.forEach((b, v) => {
+        for (let c = 0; c < 16; c++)
+          put(`ground:${mat}`, `ground:${mat}:${v}:${c}`, { sheet: b.sheet, x: b.x + (c % 4) * cell, y: b.y + Math.floor(c / 4) * cell, w: cell, h: cell, px: cell / 2, py: cell }, (PX * TILE) / cell);
+      });
+      (g.shore ?? []).forEach((b, i) => {
+        for (let k = 0; k * cell < b.w; k++)
+          put(`ground:${mat}`, `shore:${mat}:${i}:${k}`, { sheet: b.sheet, x: b.x + k * cell, y: b.y, w: Math.min(cell, b.w - k * cell), h: b.h, px: cell / 2, py: b.h }, PX / PAINT);
+      });
+    }
+    for (const [set, c] of Object.entries(w.cliffs ?? {}))
+      for (const [piece, list] of Object.entries(c.pieces)) list.forEach((f, i) => put(`cliff:${set}`, `cliff:${set}:${piece}:${i}`, f, PX / PAINT));
+    for (const [id, p] of Object.entries(w.passes ?? {})) {
+      put(`pass:${id}`, `pass:${id}:base`, p, PX / PAINT);
+      for (const [state, f] of Object.entries(p.states ?? {})) put(`pass:${id}`, `pass:${id}:${state}`, f, PX / PAINT);
+    }
+  }
+  /** A v2 world painting by its key (ground, shore, cliff or pass; see `plan`), once its sheet is cut. */
+  world(key: string): Sprite | undefined {
+    return this.sprites.get(key);
+  }
+  /** How many cliff pieces of a kind a cliff set has, and their footprints (tiles wide). */
+  cliffPieces(set: string, piece: string): number[] {
+    return ((castIndex as unknown as WorldIndex).cliffs?.[set]?.pieces[piece] ?? []).map((f) => f.footprint?.[0] ?? 1);
+  }
+  /** How many base crops (variants) and shore strips a ground material has. */
+  groundOf(mat: string): { base: number; shore: number; anim: boolean } | undefined {
+    const g = (castIndex as unknown as WorldIndex).grounds?.[mat] as { base: Crop[]; shore?: Crop[]; anim?: unknown } | undefined;
+    return g && { base: g.base.length, shore: g.shore?.length ?? 0, anim: !!g.anim };
+  }
+  /** The painting indices of a prop: those for one realm (`biome`), or the older ones made for no realm. */
+  frames(id: string, biome?: string): number[] {
+    const frames = index.cast[id]?.views.down?.frames ?? [];
+    return frames.flatMap((f, i) => ((f as Crop).biome === biome ? [i] : []));
   }
   /** A bridge painting (plank, stone, iron, ice, rope), once its sheet is cut. */
   crossing(key: string): Sprite | undefined {
@@ -182,6 +286,13 @@ export class Cast {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, f.x, f.y, f.w, f.py, (half - f.px) * s, 0, f.w * s, f.py * s);
       this.pictures.set(key, { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height });
+      // a ground cell of the first variant also gives its soft edges: the cell faded out from one side or corner, laid
+      // over a neighbouring cell of a lower material, so two grounds meet in a brushed line, not along the tile grid
+      const g = /^ground:(\w+):0:(\d+)$/.exec(key);
+      if (g) for (const dir of EDGE_DIRS) {
+          const e = soften(c, dir, +g[2]!);
+          this.pictures.set(`edge:${g[1]}:${g[2]}:${dir}`, { src: e, sx: 0, sy: 0, sw: e.width, sh: e.height });
+        }
     }
   }
 
@@ -228,7 +339,7 @@ export class Cast {
       for (let sh = queue.shift(); sh; sh = queue.shift()) await this.cut(sh);
     }));
     // equipment layers: the whole painting, with its grip (px, py) remembered as an offset from the centre
-    const equipment = (castIndex as { equipment?: Record<string, CastFrame & { sheet: string; socket: string }> }).equipment ?? {};
+    const equipment = (castIndex as unknown as { equipment?: Record<string, CastFrame & { sheet: string; socket: string }> }).equipment ?? {};
     const images = new Map<string, HTMLImageElement>();
     for (const [id, f] of Object.entries(equipment)) {
       let img = images.get(f.sheet);
@@ -267,7 +378,7 @@ export class Cast {
       gearHold.set(id, { x: gx / s, y: gy / s, len: hold ? hold.len : HAT_H, down: !!hold?.down, socket: f.socket });
       this.gearPictures.set(id, { pic: { src: c, sx: 0, sy: 0, sw: c.width, sh: c.height }, ax: (gx - c.width / 2) / PX, ay: (gy - c.height / 2) / PX });
     }
-    const town = (castIndex as { town?: { doors?: Record<string, CastFrame & { sheet: string }>; growth?: (CastFrame & { sheet: string })[] } }).town ?? {};
+    const town = (castIndex as unknown as { town?: { doors?: Record<string, CastFrame & { sheet: string }>; growth?: (CastFrame & { sheet: string })[] } }).town ?? {};
     const cut = async (key: string, f: CastFrame & { sheet: string }, size: number) => {
       let img = images.get(f.sheet);
       if (!img) {
@@ -294,7 +405,7 @@ export class Cast {
   /** HUD pictures (spells, potion, runes) from the index's `icons`, as small image URLs keyed by spell or `runa_<id>`; or the items'. */
   async icons(size = 128, which: 'hud' | 'items' = 'hud'): Promise<Map<string, string>> {
     const out = new Map<string, string>();
-    const icons = (castIndex as { icons?: Record<string, CastFrame & { sheet: string }> }).icons ?? {};
+    const icons = (castIndex as unknown as { icons?: Record<string, CastFrame & { sheet: string }> }).icons ?? {};
     const images = new Map<string, HTMLImageElement>();
     for (const [id, f] of Object.entries(icons)) {
       // the HUD's (spells, runes) at start; the bag's items after, in the background (their six loot sheets are big)
@@ -358,7 +469,8 @@ export class Cast {
   }
   /** How many paintings an id's front view has. */
   count(id: string): number {
-    return index.cast[id]?.views.down?.frames.length ?? 0;
+    // (v2's paintings for one realm are not counted: the count picks v1's day, snow and night paintings)
+    return this.frames(id).length;
   }
   /** One painting of a prop or tile, by its index in the front view. */
   still(id: string, i: number): Sprite | undefined {
@@ -366,7 +478,7 @@ export class Cast {
   }
   /** A chapter's art: which tile paintings stand for its floor, boss floor, void, water and lava, wall face and cap. */
   kit(id: string): { floor: string; bossFloor: string; tiles: Record<string, number[]> } | undefined {
-    return (castIndex as { kits?: Record<string, { floor: string; bossFloor: string; tiles: Record<string, number[]> }> }).kits?.[id];
+    return (castIndex as unknown as { kits?: Record<string, { floor: string; bossFloor: string; tiles: Record<string, number[]> }> }).kits?.[id];
   }
   /** Painted things for the town: the root doors (by dungeon) and Asken's growth (leaf, orb, blossom, rune). */
   townPicture(kind: 'door' | 'growth', key: string | number): Picture | undefined {
@@ -391,7 +503,7 @@ export class Cast {
   gear(a: Motion, item: string, flip: number): { s: Sprite; x: number; y: number; ax: number; ay: number; socket: string } | undefined {
     const pose = this.poses.get(a);
     const art = this.gearArt.get(item);
-    const socket = (castIndex as { equipment?: Record<string, { socket: string }> }).equipment?.[item]?.socket;
+    const socket = (castIndex as unknown as { equipment?: Record<string, { socket: string }> }).equipment?.[item]?.socket;
     if (!pose || !art || !socket) return;
     const view = index.cast[pose.id]?.views[pose.dir as Facing] as (CastView & { sockets?: Record<string, [number, number][]> }) | undefined;
     const point = view?.sockets?.[socket]?.[pose.index];

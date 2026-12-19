@@ -377,7 +377,7 @@ export const NPC_TALK: Record<string, NpcTalk> = {
       answers: [
         ['Mod', 'Mod är bra. Men mod utan förstånd blir en kort saga.'],
         ['Vänner', 'Klokt sagt. Ingen saga har bara en hjälte.'],
-        ['Ett bra svärd', 'Ha! Prata med Ragna, hon håller med dig.'],
+        ['Ett bra svärd', 'Ha! Prata med Ragnar, han håller med dig.'],
       ],
     },
   },

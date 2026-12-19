@@ -1537,8 +1537,11 @@ export class View implements HudTarget {
       drawVoidDepth(sc);
       drawBridgeRails(sc, !!this.skin);
       // lily pads, wet earth and puddles, fallen leaves; dew in the morning sun
-      this.water.drawGround(sc);
-      this.nature.drawGround(sc, this.leafyTrees(sc));
+      // (a painted zone has its own ground paintings: no pixel lily pads or leaves over them)
+      if (!(this.skin && isZoneKey(this.area))) {
+        this.water.drawGround(sc);
+        this.nature.drawGround(sc, this.leafyTrees(sc));
+      }
       setAdditiveBlendMode(true);
       this.nature.drawDew(sc);
       setAdditiveBlendMode(false);

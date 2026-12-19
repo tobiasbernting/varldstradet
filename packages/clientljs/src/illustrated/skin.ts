@@ -1,4 +1,4 @@
-import { Cast, release, type CreatureAttack, type Motion } from './cast.ts';
+import { Cast, EDGE_DIRS, release, type CreatureAttack, type Motion } from './cast.ts';
 import { layerDepth, layersOf, wears } from './layers.ts';
 import { UiArt } from './uiart.ts';
 import { animals } from '../../../art-illustrated/creatures.ts';
@@ -12,6 +12,8 @@ import {
   STARTER_WEAPON,
   hashInts,
   isHolmeKey,
+  isZoneKey,
+  zoneOfKey,
   mapW,
   mapH,
   objectDef,
@@ -62,6 +64,40 @@ const props: Record<string, Spec> = {
   rock_small: ['rock', 13],
 };
 const people: Record<string, Name> = { stina: 'stina', sigrun: 'sigrun', heimdall: 'heimdall' };
+/** v2's open-world people, by the cast painting that plays them. */
+const PEOPLE_ART: Record<string, string> = { ylva: 'ylva_havsdotter', hallvard: 'byaldste', ragna: 'smed', ulf: 'jagare' };
+/** v2: which painted pass stands for an object in a zone. */
+const PASS_ART: Record<string, [string, string]> = { zone_pass: ['mountain_pass', 'open'], zone_roost: ['raven_roost', 'base'], saga_gate: ['cave_mouth', 'open'] };
+/** Which ground lies over which where two meet (the higher one's soft edge is laid over the lower). */
+// (a dirt road wears into the grass beside it; the grass grows in over the plaza's stones)
+const GROUND_RANK: Record<string, number> = { water: 0, frozen_water: 0, road_stone: 1, ice: 2, sand: 3, frozen_rock: 3, meadow: 5, snow: 5, forest_floor: 6, road_dirt: 7 };
+/** A zone's realm (the `biome` of its paintings). */
+const biomeOf = (area: string) => (zoneOfKey(area) === 'jotunheim' ? 'jotunheim' : 'midgard');
+/** Which painted ground material stands for a terrain, per realm (undefined: the pixel tile stays). */
+function groundMat(t: string, biome: string, forest: boolean): string | undefined {
+  const north = biome === 'jotunheim';
+  switch (t) {
+    case 'grass':
+      return north ? 'snow' : forest ? 'forest_floor' : 'meadow';
+    case 'sand':
+      return 'sand';
+    case 'path_dirt':
+    case 'gravel':
+      return north ? 'road_stone' : 'road_dirt';
+    case 'path_stone':
+      return 'road_stone';
+    case 'water':
+    case 'bog':
+      return north ? 'frozen_water' : 'water';
+    case 'snow':
+      return 'snow';
+    case 'ice':
+      return 'ice';
+    case 'rock':
+      return north ? 'frozen_rock' : 'forest_floor';
+  }
+  return undefined;
+}
 
 const hats: Record<string, Name> = { hat_draugkrona: 'crown', hat_norrskenshjalm: 'helm', hat_vaktarhjalm: 'helm' };
 // Height, pivot along the shaft from the top, and rotation at rest.
@@ -253,7 +289,17 @@ export class IllustratedSkin {
     for (const t of new Set(world.terrain)) want.add(t);
     want.add('saga_wall');
     for (const o of Object.values(world.objects)) want.add(o.kind);
-    this.want = [...want].filter((id) => this.cast.has(id));
+    if (isZoneKey(area)) {
+      for (const t of new Set(world.terrain)) {
+        const m = groundMat(t, biomeOf(area), false);
+        if (m) want.add(`ground:${m}`);
+      }
+      want.add('ground:forest_floor');
+      want.add(`cliff:${biomeOf(area)}_rock`);
+      for (const o of Object.values(world.objects)) if (PASS_ART[o.kind]) want.add(`pass:${PASS_ART[o.kind]![0]}`);
+      for (const id of Object.values(PEOPLE_ART)) want.add(id);
+    }
+    this.want = [...want].filter((id) => this.cast.has(id) || this.cast.known(id));
     // a stop with bridges wants their paintings
     for (const look of new Set((world.saga?.bridges ?? []).map((b) => CROSSING[b.look] ?? 'plank'))) this.want.push(`crossing:${look}`);
     // a kit's floors are tiles named after the chapter's terrain; their sheets are among `want` by now
@@ -263,7 +309,8 @@ export class IllustratedSkin {
     this.objects.clear();
     this.decorations = [];
     const width = mapW(world);
-    if (world.saga?.id === 'draug') {
+    if (isZoneKey(area)) this.loadZone(world, area);
+    else if (world.saga?.id === 'draug') {
       // The snapshot includes geometry for both regular dungeons and generated stops.
       const start = world.saga.start;
       const seed = hashInts(start.x, start.y, world.saga.exit.x, world.saga.exit.y);
@@ -357,6 +404,92 @@ export class IllustratedSkin {
         if (area === 'farm' && t === 'path_stone')
           this.tiles.set(i, this.sprites.get('town' + (((y - 15 + 16) % 16) * 27 + ((x - 19 + 27) % 27)))!);
       });
+    }
+  }
+  /**
+   * v2's open world: Astra's ground materials (a base crop is 4 x 4 tiles, so the cell picks its quarter of it and every
+   * 4 x 4 block picks one variant), foam where water meets land, cliff faces where rock meets open ground below, and
+   * the painted passes. Unpainted terrain keeps its pixel tile.
+   */
+  private loadZone(world: WorldState, area: string) {
+    const width = mapW(world),
+      height = mapH(world);
+    const biome = biomeOf(area);
+    // ground under and near trees is forest floor
+    const forest = new Set<number>();
+    for (const o of Object.values(world.objects))
+      if (o.kind === 'tree' || o.kind === 'tree_pine' || o.kind === 'stump')
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) <= 3) forest.add((o.y + dy) * width + o.x + dx);
+    const land = (t: string | undefined) => t !== undefined && t !== 'water' && t !== 'bog' && t !== 'void' && t !== 'rock';
+    const mats = world.terrain.map((t, i) => groundMat(t, biome, forest.has(i)));
+    // soft edges first (under the shore's foam and the cliffs): each higher neighbouring ground fades in over this cell
+    const STEP: Record<string, [number, number]> = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0], ne: [1, -1], se: [1, 1], sw: [-1, 1], nw: [-1, -1] };
+    mats.forEach((mat, i) => {
+      if (!mat) return;
+      const x = i % width,
+        y = Math.floor(i / width);
+      const rank = GROUND_RANK[mat] ?? 4;
+      const at = (dx: number, dy: number) => (x + dx < 0 || y + dy < 0 || x + dx >= width || y + dy >= height ? undefined : mats[(y + dy) * width + x + dx]);
+      for (const dir of EDGE_DIRS) {
+        const [dx, dy] = STEP[dir]!;
+        const m = at(dx, dy);
+        if (!m || m === mat || (GROUND_RANK[m] ?? 4) <= rank) continue;
+        // a corner only where neither side next to it already brings that ground
+        if (dx && dy && (at(dx, 0) === m || at(0, dy) === m)) continue;
+        const s = this.cast.world(`edge:${m}:${(y & 3) * 4 + (x & 3)}:${dir}`);
+        if (s) this.decorations.push({ s: resized(s, TILE, TILE), x: (x + 0.5) * TILE, y: (y + 1) * TILE });
+      }
+    });
+    world.terrain.forEach((t, i) => {
+      const x = i % width,
+        y = Math.floor(i / width);
+      const mat = mats[i];
+      const g = mat && this.cast.groundOf(mat);
+      if (!g) return;
+      // one crop per material, so every cell meets its neighbours and its soft edges seamlessly (the other variants,
+      // and water's animation frames, are not used yet)
+      const v = 0;
+      const s = this.cast.world(`ground:${mat}:${v}:${(y & 3) * 4 + (x & 3)}`);
+      if (s) this.tiles.set(i, s);
+      // foam along the shore, over the border, turned to face the land
+      if (g.shore)
+        for (const [dx, dy, angle] of [[0, -1, 0], [1, 0, Math.PI / 2], [0, 1, Math.PI], [-1, 0, -Math.PI / 2]] as const) {
+          const nx = x + dx,
+            ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height || !land(world.terrain[ny * width + nx])) continue;
+          const f = this.cast.world(`shore:${mat}:${hashInts(x, y, 78) % g.shore}:${(dx ? y : x) & 3}`);
+          if (!f) continue;
+          this.decorations.push({ s: f, x: (x + 0.5 + dx * 0.4) * TILE, y: (y + 0.5 + dy * 0.4) * TILE + f.h / 2, ...(angle ? { angle } : {}) });
+        }
+    });
+    // cliff faces: each run of rock with open ground below it, filled with the widest straight pieces that fit
+    const set = `${biome}_rock`;
+    const widths = this.cast.cliffPieces(set, 'straight');
+    const face = (x: number, y: number) =>
+      x >= 0 && x < width && y + 1 < height && world.terrain[y * width + x] === 'rock' && land(world.terrain[(y + 1) * width + x]);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; ) {
+        if (!face(x, y)) {
+          x++;
+          continue;
+        }
+        let run = 0;
+        while (face(x + run, y)) run++;
+        while (run > 0) {
+          let k = widths.length - 1;
+          while (k > 0 && widths[k]! > run) k--;
+          const w = widths[k] ?? 1;
+          const s = this.cast.world(`cliff:${set}:straight:${k}`);
+          if (s) this.decorations.push({ s, x: (x + w / 2) * TILE, y: (y + 1) * TILE + 2 });
+          x += w;
+          run -= w;
+        }
+      }
+    // the painted passes, standing on their objects
+    for (const o of Object.values(world.objects)) {
+      const art = PASS_ART[o.kind];
+      const s = art && (this.cast.world(`pass:${art[0]}:${art[1]}`) ?? this.cast.world(`pass:${art[0]}:base`));
+      if (s) this.objects.set(o.id, s);
     }
   }
   /** A chapter's painted ground and walls (the crypt has its own resolver above). Anything unpainted stays pixel art. */
@@ -477,6 +610,16 @@ export class IllustratedSkin {
   object(o: WorldObject, area: string, winter = false, night = false) {
     let sprite = this.objects.get(o.id);
     // a painted prop from the cast: its paintings are day, then snow, then (the hall, the trunk) night and snowy night
+    // v2: a prop or building painted for this realm, at its painted size (one of its paintings, by the object)
+    if (!sprite && isZoneKey(area)) {
+      const list = this.cast.frames(o.kind, biomeOf(area));
+      if (!list.length && this.cast.kindOf(o.kind) === 'building') list.push(0);
+      if (list.length) sprite = this.cast.still(o.kind, list[hashInts(o.x, o.y, 79) % list.length]!);
+      if (sprite) {
+        const def = objectDef(o.kind);
+        return { sprite, ox: (def.w * TILE - sprite.w) / 2, oy: def.h * TILE - sprite.h };
+      }
+    }
     if (!sprite && this.cast.kindOf(o.kind) === 'prop') {
       const n = this.cast.count(o.kind);
       const still = this.cast.still(o.kind, (winter && n >= 2 ? 1 : 0) + (night && n >= 4 ? 2 : 0));
@@ -492,6 +635,7 @@ export class IllustratedSkin {
     return { sprite, ox: (def.w * TILE - sprite.w) / 2, oy: def.h * TILE - sprite.h };
   }
   npc(id: string) {
+    id = PEOPLE_ART[id] ?? id;
     if (this.cast.has(id)) {
       const still = this.cast.npc(id, 'down', false, 0, 0, true);
       if (still) return Array<Sprite>(9).fill(still);
@@ -501,6 +645,7 @@ export class IllustratedSkin {
   }
   /** A town person's painting for this moment, when the cast has them. */
   npcFrame(id: string, facing: PlayerState['facing'], moving: boolean, walk: number, t: number, calm: boolean) {
+    id = PEOPLE_ART[id] ?? id;
     return this.cast.has(id) ? this.cast.npc(id, facing, moving, walk, t, calm) : undefined;
   }
   animal(species: string) {

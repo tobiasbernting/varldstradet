@@ -154,13 +154,17 @@ function generateMidgard(): WorldState {
     road([[V.x + 4, V.y], [72, 56], [90, 66], [118, PASS_ROW], [MIDGARD_PASS_GATE.x - 4, PASS_ROW]], 'path_dirt'),
   ];
   for (const cells of roads) for (const [x, y] of cells) keep(x, y, 1);
-  // the village: a plaza, two longhouses, two small houses, torches and a rune stone
+  // the village: a plaza with a well, the inn, three cottages, a guard tower, torches and a rune stone
   for (let dy = -3; dy <= 3; dy++) for (let dx = -4; dx <= 4; dx++) if (Math.hypot(dx / 4, dy / 3) <= 1) set(V.x + dx, V.y + dy, 'path_stone');
   keep(V.x, V.y, 11);
-  add('longhouse', V.x - 9, V.y - 8);
-  add('longhouse', V.x + 3, V.y - 7);
-  add('house_small', V.x - 11, V.y + 3);
-  add('house_small', V.x + 8, V.y + 3);
+  add('inn', V.x - 10, V.y - 9);
+  add('hut', V.x + 3, V.y - 8);
+  add('hut', V.x - 12, V.y + 3);
+  add('fisher_shed', V.x + 8, V.y + 3);
+  add('guard_tower', V.x + 10, V.y - 7);
+  add('well', V.x + 2, V.y - 3);
+  add('quest_board', V.x - 4, V.y - 4);
+  add('drying_rack', V.x + 9, V.y + 7);
   add('rune_stone', V.x, V.y - 1);
   for (const [dx, dy] of [[-5, -3], [5, -3], [-5, 3], [5, 3]] as const) add('saga_torch', V.x + dx, V.y + dy, (dx + dy + 9) % 9);
   add('barrel_stack', V.x + 7, V.y - 3);

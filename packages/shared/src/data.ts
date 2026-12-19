@@ -298,6 +298,9 @@ addO(O('longhouse', { w: 6, h: 2, breakWith: undefined }));
 // v2's open world (zones.ts): a gate at a zone's border, and the raven roost that flies you to the town and back
 addO(O('zone_pass', { breakWith: undefined, interact: 'pass', light: true }));
 addO(O('zone_roost', { breakWith: undefined, interact: 'pass' }));
+// v2's village buildings and yard things (Astra's art/v2-world): their footprints in tiles, never broken
+for (const [kind, w, h] of [['hut', 4, 3], ['inn', 6, 4], ['fisher_shed', 4, 3], ['guard_tower', 3, 3], ['well', 2, 2], ['quest_board', 2, 1], ['drying_rack', 3, 1], ['rune_shrine', 2, 2]] as const)
+  addO(O(kind, { w, h, breakWith: undefined }));
 addO(O('saga_hall', { w: 7, h: 2, breakWith: undefined }));
 addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));
 addO(O('yard_gate', { solid: false, breakWith: undefined, light: true }));
@@ -436,7 +439,7 @@ NPCS.hallvard = {
 };
 NPCS.ulf = {
   id: 'ulf',
-  name: 'Ulf Spårfinnare',
+  name: 'Ulfhild Spårfinnare',
   x: 46,
   y: 51,
   appearance: { skin: '#c99870', hair: '#6b4428', hairStyle: 'short' },
@@ -447,7 +450,7 @@ NPCS.ulf = {
 };
 NPCS.ragna = {
   id: 'ragna',
-  name: 'Ragna Järnhand',
+  name: 'Ragnar Järnhand',
   x: 59,
   y: 45,
   appearance: { skin: '#b97a4e', hair: '#2a1d14', hairStyle: 'ponytail' },
