@@ -27386,6 +27386,30 @@
           ]
         }
       }
+    },
+    "kryptrot": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "krypttrad.webp",
+          "height": 192,
+          "frames": [
+            {
+              "sheet": "krypttrad.webp",
+              "x": 8,
+              "y": 8,
+              "w": 192,
+              "h": 192,
+              "px": 62,
+              "py": 178
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
     }
   },
   "kits": {
@@ -30514,6 +30538,42 @@
       "h": 384,
       "px": 192,
       "py": 383
+    },
+    "byaldste_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 8,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "jagare_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 408,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "smed_portratt": {
+      "sheet": "byportratt.webp",
+      "x": 808,
+      "y": 8,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 383
+    },
+    "amulet_ylva": {
+      "sheet": "krypttrad.webp",
+      "x": 216,
+      "y": 8,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 191
     }
   },
   "equipment": {
