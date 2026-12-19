@@ -374,6 +374,349 @@
         "ms": 900,
         "loop": true
       }
+    },
+    "building": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      }
+    },
+    "boat": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": 360,
+        "loop": true
+      }
+    },
+    "villager": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "talk": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": [
+          480,
+          340
+        ],
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "work": {
+        "frames": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          8,
+          7,
+          6
+        ],
+        "ms": [
+          460,
+          190,
+          170,
+          125,
+          380,
+          115,
+          130,
+          140
+        ],
+        "loop": true
+      },
+      "gesture": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": 350,
+        "loop": false
+      }
+    },
+    "guard": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3
+        ],
+        "ms": 180,
+        "loop": true
+      },
+      "salute": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": [
+          150,
+          680,
+          200
+        ],
+        "loop": false
+      },
+      "tell": {
+        "frames": [
+          0,
+          5
+        ],
+        "ms": [
+          120,
+          400
+        ],
+        "loop": false
+      },
+      "strike": {
+        "frames": [
+          5,
+          6,
+          7,
+          0
+        ],
+        "ms": [
+          160,
+          110,
+          110,
+          140
+        ],
+        "loop": false,
+        "events": {
+          "hit": 1
+        }
+      },
+      "action": {
+        "frames": [
+          5,
+          6,
+          7,
+          0
+        ],
+        "ms": 140,
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          8,
+          0
+        ],
+        "ms": 160,
+        "loop": false
+      },
+      "fall": {
+        "frames": [
+          8,
+          9
+        ],
+        "ms": [
+          150,
+          650
+        ],
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          8,
+          9
+        ],
+        "ms": [
+          150,
+          650
+        ],
+        "loop": false
+      }
+    },
+    "critter": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          0
+        ],
+        "ms": [
+          1400,
+          450,
+          700
+        ],
+        "loop": true
+      },
+      "move": {
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "ms": 155,
+        "loop": true
+      },
+      "flee": {
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "ms": 85,
+        "loop": true
+      }
+    },
+    "flight_raven": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "fly": {
+        "frames": [
+          1,
+          2,
+          3,
+          2
+        ],
+        "ms": 145,
+        "loop": true
+      }
+    },
+    "utgardaloke": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      },
+      "tell": {
+        "frames": [
+          0,
+          1
+        ],
+        "ms": [
+          140,
+          650
+        ],
+        "loop": false
+      },
+      "strike": {
+        "frames": [
+          1,
+          2,
+          0
+        ],
+        "ms": [
+          160,
+          280,
+          230
+        ],
+        "loop": false,
+        "events": {
+          "hit": 1
+        }
+      },
+      "shield_up": {
+        "frames": [
+          3,
+          4
+        ],
+        "ms": [
+          240,
+          650
+        ],
+        "loop": false
+      },
+      "shield_down": {
+        "frames": [
+          4,
+          5,
+          0
+        ],
+        "ms": [
+          140,
+          220,
+          180
+        ],
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          6,
+          0
+        ],
+        "ms": 180,
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          6,
+          7,
+          8
+        ],
+        "ms": [
+          300,
+          560,
+          1500
+        ],
+        "loop": false
+      }
+    },
+    "decal": {
+      "idle": {
+        "frames": [
+          0
+        ],
+        "ms": 900,
+        "loop": true
+      }
     }
   },
   "cast": {
@@ -19059,6 +19402,17 @@
               "h": 288,
               "px": 143,
               "py": 287
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 964,
+              "y": 10,
+              "w": 192,
+              "h": 170,
+              "px": 96,
+              "py": 169,
+              "biome": "jotunheim",
+              "id": "isspets"
             }
           ]
         }
@@ -19105,6 +19459,17 @@
               "h": 222,
               "px": 152,
               "py": 221
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 1176,
+              "y": 10,
+              "w": 184,
+              "h": 94,
+              "px": 92,
+              "py": 93,
+              "biome": "jotunheim",
+              "id": "snodriva"
             }
           ]
         }
@@ -20560,6 +20925,40 @@
               "h": 307,
               "px": 167,
               "py": 306
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 10,
+              "y": 10,
+              "w": 198,
+              "h": 480,
+              "px": 99,
+              "py": 479,
+              "biome": "midgard",
+              "id": "bjork",
+              "occlude": [
+                0,
+                0,
+                198,
+                374
+              ]
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 250,
+              "y": 10,
+              "w": 371,
+              "h": 480,
+              "px": 186,
+              "py": 479,
+              "biome": "midgard",
+              "id": "ask",
+              "occlude": [
+                0,
+                0,
+                371,
+                374
+              ]
             }
           ]
         }
@@ -20567,6 +20966,13 @@
       "footprint": [
         1,
         1
+      ],
+      "sway": true,
+      "occlude": [
+        0,
+        0,
+        198,
+        240
       ]
     },
     "tree_pine": {
@@ -20583,6 +20989,57 @@
               "h": 307,
               "px": 119,
               "py": 306
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 705,
+              "y": 10,
+              "w": 236,
+              "h": 528,
+              "px": 118,
+              "py": 527,
+              "biome": "midgard",
+              "id": "gran",
+              "occlude": [
+                0,
+                0,
+                236,
+                412
+              ]
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 10,
+              "y": 10,
+              "w": 439,
+              "h": 512,
+              "px": 220,
+              "py": 511,
+              "biome": "jotunheim",
+              "id": "snogran",
+              "occlude": [
+                0,
+                0,
+                439,
+                435
+              ]
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 469,
+              "y": 10,
+              "w": 259,
+              "h": 360,
+              "px": 130,
+              "py": 359,
+              "biome": "jotunheim",
+              "id": "unggran",
+              "occlude": [
+                0,
+                0,
+                259,
+                306
+              ]
             }
           ]
         }
@@ -20590,6 +21047,13 @@
       "footprint": [
         1,
         1
+      ],
+      "sway": true,
+      "occlude": [
+        0,
+        0,
+        236,
+        240
       ]
     },
     "tree_apple": {
@@ -20629,6 +21093,17 @@
               "h": 213,
               "px": 142,
               "py": 212
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1340,
+              "y": 200,
+              "w": 152,
+              "h": 106,
+              "px": 76,
+              "py": 105,
+              "biome": "midgard",
+              "id": "stubbe"
             }
           ]
         }
@@ -20652,6 +21127,39 @@
               "h": 241,
               "px": 151,
               "py": 240
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 990,
+              "y": 200,
+              "w": 210,
+              "h": 165,
+              "px": 105,
+              "py": 164,
+              "biome": "midgard",
+              "id": "mossblock"
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 748,
+              "y": 10,
+              "w": 196,
+              "h": 160,
+              "px": 98,
+              "py": 159,
+              "biome": "jotunheim",
+              "id": "isblock"
+            },
+            {
+              "sheet": "jotunheim_nature.webp",
+              "x": 1380,
+              "y": 10,
+              "w": 232,
+              "h": 167,
+              "px": 116,
+              "py": 166,
+              "biome": "jotunheim",
+              "id": "froststen"
             }
           ]
         }
@@ -20675,6 +21183,17 @@
               "h": 111,
               "px": 82,
               "py": 110
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1220,
+              "y": 200,
+              "w": 94,
+              "h": 74,
+              "px": 47,
+              "py": 73,
+              "biome": "midgard",
+              "id": "sten"
             }
           ]
         }
@@ -20698,6 +21217,17 @@
               "h": 224,
               "px": 135,
               "py": 223
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1340,
+              "y": 12,
+              "w": 154,
+              "h": 130,
+              "px": 77,
+              "py": 129,
+              "biome": "midgard",
+              "id": "vass"
             }
           ]
         }
@@ -20705,7 +21235,8 @@
       "footprint": [
         1,
         1
-      ]
+      ],
+      "sway": true
     },
     "bush": {
       "kind": "prop",
@@ -20721,6 +21252,28 @@
               "h": 229,
               "px": 158,
               "py": 228
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 990,
+              "y": 12,
+              "w": 152,
+              "h": 117,
+              "px": 76,
+              "py": 116,
+              "biome": "midgard",
+              "id": "blabar"
+            },
+            {
+              "sheet": "midgard_land.webp",
+              "x": 1160,
+              "y": 12,
+              "w": 136,
+              "h": 104,
+              "px": 68,
+              "py": 103,
+              "biome": "midgard",
+              "id": "lingon"
             }
           ]
         }
@@ -20728,7 +21281,8 @@
       "footprint": [
         1,
         1
-      ]
+      ],
+      "sway": true
     },
     "flower": {
       "kind": "prop",
@@ -21273,6 +21827,374 @@
               "h": 267,
               "px": 144,
               "py": 266
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "door_out": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 293,
+          "frames": [
+            {
+              "x": 26,
+              "y": 14,
+              "w": 284,
+              "h": 293,
+              "px": 142,
+              "py": 292
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "street_lamp": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 303,
+          "frames": [
+            {
+              "x": 428,
+              "y": 10,
+              "w": 149,
+              "h": 303,
+              "px": 75,
+              "py": 302
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "banner_pole": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 295,
+          "frames": [
+            {
+              "x": 724,
+              "y": 13,
+              "w": 237,
+              "h": 295,
+              "px": 119,
+              "py": 294
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "barrel_stack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 1016,
+              "y": 47,
+              "w": 254,
+              "h": 255,
+              "px": 127,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "runestone": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 298,
+          "frames": [
+            {
+              "x": 41,
+              "y": 377,
+              "w": 241,
+              "h": 298,
+              "px": 121,
+              "py": 297
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "hay_cart": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 251,
+          "frames": [
+            {
+              "x": 335,
+              "y": 409,
+              "w": 298,
+              "h": 251,
+              "px": 149,
+              "py": 250
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "saga_gate": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 288,
+          "frames": [
+            {
+              "x": 672,
+              "y": 378,
+              "w": 295,
+              "h": 288,
+              "px": 148,
+              "py": 287
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_torch": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 307,
+          "frames": [
+            {
+              "x": 1103,
+              "y": 372,
+              "w": 88,
+              "h": 307,
+              "px": 44,
+              "py": 306
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_exit": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 276,
+          "frames": [
+            {
+              "x": 18,
+              "y": 751,
+              "w": 290,
+              "h": 276,
+              "px": 145,
+              "py": 275
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_rest": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 295,
+          "frames": [
+            {
+              "x": 356,
+              "y": 746,
+              "w": 258,
+              "h": 295,
+              "px": 129,
+              "py": 294
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_chest": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 212,
+          "frames": [
+            {
+              "x": 668,
+              "y": 795,
+              "w": 284,
+              "h": 212,
+              "px": 142,
+              "py": 211
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_stone": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 293,
+          "frames": [
+            {
+              "x": 1022,
+              "y": 748,
+              "w": 247,
+              "h": 293,
+              "px": 124,
+              "py": 292
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "fardport": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 287,
+          "frames": [
+            {
+              "x": 15,
+              "y": 1117,
+              "w": 307,
+              "h": 287,
+              "px": 154,
+              "py": 286
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    "run_exit": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 288,
+          "frames": [
+            {
+              "x": 350,
+              "y": 1117,
+              "w": 276,
+              "h": 288,
+              "px": 138,
+              "py": 287
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_coffin": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 201,
+          "frames": [
+            {
+              "x": 655,
+              "y": 1169,
+              "w": 319,
+              "h": 201,
+              "px": 160,
+              "py": 200
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "saga_bones": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world3.webp",
+          "height": 181,
+          "frames": [
+            {
+              "x": 1006,
+              "y": 1191,
+              "w": 276,
+              "h": 181,
+              "px": 138,
+              "py": 180
             }
           ]
         }
@@ -22386,6 +23308,374 @@
         1
       ]
     },
+    "prop_barricade_fenrir": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 14,
+              "y": 31,
+              "w": 296,
+              "h": 255,
+              "px": 148,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "prop_wreck_fenrir": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 220,
+          "frames": [
+            {
+              "x": 340,
+              "y": 55,
+              "w": 293,
+              "h": 220,
+              "px": 147,
+              "py": 219
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "prop_fire_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 287,
+          "frames": [
+            {
+              "x": 719,
+              "y": 18,
+              "w": 187,
+              "h": 287,
+              "px": 94,
+              "py": 286
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "prop_barricade_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 264,
+          "frames": [
+            {
+              "x": 991,
+              "y": 22,
+              "w": 298,
+              "h": 264,
+              "px": 149,
+              "py": 263
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "prop_wreck_loke": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 229,
+          "frames": [
+            {
+              "x": 14,
+              "y": 416,
+              "w": 297,
+              "h": 229,
+              "px": 149,
+              "py": 228
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "yggdrasil": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 314,
+          "frames": [
+            {
+              "x": 334,
+              "y": 376,
+              "w": 309,
+              "h": 314,
+              "px": 155,
+              "py": 313
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "hearth": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 205,
+          "frames": [
+            {
+              "x": 659,
+              "y": 429,
+              "w": 306,
+              "h": 205,
+              "px": 153,
+              "py": 204
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    "viking_shield": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 263,
+          "frames": [
+            {
+              "x": 1009,
+              "y": 394,
+              "w": 259,
+              "h": 263,
+              "px": 130,
+              "py": 262
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "weapon_rack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 280,
+          "frames": [
+            {
+              "x": 17,
+              "y": 747,
+              "w": 291,
+              "h": 280,
+              "px": 146,
+              "py": 279
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "viking_banner": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 289,
+          "frames": [
+            {
+              "x": 351,
+              "y": 757,
+              "w": 271,
+              "h": 289,
+              "px": 136,
+              "py": 288
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "bear_rug": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 255,
+          "frames": [
+            {
+              "x": 657,
+              "y": 767,
+              "w": 310,
+              "h": 255,
+              "px": 155,
+              "py": 254
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "mead_barrel": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 283,
+          "frames": [
+            {
+              "x": 1014,
+              "y": 754,
+              "w": 245,
+              "h": 283,
+              "px": 123,
+              "py": 282
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "candle_stick": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 286,
+          "frames": [
+            {
+              "x": 90,
+              "y": 1115,
+              "w": 143,
+              "h": 286,
+              "px": 72,
+              "py": 285
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "yggdrasil_sapling": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 291,
+          "frames": [
+            {
+              "x": 367,
+              "y": 1117,
+              "w": 238,
+              "h": 291,
+              "px": 119,
+              "py": 290
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "raven_perch": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 282,
+          "frames": [
+            {
+              "x": 692,
+              "y": 1121,
+              "w": 209,
+              "h": 282,
+              "px": 105,
+              "py": 281
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "house": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "world7.webp",
+          "height": 280,
+          "frames": [
+            {
+              "x": 972,
+              "y": 1117,
+              "w": 320,
+              "h": 280,
+              "px": 160,
+              "py": 279
+            }
+          ]
+        }
+      },
+      "footprint": [
+        5,
+        4
+      ]
+    },
     "longhouse": {
       "kind": "prop",
       "views": {
@@ -22546,6 +23836,3288 @@
         1,
         1
       ]
+    },
+    "hut": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 301,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 10,
+              "w": 384,
+              "h": 301,
+              "px": 192,
+              "py": 300
+            }
+          ]
+        }
+      },
+      "footprint": [
+        4,
+        3
+      ],
+      "door": [
+        253,
+        279
+      ]
+    },
+    "inn": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 553,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 414,
+              "y": 10,
+              "w": 576,
+              "h": 553,
+              "px": 288,
+              "py": 552
+            }
+          ]
+        }
+      },
+      "footprint": [
+        6,
+        4
+      ],
+      "door": [
+        322,
+        513
+      ]
+    },
+    "fisher_shed": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 298,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1010,
+              "y": 10,
+              "w": 384,
+              "h": 298,
+              "px": 192,
+              "py": 297
+            }
+          ]
+        }
+      },
+      "footprint": [
+        4,
+        3
+      ],
+      "door": [
+        199,
+        276
+      ]
+    },
+    "guard_tower": {
+      "kind": "building",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 540,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 583,
+              "w": 393,
+              "h": 540,
+              "px": 197,
+              "py": 539
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        3
+      ],
+      "door": [
+        204,
+        501
+      ]
+    },
+    "well": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 241,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 423,
+              "y": 583,
+              "w": 200,
+              "h": 241,
+              "px": 100,
+              "py": 240
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "drying_rack": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 242,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 643,
+              "y": 583,
+              "w": 260,
+              "h": 242,
+              "px": 130,
+              "py": 241
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    "fence": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 113,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 923,
+              "y": 583,
+              "w": 192,
+              "h": 113,
+              "px": 96,
+              "py": 112
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "fence_side": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 170,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1135,
+              "y": 583,
+              "w": 192,
+              "h": 170,
+              "px": 96,
+              "py": 169
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        2
+      ]
+    },
+    "quest_board": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 203,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1347,
+              "y": 583,
+              "w": 190,
+              "h": 203,
+              "px": 95,
+              "py": 202
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    "signpost": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 183,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1557,
+              "y": 583,
+              "w": 165,
+              "h": 183,
+              "px": 83,
+              "py": 182
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "rune_shrine": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 227,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 10,
+              "y": 1143,
+              "w": 230,
+              "h": 227,
+              "px": 115,
+              "py": 226
+            }
+          ]
+        }
+      },
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    "inn_sign": {
+      "kind": "prop",
+      "views": {
+        "down": {
+          "sheet": "midgard_village.webp",
+          "height": 182,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 260,
+              "y": 1143,
+              "w": 150,
+              "h": 182,
+              "px": 75,
+              "py": 181
+            }
+          ]
+        }
+      },
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "boat": {
+      "kind": "boat",
+      "views": {
+        "right": {
+          "sheet": "midgard_village.webp",
+          "height": 188,
+          "frames": [
+            {
+              "sheet": "midgard_village.webp",
+              "x": 829,
+              "y": 1143,
+              "w": 280,
+              "h": 188,
+              "px": 140,
+              "py": 187
+            },
+            {
+              "sheet": "midgard_village.webp",
+              "x": 1129,
+              "y": 1143,
+              "w": 280,
+              "h": 188,
+              "px": 140,
+              "py": 187
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    "ylva_havsdotter": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 10,
+              "w": 118,
+              "h": 257,
+              "px": 59,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 10,
+              "y": 10,
+              "w": 127,
+              "h": 257,
+              "px": 64,
+              "py": 256
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 157,
+              "y": 10,
+              "w": 124,
+              "h": 257,
+              "px": 62,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 330,
+              "y": 10,
+              "w": 163,
+              "h": 255,
+              "px": 82,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 330,
+              "y": 10,
+              "w": 163,
+              "h": 255,
+              "px": 82,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 513,
+              "y": 10,
+              "w": 169,
+              "h": 256,
+              "px": 85,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_strand.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 148,
+              "y": 10,
+              "w": 162,
+              "h": 257,
+              "px": 81,
+              "py": 256
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 301,
+              "y": 10,
+              "w": 122,
+              "h": 257,
+              "px": 61,
+              "py": 256
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 443,
+              "y": 10,
+              "w": 126,
+              "h": 257,
+              "px": 63,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 702,
+              "y": 10,
+              "w": 112,
+              "h": 256,
+              "px": 56,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 834,
+              "y": 10,
+              "w": 150,
+              "h": 269,
+              "px": 50,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1004,
+              "y": 10,
+              "w": 136,
+              "h": 264,
+              "px": 50,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1160,
+              "y": 10,
+              "w": 216,
+              "h": 267,
+              "px": 67,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 299,
+              "w": 304,
+              "h": 247,
+              "px": 79,
+              "py": 246
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 334,
+              "y": 299,
+              "w": 235,
+              "h": 244,
+              "px": 56,
+              "py": 243
+            }
+          ]
+        }
+      }
+    },
+    "byaldste": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 589,
+              "y": 299,
+              "w": 166,
+              "h": 266,
+              "px": 83,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 589,
+              "y": 10,
+              "w": 168,
+              "h": 266,
+              "px": 84,
+              "py": 265
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 10,
+              "y": 296,
+              "w": 161,
+              "h": 266,
+              "px": 81,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 998,
+              "y": 299,
+              "w": 188,
+              "h": 262,
+              "px": 94,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 998,
+              "y": 299,
+              "w": 188,
+              "h": 262,
+              "px": 94,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 1206,
+              "y": 299,
+              "w": 173,
+              "h": 260,
+              "px": 87,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_strand.webp",
+          "height": 266,
+          "frames": [
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 775,
+              "y": 299,
+              "w": 203,
+              "h": 264,
+              "px": 102,
+              "py": 263
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 191,
+              "y": 296,
+              "w": 143,
+              "h": 266,
+              "px": 72,
+              "py": 265
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 354,
+              "y": 296,
+              "w": 151,
+              "h": 266,
+              "px": 76,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 10,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 182,
+              "y": 585,
+              "w": 152,
+              "h": 265,
+              "px": 76,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 354,
+              "y": 585,
+              "w": 155,
+              "h": 262,
+              "px": 78,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 529,
+              "y": 585,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 714,
+              "y": 585,
+              "w": 187,
+              "h": 261,
+              "px": 94,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_strand.webp",
+              "x": 921,
+              "y": 585,
+              "w": 149,
+              "h": 263,
+              "px": 75,
+              "py": 262
+            }
+          ]
+        }
+      }
+    },
+    "smed": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 10,
+              "w": 164,
+              "h": 265,
+              "px": 82,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 525,
+              "y": 296,
+              "w": 170,
+              "h": 265,
+              "px": 85,
+              "py": 264
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 715,
+              "y": 296,
+              "w": 167,
+              "h": 265,
+              "px": 84,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 431,
+              "y": 10,
+              "w": 185,
+              "h": 263,
+              "px": 93,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 431,
+              "y": 10,
+              "w": 185,
+              "h": 263,
+              "px": 93,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 636,
+              "y": 10,
+              "w": 179,
+              "h": 262,
+              "px": 90,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_smedja.webp",
+          "height": 265,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 194,
+              "y": 10,
+              "w": 217,
+              "h": 261,
+              "px": 109,
+              "py": 260
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 10,
+              "y": 582,
+              "w": 161,
+              "h": 265,
+              "px": 81,
+              "py": 264
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 191,
+              "y": 582,
+              "w": 161,
+              "h": 265,
+              "px": 81,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 835,
+              "y": 10,
+              "w": 166,
+              "h": 265,
+              "px": 83,
+              "py": 264
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1021,
+              "y": 10,
+              "w": 175,
+              "h": 262,
+              "px": 88,
+              "py": 261
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1216,
+              "y": 10,
+              "w": 173,
+              "h": 258,
+              "px": 87,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 295,
+              "w": 180,
+              "h": 273,
+              "px": 90,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 210,
+              "y": 295,
+              "w": 176,
+              "h": 249,
+              "px": 88,
+              "py": 248
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 406,
+              "y": 295,
+              "w": 186,
+              "h": 246,
+              "px": 93,
+              "py": 245
+            }
+          ]
+        }
+      }
+    },
+    "jagare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 612,
+              "y": 295,
+              "w": 139,
+              "h": 264,
+              "px": 70,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 372,
+              "y": 582,
+              "w": 139,
+              "h": 264,
+              "px": 70,
+              "py": 263
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 531,
+              "y": 582,
+              "w": 136,
+              "h": 264,
+              "px": 68,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 966,
+              "y": 295,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 966,
+              "y": 295,
+              "w": 165,
+              "h": 263,
+              "px": 83,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 1151,
+              "y": 295,
+              "w": 179,
+              "h": 263,
+              "px": 90,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_smedja.webp",
+          "height": 264,
+          "frames": [
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 771,
+              "y": 295,
+              "w": 175,
+              "h": 263,
+              "px": 88,
+              "py": 262
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 687,
+              "y": 582,
+              "w": 135,
+              "h": 264,
+              "px": 68,
+              "py": 263
+            },
+            {
+              "sheet": "walk_quest.webp",
+              "x": 10,
+              "y": 867,
+              "w": 132,
+              "h": 264,
+              "px": 66,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 10,
+              "y": 588,
+              "w": 146,
+              "h": 263,
+              "px": 73,
+              "py": 262
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 176,
+              "y": 588,
+              "w": 138,
+              "h": 260,
+              "px": 69,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 334,
+              "y": 588,
+              "w": 148,
+              "h": 260,
+              "px": 74,
+              "py": 259
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 502,
+              "y": 588,
+              "w": 174,
+              "h": 268,
+              "px": 87,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 696,
+              "y": 588,
+              "w": 185,
+              "h": 270,
+              "px": 93,
+              "py": 269
+            },
+            {
+              "sheet": "midgard_smedja.webp",
+              "x": 901,
+              "y": 588,
+              "w": 200,
+              "h": 272,
+              "px": 100,
+              "py": 271
+            }
+          ]
+        }
+      }
+    },
+    "natlagare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 10,
+              "y": 10,
+              "w": 132,
+              "h": 269,
+              "px": 66,
+              "py": 268
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 162,
+              "y": 10,
+              "w": 124,
+              "h": 269,
+              "px": 62,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 331,
+              "y": 10,
+              "w": 165,
+              "h": 268,
+              "px": 83,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 331,
+              "y": 10,
+              "w": 165,
+              "h": 268,
+              "px": 83,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 516,
+              "y": 10,
+              "w": 168,
+              "h": 269,
+              "px": 84,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_bybor.webp",
+          "height": 269,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 148,
+              "y": 10,
+              "w": 163,
+              "h": 269,
+              "px": 82,
+              "py": 268
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 306,
+              "y": 10,
+              "w": 131,
+              "h": 269,
+              "px": 66,
+              "py": 268
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 457,
+              "y": 10,
+              "w": 131,
+              "h": 269,
+              "px": 66,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 704,
+              "y": 10,
+              "w": 118,
+              "h": 269,
+              "px": 59,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 842,
+              "y": 10,
+              "w": 222,
+              "h": 258,
+              "px": 111,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1084,
+              "y": 10,
+              "w": 217,
+              "h": 258,
+              "px": 109,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 299,
+              "w": 214,
+              "h": 251,
+              "px": 107,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 244,
+              "y": 299,
+              "w": 219,
+              "h": 250,
+              "px": 110,
+              "py": 249
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 483,
+              "y": 299,
+              "w": 216,
+              "h": 257,
+              "px": 108,
+              "py": 256
+            }
+          ]
+        }
+      }
+    },
+    "vedhuggare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 719,
+              "y": 299,
+              "w": 122,
+              "h": 268,
+              "px": 61,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 608,
+              "y": 10,
+              "w": 139,
+              "h": 268,
+              "px": 70,
+              "py": 267
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 767,
+              "y": 10,
+              "w": 134,
+              "h": 268,
+              "px": 67,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1068,
+              "y": 299,
+              "w": 173,
+              "h": 264,
+              "px": 87,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1068,
+              "y": 299,
+              "w": 173,
+              "h": 264,
+              "px": 87,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 1261,
+              "y": 299,
+              "w": 177,
+              "h": 264,
+              "px": 89,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_bybor.webp",
+          "height": 268,
+          "frames": [
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 861,
+              "y": 299,
+              "w": 187,
+              "h": 267,
+              "px": 94,
+              "py": 266
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 10,
+              "y": 299,
+              "w": 134,
+              "h": 268,
+              "px": 67,
+              "py": 267
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 164,
+              "y": 299,
+              "w": 132,
+              "h": 268,
+              "px": 66,
+              "py": 267
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 10,
+              "y": 587,
+              "w": 120,
+              "h": 266,
+              "px": 60,
+              "py": 265
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 150,
+              "y": 587,
+              "w": 172,
+              "h": 267,
+              "px": 86,
+              "py": 266
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 342,
+              "y": 587,
+              "w": 183,
+              "h": 264,
+              "px": 92,
+              "py": 263
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 545,
+              "y": 587,
+              "w": 191,
+              "h": 273,
+              "px": 96,
+              "py": 272
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 756,
+              "y": 587,
+              "w": 201,
+              "h": 242,
+              "px": 101,
+              "py": 241
+            },
+            {
+              "sheet": "midgard_bybor.webp",
+              "x": 977,
+              "y": 587,
+              "w": 189,
+              "h": 254,
+              "px": 95,
+              "py": 253
+            }
+          ]
+        }
+      }
+    },
+    "sopare": {
+      "kind": "villager",
+      "views": {
+        "down": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 10,
+              "w": 112,
+              "h": 258,
+              "px": 56,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 316,
+              "y": 299,
+              "w": 129,
+              "h": 258,
+              "px": 65,
+              "py": 257
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 465,
+              "y": 299,
+              "w": 118,
+              "h": 258,
+              "px": 59,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 306,
+              "y": 10,
+              "w": 150,
+              "h": 255,
+              "px": 75,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 306,
+              "y": 10,
+              "w": 150,
+              "h": 255,
+              "px": 75,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 10,
+              "w": 152,
+              "h": 258,
+              "px": 76,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_vakt.webp",
+          "height": 258,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 142,
+              "y": 10,
+              "w": 144,
+              "h": 256,
+              "px": 72,
+              "py": 255
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 603,
+              "y": 299,
+              "w": 126,
+              "h": 258,
+              "px": 63,
+              "py": 257
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 749,
+              "y": 299,
+              "w": 116,
+              "h": 258,
+              "px": 58,
+              "py": 257
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 648,
+              "y": 10,
+              "w": 121,
+              "h": 256,
+              "px": 61,
+              "py": 255
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 10,
+              "w": 123,
+              "h": 251,
+              "px": 62,
+              "py": 250
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 932,
+              "y": 10,
+              "w": 154,
+              "h": 241,
+              "px": 77,
+              "py": 240
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1106,
+              "y": 10,
+              "w": 207,
+              "h": 235,
+              "px": 104,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 288,
+              "w": 224,
+              "h": 233,
+              "px": 112,
+              "py": 232
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 254,
+              "y": 288,
+              "w": 123,
+              "h": 252,
+              "px": 62,
+              "py": 251
+            }
+          ]
+        }
+      }
+    },
+    "byvakt": {
+      "kind": "guard",
+      "views": {
+        "down": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 397,
+              "y": 288,
+              "w": 163,
+              "h": 259,
+              "px": 82,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 10,
+              "y": 587,
+              "w": 169,
+              "h": 259,
+              "px": 85,
+              "py": 258
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 199,
+              "y": 587,
+              "w": 164,
+              "h": 259,
+              "px": 82,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        },
+        "right": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 768,
+              "y": 288,
+              "w": 194,
+              "h": 255,
+              "px": 97,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 768,
+              "y": 288,
+              "w": 194,
+              "h": 255,
+              "px": 97,
+              "py": 254
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 982,
+              "y": 288,
+              "w": 197,
+              "h": 257,
+              "px": 99,
+              "py": 256
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        },
+        "up": {
+          "sheet": "midgard_vakt.webp",
+          "height": 259,
+          "frames": [
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 580,
+              "y": 288,
+              "w": 168,
+              "h": 257,
+              "px": 84,
+              "py": 256
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 383,
+              "y": 587,
+              "w": 153,
+              "h": 259,
+              "px": 77,
+              "py": 258
+            },
+            {
+              "sheet": "walk_village.webp",
+              "x": 556,
+              "y": 587,
+              "w": 146,
+              "h": 259,
+              "px": 73,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1199,
+              "y": 288,
+              "w": 147,
+              "h": 259,
+              "px": 74,
+              "py": 258
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 10,
+              "y": 567,
+              "w": 212,
+              "h": 269,
+              "px": 106,
+              "py": 268
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 242,
+              "y": 567,
+              "w": 214,
+              "h": 240,
+              "px": 107,
+              "py": 239
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 476,
+              "y": 567,
+              "w": 293,
+              "h": 235,
+              "px": 108,
+              "py": 234
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 789,
+              "y": 567,
+              "w": 203,
+              "h": 231,
+              "px": 102,
+              "py": 230
+            },
+            {
+              "sheet": "midgard_vakt.webp",
+              "x": 1012,
+              "y": 567,
+              "w": 273,
+              "h": 123,
+              "px": 137,
+              "py": 122
+            }
+          ]
+        }
+      }
+    },
+    "hare": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 210,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 10,
+              "w": 144,
+              "h": 210,
+              "px": 72,
+              "py": 209
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 174,
+              "y": 10,
+              "w": 170,
+              "h": 114,
+              "px": 85,
+              "py": 113
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 364,
+              "y": 10,
+              "w": 208,
+              "h": 141,
+              "px": 104,
+              "py": 140
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 592,
+              "y": 10,
+              "w": 228,
+              "h": 173,
+              "px": 114,
+              "py": 172
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 840,
+              "y": 10,
+              "w": 183,
+              "h": 152,
+              "px": 92,
+              "py": 151
+            }
+          ]
+        }
+      }
+    },
+    "radjur": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 223,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1043,
+              "y": 10,
+              "w": 176,
+              "h": 223,
+              "px": 88,
+              "py": 222
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 253,
+              "w": 177,
+              "h": 140,
+              "px": 89,
+              "py": 139
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 207,
+              "y": 253,
+              "w": 215,
+              "h": 199,
+              "px": 108,
+              "py": 198
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 442,
+              "y": 253,
+              "w": 237,
+              "h": 195,
+              "px": 119,
+              "py": 194
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 699,
+              "y": 253,
+              "w": 194,
+              "h": 183,
+              "px": 97,
+              "py": 182
+            }
+          ]
+        }
+      }
+    },
+    "fiskmas": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 161,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 913,
+              "y": 253,
+              "w": 172,
+              "h": 161,
+              "px": 86,
+              "py": 160
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1105,
+              "y": 253,
+              "w": 201,
+              "h": 157,
+              "px": 101,
+              "py": 156
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 472,
+              "w": 199,
+              "h": 208,
+              "px": 100,
+              "py": 207
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 229,
+              "y": 472,
+              "w": 223,
+              "h": 186,
+              "px": 112,
+              "py": 185
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 472,
+              "y": 472,
+              "w": 200,
+              "h": 146,
+              "px": 100,
+              "py": 145
+            }
+          ]
+        }
+      }
+    },
+    "ekorre": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 160,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 692,
+              "y": 472,
+              "w": 161,
+              "h": 160,
+              "px": 81,
+              "py": 159
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 873,
+              "y": 472,
+              "w": 191,
+              "h": 139,
+              "px": 96,
+              "py": 138
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 1084,
+              "y": 472,
+              "w": 230,
+              "h": 154,
+              "px": 115,
+              "py": 153
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 700,
+              "w": 249,
+              "h": 129,
+              "px": 125,
+              "py": 128
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 279,
+              "y": 700,
+              "w": 200,
+              "h": 139,
+              "px": 100,
+              "py": 138
+            }
+          ]
+        }
+      }
+    },
+    "lax": {
+      "kind": "critter",
+      "views": {
+        "right": {
+          "sheet": "midgard_djur.webp",
+          "height": 76,
+          "frames": [
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 499,
+              "y": 700,
+              "w": 208,
+              "h": 76,
+              "px": 104,
+              "py": 75
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 727,
+              "y": 700,
+              "w": 204,
+              "h": 102,
+              "px": 102,
+              "py": 101
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 951,
+              "y": 700,
+              "w": 216,
+              "h": 150,
+              "px": 108,
+              "py": 149
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 10,
+              "y": 870,
+              "w": 224,
+              "h": 154,
+              "px": 112,
+              "py": 153
+            },
+            {
+              "sheet": "midgard_djur.webp",
+              "x": 254,
+              "y": 870,
+              "w": 225,
+              "h": 110,
+              "px": 113,
+              "py": 109
+            }
+          ]
+        }
+      }
+    },
+    "flight_raven": {
+      "kind": "flight_raven",
+      "views": {
+        "right": {
+          "sheet": "midgard_pass.webp",
+          "height": 257,
+          "frames": [
+            {
+              "sheet": "midgard_pass.webp",
+              "x": 1010,
+              "y": 358,
+              "w": 320,
+              "h": 257,
+              "px": 160,
+              "py": 256,
+              "seat": [
+                144,
+                82
+              ]
+            },
+            {
+              "sheet": "midgard_pass.webp",
+              "x": 1350,
+              "y": 358,
+              "w": 320,
+              "h": 304,
+              "px": 160,
+              "py": 303,
+              "seat": [
+                179,
+                191
+              ]
+            },
+            {
+              "sheet": "midgard_pass.webp",
+              "x": 10,
+              "y": 810,
+              "w": 320,
+              "h": 155,
+              "px": 160,
+              "py": 154,
+              "seat": [
+                182,
+                45
+              ]
+            },
+            {
+              "sheet": "midgard_pass.webp",
+              "x": 350,
+              "y": 810,
+              "w": 320,
+              "h": 240,
+              "px": 160,
+              "py": 239,
+              "seat": [
+                144,
+                19
+              ]
+            }
+          ],
+          "sockets": {
+            "saddle": [
+              [
+                144,
+                82
+              ],
+              [
+                179,
+                191
+              ],
+              [
+                182,
+                45
+              ],
+              [
+                144,
+                19
+              ]
+            ],
+            "seat": [
+              [
+                144,
+                82
+              ],
+              [
+                179,
+                191
+              ],
+              [
+                182,
+                45
+              ],
+              [
+                144,
+                19
+              ]
+            ]
+          }
+        }
+      },
+      "seat": [
+        144,
+        82
+      ]
+    },
+    "utgardaloke": {
+      "kind": "utgardaloke",
+      "views": {
+        "right": {
+          "sheet": "utgardaloke.webp",
+          "height": 399,
+          "frames": [
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 10,
+              "w": 323,
+              "h": 399,
+              "px": 162,
+              "py": 398
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 353,
+              "y": 10,
+              "w": 369,
+              "h": 407,
+              "px": 185,
+              "py": 406
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 742,
+              "y": 10,
+              "w": 387,
+              "h": 335,
+              "px": 194,
+              "py": 334
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 437,
+              "w": 360,
+              "h": 383,
+              "px": 180,
+              "py": 382
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 390,
+              "y": 437,
+              "w": 359,
+              "h": 374,
+              "px": 180,
+              "py": 373
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 769,
+              "y": 437,
+              "w": 342,
+              "h": 373,
+              "px": 171,
+              "py": 372
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 10,
+              "y": 840,
+              "w": 380,
+              "h": 397,
+              "px": 190,
+              "py": 396
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 410,
+              "y": 840,
+              "w": 416,
+              "h": 303,
+              "px": 208,
+              "py": 302
+            },
+            {
+              "sheet": "utgardaloke.webp",
+              "x": 846,
+              "y": 840,
+              "w": 426,
+              "h": 202,
+              "px": 213,
+              "py": 201
+            }
+          ]
+        }
+      },
+      "footprint": [
+        3,
+        3
+      ]
+    },
+    "hjulspar": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 279,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 10,
+              "y": 10,
+              "w": 288,
+              "h": 279,
+              "px": 144,
+              "py": 278
+            }
+          ]
+        }
+      }
+    },
+    "vattenpol": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 151,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 318,
+              "y": 10,
+              "w": 198,
+              "h": 151,
+              "px": 99,
+              "py": 150
+            }
+          ]
+        }
+      }
+    },
+    "hostlov": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 139,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 536,
+              "y": 10,
+              "w": 156,
+              "h": 139,
+              "px": 78,
+              "py": 138
+            }
+          ]
+        }
+      }
+    },
+    "brandflack": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 256,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 10,
+              "y": 309,
+              "w": 282,
+              "h": 256,
+              "px": 141,
+              "py": 255
+            }
+          ]
+        }
+      }
+    },
+    "stridsspar": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 186,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 312,
+              "y": 309,
+              "w": 192,
+              "h": 186,
+              "px": 96,
+              "py": 185
+            }
+          ]
+        }
+      }
+    },
+    "benrester": {
+      "kind": "decal",
+      "views": {
+        "down": {
+          "sheet": "world_decals.webp",
+          "height": 129,
+          "frames": [
+            {
+              "sheet": "world_decals.webp",
+              "x": 524,
+              "y": 309,
+              "w": 135,
+              "h": 129,
+              "px": 68,
+              "py": 128
+            }
+          ]
+        }
+      }
     }
   },
   "kits": {
@@ -23057,6 +27629,320 @@
         "cap": [
           39
         ]
+      }
+    },
+    "draug": {
+      "floor": "crypt",
+      "bossFloor": "floor_stone",
+      "wall": 0,
+      "decor": [
+        "saga_coffin",
+        "saga_bones",
+        "saga_candles",
+        "saga_urn"
+      ],
+      "landmarks": [
+        "landmark_draug_throne",
+        "landmark_draug_guardian"
+      ],
+      "terrainOptions": [
+        "draug-sovande",
+        "draug-oversvamma",
+        "draug-rasade"
+      ],
+      "pieces": {
+        "wall": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 10,
+            "y": 10,
+            "w": 288,
+            "h": 192,
+            "px": 144,
+            "py": 191
+          },
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1166,
+            "y": 294,
+            "w": 288,
+            "h": 192,
+            "px": 144,
+            "py": 191
+          }
+        ],
+        "wall_corner": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 318,
+            "y": 10,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          },
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1474,
+            "y": 294,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          }
+        ],
+        "arch": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 626,
+            "y": 109,
+            "w": 288,
+            "h": 165,
+            "px": 144,
+            "py": 164,
+            "top": {
+              "sheet": "draug_pieces.webp",
+              "x": 626,
+              "y": 10,
+              "w": 288,
+              "h": 99,
+              "px": 144,
+              "py": 98
+            }
+          }
+        ],
+        "stairs": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 934,
+            "y": 10,
+            "w": 288,
+            "h": 240,
+            "px": 144,
+            "py": 239
+          }
+        ],
+        "gate": {
+          "closed": {
+            "sheet": "draug_pieces.webp",
+            "x": 1242,
+            "y": 10,
+            "w": 288,
+            "h": 264,
+            "px": 144,
+            "py": 263
+          },
+          "open": {
+            "sheet": "draug_pieces.webp",
+            "x": 10,
+            "y": 294,
+            "w": 288,
+            "h": 264,
+            "px": 144,
+            "py": 263
+          }
+        },
+        "lever": {
+          "off": {
+            "sheet": "draug_pieces.webp",
+            "x": 318,
+            "y": 294,
+            "w": 96,
+            "h": 96,
+            "px": 48,
+            "py": 95
+          },
+          "on": {
+            "sheet": "draug_pieces.webp",
+            "x": 434,
+            "y": 294,
+            "w": 96,
+            "h": 96,
+            "px": 48,
+            "py": 95
+          }
+        },
+        "secret_wall": {
+          "closed": {
+            "sheet": "draug_pieces.webp",
+            "x": 550,
+            "y": 294,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231
+          },
+          "open": {
+            "sheet": "draug_pieces.webp",
+            "x": 858,
+            "y": 294,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231
+          }
+        },
+        "setpiece": {
+          "rasbro": {
+            "states": {
+              "intact": {
+                "sheet": "draug_pieces.webp",
+                "x": 10,
+                "y": 578,
+                "w": 384,
+                "h": 196,
+                "px": 192,
+                "py": 195
+              },
+              "falling": {
+                "sheet": "draug_pieces.webp",
+                "x": 414,
+                "y": 578,
+                "w": 384,
+                "h": 252,
+                "px": 192,
+                "py": 195
+              },
+              "broken": {
+                "sheet": "draug_pieces.webp",
+                "x": 818,
+                "y": 578,
+                "w": 384,
+                "h": 196,
+                "px": 192,
+                "py": 195
+              }
+            }
+          }
+        },
+        "torch": [
+          {
+            "sheet": "draug_pieces.webp",
+            "x": 1222,
+            "y": 578,
+            "w": 96,
+            "h": 284,
+            "px": 48,
+            "py": 283
+          }
+        ]
+      }
+    },
+    "utgard": {
+      "floor": {
+        "sheet": "utgard_floor.webp",
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 768
+      },
+      "bossFloor": {
+        "sheet": "utgard_floor.webp",
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 768
+      },
+      "pieces": {
+        "pillar": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 10,
+            "y": 10,
+            "w": 358,
+            "h": 624,
+            "px": 179,
+            "py": 623
+          },
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 388,
+            "y": 10,
+            "w": 362,
+            "h": 624,
+            "px": 181,
+            "py": 623
+          }
+        ],
+        "throne": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 770,
+            "y": 10,
+            "w": 480,
+            "h": 549,
+            "px": 240,
+            "py": 548
+          }
+        ],
+        "brazier": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 10,
+            "y": 654,
+            "w": 200,
+            "h": 224,
+            "px": 100,
+            "py": 223
+          }
+        ],
+        "banner": [
+          {
+            "sheet": "utgard_borg.webp",
+            "x": 686,
+            "y": 654,
+            "w": 180,
+            "h": 211,
+            "px": 90,
+            "py": 210
+          }
+        ],
+        "setpiece": {
+          "solsten": {
+            "states": {
+              "idle": {
+                "sheet": "utgard_borg.webp",
+                "x": 1270,
+                "y": 10,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              },
+              "held": {
+                "sheet": "utgard_borg.webp",
+                "x": 1498,
+                "y": 10,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              }
+            }
+          },
+          "mansten": {
+            "states": {
+              "idle": {
+                "sheet": "utgard_borg.webp",
+                "x": 230,
+                "y": 654,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              },
+              "held": {
+                "sheet": "utgard_borg.webp",
+                "x": 458,
+                "y": 654,
+                "w": 208,
+                "h": 264,
+                "px": 104,
+                "py": 263
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -24947,6 +29833,15 @@
       "px": 135,
       "py": 303
     },
+    "yggdrasil": {
+      "sheet": "world7.webp",
+      "x": 334,
+      "y": 376,
+      "w": 309,
+      "h": 314,
+      "px": 155,
+      "py": 313
+    },
     "hels_lykta": {
       "sheet": "keepsakes.webp",
       "x": 680,
@@ -25010,6 +29905,15 @@
       "px": 104,
       "py": 305
     },
+    "viking_shield": {
+      "sheet": "world7.webp",
+      "x": 1009,
+      "y": 394,
+      "w": 259,
+      "h": 263,
+      "px": 130,
+      "py": 262
+    },
     "rune_stone": {
       "sheet": "gates.webp",
       "x": 667,
@@ -25019,6 +29923,15 @@
       "px": 146,
       "py": 297
     },
+    "weapon_rack": {
+      "sheet": "world7.webp",
+      "x": 17,
+      "y": 747,
+      "w": 291,
+      "h": 280,
+      "px": 146,
+      "py": 279
+    },
     "drinking_horn": {
       "sheet": "rainbow.webp",
       "x": 674,
@@ -25027,6 +29940,60 @@
       "h": 266,
       "px": 143,
       "py": 265
+    },
+    "viking_banner": {
+      "sheet": "world7.webp",
+      "x": 351,
+      "y": 757,
+      "w": 271,
+      "h": 289,
+      "px": 136,
+      "py": 288
+    },
+    "bear_rug": {
+      "sheet": "world7.webp",
+      "x": 657,
+      "y": 767,
+      "w": 310,
+      "h": 255,
+      "px": 155,
+      "py": 254
+    },
+    "mead_barrel": {
+      "sheet": "world7.webp",
+      "x": 1014,
+      "y": 754,
+      "w": 245,
+      "h": 283,
+      "px": 123,
+      "py": 282
+    },
+    "candle_stick": {
+      "sheet": "world7.webp",
+      "x": 90,
+      "y": 1115,
+      "w": 143,
+      "h": 286,
+      "px": 72,
+      "py": 285
+    },
+    "yggdrasil_sapling": {
+      "sheet": "world7.webp",
+      "x": 367,
+      "y": 1117,
+      "w": 238,
+      "h": 291,
+      "px": 119,
+      "py": 290
+    },
+    "raven_perch": {
+      "sheet": "world7.webp",
+      "x": 692,
+      "y": 1121,
+      "w": 209,
+      "h": 282,
+      "px": 105,
+      "py": 281
     },
     "trophy_draugkung": {
       "sheet": "keepsakes.webp",
@@ -25108,6 +30075,150 @@
       "h": 305,
       "px": 131,
       "py": 304
+    },
+    "quest_available": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 10,
+      "w": 62,
+      "h": 144,
+      "px": 31,
+      "py": 143
+    },
+    "quest_done": {
+      "sheet": "quest_icons.webp",
+      "x": 92,
+      "y": 10,
+      "w": 97,
+      "h": 144,
+      "px": 49,
+      "py": 143
+    },
+    "quest_waiting": {
+      "sheet": "quest_icons.webp",
+      "x": 209,
+      "y": 10,
+      "w": 99,
+      "h": 144,
+      "px": 50,
+      "py": 143
+    },
+    "elite": {
+      "sheet": "quest_icons.webp",
+      "x": 328,
+      "y": 10,
+      "w": 129,
+      "h": 144,
+      "px": 65,
+      "py": 143
+    },
+    "rare": {
+      "sheet": "quest_icons.webp",
+      "x": 477,
+      "y": 10,
+      "w": 103,
+      "h": 144,
+      "px": 52,
+      "py": 143
+    },
+    "hearth_rune": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 174,
+      "w": 131,
+      "h": 144,
+      "px": 66,
+      "py": 143
+    },
+    "flight": {
+      "sheet": "quest_icons.webp",
+      "x": 161,
+      "y": 174,
+      "w": 144,
+      "h": 144,
+      "px": 72,
+      "py": 143
+    },
+    "inn": {
+      "sheet": "quest_icons.webp",
+      "x": 325,
+      "y": 174,
+      "w": 137,
+      "h": 144,
+      "px": 69,
+      "py": 143
+    },
+    "rested": {
+      "sheet": "quest_icons.webp",
+      "x": 482,
+      "y": 174,
+      "w": 133,
+      "h": 144,
+      "px": 67,
+      "py": 143
+    },
+    "quest_hjalp": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 338,
+      "w": 144,
+      "h": 83,
+      "px": 72,
+      "py": 82
+    },
+    "quest_samla": {
+      "sheet": "quest_icons.webp",
+      "x": 174,
+      "y": 338,
+      "w": 144,
+      "h": 140,
+      "px": 72,
+      "py": 139
+    },
+    "quest_radda": {
+      "sheet": "quest_icons.webp",
+      "x": 338,
+      "y": 338,
+      "w": 144,
+      "h": 103,
+      "px": 72,
+      "py": 102
+    },
+    "quest_folj": {
+      "sheet": "quest_icons.webp",
+      "x": 502,
+      "y": 338,
+      "w": 113,
+      "h": 144,
+      "px": 57,
+      "py": 143
+    },
+    "quest_leverera": {
+      "sheet": "quest_icons.webp",
+      "x": 10,
+      "y": 502,
+      "w": 144,
+      "h": 128,
+      "px": 72,
+      "py": 127
+    },
+    "quest_utforska": {
+      "sheet": "quest_icons.webp",
+      "x": 174,
+      "y": 502,
+      "w": 117,
+      "h": 144,
+      "px": 59,
+      "py": 143
+    },
+    "quest_star": {
+      "sheet": "quest_icons.webp",
+      "x": 311,
+      "y": 502,
+      "w": 142,
+      "h": 144,
+      "px": 71,
+      "py": 143
     }
   },
   "equipment": {
@@ -36101,5 +41212,930 @@
       "sheet": "petgear.webp",
       "socket": "head"
     }
+  },
+  "grounds": {
+    "meadow": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 679,
+          "y": 309,
+          "w": 84,
+          "h": 78,
+          "px": 42,
+          "py": 77
+        }
+      ]
+    },
+    "forest_floor": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 10,
+          "y": 585,
+          "w": 94,
+          "h": 90,
+          "px": 47,
+          "py": 89
+        }
+      ]
+    },
+    "sand": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        }
+      ],
+      "detail": [
+        {
+          "sheet": "world_decals.webp",
+          "x": 783,
+          "y": 309,
+          "w": 94,
+          "h": 83,
+          "px": 47,
+          "py": 82
+        }
+      ]
+    },
+    "road_dirt": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "water": {
+      "biome": "midgard",
+      "base": [
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 4,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 396,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 788,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "midgard_ground.webp",
+          "x": 1180,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        }
+      ],
+      "anim": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ms": 220
+      },
+      "shore": [
+        {
+          "sheet": "midgard_land.webp",
+          "x": 636,
+          "y": 855,
+          "w": 384,
+          "h": 55
+        },
+        {
+          "sheet": "midgard_land.webp",
+          "x": 1040,
+          "y": 855,
+          "w": 384,
+          "h": 52
+        }
+      ]
+    },
+    "snow": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 4,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "ice": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 396,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "frozen_rock": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 788,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "frozen_water": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 1180,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    },
+    "road_stone": {
+      "biome": "jotunheim",
+      "base": [
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 4,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 396,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 788,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        },
+        {
+          "sheet": "jotunheim_ground.webp",
+          "x": 1180,
+          "y": 1572,
+          "w": 384,
+          "h": 384
+        }
+      ]
+    }
+  },
+  "cliffs": {
+    "midgard_rock": {
+      "rise": 2,
+      "pieces": {
+        "straight": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 12,
+            "y": 570,
+            "w": 96,
+            "h": 232,
+            "px": 48,
+            "py": 231,
+            "footprint": [
+              1,
+              1
+            ],
+            "topY": 39
+          },
+          {
+            "sheet": "midgard_land.webp",
+            "x": 128,
+            "y": 570,
+            "w": 192,
+            "h": 232,
+            "px": 96,
+            "py": 231,
+            "footprint": [
+              2,
+              1
+            ],
+            "topY": 39
+          },
+          {
+            "sheet": "midgard_land.webp",
+            "x": 340,
+            "y": 570,
+            "w": 384,
+            "h": 232,
+            "px": 192,
+            "py": 231,
+            "footprint": [
+              4,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "outer": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 740,
+            "y": 570,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "inner": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 1044,
+            "y": 570,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "end": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 12,
+            "y": 838,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ],
+            "topY": 39
+          }
+        ],
+        "ramp": [
+          {
+            "sheet": "midgard_land.webp",
+            "x": 322,
+            "y": 838,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              2
+            ],
+            "topY": 39
+          }
+        ]
+      }
+    },
+    "jotunheim_rock": {
+      "rise": 2,
+      "pieces": {
+        "straight": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 12,
+            "y": 10,
+            "w": 96,
+            "h": 232,
+            "topY": 39,
+            "px": 48,
+            "py": 231,
+            "footprint": [
+              1,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 130,
+            "y": 10,
+            "w": 192,
+            "h": 232,
+            "topY": 39,
+            "px": 96,
+            "py": 231,
+            "footprint": [
+              2,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 342,
+            "y": 10,
+            "w": 384,
+            "h": 232,
+            "topY": 39,
+            "px": 192,
+            "py": 231,
+            "footprint": [
+              4,
+              1
+            ]
+          }
+        ],
+        "outer": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 764,
+            "y": 10,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 10,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "inner": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 1100,
+            "y": 10,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 318,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "end": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 12,
+            "y": 274,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              1
+            ]
+          }
+        ],
+        "ramp": [
+          {
+            "sheet": "jotunheim_cliffs.webp",
+            "x": 338,
+            "y": 274,
+            "w": 288,
+            "h": 232,
+            "topY": 39,
+            "px": 144,
+            "py": 231,
+            "footprint": [
+              3,
+              2
+            ]
+          },
+          {
+            "sheet": "jotunheim_nature.webp",
+            "x": 626,
+            "y": 542,
+            "w": 288,
+            "h": 232,
+            "px": 144,
+            "py": 231,
+            "topY": 39,
+            "footprint": [
+              3,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "passes": {
+    "dock": {
+      "sheet": "midgard_village.webp",
+      "x": 430,
+      "y": 1143,
+      "w": 192,
+      "h": 288,
+      "px": 96,
+      "py": 287,
+      "footprint": [
+        2,
+        3
+      ],
+      "path": [
+        [
+          96,
+          11
+        ],
+        [
+          96,
+          144
+        ],
+        [
+          96,
+          253
+        ]
+      ]
+    },
+    "raven_roost": {
+      "sheet": "midgard_village.webp",
+      "x": 642,
+      "y": 1143,
+      "w": 167,
+      "h": 260,
+      "px": 84,
+      "py": 259,
+      "footprint": [
+        2,
+        1
+      ],
+      "path": [
+        [
+          83,
+          256
+        ],
+        [
+          83,
+          223
+        ],
+        [
+          80,
+          85
+        ]
+      ]
+    },
+    "long_bridge": {
+      "sheet": "midgard_pass.webp",
+      "x": 10,
+      "y": 10,
+      "w": 480,
+      "h": 220,
+      "px": 240,
+      "py": 219,
+      "footprint": [
+        5,
+        2
+      ],
+      "path": [
+        [
+          0,
+          110
+        ],
+        [
+          240,
+          125
+        ],
+        [
+          479,
+          110
+        ]
+      ],
+      "states": {
+        "intact": {
+          "sheet": "midgard_pass.webp",
+          "x": 10,
+          "y": 10,
+          "w": 480,
+          "h": 220,
+          "px": 240,
+          "py": 219
+        }
+      }
+    },
+    "ford": {
+      "sheet": "midgard_pass.webp",
+      "x": 510,
+      "y": 10,
+      "w": 384,
+      "h": 217,
+      "px": 192,
+      "py": 216,
+      "footprint": [
+        4,
+        2
+      ],
+      "path": [
+        [
+          0,
+          151
+        ],
+        [
+          107,
+          130
+        ],
+        [
+          230,
+          104
+        ],
+        [
+          383,
+          71
+        ]
+      ]
+    },
+    "cave_mouth": {
+      "sheet": "midgard_pass.webp",
+      "x": 914,
+      "y": 10,
+      "w": 384,
+      "h": 328,
+      "px": 192,
+      "py": 327,
+      "footprint": [
+        4,
+        3
+      ],
+      "path": [
+        [
+          192,
+          324
+        ],
+        [
+          203,
+          275
+        ],
+        [
+          203,
+          177
+        ]
+      ]
+    },
+    "mountain_pass": {
+      "sheet": "midgard_pass.webp",
+      "x": 510,
+      "y": 358,
+      "w": 480,
+      "h": 432,
+      "px": 240,
+      "py": 431,
+      "footprint": [
+        5,
+        4
+      ],
+      "path": [
+        [
+          240,
+          427
+        ],
+        [
+          240,
+          353
+        ],
+        [
+          249,
+          203
+        ]
+      ],
+      "states": {
+        "closed": {
+          "sheet": "midgard_pass.webp",
+          "x": 10,
+          "y": 358,
+          "w": 480,
+          "h": 432,
+          "px": 240,
+          "py": 431
+        },
+        "open": {
+          "sheet": "midgard_pass.webp",
+          "x": 510,
+          "y": 358,
+          "w": 480,
+          "h": 432,
+          "px": 240,
+          "py": 431
+        }
+      }
+    }
+  },
+  "maps": {
+    "midgard": {
+      "sheet": "map_midgard.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 1280,
+      "bounds": [
+        0,
+        0,
+        160,
+        128
+      ]
+    },
+    "jotunheim": {
+      "sheet": "map_jotunheim.webp",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1280,
+      "bounds": [
+        0,
+        0,
+        128,
+        128
+      ]
+    }
+  },
+  "ambient": {
+    "cloud_shadow": [
+      {
+        "sheet": "ambient.webp",
+        "x": 10,
+        "y": 10,
+        "w": 620,
+        "h": 620
+      }
+    ],
+    "fog": [
+      {
+        "sheet": "ambient.webp",
+        "x": 650,
+        "y": 10,
+        "w": 620,
+        "h": 620
+      }
+    ],
+    "leaves": [
+      {
+        "sheet": "ambient.webp",
+        "x": 10,
+        "y": 650,
+        "w": 620,
+        "h": 620
+      }
+    ],
+    "snow": [
+      {
+        "sheet": "ambient.webp",
+        "x": 650,
+        "y": 650,
+        "w": 620,
+        "h": 620
+      }
+    ]
   }
 }
