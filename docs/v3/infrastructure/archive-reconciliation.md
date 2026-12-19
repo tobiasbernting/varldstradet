@@ -2,6 +2,10 @@
 
 **Status:** Classification and recovery requirements for #179. The retained build and asset references below are independently checked where noted. No removal, move, v2 operation or recovery rehearsal is part of this planning pass.
 
+## Accepted creative disposition
+
+Astra Director’s D11 at 9a1fd49 retains the original references and creative assets in place. The vision, portraits, wardrobe examples, UX studies, linked captures, fixtures and earlier 3D references stay on their source revisions, including attribution and third-party notices. Exclude uncleared assets and unavailable masters from reuse estimates. The comparison can proceed assuming no reuse of those assets. A specific future reuse or archive proposal needs source/export mapping, rights, verified recovery and a visual comparison. Technical retention and reproducibility remain with Astra Engine. No recovery or cleanup was requested. [Decision D11](https://github.com/tobiasbernting/varldstradet/blob/9a1fd49beddbd7412fdbafa813a2c26b29779151/docs/v3/decisions/decision-log.md#d11--creative-retention-review-for-179)
+
 ## Evidence and dispositions
 
 | Material | Disposition and recovery evidence needed |

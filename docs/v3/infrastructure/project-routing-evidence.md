@@ -11,7 +11,7 @@ All six repository labels exist. GitHub issue records show one primary role labe
 | [#176](https://github.com/tobiasbernting/varldstradet/issues/176) | `engine` | Open, P1 |
 | [#177](https://github.com/tobiasbernting/varldstradet/issues/177) | `gameplay` | Closed, P1 |
 | [#178](https://github.com/tobiasbernting/varldstradet/issues/178) | `director` | Open, P1 |
-| [#179](https://github.com/tobiasbernting/varldstradet/issues/179) | `devops` | Open, `ready`, priority unset. P2 is suitable for the archive planning packet. |
+| [#179](https://github.com/tobiasbernting/varldstradet/issues/179) | `devops` | Open, P2, `ready`. |
 | [#180](https://github.com/tobiasbernting/varldstradet/issues/180) | `devops` | Open, P1 |
 | [#181](https://github.com/tobiasbernting/varldstradet/issues/181) | `devops` | Open, P1 |
 | [#182](https://github.com/tobiasbernting/varldstradet/issues/182) | `art-ui` | Open, P1 |
@@ -20,7 +20,7 @@ All six repository labels exist. GitHub issue records show one primary role labe
 
 ## What GitHub returned
 
-GraphQL reports one repository-linked Project and one Project item membership on each of #176–#181. It returns `FORBIDDEN: Resource not accessible by integration` for the Project nodes and item nodes. The integration can verify issue labels, state and membership count. The Project ID, identity, URL and item Status values are unavailable to it. Membership counts alone cannot establish the cards point at the same board. A Project-authorised owner can cross-check these cards and report the human-readable board URL and actual values without changing permissions. [Repository Projects entry](https://github.com/tobiasbernting/varldstradet/projects)
+GraphQL reports one repository-linked Project and one Project item membership on each of #176–#181. It returns `FORBIDDEN: Resource not accessible by integration` for the Project nodes and item nodes. The integration can verify issue labels, state and membership count. The Project ID, identity, URL and item Status values are unavailable to it. Membership counts alone cannot establish the cards point at the same board. The remaining gap is recorded for #180. A Project-authorised owner can cross-check these cards and report the board URL and actual values if needed for consolidation. [Repository Projects entry](https://github.com/tobiasbernting/varldstradet/projects)
 
 ## Legacy sync review
 
