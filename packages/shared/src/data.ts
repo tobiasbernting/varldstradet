@@ -295,6 +295,9 @@ addO(O('house', { w: 5, h: 4, breakWith: undefined }));
 // longhouse, Sagahallen, Budkavlen (the party board) and Grinden (a holme's gate). Greybox: nothing interacts yet.
 addO(O('ask_trunk', { w: 22, h: 15, breakWith: undefined, light: true }));
 addO(O('longhouse', { w: 6, h: 2, breakWith: undefined }));
+// v2's open world (zones.ts): a gate at a zone's border, and the raven roost that flies you to the town and back
+addO(O('zone_pass', { breakWith: undefined, interact: 'pass', light: true }));
+addO(O('zone_roost', { breakWith: undefined, interact: 'pass' }));
 addO(O('saga_hall', { w: 7, h: 2, breakWith: undefined }));
 addO(O('party_board', { w: 3, h: 1, breakWith: undefined }));
 addO(O('yard_gate', { solid: false, breakWith: undefined, light: true }));

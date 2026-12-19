@@ -190,6 +190,8 @@ export type ClientMsg =
   | { t: 'dev'; a: 'decor' }
   /** Development only (same switch): stand on tile (x, y) of the map you are in. */
   | { t: 'dev'; a: 'warp'; x: number; y: number }
+  /** Development only (same switch): into v2's zone `id` (midgard, jotunheim), at its arrival or at tile (x, y). */
+  | { t: 'dev'; a: 'zone'; id: string; x?: number; y?: number }
   /** Development only: every piece of a set (all sets when `set` is left out) at a shine tier, with the colourways, titles and signature weapons. */
   | { t: 'dev'; a: 'looks'; set?: string; tier?: number; ways?: boolean; cls?: string }
   /** Development only (same switch): every dungeon before the last counts as cleared, so a check can use a later chapter's arch. */

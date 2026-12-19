@@ -7,7 +7,8 @@ import { DUNGEONS, VOLVA_ID, dungeonOfKey, isSagaKey, sagaItem } from './saga.ts
 import { generateSaga } from './sagamap.ts';
 import { clearInvitationFor, openFardport, openYggdrasil, runnableDungeons, tickRuns } from './runsim.ts';
 import { ensureLectern, generateHome, houseAct, houseName, placedExtra, standAct, tickHome, tickHouseDoor } from './house.ts';
-import { holmeKey, isHolmeKey, isHomeKey, ownerOfHolme, ownerOfHome } from './homekeys.ts';
+import { holmeKey, isHolmeKey, isHomeKey, isZoneKey, ownerOfHolme, ownerOfHome, zoneKey, zoneOfKey } from './homekeys.ts';
+import { MIDGARD_ARRIVAL, generateZone, isZoneId, passTarget, zoneName } from './zones.ts';
 import { holmeAct, holmeName, isTinget, tickHolme, tickTownBifrost, townAct } from './holme.ts';
 import { generateHolme, rootDoorTapped } from './tinget.ts';
 import { grantPet, petAnimalOf, syncPet, renamePet } from './petsim.ts';
@@ -356,6 +357,7 @@ export function performAction(world: WorldState, playerId: string, tx: number, t
   if (isHomeKey(world.area)) return homeFloorAct(world, p, tx, ty, ctx, out);
   if (isHolmeKey(world.area)) return holmeAct(world, p, tx, ty);
   if (isFarm(world)) return lobbyAct(world, p, tx, ty, ctx, out);
+  if (isZoneKey(world.area)) return zoneAct(world, p, tx, ty, out);
   // (the old wild maps, caves and villages cannot be reached any more: nothing to do on them)
   return out;
 }
@@ -405,7 +407,7 @@ function footprintBlocked(world: WorldState, tx: number, ty: number, kind: strin
 }
 
 /** What can be used in the lobby: people, the wardrobe, the arch, the sagaträd, Kämpastenen, the kennel and your own pets. Nothing can be changed. */
-const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'kennel']);
+const LOBBY_USES = new Set(['wardrobe', 'fardport', 'yggdrasil', 'sagaclass', 'kennel', 'pass']);
 
 function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx: SimCtx, out: Change[]): Change[] {
   const npc = npcAt(world, tx, ty);
@@ -437,6 +439,30 @@ function lobbyAct(world: WorldState, p: PlayerState, tx: number, ty: number, ctx
   }
   const obj = objectAt(world, tx, ty);
   if (obj && LOBBY_USES.has(objectDef(obj.kind).interact ?? '')) interactObject(world, p, obj, held, ctx, out);
+  return out;
+}
+
+/** Out in a zone (v2's open world): for now, the gates and the raven roost. */
+function zoneAct(world: WorldState, p: PlayerState, tx: number, ty: number, out: Change[]): Change[] {
+  const obj = objectAt(world, tx, ty);
+  if (obj && objectDef(obj.kind).interact === 'pass') usePass(world, p, obj, out);
+  return out;
+}
+
+/** A zone's gate or the raven roost: off to the map on the other side (zones.ts passTarget). */
+function usePass(world: WorldState, p: PlayerState, obj: WorldObject, out: Change[]): void {
+  const to = passTarget(world.area ?? 'farm', obj.kind);
+  if (!to) return;
+  if (placeIn(world, p, to.key, to.spot.x, to.spot.y, to.spot.facing, out)) out.push(toast(p.id, areaName(to.key, world)));
+}
+
+/** Dev only (DEV_TELEPORT): straight into a zone, at its arrival spot or at a tile (for checking the world and its art). */
+export function devZone(world: WorldState, pid: string, id: string, x?: number, y?: number): Change[] {
+  const p = world.players[pid];
+  if (!p || !isZoneId(id)) return [];
+  const out: Change[] = [];
+  const at = id === 'midgard' ? MIDGARD_ARRIVAL : passTarget(zoneKey('midgard'), 'zone_pass')!.spot;
+  placeIn(world, p, zoneKey(id), Number.isFinite(x) ? x! : at.x, Number.isFinite(y) ? y! : at.y, at.facing, out);
   return out;
 }
 
@@ -599,6 +625,9 @@ function interactObject(world: WorldState, p: PlayerState, obj: WorldObject, _he
       return;
     case 'stand':
       standAct(world, p, obj, _held, out);
+      return;
+    case 'pass':
+      usePass(world, p, obj, out);
       return;
     case 'kennel':
       // one free pet each: afterwards the kennel only says so (not a window that offers a first pet again)
@@ -869,6 +898,10 @@ export function getArea(world: WorldState, keyStr: string): WorldState | null {
       const owner = farm.players[ownerOfHolme(keyStr)];
       if (!owner || owner.bot) return null;
       a = generateHolme(undefined, owner.id);
+    } else if (isZoneKey(keyStr)) {
+      const id = zoneOfKey(keyStr);
+      if (!isZoneId(id)) return null;
+      a = generateZone(id);
     } else return null;
     farm.areas[keyStr] = a;
   }
@@ -881,6 +914,7 @@ export const areaName = (keyStr: string, world?: WorldState): string => {
   if (keyStr === 'farm') return T.lobbyName;
   if (isHomeKey(keyStr)) return world ? houseName(farmOf(world), keyStr) : T.enteredHouse;
   if (isHolmeKey(keyStr)) return world ? holmeName(farmOf(world), keyStr) : HOLME_T.myHolme;
+  if (isZoneKey(keyStr)) return zoneName(keyStr) ?? T.lobbyName;
   const sagaId = dungeonOfKey(keyStr);
   return sagaId ? DUNGEONS[sagaId].name : T.lobbyName;
 };

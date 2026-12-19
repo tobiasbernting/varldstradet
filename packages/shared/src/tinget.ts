@@ -6,6 +6,7 @@ import { mulberry32, randInt } from './rng.ts';
 import { TILE } from './types.ts';
 import { HOLME_BIFROST_TOP, TOWN_BIFROST_END, holmeKey } from './homekeys.ts';
 import { DUNGEON_IDS } from './saga.ts';
+import { TOWN_ROOST } from './zones.ts';
 import type { DungeonId } from './saga.ts';
 import type { Terrain, WorldState } from './types.ts';
 
@@ -176,6 +177,8 @@ export function generateTown(seed = 7): WorldState {
   add('drinking_horn', 11, 39);
   // the way to the holmar
   add('yard_gate', 32, 34);
+  // v2: the raven roost that flies you out into Midgård (zones.ts)
+  add('zone_roost', TOWN_ROOST.x, TOWN_ROOST.y);
   K.dress();
   return world;
 }

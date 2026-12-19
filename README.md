@@ -1,5 +1,15 @@
 # Sagan om Världsträdet
 
+> **This is the `v2/wow-lite` branch (art arrives on `art/v2-world`): Sagan om Världsträdet v2, WoW Classic for the family.** An open world of realms
+> you walk through, quests, dungeons you explore, and raids for two heroes or more. Concept:
+> https://claude.ai/artifact/Ej8PijRL62yrzxnDwsWhw5 · Art brief for Astra: `illustrated/v2/` in the project files.
+> v2 keeps its own database (`varldstradet_v2` on port 5436), so nobody's v1 heroes are touched. Everything below
+> describes v1 until v2 replaces it.
+>
+> **v2 so far:** the open world (`packages/shared/src/zones.ts`): Midgårds strand (160×128 tiles) and Jotunheim
+> (128×128). Tap the raven roost on Tinget's square to fly to Midgård; walk east along the road, over the ford, to the
+> mountain pass gate into Jotunheim. The server only sends each player what is within 40 tiles of them in a zone.
+
 **Illustrated experiment** · [Local setup, screenshots and art workflow](illustrated/README.md)
 
 A co-op Norse-mythology roguelike for a family, played in the browser. Kids (the youngest is 7) and their friends play on

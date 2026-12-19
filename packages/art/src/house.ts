@@ -279,5 +279,6 @@ export function drawHouse(set: SetArt): void {
   set('candle_stick', [candleStick(0), candleStick(1)], 0, -8, true);
   set('yggdrasil_sapling', [yggdrasilSapling(0), yggdrasilSapling(1)], 0, -8, true);
   set('raven_perch', [ravenPerch()], 0, -8);
+  set('zone_roost', [ravenPerch()], 0, -8); // v2: the raven roost (zones.ts), until Astra paints its own
   for (const d of Object.values(DUNGEONS)) set(TROPHY_PREFIX + d.boss, Array.from({ length: TROPHY_LEVELS }, (_, lv) => trophy(d.boss, lv)), 0, -8);
 }

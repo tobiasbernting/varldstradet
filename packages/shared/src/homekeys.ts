@@ -20,3 +20,8 @@ export const HOUSE_H = 17;
 export const HOUSE_ROOM = { x: 2, y: 3, w: 18, h: 11 };
 /** The door in the bottom wall; standing on it takes you out. */
 export const HOUSE_EXIT = { x: HOUSE_ROOM.x + HOUSE_ROOM.w / 2 - 1, y: HOUSE_ROOM.y + HOUSE_ROOM.h - 1 };
+
+/** v2's open-world zones (the realms you walk through), keyed `zone:<id>` (see zones.ts). */
+export const zoneKey = (id: string): string => `zone:${id}`;
+export const isZoneKey = (k: string | undefined): boolean => !!k && k.startsWith('zone:');
+export const zoneOfKey = (k: string): string => k.slice('zone:'.length);

@@ -65,6 +65,10 @@ import {
   emote,
   equip,
   getArea,
+  isZoneKey,
+  devZone,
+  TILE,
+  ZONE_VIEW_TILES,
   isSeason,
   mulberry32,
   nameAnimal,
@@ -273,7 +277,19 @@ export class Game {
     if (this.world.weather) msg.weather = this.world.weather;
     const saga = sagaSnapshot(this.world, Date.now());
     if (saga) msg.saga = saga;
-    this.broadcast(msg);
+    // v2's zones are big and shared: each player only hears about what is near them in their zone (zones.ts ZONE_VIEW_TILES)
+    if (![...players, ...animals].some((e) => isZoneKey(e.area))) {
+      this.broadcast(msg);
+      return;
+    }
+    const R = ZONE_VIEW_TILES * TILE;
+    for (const c of this.clients) {
+      if (!c.playerId) continue;
+      const me = this.world.players[c.playerId];
+      const near = (e: { x: number; y: number; area?: string }) =>
+        !isZoneKey(e.area) || (!!me && me.area === e.area && Math.abs(e.x - me.x) <= R && Math.abs(e.y - me.y) <= R);
+      c.link.send({ ...msg, players: players.filter((e) => e.id === c.playerId || near(e)), animals: animals.filter(near) });
+    }
   }
 
   async flush(): Promise<void> {
@@ -589,6 +605,7 @@ export class Game {
         else if (msg.a === 'unlock') changes = devUnlockChapters(this.world, pid);
         else if (msg.a === 'warp') changes = devWarp(this.world, pid, Number(msg.x), Number(msg.y));
         else if (msg.a === 'decor') changes = devDecor(this.world, pid);
+        else if (msg.a === 'zone') changes = devZone(this.world, pid, String(msg.id ?? ''), msg.x === undefined ? undefined : Number(msg.x), msg.y === undefined ? undefined : Number(msg.y));
         else if (msg.a === 'trophy') changes = devTrophy(this.world, pid, String(msg.id ?? ''), Number(msg.level));
         else if (msg.a === 'pet') changes = devPet(this.world, pid, String(msg.id ?? ''));
         else if (msg.a === 'petscare') changes = devPetScare(this.world, pid, this.ctx().now);
