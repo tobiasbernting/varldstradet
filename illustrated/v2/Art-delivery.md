@@ -25,3 +25,12 @@ Use cast.sparrow and cast.butterfly, views.right.frames. The first four sparrow 
 ## Bifröst · Tinget and the home island
 
 Use grounds.bifrost, four opaque 384 × 384 variants with matching edges. Include ground:bifrost in the town and home preloads. Preserve the longitudinal gold braids by sampling the centre 288 pixels of each variant. For bridge lanes 0,1,2 read 96-pixel windows at 48,144,240 relative to the crop. Row is y modulo 4. For a renderer limited to whole cells, use columns 0–3 scaled across the three lanes. Keep the variant constant across a row. In town the left lane starts at x=31. Draw the rune strip continuously through the portal approach.
+
+## Maps · 360c211 fixed plans
+
+Use maps.farm for Tinget and strip the saga: prefix for maps.draug, frost, surt, hel, dvarg, orm, alv, fenrir and loke. Each has 64 × 64 tile bounds and 1024 × 1024 pixels. Tile centres are (x + 0.5, y + 0.5) times 16. The UI can keep its normalized marker math. Extend the current zone-only map selector in hearthhud.ts. Stream only the active sheet.
+
+These illustrated diagrams use generateTown(7) and carve(DUNGEONS[id]) from the tested game. Room symbols describe rooms, not exact pickup coordinates. Gates mark boss rooms, blue portals mark starts. Mask unexplored rooms and keep live waypoints, goals and players above the map. Use only for matching fixed layouts. Regenerate if geometry changes. Do not apply to a procedural run or home island.
+
+![Tinget](../cast/sheets/map_farm.webp)
+![Draugkryptan](../cast/sheets/map_draug.webp)
