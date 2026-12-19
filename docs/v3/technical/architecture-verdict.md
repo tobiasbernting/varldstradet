@@ -43,6 +43,8 @@ Setup labour for client hooks is in the table. Operations pricing, tester access
 
 ## C4–6 and C9 · Infrastructure and household boundary
 
+[Decision 03](infrastructure-review.md) verifies the revised DevOps assumptions and supersedes the operator time and CI examples here. Host suitability remains open.
+
 At 75f5fc8 server/src/http.ts:485 constructs a WebSocket server and main.ts:16 runs migrations. Neither establishes a public TLS endpoint, tunnel configuration, database isolation or spare capacity. Reject automatic startup migrations for v3. Use WSS first on both paths, test proxy upgrade, origin checks, ticket expiry, idle timeout, reconnect and backpressure. Coalesce queued obsolete snapshots before send. TCP loss delays newer messages. Separate logical queues cannot undo that delay. A reported tunnel or host model is unverified. Consider authenticated native UDP only after measured WSS blocking and separately verified routing and cost. No assumption of public UDP, relay or live change.
 
 One active household party, 1–4 online, voice excluded through family test. Reject outsiders. See [admission and recovery](architecture.md). Prefer existing hardware only on evidence. A distinct v3 database and runtime role, separate migration credentials, independent backup destination and resource limits are mandatory even on shared Postgres. Test restore to isolated storage and compare receipts, revisions and ownership against synthetic fixtures. Retain last compatible artifact and schema. Block rollback if it would discard newer committed outcomes.
