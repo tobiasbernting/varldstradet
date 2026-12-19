@@ -98,8 +98,8 @@ interface SearchFrame {
   /** "No match" line between toolbar and body (backpack/chest). */
   hint: HTMLElement;
 }
-import {iconHtml} from './v2icons.ts'
-import {equipment} from './astra/book.ts'
+import { iconHtml } from './v2icons.ts';
+import { equipment } from './astra/book.ts';
 export class Menus {
   private modal: HTMLElement | null = null;
   private kind: MenuKind | null = null;
@@ -583,9 +583,12 @@ export class Menus {
   private renderInventory(f: SearchFrame): void {
     const { panel, body } = f;
     const me = myPlayer()!;
-    const gear=h('button',{type:'button'},'Byt utrustning')
-    onTap(gear,()=>{this.close();document.dispatchEvent(new Event('vt:kit'))})
-    body.append(equipment(me,true),gear)
+    const gear = h('button', { type: 'button' }, 'Byt utrustning');
+    onTap(gear, () => {
+      this.close();
+      document.dispatchEvent(new Event('vt:kit'));
+    });
+    body.append(equipment(me, true), gear);
     const sameRef = (a: SlotRef, b: SlotRef) => a.slot === b.slot;
     const stackAt = (ref: SlotRef): ItemStack | null | undefined => me.inventory[ref.slot];
     const filtering = this.hasFilter();
@@ -634,10 +637,10 @@ export class Menus {
       actions.append(h('span', { class: 'picked-name' }, `${itemName(picked.item)}${picked.count > 1 ? ` × ${picked.count}` : ''}`));
     }
     if (this.picked && picked) {
-      if(picked.item==='svart_rotflisa'){
-        const note=h('div',{class:'trail-piece'},'Från Ylvas nät · Den blå ådern pekar mot Draugkryptan i nordväst.')
-        note.insertAdjacentHTML('afterbegin',iconHtml(picked.item,52))
-        body.append(note)
+      if (picked.item === 'svart_rotflisa') {
+        const note = h('div', { class: 'trail-piece' }, 'Från Ylvas nät · Den blå ådern pekar mot Draugkryptan i nordväst.');
+        note.insertAdjacentHTML('afterbegin', iconHtml(picked.item, 52));
+        body.append(note);
       }
       const slot = this.picked.slot;
       const s = picked;
@@ -795,10 +798,10 @@ export class Menus {
   private helpTopic = 'lobby';
 
   private helpText(text: string): string {
-    if(text.includes('Börja med att prata med Völvan'))return 'Gå till Ylva vid nätet i Midgård. Tryck på Prata med Ylva och välj Jag hjälper dig.'
-    if(text.includes('Välj din väg vid Kämpastenen'))return 'Din klass är permanent. Vill du prova en annan? Välj Byt hjälte i Meny och skapa en ny hjälte.'
-    if(text.startsWith('Uppe till höger finns 2 knappar'))return 'Öppna Uppdrag för att följa ett spår. N visar eller döljer minikartan. M öppnar Karta.'
-    return text.replaceAll('ryggsäcken','Packning').replace(/\{name:(\w+)\}/g, (_, id: string) => itemName(id));
+    if (text.includes('Börja med att prata med Völvan')) return 'Gå till Ylva vid nätet i Midgård. Tryck på Prata med Ylva och välj Jag hjälper dig.';
+    if (text.includes('Välj din väg vid Kämpastenen')) return 'Din klass är permanent. Vill du prova en annan? Välj Byt hjälte i Meny och skapa en ny hjälte.';
+    if (text.startsWith('Uppe till höger finns 2 knappar')) return 'Öppna Uppdrag för att följa ett spår. N visar eller döljer minikartan. M öppnar Karta.';
+    return text.replaceAll('ryggsäcken', 'Packning').replace(/\{name:(\w+)\}/g, (_, id: string) => itemName(id));
   }
 
   private helpIcon(ref: string | undefined): HTMLElement {
@@ -830,7 +833,10 @@ export class Menus {
     tabs.append(logBtn);
     panel.insertBefore(tabs, body);
     const topic = topics.find((t) => t.id === this.helpTopic) ?? topics[0]!;
-    if(topic.id==='lobby')body.append(h('p',{class:'help-intro'},'Börja i Midgård. Öppna Uppdrag med J. Välj ett uppdrag och tryck på Följ uppdrag. Under Meny kan du vila eller byta hjälte.'))
+    if (topic.id === 'lobby')
+      body.append(
+        h('p', { class: 'help-intro' }, 'Börja i Midgård. Öppna Uppdrag med J. Välj ett uppdrag och tryck på Följ uppdrag. Under Meny kan du vila eller byta hjälte.'),
+      );
     else if (topic.intro) body.append(h('p', { class: 'help-intro' }, topic.intro));
     const list = h('ol', { class: 'help-steps' });
     for (const step of topic.steps) {

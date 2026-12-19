@@ -346,3 +346,18 @@ html:not(.a11y-contrast) body.v2hud #ui .modal .panel:not(.run-panel) button:is(
 .v2hud .vh-float .sheet {
   overscroll-behavior: contain;
 }
+/* Give the three fish in the repaired net a clear moment after turn-in. */
+.v2hud.net-reveal #labels,
+.v2hud.net-reveal .vhh .action {
+  visibility: hidden;
+}
+.v2hud .trail-family {
+  padding: 14px;
+  margin: 8px 0;
+  background: #19383b;
+  border-left: 3px solid #d5ad68;
+  color: #fff4d8;
+}
+.v2hud .trail-family p {
+  margin: 6px 0 0;
+}

@@ -1,0 +1,22 @@
+# Astra Development findings
+
+Latest reviewed art head and report commit [4cee0ef](https://github.com/tobiasbernting/varldstradet/commit/4cee0ef71dd666890578b9787d2e343848753852). The [Krigo report](https://github.com/tobiasbernting/varldstradet/blob/4cee0ef/illustrated/v2/playtest/954ec30/README.md) tested Opus build 954ec30 and supersedes the earlier 360c211 dock observations. Art delivery 1a3db4d was reviewed separately. See [integration notes](astra-integration.md) for branch dependencies and smoke steps.
+
+| Report SHA | Priority | Finding | Status | Implementation SHA | Test evidence | Outstanding dependency |
+| --- | --- | --- | --- | --- | --- | --- |
+| 954ec30 | P0 | Separate combat, Karta, Lag, chat and Packning. Keep targeting prompts out of overlays. | Implemented | d866c91, e613c05 | Confirmed original tap at 1143,745 hit the spell bar. Found a second overlap with the explanation button and joystick interception. Four layouts now pass dock and spell hit checks. Real taps open both panels and use Slå on all three tablets. | Check physical tablet and left-handed mode independently. |
+| 954ec30 | P1 | Show Svart rotflisa in Packning, including its selected detail, after return. | Implemented | d866c91, e613c05 | All four heroes reopened the bag, saw the painted slot and selected the detail after returning. | None |
+| 954ec30 | P1 | Move help to Meny, remove outdated class selection, teach movement first. | Implemented | d866c91 | All four classes reach Ylva without a help dismissal. Targeting cue waits for the rescue. | None |
+| 954ec30 | P1 | Explain range and show the net after turn-in. | Implemented | d866c91, 2a1d350 | Verified the unobstructed net in all four captures. All four heroes defeated the crab. Ranged guidance checks sight as well as range. | Nameplates and the contextual button now hide for 1.8 seconds after the reward closes. Check final placement on the integrated terrain. |
+| 954ec30 | P1 | Resolve three new portraits. | Wired | d866c91 | Ylva verified at 168 px. Other villagers retain painted actor fallbacks. | Opus to integrate 1a3db4d with its index. Check the three crops then. |
+| 954ec30 | P1 | Exercise rescue, 5 + 40 XP, single splinter, net, next offers and return. | Implemented | e809ba1, abeb50d, 284c4bd, 83971e2, e613c05 | All 26 simulated hand-ins pay once and all 26 earn credit through actual camp fights. All four journeys passed through combat, quest selection, rest and return. Desktop also verified independent progress after switching heroes. | No change to production saves. |
+| 954ec30 | P1 | Question marks at spawn or resume, starter weapon missing in hand, species-only rescue credit and shared respawn. | Referred to Opus | d866c91 for gear UI only | Reproduced placeholders on tablet. Starter weapon present in the equipped slot. | Opus owns renderer readiness, weapon anchors and server credit. |
+| 954ec30 | P2 | Optional Ylva pendant and crypt root. | Proposal only | — | No live item exists. | Opus owns grant and rendering. Keep the clue and hearth float distinct. |
+
+The report did not assign a priority to the portrait mappings, regression extension or optional pendant. Their priorities above reflect development triage. The art branch remains the source for creative decisions and independent reviews.
+
+## Verification for 954ec30
+
+The two 1280 × 800 journeys passed in 7.9 minutes. The 1024 × 768 and portrait 820 × 1180 journeys passed in 6.9 minutes. The latter pair additionally sampled the chat and sprint hit areas. All four compared the quest book against reviewed Linux baselines, fought the crab and resumed with the correct reward. Tablet projects use Chromium touch emulation with keyboard travel. These tests cover reconnect with an in-memory server.
+
+All 133 client tests, eight Midgård tests, the shared, client and illustrated client typechecks and the illustrated production build passed. The campaign test uses quick fights with reduced enemy HP, restored player HP and direct travel. It verifies progression and drops. Difficulty and physical-device usability remain independent playtest topics.

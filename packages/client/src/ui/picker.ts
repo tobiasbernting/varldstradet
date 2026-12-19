@@ -10,7 +10,7 @@ import { rememberedPlayer } from '../state.js';
 import { clear } from './dom.js';
 import './hearth.css';
 import './astra/story.css';
-import {lastLine} from './astra/trail.ts';
+import { lastLine } from './astra/trail.ts';
 import { iconHtml } from './v2icons.ts';
 
 const assetUrls = import.meta.glob('../../../../illustrated/v2/ux/assets/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
@@ -289,8 +289,11 @@ export class Picker {
 
   private choose(): string {
     const a = CLASSES[this.c]!;
-    return this.topbar('cancel') + `<div class="creation">${hero(this.c)}<section class="stack">${eye('Ny hjälte　 /　 1 av 2')}<h2>Välj klass</h2><p>Prova på stranden innan du väljer. Du kan öva utan att spara.</p>${CLASSES.map((b, i) => `<button type="button" aria-pressed="${i === this.c}" data-a="pick:${i}" class="choice ${i === this.c ? 'selected' : ''}">${port(i)}<span><b>${b.name}</b><small>${b.job}</small></span><span class="check">${i === this.c ? '✓' : ''}</span></button>`).join('')}<small>Varje hjälte har en egen klass och börjar på nivå 1.</small></section>
-<section class="sheet stack">${eye(a.tool)}<h1>${a.name}</h1><p>${a.text}</p><div class="skill">${img(a.icon, 'mark')}<div><strong>${a.move}</strong><small>Vid 3 ${a.charge} · ${a.does}</small></div></div>${btn('try', 'Prova på stranden')}${btn('name', `Välj ${a.name}　›`, 'gold')}</section></div>`;
+    return (
+      this.topbar('cancel') +
+      `<div class="creation">${hero(this.c)}<section class="stack">${eye('Ny hjälte　 /　 1 av 2')}<h2>Välj klass</h2><p>Prova på stranden innan du väljer. Du kan öva utan att spara.</p>${CLASSES.map((b, i) => `<button type="button" aria-pressed="${i === this.c}" data-a="pick:${i}" class="choice ${i === this.c ? 'selected' : ''}">${port(i)}<span><b>${b.name}</b><small>${b.job}</small></span><span class="check">${i === this.c ? '✓' : ''}</span></button>`).join('')}<small>Varje hjälte har en egen klass och börjar på nivå 1.</small></section>
+<section class="sheet stack">${eye(a.tool)}<h1>${a.name}</h1><p>${a.text}</p><div class="skill">${img(a.icon, 'mark')}<div><strong>${a.move}</strong><small>Vid 3 ${a.charge} · ${a.does}</small></div></div>${btn('try', 'Prova på stranden')}${btn('name', `Välj ${a.name}　›`, 'gold')}</section></div>`
+    );
   }
 
   private naming(): string {
@@ -314,10 +317,13 @@ export class Picker {
     const add = this.canCreate
       ? `${btn('new', '＋　Skapa ny hjälte')}<small>Vill du spela en annan klass? Skapa en ny hjälte på nivå 1. Dina andra hjältar finns kvar.</small>`
       : `<small>Bara en vuxen i familjen kan lägga till fler hjältar på den här enheten.</small>`;
-    const pin=lastLine(h.id);
+    const pin = lastLine(h.id);
     const goal = pin ? esc(pin) : h.goal ? `${esc(h.goal.text)}${h.goal.of ? ` · ${h.goal.n ?? 0} av ${h.goal.of}` : ''}` : '';
     const float = h.tokens?.includes('rott_flote') ? `<div class="vh-row token">${iconHtml('rott_flote', 40)}<small>Ylvas flöte</small></div>` : '';
-    const resume = goal ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(!pin && h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}${float}</div>` : '';
+    const resume =
+      goal || float
+        ? `<div class="resume stack tight">${eye('Här slutade du')}<p>${goal}</p>${meter(!pin && h.goal?.of ? (100 * (h.goal.n ?? 0)) / h.goal.of : 100 * (h.xpPart ?? 0))}${float}</div>`
+        : '';
     return this.topbar() + `<div class="side"><section class="roster stack">${hero(c)}${eye('Vid härden')}<h2>${single ? 'Välkommen tillbaka!' : 'Välj hjälte'}</h2><div class="stack listing">${rows}</div>${btn('play', `Fortsätt som ${esc(h.name)}　›`, 'gold break')}${add}${resume}</section></div>`;
   }
 

@@ -171,10 +171,10 @@ const FLAG_ICONS: [number, string][] = [
   [FLAG.shield, '🔰'],
 ];
 
-import {QuestLog,equipment} from './astra/book.ts'
-type Win = 'quests'|'kit'|'collection'|'class' | 'volva' | 'journal' | 'family' | 'loot' | 'gear';
+import { QuestLog, equipment } from './astra/book.ts';
+type Win = 'quests' | 'kit' | 'collection' | 'class' | 'volva' | 'journal' | 'family' | 'loot' | 'gear';
 /** The windows that are tabs of the saga's book. */
-const BOOK: readonly Win[] = ['quests','journal','collection','kit','gear'];
+const BOOK: readonly Win[] = ['quests', 'journal', 'collection', 'kit', 'gear'];
 type LootChange = Extract<Change, { t: 'loot' }>;
 type BannerChange = Extract<Change, { t: 'banner' }>;
 
@@ -552,7 +552,7 @@ export class SagaUi {
       this.openLooks();
     });
     // the journal's level page: the HUD's level chip asks for it
-    document.addEventListener('vt:kit',()=>this.open('kit'))
+    document.addEventListener('vt:kit', () => this.open('kit'));
     document.addEventListener('vt:journal', () => this.open('quests'));
     // Smed-Stina's window (ui/menus.ts) opens the wardrobe on the sets tab with a line about collecting them
     document.addEventListener('vt:sets', () => this.openLooks(null, { tab: 'set', note: LOOK_T.stinaLine }));
@@ -724,7 +724,16 @@ export class SagaUi {
     const now = serverNow();
     const danger = !!sagaSnap()?.b?.cast || (!!me && (activeWorld()?.saga?.zones ?? []).some((z) => z.dmg > 0 && z.at > now && z.at - now < 1500 && Math.hypot(me.x - z.x, me.y - z.y) <= z.r * TILE + 8));
     // (Astra's playtest: the targeting help only once an enemy is in view, never on an empty road)
-    const context = targetCueContext(client.me, fightMode() && !danger && (me?.area !== "zone:midgard" || me.saga?.quests.mg_natet !== undefined || !!me.saga?.done.includes("mg_natet")) && nearbyMonsters(10).length > 0, me?.area ?? '', run?.node, run?.phase);
+    const context = targetCueContext(
+      client.me,
+      fightMode() &&
+        !danger &&
+        (me?.area !== 'zone:midgard' || me.saga?.quests.mg_natet !== undefined || !!me.saga?.done.includes('mg_natet')) &&
+        nearbyMonsters(10).length > 0,
+      me?.area ?? '',
+      run?.node,
+      run?.phase,
+    );
     if (context === this.hintFor) return;
     lane.dismiss('target-cue');
     this.hintText = null;
@@ -1426,7 +1435,7 @@ export class SagaUi {
   }
 
   open(win: Win): void {
-    if(win==='quests')this.log=new QuestLog()
+    if (win === 'quests') this.log = new QuestLog();
     if (win === 'gear' && this.win !== 'gear' && this.standObj === null) resetLooksWindow();
     this.close(true);
     this.win = win;
@@ -1474,8 +1483,10 @@ export class SagaUi {
     const titles: Record<Win, string> = {
       class: `🗿 ${T.sagaStoneTitle}`,
       volva: `🔮 ${NPCS[VOLVA_ID]?.name ?? ''}`,
-      quests:T.sagaJournalTitle,kit:T.sagaJournalTitle,collection:T.sagaJournalTitle,
-      journal:T.sagaJournalTitle,
+      quests: T.sagaJournalTitle,
+      kit: T.sagaJournalTitle,
+      collection: T.sagaJournalTitle,
+      journal: T.sagaJournalTitle,
       family: T.familyTitle,
       loot: '',
       gear: this.looksOnly === 'pets' ? `🐾 ${HOLME_T.hutTitle}` : this.looksOnly === 'clothes' ? `🧥 ${HOLME_T.chestTitle}` : `👕 ${LOOK_T.title}`,
@@ -1488,7 +1499,13 @@ export class SagaUi {
     else if (this.win === 'volva') this.renderVolva(panel, body);
     else if (BOOK.includes(this.win)) {
       // the journal, the wardrobe (Garderoben) and the discoveries are tabs of one book (the wardrobe with a class or a look)
-      const pages: [Win, string][] = [['quests','Uppdragslogg'],['journal','Sagan'],['collection','Samlingar'],['kit','Utrustning'],['gear','Garderoben']];
+      const pages: [Win, string][] = [
+        ['quests', 'Uppdragslogg'],
+        ['journal', 'Sagan'],
+        ['collection', 'Samlingar'],
+        ['kit', 'Utrustning'],
+        ['gear', 'Garderoben'],
+      ];
       if (this.standObj === null && !this.looksOnly) {
         const tabs = h('div', { class: 'tabs' });
         for (const [w, label] of pages) {
@@ -1503,18 +1520,28 @@ export class SagaUi {
         }
         panel.insertBefore(tabs, body);
       }
-      if (this.win === 'gear') renderLooks({ rerender: () => this.render(), close: () => this.close(), stand: this.standObj, note: this.looksNote, only: this.looksOnly === 'saga' ? null : this.looksOnly }, body);
-      else if(this.win==='quests')this.log.render(body,me)
-      else if(this.win==='kit')body.append(equipment(me))
+      if (this.win === 'gear')
+        renderLooks(
+          {
+            rerender: () => this.render(),
+            close: () => this.close(),
+            stand: this.standObj,
+            note: this.looksNote,
+            only: this.looksOnly === 'saga' ? null : this.looksOnly,
+          },
+          body,
+        );
+      else if (this.win === 'quests') this.log.render(body, me);
+      else if (this.win === 'kit') body.append(equipment(me));
       else this.renderJournal(body);
     } else if (this.win === 'family') this.renderFamily(body);
     else this.renderLoot(panel, body);
     this.modal.append(panel);
-    if(BOOK.includes(this.win)){
-      panel.setAttribute('role','dialog')
-      panel.setAttribute('aria-label',titles[this.win])
-      closeBtn.setAttribute('aria-label','Stäng')
-      if(!document.querySelector('.vhh-map:not([hidden])'))panel.querySelector<HTMLElement>('.tabs .on')?.focus({preventScroll:true})
+    if (BOOK.includes(this.win)) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', titles[this.win]);
+      closeBtn.setAttribute('aria-label', 'Stäng');
+      if (!document.querySelector('.vhh-map:not([hidden])')) panel.querySelector<HTMLElement>('.tabs .on')?.focus({ preventScroll: true });
     }
     // Each line and class preview replaces the focused button along with the panel.
     if (this.win === 'volva' || this.win === 'class') {
@@ -1679,8 +1706,12 @@ export class SagaUi {
         collection.append(h('div', { class: 'row' }, h('img', { class: `adventure-picture${owned ? '' : ' silhouette'}`, src: lookIconUrl(encodeLook(weapon.id, 1)), alt: '', draggable: 'false' }), h('span', null, `${T.adventureWeapons}: ${owned ? weapon.name : T.adventureUnknown}`)));
       }
     }
-    if(this.win==='collection'){collection.open=true;body.append(collection);return}
-    if(this.win!=='journal'||this.looksOnly)body.append(collection);
+    if (this.win === 'collection') {
+      collection.open = true;
+      body.append(collection);
+      return;
+    }
+    if (this.win !== 'journal' || this.looksOnly) body.append(collection);
     this.renderLevels(body);
     body.append(h('div', { class: 'saga-head' }, T.sagaChapters));
     const chapters = h('div', { class: 'saga-list' });
@@ -1813,6 +1844,18 @@ export class SagaUi {
   // Everyone in the family: where they are, and a jump to their side
   private renderFamily(body: HTMLElement): void {
     body.append(h('p', { class: 'saga-intro' }, T.familyHint));
+    const hero = myPlayer();
+    if (hero?.area === 'zone:midgard') {
+      const trail = currentObjective(hero, activeWorld() ?? undefined);
+      body.append(
+        h(
+          'div',
+          { class: 'trail-family' },
+          h('b', null, 'Ditt mål · ' + trail.text),
+          h('p', null, 'Vill ni hjälpas åt? Ta samma uppdrag hos bybon. En kan visa vägen på kartan medan den andra spanar.'),
+        ),
+      );
+    }
     const rows = h('div', { class: 'rows' });
     const players = Object.values(client.world?.players ?? {}).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
     for (const p of players) {
@@ -1824,7 +1867,14 @@ export class SagaUi {
         'div',
         { class: `row${p.online ? '' : ' off'}` },
         h('img', { class: 'face', src: heroPortraitUrl(p, 2) }),
-        h('span', { class: 'name' }, `${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`, title ? h('span', { class: 'ttl' }, ` <${title}>`) : null, h('br'), h('span', { class: 'need' }, [c?.name,'Nivå '+heroLevel(p.saga),where].filter(Boolean).join(' · '))),
+        h(
+          'span',
+          { class: 'name' },
+          `${p.name}${me ? ` (${T.sagaYou.toLowerCase()})` : ''}`,
+          title ? h('span', { class: 'ttl' }, ` <${title}>`) : null,
+          h('br'),
+          h('span', { class: 'need' }, [c?.name, 'Nivå ' + heroLevel(p.saga), where].filter(Boolean).join(' · ')),
+        ),
       );
       rows.append(row);
     }
